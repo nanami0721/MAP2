@@ -84,6 +84,12 @@ struct Geometry {
         if (s[d] < 1 || bs[d] < 1 || s[d] % bs[d] || !std::isfinite(lo[d]) ||
             !std::isfinite(hi[d]) || hi[d] <= lo[d])
           error = "shape must be divisible by block_shape; invalid bounds";
+        if (s[d] > std::numeric_limits<int>::max() - (p[d] ? 0 : 2))
+          error = "distributed grid too large";
+        const double length = hi[d] - lo[d];
+        if (!std::isfinite(length) || length <= 0 ||
+            !std::isfinite(length / s[d]) || length / s[d] <= 0)
+          error = "invalid finite cell spacing";
         coordinated(comm, error);
         shape[d] = s[d];
         block_shape[d] = bs[d];
@@ -93,6 +99,9 @@ struct Geometry {
         n[d] = s[d] + (p[d] ? 0 : 2);
         nb[d] = s[d] / bs[d];
         dx[d] = (hi[d] - lo[d]) / s[d];
+        if (nodes > std::numeric_limits<int>::max() / n[d])
+          error = "distributed grid too large";
+        coordinated(comm, error);
         nodes *= n[d];
       }
       if (nodes > std::numeric_limits<int>::max())
@@ -212,6 +221,9 @@ struct Results {
   Field J, Qabs, Qdiv;
   Kokkos::View<double ****, Kokkos::LayoutRight> F;
   std::vector<double> residual_I, residual_rhs;
+  std::vector<std::vector<Id>> seam_ids;
+  std::vector<std::vector<double>> seam_fluctuations;
+  std::vector<double> seam_constants;
   std::vector<std::vector<std::array<double, 4>>> residual_history;
   std::vector<std::array<long long, 4>> direction_sweeps;
   std::vector<int> matvecs;
@@ -230,13 +242,22 @@ struct Results {
         Qabs("rt_Qabs", g.options.packs_per_rank, g.slots, g.capacity),
         Qdiv("rt_Qdiv", g.options.packs_per_rank, g.slots, g.capacity),
         F("rt_F", g.options.packs_per_rank, g.slots, g.capacity, 3),
-        residual_I(angles), residual_rhs(angles), residual_history(angles),
-        direction_sweeps(angles), matvecs(angles) {
+        residual_I(angles), residual_rhs(angles), seam_ids(angles),
+        seam_fluctuations(angles), seam_constants(angles),
+        residual_history(angles), direction_sweeps(angles), matvecs(angles) {
     working_intensity_bytes = intensity.size() * sizeof(double);
     Kokkos::deep_copy(J, 0);
     Kokkos::deep_copy(F, 0);
   }
 };
+inline void timed_reduce(const void *send, void *receive, int count,
+                         MPI_Datatype datatype, MPI_Op operation,
+                         const Geometry &g, Results &result) {
+  Kokkos::Timer timer;
+  checkmpi(MPI_Allreduce(send, receive, count, datatype, operation, g.comm),
+           g.comm);
+  result.reduce_seconds += timer.seconds();
+}
 inline double get(const Field &f, const Geometry &g, int i) {
   auto a = g.address[i];
   return f(a[0], a[1], a[2]);
@@ -628,8 +649,7 @@ struct DirectionSolver {
       bscale = std::max({bscale, source[i], bc[i]});
     }
     double global = 0;
-    checkmpi(MPI_Allreduce(&bscale, &global, 1, MPI_DOUBLE, MPI_MAX, g.comm),
-             g.comm);
+    timed_reduce(&bscale, &global, 1, MPI_DOUBLE, MPI_MAX, g, result);
     bscale = global;
     Kokkos::Timer timer;
     plan.exchange->all([&](Id id) { return source[g.local_index.at(id)]; },
@@ -724,23 +744,17 @@ struct DirectionSolver {
     }
   }
   double maximum(const std::vector<double> &x) {
-    Kokkos::Timer timer;
     double local = 0, global;
     for (double v : x)
       local = std::max(local, std::abs(v));
-    checkmpi(MPI_Allreduce(&local, &global, 1, MPI_DOUBLE, MPI_MAX, g.comm),
-             g.comm);
-    result.reduce_seconds += timer.seconds();
+    timed_reduce(&local, &global, 1, MPI_DOUBLE, MPI_MAX, g, result);
     return global;
   }
   double dot(const std::vector<double> &x, const std::vector<double> &y) {
-    Kokkos::Timer timer;
     double local = 0, global;
     for (size_t i = 0; i < x.size(); ++i)
       local += x[i] * y[i];
-    checkmpi(MPI_Allreduce(&local, &global, 1, MPI_DOUBLE, MPI_SUM, g.comm),
-             g.comm);
-    result.reduce_seconds += timer.seconds();
+    timed_reduce(&local, &global, 1, MPI_DOUBLE, MPI_SUM, g, result);
     return global;
   }
   std::vector<double> extract() {
@@ -764,8 +778,7 @@ struct DirectionSolver {
         },
         Kokkos::Max<double>(local));
     Kokkos::fence();
-    checkmpi(MPI_Allreduce(&local, &global, 1, MPI_DOUBLE, MPI_MAX, g.comm),
-             g.comm);
+    timed_reduce(&local, &global, 1, MPI_DOUBLE, MPI_MAX, g, result);
     return global;
   }
   void uniqueness() {
@@ -789,16 +802,13 @@ struct DirectionSolver {
             }
           }
       anchor.swap(next);
-      checkmpi(
-          MPI_Allreduce(&changed, &globalchange, 1, MPI_INT, MPI_MAX, g.comm),
-          g.comm);
+      timed_reduce(&changed, &globalchange, 1, MPI_INT, MPI_MAX, g, result);
     }
     Id bad = std::numeric_limits<Id>::max(), global;
     for (size_t i = 0; i < anchor.size(); ++i)
       if (!anchor[i])
         bad = std::min(bad, g.ids[i]);
-    checkmpi(MPI_Allreduce(&bad, &global, 1, MPI_LONG_LONG, MPI_MIN, g.comm),
-             g.comm);
+    timed_reduce(&bad, &global, 1, MPI_LONG_LONG, MPI_MIN, g, result);
     if (global != std::numeric_limits<Id>::max())
       throw std::runtime_error(
           "periodic_nonunique direction=" + std::to_string(q) +
@@ -972,9 +982,8 @@ struct BatchSolver {
       x[q].assign(local[q], 0);
       zero[q] = x[q];
     }
-    checkmpi(MPI_Allreduce(local.data(), totals.data(), count, MPI_LONG_LONG,
-                           MPI_SUM, g.comm),
-             g.comm);
+    timed_reduce(local.data(), totals.data(), count, MPI_LONG_LONG, MPI_SUM, g,
+                 result);
     bool hasperiodic = false;
     for (int q = 0; q < count; ++q) {
       periodic[q] = totals[q] > 0;
@@ -993,8 +1002,27 @@ struct BatchSolver {
     auto b = extract();
     sweep(zero, 2, periodic);
     auto loss = extract();
+    std::vector<double> constant(count, 0.);
+    auto means = [&](const std::vector<std::vector<double>> &v) {
+      std::vector<double> local(count), global(count);
+      for (int q = 0; q < count; ++q)
+        local[q] = std::accumulate(v[q].begin(), v[q].end(), 0.);
+      timed_reduce(local.data(), global.data(), count, MPI_DOUBLE, MPI_SUM, g,
+                   result);
+      for (int q = 0; q < count; ++q)
+        global[q] = periodic[q] ? global[q] / totals[q] : 0.;
+      return global;
+    };
+    auto recenter = [&]() {
+      auto mean = means(x);
+      for (int q = 0; q < count; ++q) {
+        constant[q] += mean[q];
+        for (double &v : x[q])
+          v -= mean[q];
+      }
+    };
     auto A = [&](const std::vector<std::vector<double>> &v,
-                 const std::vector<bool> &active) {
+                 const std::vector<bool> &active, bool solution = false) {
       std::vector<double> sum(count), global(count);
       for (int q = 0; q < count; ++q) {
         if (active[q]) {
@@ -1005,9 +1033,8 @@ struct BatchSolver {
         }
         sum[q] = std::accumulate(v[q].begin(), v[q].end(), 0.);
       }
-      checkmpi(MPI_Allreduce(sum.data(), global.data(), count, MPI_DOUBLE,
-                             MPI_SUM, g.comm),
-               g.comm);
+      timed_reduce(sum.data(), global.data(), count, MPI_DOUBLE, MPI_SUM, g,
+                   result);
       auto shifted = v;
       for (int q = 0; q < count; ++q)
         if (periodic[q])
@@ -1019,11 +1046,13 @@ struct BatchSolver {
       for (int q = 0; q < count; ++q)
         for (size_t i = 0; i < v[q].size(); ++i)
           output[q][i] =
-              shifted[q][i] - mapped[q][i] + global[q] / totals[q] * loss[q][i];
+              shifted[q][i] - mapped[q][i] +
+              (global[q] / totals[q] + (solution ? constant[q] : 0.)) *
+                  loss[q][i];
       return output;
     };
     for (int warm = 0; warm < 8; ++warm) {
-      auto ax = A(x, periodic);
+      auto ax = A(x, periodic, true);
       for (int q = 0; q < count; ++q)
         if (periodic[q]) {
           auto residual = b[q];
@@ -1033,12 +1062,15 @@ struct BatchSolver {
           double rhsnorm = solvers[q]->maximum(b[q]);
           result.residual_history[angles[q]].push_back(
               {double(solvers[q]->calls), 0.,
-               norm / std::max(solvers[q]->maximum(x[q]), solvers[q]->bscale),
+               norm /
+                   std::max(solvers[q]->maximum(x[q]) + std::abs(constant[q]),
+                            solvers[q]->bscale),
                norm / (rhsnorm > 0 ? rhsnorm : solvers[q]->bscale)});
         }
       for (int q = 0; q < count; ++q)
         for (size_t i = 0; i < x[q].size(); ++i)
           x[q][i] += b[q][i] - ax[q][i];
+      recenter();
     }
     std::vector<double> rhs_scale(count), xscale(count);
     for (int q = 0; q < count; ++q) {
@@ -1059,7 +1091,7 @@ struct BatchSolver {
         active[q] = !done[q];
       if (std::none_of(active.begin(), active.end(), [](bool v) { return v; }))
         break;
-      auto ax = A(x, active);
+      auto ax = A(x, active, true);
       std::vector<Krylov> states(count);
       for (int q = 0; q < count; ++q)
         if (active[q]) {
@@ -1069,9 +1101,12 @@ struct BatchSolver {
             r[i] -= ax[q][i];
           double maxr = s.maximum(r);
           result.residual_history[angles[q]].push_back(
-              {double(s.calls), 2., maxr / std::max(s.maximum(x[q]), s.bscale),
+              {double(s.calls), 2.,
+               maxr /
+                   std::max(s.maximum(x[q]) + std::abs(constant[q]), s.bscale),
                maxr / rhs_scale[q]});
-          xscale[q] = std::max(s.maximum(x[q]), s.bscale);
+          xscale[q] =
+              std::max(s.maximum(x[q]) + std::abs(constant[q]), s.bscale);
           if (maxr <= tolerance * xscale[q] &&
               maxr <= tolerance * rhs_scale[q]) {
             done[q] = true;
@@ -1154,13 +1189,34 @@ struct BatchSolver {
               t -= k.h[i][j] * y[j];
             y[i] = t / k.h[i][i];
           }
-          for (int j = 0; j < k.used; ++j)
+          for (int j = 0; j < k.used; ++j) {
+            double localmean =
+                       std::accumulate(k.v[j].begin(), k.v[j].end(), 0.),
+                   globalmean;
+            timed_reduce(&localmean, &globalmean, 1, MPI_DOUBLE, MPI_SUM, g,
+                         result);
+            globalmean /= totals[q];
+            constant[q] += y[j] * globalmean;
             for (size_t i = 0; i < x[q].size(); ++i)
-              x[q][i] += y[j] * k.v[j][i];
+              x[q][i] += y[j] * (k.v[j][i] - globalmean);
+          }
         }
     }
-    auto ax = A(x, periodic);
-    sweep(x, 0, all);
+    recenter();
+    for (int q = 0; q < count; ++q)
+      if (periodic[q]) {
+        int angle = angles[q];
+        result.seam_constants[angle] = constant[q];
+        result.seam_fluctuations[angle] = x[q];
+        for (int local : plans[q]->seam_local)
+          result.seam_ids[angle].push_back(g.ids[local]);
+      }
+    auto ax = A(x, periodic, true);
+    auto physical_seam = x;
+    for (int q = 0; q < count; ++q)
+      for (double &v : physical_seam[q])
+        v += constant[q];
+    sweep(physical_seam, 0, all);
     for (int q = 0; q < count; ++q)
       if (periodic[q]) {
         auto &s = *solvers[q];
@@ -1173,7 +1229,7 @@ struct BatchSolver {
         result.residual_rhs[angles[q]] = norm / rhs_scale[q];
         result.residual_history[angles[q]].push_back(
             {double(s.calls), 3., norm / scale, norm / rhs_scale[q]});
-        auto direct = x[q];
+        auto direct = physical_seam[q];
         auto returned = s.extract();
         for (size_t i = 0; i < direct.size(); ++i)
           direct[i] -= returned[i];

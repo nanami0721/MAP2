@@ -1,6 +1,6 @@
 """Offline validation of all distributed shards, without importing solver code."""
 
-import hashlib, json, pathlib
+import hashlib, json, pathlib, math
 from reference import np, h5py, PI, SIGMA, BSTAR, L, angles, canonical_rule
 
 
@@ -15,6 +15,64 @@ def load(run):
         != s["config_sha256"]
     ):
         raise ValueError("config SHA256 mismatch")
+
+    def finite_metadata(value):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("nonfinite manifest metadata")
+        if isinstance(value, dict):
+            for item in value.values():
+                finite_metadata(item)
+        elif isinstance(value, list):
+            for item in value:
+                finite_metadata(item)
+
+    finite_metadata(s)
+    D = c["ndim"]
+    shape = c["shape"]
+    block = c["block_shape"]
+    periodic = c.get("periodic_axes", [False] * D)
+    if D not in [1, 2, 3] or len(shape) != D or len(block) != D or len(periodic) != D:
+        raise ValueError("invalid input geometry metadata")
+    expected_n = [
+        shape[d] + (0 if periodic[d] else 2) if d < D else 1 for d in range(3)
+    ]
+    if (
+        s["ndim"] != D
+        or s["shape"] != shape
+        or s["block_shape"] != block
+        or s["periodic_axes"] != periodic + [False] * (3 - D)
+        or s["augmented_shape"] != expected_n
+    ):
+        raise ValueError("manifest geometry/input mismatch")
+    if s["lower_cm"] != c["lower_cm"] + [0.0] * (3 - D) or s["upper_cm"] != c[
+        "upper_cm"
+    ] + [1.0] * (3 - D):
+        raise ValueError("manifest bounds/input mismatch")
+    if (D, s["ncomp"]) not in [(1, 1), (1, 2), (1, 3), (2, 2), (2, 3), (3, 3)] or (
+        "ncomp" in c and s["ncomp"] != c["ncomp"]
+    ):
+        raise ValueError("manifest component/input mismatch")
+    for key, default in [
+        ("output_intensity", True),
+        ("packs_per_rank", 4),
+        ("angle_batch_size", 4),
+    ]:
+        if s[key] != c.get(key, default):
+            raise ValueError("manifest option/input mismatch: " + key)
+    if s["global_node_order"] != "x-fast: (z*ny+y)*nx+x":
+        raise ValueError("unrecognized global node ordering")
+    nb = [shape[d] // block[d] if d < D else 1 for d in range(3)]
+    total_blocks = math.prod(nb)
+    base = total_blocks // s["ranks"]
+    extra = total_blocks % s["ranks"]
+    block_owners = np.empty(total_blocks, dtype=int)
+    block_starts = []
+    start = 0
+    for rank in range(s["ranks"]):
+        block_starts.append(start)
+        count = base + (rank < extra)
+        block_owners[start : start + count] = rank
+        start += count
     n = s["augmented_shape"]
     count = int(np.prod(n))
     a = s["quadrature"]["count"]
@@ -23,12 +81,39 @@ def load(run):
     if len(s["shards"]) != s["ranks"]:
         raise ValueError("shard count mismatch")
     for rank, shard in enumerate(s["shards"]):
-        path = run / shard["file"]
+        path = (run / shard["file"]).resolve()
+        if not path.is_relative_to(run.resolve()):
+            raise ValueError("shard path escapes run directory")
         if hashlib.sha256(path.read_bytes()).hexdigest() != shard["sha256"]:
             raise ValueError("shard SHA256 mismatch")
         if shard["rank"] != rank:
             raise ValueError("shard rank mismatch")
+        tolerance = c.get("periodic_relative_tolerance", 1e-10)
+        for key in ["periodic_residual_I", "periodic_residual_rhs"]:
+            residual = np.asarray(shard[key], dtype=float)
+            if (
+                residual.shape != (a,)
+                or not np.isfinite(residual).all()
+                or np.any(residual < 0)
+                or np.any(residual > tolerance)
+            ):
+                raise ValueError("invalid successful periodic residual: " + key)
+        calls = np.asarray(shard["periodic_matvecs"])
+        if (
+            calls.shape != (a,)
+            or calls.dtype.kind not in "iu"
+            or np.any(calls < 0)
+            or np.any(calls > c.get("periodic_max_matvec", 1000))
+        ):
+            raise ValueError("invalid periodic operator count")
+        if any(
+            not np.isfinite(value) or value < 0
+            for value in shard["timing_seconds"].values()
+        ):
+            raise ValueError("invalid timing metadata")
         with h5py.File(path, "r") as f:
+            if f["global_node_ids"].dtype.kind not in "iu":
+                raise ValueError("global node IDs must be integer")
             ids = f["global_node_ids"][:].astype(int)
             if (
                 len(ids) != shard["owned_nodes"]
@@ -45,6 +130,83 @@ def load(run):
             ).T
             if not np.array_equal(expected, f["global_indices"][:]):
                 raise ValueError("global index mismatch")
+            block_coords = np.zeros((len(ids), 3), dtype=int)
+            for d in range(D):
+                block_coords[:, d] = np.clip(
+                    (expected[:, d] - (0 if periodic[d] else 1)) // block[d],
+                    0,
+                    nb[d] - 1,
+                )
+            expected_blocks = (block_coords[:, 2] * nb[1] + block_coords[:, 1]) * nb[
+                0
+            ] + block_coords[:, 0]
+            if not np.array_equal(f["global_block_ids"][:], expected_blocks):
+                raise ValueError("global block ID mismatch")
+            if np.any(block_owners[expected_blocks] != rank):
+                raise ValueError("global block ownership mismatch")
+            expected_owned_blocks = list(
+                range(block_starts[rank], block_starts[rank] + base + (rank < extra))
+            )
+            if shard["owned_blocks"] != expected_owned_blocks:
+                raise ValueError("owned block list mismatch")
+            coords = np.zeros((len(ids), 3))
+            starts = np.zeros((len(ids), 3), dtype=int)
+            widths = np.ones((len(ids), 3), dtype=int)
+            for d in range(D):
+                lo = c["lower_cm"][d]
+                hi = c["upper_cm"][d]
+                dx = (hi - lo) / shape[d]
+                index = expected[:, d]
+                coords[:, d] = lo + (index + (0.5 if periodic[d] else -0.5)) * dx
+                starts[:, d] = block_coords[:, d] * block[d] + (0 if periodic[d] else 1)
+                widths[:, d] = block[d]
+                if not periodic[d]:
+                    coords[index == 0, d] = lo
+                    coords[index == n[d] - 1, d] = hi
+                    low = block_coords[:, d] == 0
+                    high = block_coords[:, d] == nb[d] - 1
+                    starts[low, d] = 0
+                    widths[:, d] += low.astype(int) + high.astype(int)
+            if not np.allclose(
+                f["coordinates_cm"][:],
+                coords,
+                rtol=5e-15,
+                atol=max(c["upper_cm"][d] - c["lower_cm"][d] for d in range(D)) * 5e-15,
+            ):
+                raise ValueError("coordinate mismatch")
+            offset = expected - starts
+            node = (offset[:, 2] * widths[:, 1] + offset[:, 1]) * widths[:, 0] + offset[
+                :, 0
+            ]
+            local_block = expected_blocks - block_starts[rank]
+            packs = s["packs_per_rank"]
+            addresses = np.stack(
+                [local_block % packs, local_block // packs, node], axis=-1
+            )
+            if not np.array_equal(f["pack_slot_node"][:], addresses):
+                raise ValueError("Pack/slot/node address mismatch")
+            if bool("I" in f) != s["output_intensity"]:
+                raise ValueError("intensity dataset/output mode mismatch")
+            offsets = f["periodic_seam_offsets"][:]
+            seam_ids = f["periodic_seam_global_ids"][:]
+            fluctuation = f["periodic_seam_fluctuation"][:]
+            constants = f["periodic_seam_constant"][:]
+            if (
+                offsets.shape != (a + 1,)
+                or offsets[0] != 0
+                or offsets[-1] != len(seam_ids)
+                or np.any(np.diff(offsets) < 0)
+                or fluctuation.shape != seam_ids.shape
+                or constants.shape != (a,)
+            ):
+                raise ValueError("invalid seam diagnostics shape")
+            for q in range(a):
+                segment = seam_ids[offsets[q] : offsets[q + 1]]
+                if (
+                    len(np.unique(segment)) != len(segment)
+                    or not np.isin(segment, ids).all()
+                ):
+                    raise ValueError("invalid owned seam diagnostic IDs")
             for name in f:
                 if not np.isfinite(f[name][:]).all():
                     raise ValueError("nonfinite " + name)
@@ -84,6 +246,22 @@ def load(run):
                     fields[name][ids] = value
             directions = f["angles"][:]
             weights = f["weights"][:]
+            if (
+                directions.shape != (a, 3)
+                or weights.shape != (a,)
+                or np.any(weights <= 0)
+                or not np.allclose(
+                    np.sum(directions * directions, axis=1), 1.0, rtol=0, atol=5e-14
+                )
+                or np.any(np.sum(directions[:, :D] ** 2, axis=1) == 0)
+                or abs(np.sum(weights) - 4 * PI) > 5e-12
+            ):
+                raise ValueError("invalid quadrature directions/weights")
+            if (
+                c["quadrature"].get("rule") == "custom"
+                and c["quadrature"]["count"] != a
+            ):
+                raise ValueError("custom angle count mismatch")
             if "angles" in fields and (
                 not np.array_equal(directions, fields["angles"])
                 or not np.array_equal(weights, fields["weights"])
@@ -245,6 +423,7 @@ def validate(run):
                 atol=1e-12,
             )
         )
+    checks = {key: bool(value) for key, value in checks.items()}
     if not all(checks.values()):
         raise ValueError(str(checks))
     return {

@@ -69,3 +69,23 @@ input boundary currently retains all direction-dependent owned values.
 The output reports this boundary allocation separately and reports measured
 process peak RSS, including medium, metadata, work, Krylov and I/O allocations.
 It does not claim total memory is independent of quadrature count.
+
+The thin-medium closure retains the solution as a separate scalar constant and
+zero-mean seam fluctuation. Krylov updates project their constant component
+before updating this representation. The stable operator applies expm1-based
+transmission deficit to the constant, and the ordinary homogeneous sweep to
+the fluctuation. The final physical sweep uses their sum; both the independently
+recomputed stable-equation residual and direct physical seam discrepancy are
+checked. This avoids losing the small fluctuation when adding it to a large
+cgs intensity during iteration.
+
+The approved partial-zero success fixture uses isolated even-coordinate zeros
+in D2, preserving the original mod3 fixture as a nonunique regression. Original
+D1 and D3 mod3 success cases, including the retained D3 tau=1e-6 failure input,
+remain in the revised frozen 474-case plan. Earlier failure artifacts are kept.
+
+Final shards include the owned seam CSR diagnostics
+`periodic_seam_offsets`, `periodic_seam_global_ids`,
+`periodic_seam_constant`, and `periodic_seam_fluctuation` in both output modes.
+They retain the split representation for independent residual reconstruction;
+their allocation is reported separately and included in measured process peak.

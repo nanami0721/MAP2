@@ -141,3 +141,9 @@ V2 outputs per-rank `rank-N.h5` shards and publishes `summary.json` last.
 `global_indices` gives x/y/z indices and `pack_slot_node` gives local addresses.
 Scalar fields are `[owned_node]`, F is `[owned_node,3]`, I/boundary are
 `[angle,owned_node]`. `scripts/validate-rt` validates both output formats.
+
+Both V2 output modes retain `periodic_seam_offsets` (angle CSR offsets),
+`periodic_seam_global_ids`, `periodic_seam_constant` and
+`periodic_seam_fluctuation`. These small owned-surface diagnostics preserve the
+constant/fluctuation representation used by the final periodic solve so an
+independent checker can recompute thin-medium closure from raw fields.

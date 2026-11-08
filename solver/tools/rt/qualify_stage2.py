@@ -58,6 +58,7 @@ def concrete():
                     "manufactured": "Bstar*(1+.1*sum(s_d)+.1*sum(s_d^2)), s=x/L",
                     "vacuum": "1",
                     "partial_zero": "1+.12sin(2pi*x)+.07cos(2pi*y)+.04sin(2pi*z)",
+                    "partial_zero_legacy": "1+.12sin(2pi*x)+.07cos(2pi*y)+.04sin(2pi*z)",
                 }.get(formula, formula),
                 chi_formula=(
                     "0"
@@ -354,8 +355,52 @@ def concrete():
             reference="status",
             family="negative",
         )
+    add(
+        "legacy-D2-mod3-vacuum-class",
+        2,
+        [4, 4],
+        [2, 2],
+        periodic=[True, True],
+        formula="partial_zero_legacy",
+        ranks=4,
+        expected="periodic_nonunique",
+        reference="status",
+        family="negative",
+    )
     for case in cases:
-        case["coordinate_definition"] = "s_d=x_d/L, L=1e8 cm"
+        case["coordinate_definition"] = (
+            "s_d=x_d/L, L=1e8 cm; B terms include active axes only"
+        )
+        if case["formula"] == "partial_zero" and case["D"] == 2:
+            case["chi_formula"] = (
+                "tau*(1+.2cos(2pi*x)), zero only where all active global coordinate indices are even"
+            )
+        elif case["formula"] == "partial_zero_legacy":
+            case["chi_formula"] = "tau*(1+.2cos(2pi*x)), zero where global_index%3!=0"
+        elif case["formula"] == "local_vacuum_loop":
+            case["B_formula"] = "1"
+            case["chi_formula"] = "0 where s_y<.5, tau elsewhere"
+        if case["reference"] == "periodic_partition":
+            case["threshold"] = 1e-9
+            case["full_moments_threshold"] = 1e-12
+        for key in ["B_formula", "chi_formula"]:
+            for old, new in [
+                ("2pi*x", "2pi*s_x"),
+                ("2pi*y", "2pi*s_y"),
+                ("2pi*z", "2pi*s_z"),
+                ("sum(x_d)", "sum(s_d)"),
+            ]:
+                case[key] = case[key].replace(old, new)
+        if case["formula"] == "manufactured":
+            case["incoming_formula"] = (
+                "exact I=B-Bstar*sum(n_d*(.1+.2s_d))/10+Bstar*.2sum(n_d^2)/100"
+            )
+        elif case["formula"] == "Fourier":
+            case["incoming_formula"] = (
+                "exact I/Bstar=1+.1*tau*(tau*cos(k.s)+(k.n)*sin(k.s))/(tau^2+(k.n)^2), k_d=2pi"
+            )
+        else:
+            case["incoming_formula"] = "0.7+.03*sum(s_d)+.02*n_x"
         case["Bstar_cgs"] = BSTAR
         if case["formula"] != "manufactured":
             case["B_formula"] = "Bstar*(" + case["B_formula"] + ")"
@@ -364,9 +409,8 @@ def concrete():
             if case["formula"] == "manufactured"
             else case["chi_formula"].replace("tau", "tau/L")
         )
-        case["incoming_formula"] = (
-            "Bstar times dimensionless prescribed formula; " + case["incoming_formula"]
-        )
+        if case["formula"] not in ["manufactured", "Fourier"]:
+            case["incoming_formula"] = "Bstar*(" + case["incoming_formula"] + ")"
     return dict(
         format="map.rt.stage2.caseplan.v2",
         seed=SEED,
@@ -458,8 +502,15 @@ def fixture(case, directory):
     elif formula == "local_vacuum_loop":
         B = np.ones_like(x)
         chi = np.where(y < 0.5, 0.0, tau)
-    elif formula == "partial_zero":
-        chi = np.where(np.arange(x.size).reshape(x.shape) % 3 == 0, chi, 0.0)
+    elif formula in ["partial_zero", "partial_zero_legacy"]:
+        if formula == "partial_zero" and D == 2:
+            indices = np.indices(x.shape)
+            isolated = np.logical_and.reduce(
+                [indices[2 - d] % 2 == 0 for d in range(D)]
+            )
+            chi = np.where(isolated, 0.0, chi)
+        else:
+            chi = np.where(np.arange(x.size).reshape(x.shape) % 3 == 0, chi, 0.0)
     B *= BSTAR
     chi /= L
     bc *= BSTAR

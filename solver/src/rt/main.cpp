@@ -328,6 +328,22 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           I[q * count + i] = result.intensity(q, a[0], a[1], a[2]);
       }
     }
+    std::vector<long long> seam_offsets{0}, seam_ids;
+    std::vector<double> seam_fluctuation;
+    for (int q = 0; q < angles.size(); ++q) {
+      seam_ids.insert(seam_ids.end(), result.seam_ids[q].begin(),
+                      result.seam_ids[q].end());
+      seam_fluctuation.insert(seam_fluctuation.end(),
+                              result.seam_fluctuations[q].begin(),
+                              result.seam_fluctuations[q].end());
+      seam_offsets.push_back(seam_ids.size());
+    }
+    write_ids(f.id, "periodic_seam_offsets", seam_offsets);
+    write_ids(f.id, "periodic_seam_global_ids", seam_ids);
+    write(f.id, "periodic_seam_fluctuation", {(hsize_t)seam_fluctuation.size()},
+          seam_fluctuation.data());
+    write(f.id, "periodic_seam_constant", {(hsize_t)angles.size()},
+          result.seam_constants.data());
     write_ids(f.id, "global_node_ids", g.ids);
     write_ids(f.id, "global_block_ids", blockids);
     write_ids(f.id, "owners", owners);
@@ -367,6 +383,10 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
 #endif
     metadata = {
         {"peak_process_memory_bytes", peak_bytes},
+        {"periodic_seam_diagnostic_bytes",
+         (seam_ids.size() + seam_offsets.size()) * sizeof(long long) +
+             (seam_fluctuation.size() + result.seam_constants.size()) *
+                 sizeof(double)},
         {"input_boundary_bytes", boundary.incoming.size() * sizeof(double)},
         {"periodic_residual_history", result.residual_history},
         {"residual_history_columns",
@@ -452,7 +472,15 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           {"packs_per_rank", options.packs_per_rank},
           {"angle_batch_size", options.angle_batch_size},
           {"output_intensity", options.output_intensity},
+          {"periodic_relative_tolerance", options.periodic_relative_tolerance},
+          {"periodic_max_matvec", options.periodic_max_matvec},
+          {"precision", "IEEE float64"},
+          {"Kokkos_execution_space", Kokkos::DefaultExecutionSpace::name()},
           {"global_node_order", "x-fast: (z*ny+y)*nx+x"},
+          {"periodic_seam_representation",
+           "Each direction owns CSR offsets into unique owned wrap-link donor "
+           "global IDs; seam=constant[direction]+fluctuation. Present in full "
+           "and moments-only outputs."},
           {"shards", shards},
           {"source_sha256", MAP_SOURCE_HASH},
           {"dependency_sha256", MAP_DEPENDENCY_HASH},

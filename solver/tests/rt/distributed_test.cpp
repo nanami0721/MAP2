@@ -105,6 +105,30 @@ int main(int argc, char **argv) {
       }
       if (!rejected)
         throw std::runtime_error("NaN tolerance accepted");
+      auto enormous = shape;
+      enormous[0] = std::numeric_limits<int>::max() - 1;
+      bool overflow_rejected = false;
+      try {
+        d::Geometry bad(enormous, blocks, lower, upper,
+                        std::vector<bool>(rt::dimensions, false), options,
+                        split);
+      } catch (const std::exception &e) {
+        overflow_rejected = true;
+      }
+      if (!overflow_rejected)
+        throw std::runtime_error("overflowing augmented shape accepted");
+      auto far_lower = lower, far_upper = upper;
+      far_lower[0] = -std::numeric_limits<double>::max();
+      far_upper[0] = std::numeric_limits<double>::max();
+      bool spacing_rejected = false;
+      try {
+        d::Geometry bad(shape, blocks, far_lower, far_upper, periodic, options,
+                        split);
+      } catch (const std::exception &e) {
+        spacing_rejected = true;
+      }
+      if (!spacing_rejected)
+        throw std::runtime_error("nonfinite length accepted");
       if (worldrank == 0)
         std::cout << "distributed RT API, cached plans, split communicators, "
                      "empty ranks and input rejection passed\n";
