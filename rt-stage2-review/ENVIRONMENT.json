@@ -1,0 +1,34 @@
+{
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python": "3.14.7",
+  "files": [
+    {
+      "path": "/Users/nanami/workspace/2608_MAP/solver/dependencies.lock",
+      "sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+      "bytes": 946
+    },
+    {
+      "path": "/Users/nanami/workspace/2608_MAP/build/step2/downloads/kokkos-4.5.01.tar.gz",
+      "sha256": "e0008c89d7f03ebbe31eb3c89d40fe529b4e4072b40331ae6b9d6599f02dff44",
+      "bytes": 2448879
+    },
+    {
+      "path": "/Users/nanami/workspace/2608_MAP/build/step2/downloads/hdf5-1.14.6.tar.gz",
+      "sha256": "09ee1c671a87401a5201c06106650f62badeea5a3b3941e9b1e2e1e08317357f",
+      "bytes": 39195022
+    },
+    {
+      "path": "/Users/nanami/workspace/2608_MAP/build/step2/local-python/cmake/data/bin/cmake",
+      "sha256": "cb2cbe87f7a7914bec020cf4afcda9c0e64ded2c69ed70a75cd46a2b45674c80",
+      "bytes": 23762288
+    },
+    {
+      "path": "/usr/local/openmpi/bin/mpirun",
+      "sha256": "86a4262c1c9af7da598d8a5940056a744c72e74a02b7cf11c27d0aa6d37dda29",
+      "bytes": 239240
+    }
+  ],
+  "clang": "Apple clang version 15.0.0 (clang-1500.3.9.4)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "mpi": "mpirun (Open MPI) 5.0.5\n\nReport bugs to https://www.open-mpi.org/community/help/\n"
+}

@@ -5,7 +5,7 @@
 当前两个可执行程序由 `solver/CMakeLists.txt` 定义。
 
 - `map_solver` 从 `solver/src/nd/main.cpp` 编译，使用 `nd/` 的状态、初始化、数值更新、MPI 交换、I/O 和驱动实现。
-- `map_rt` 从 `solver/src/rt/main.cpp` 编译，使用 `rt/rt.hpp` 的几何、角度、短特征线和辐射矩实现。
+- `map_rt` 从 `solver/src/rt/main.cpp` 编译，使用 `rt/rt.hpp` 的几何、角度、局地短特征线和辐射矩实现，以及 `rt/distributed.hpp` 的多块 MPI 扫描与周期闭合。
 - `solver/src/eos/` 提供流体热力学后端。`core/config.hpp`、`platform/binding.hpp`、`io/sha256.hpp` 提供生产支持。
 - `solver/src/physics/atmosphere_contract.hpp` 保存后续完整大气耦合接口约定。
 - `solver/tools/` 和 `solver/tests/` 分别保存离线工具源码与测试源码。
@@ -42,5 +42,7 @@ git add solver scripts docs
 git commit -m "Describe the change"
 git push
 ```
+
+阶段 2 的执行规格、算例计划和执行报告位于根 `docs/RT_STAGE2_*`，主线程独立参考与选定结果位于 `rt-stage2-review/`。完整场与构建产物保留在本地排除目录。
 
 源文件与数据快照索引见 `SOURCE_SNAPSHOT.json`，运行表摘要见 `DATA_ARTIFACTS.json`。

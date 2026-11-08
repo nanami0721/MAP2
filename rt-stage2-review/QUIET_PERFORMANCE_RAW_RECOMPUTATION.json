@@ -1,0 +1,862 @@
+{
+  "status": "passed",
+  "completed": 45,
+  "seconds": 0.2094394590239972,
+  "rows": [
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r1-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r1-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r1-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r1-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r1-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r2-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r2-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r2-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r2-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r2-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r4-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r4-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r4-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r4-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D1-r4-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 26,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.0381816192965013e-16
+        },
+        "volume_Qabs": -34998917128.830315,
+        "volume_abs_Qabs": 34998917128.830315,
+        "outward_boundary_flux": 35014584735.48505,
+        "absolute_boundary_flux": 35014584735.48505,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.0002237797887198276
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r1-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r1-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r1-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r1-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r1-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r2-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r2-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r2-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r2-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r2-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r4-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r4-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r4-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r4-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D2-r4-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 676,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.4274997265326893e-16
+        },
+        "volume_Qabs": -4.762728799388472e+18,
+        "volume_abs_Qabs": 4.775851726537074e+18,
+        "outward_boundary_flux": 4.704824364630426e+18,
+        "absolute_boundary_flux": 4.704824364630426e+18,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.006107627156674232
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r1-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r1-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r1-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r1-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r1-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r2-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r2-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r2-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r2-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r2-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r4-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r4-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r4-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r4-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-performance/perf-D3-r4-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 17576,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 6.523087496547687e-16,
+          "F": 1.1760651156093178e-16
+        },
+        "volume_Qabs": -5.216481465507392e+26,
+        "volume_abs_Qabs": 5.231134765339523e+26,
+        "outward_boundary_flux": 5.058488920857692e+26,
+        "absolute_boundary_flux": 5.058488920857692e+26,
+        "Qdiv_flux_difference": 0.0,
+        "energy_residual": 0.015354550318651168
+      }
+    }
+  ]
+}

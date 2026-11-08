@@ -1,0 +1,7 @@
+{
+  "status": "approved_for_formal_runs",
+  "cases": 474,
+  "plan_sha256": "98f64e96f83b050ff078ffd1e675af3df5774916ead9ec7f460c9c1dc90cb92e",
+  "previous_sha256": "f6ee2340d86b7b569c617de8d5ce2af2fe9ec5733481c16d489c84ec9028033c",
+  "reason": "Independent graph check proves previous D2 expected-success fixture has nonunique vacuum classes; retain as negative test and add isolated-zero positive case. Original D1/D3 fixtures and all thresholds retained."
+}

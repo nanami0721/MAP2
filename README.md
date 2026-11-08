@@ -1,6 +1,6 @@
 # MAP
 
-面向太阳物理的 C++17、MPI、Kokkos Euler/MHD 求解器。当前工程支持六种编译期 D/V 配置、CPU 平衡 EOS，以及独立静态灰 LTE 纯吸收短特征线入口 `map_rt`。
+面向太阳物理的 C++17、MPI、Kokkos Euler/MHD 求解器。当前工程支持六种编译期 D/V 配置、CPU 平衡 EOS，以及支持多块、MPI 和周期闭合的静态灰 LTE 纯吸收短特征线入口 `map_rt`。
 
 ## 代码在哪里
 
@@ -34,6 +34,18 @@ scripts/validate-rt runs/rt-example
 
 静态 RT 样例介质随仓库提供。方向规则可选择 `LSE_S4`、`Carlson_A4`、`GL` 或 `custom`，默认 `LSE_S4`。详细参数见 [RT 使用说明](solver/docs/RT_STAGE1_CPU.md)。
 
+多块与 MPI 的 v2 示例可按以下命令生成并运行，每次使用新的输出目录。
+
+```sh
+python3 solver/tools/rt/qualify_stage2.py --fixture mixed-D3 --directory runs/rt-v2-input
+scripts/build --preset cpu-serial-release --ndim 3 --ncomp 3
+scripts/run-rt --preset cpu-serial-release --ndim 3 --ncomp 3 --ranks 2 \
+  --input runs/rt-v2-input/input.json --run-dir runs/rt-v2-output
+scripts/validate-rt runs/rt-v2-output
+```
+
+输入中的 `block_shape`、`periodic_axes`、`packs_per_rank`、`angle_batch_size` 和 `output_intensity` 控制分块、边界及内存使用。格式、公共 API 和失败状态见 [阶段 2 接口说明](docs/RT_STAGE2_CPU.md)。
+
 流体运行、六种 D/V、MPI、检查点和物理 EOS 用法见 [求解器说明](solver/README.md)。当前 bootstrap 的 Linux 验证依赖路径针对 x86_64 和 Python 3.8，macOS 使用独立 Python 依赖目录。其他工具链需按现有安装说明配置对应依赖。
 
 ## EOS 数据
@@ -49,10 +61,10 @@ python3 scripts/fetch-eos-data --archive /path/to/solar-lte-v10-runtime-v1.h5.gz
 ## 当前验收范围
 
 - 基础 Euler/MHD 使用固定笛卡尔多块网格，支持六种 D/V、MPI、两种 CT 和检查点续算。
-- 新增 EOS 与静态 RT 已进行 CPU 验收。RT 当前为单块、单 MPI rank、给定介质和入射边界。
+- 新增 EOS 与静态 RT 已进行 CPU 验收。RT 支持均匀多块、MPI 1/2/4、周期／入射边界组合，以及全方向强度或仅辐射矩输出。当前介质静态给定，物质能量耦合进入阶段 3。
 - 平台顺序为 CPU → NVIDIA → 国产平台。基础 MHD 的既有 GPU 验收与新增物理的 CPU 验收分别记录。
 
-[开发路线](GPU_MHD_DEVELOPMENT_ROADMAP.md) · [EOS 物理模型](solver/docs/EOS_PHYSICS_REPORT_ZH.md) · [RT 独立验收](rt-stage1-review/INDEPENDENT_ACCEPTANCE_REPORT.md) · [角度规则更新验收](rt-quadrature-review/INDEPENDENT_REVIEW.md)
+[开发路线](GPU_MHD_DEVELOPMENT_ROADMAP.md) · [EOS 物理模型](solver/docs/EOS_PHYSICS_REPORT_ZH.md) · [RT 阶段 2 独立验收](rt-stage2-review/INDEPENDENT_ACCEPTANCE_REPORT.md) · [角度规则更新验收](rt-quadrature-review/INDEPENDENT_REVIEW.md)
 
 历史报告保留当时的源码身份和本地证据路径。完整原场、构建目录及开发候选保存在本地工作区，仓库包含选定验收报告及可复现测试源码。
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "snapshot_date": "2026-11-08",
-  "solver_source_sha256": "575e29b5e6443443e2e7384db0eeaf60675698501b28418ead90e7a230e53689",
+  "snapshot_date": "2026-11-09",
+  "solver_source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
   "large_artifact_manifest": "DATA_ARTIFACTS.json",
   "files": [
     {
@@ -163,8 +163,8 @@
     {
       "path": "scripts/run-rt",
       "role": "workflow_script",
-      "bytes": 2466,
-      "sha256": "624ff47f201f3c1303e3a44bd61387b968e304a64fa36791c3aa84dfd00cb6c8"
+      "bytes": 2459,
+      "sha256": "6a39a021e381c332b3190376462003b6a952d834187fab4e9604c8d017239140"
     },
     {
       "path": "scripts/solar_eos_reference.py",
@@ -187,8 +187,8 @@
     {
       "path": "scripts/validate-rt",
       "role": "workflow_script",
-      "bytes": 5624,
-      "sha256": "85542d0b2bfb64b4ecb2dcf34cbbc412dc1fd41e95af53ca65e35b056c44cdb4"
+      "bytes": 5782,
+      "sha256": "593c1ae152d4e2c1b820dad107493b62cad3d814f8435ea89fed92fd8d331c9a"
     },
     {
       "path": "scripts/validate.py",
@@ -223,8 +223,8 @@
     {
       "path": "solver/CMakeLists.txt",
       "role": "build_or_documentation",
-      "bytes": 7575,
-      "sha256": "3877ff7e7dd71da75b1f4752c040250308b91a849352e881842665855bc81476"
+      "bytes": 7780,
+      "sha256": "bcf421fd127ebf32b328d9802bc98f232c452a5b17e52d3b691c664bb05c5826"
     },
     {
       "path": "solver/CMakePresets.json",
@@ -235,8 +235,8 @@
     {
       "path": "solver/README.md",
       "role": "build_or_documentation",
-      "bytes": 10781,
-      "sha256": "d8b6ad2787e9dceec235b1fe410155a239e47259fd85eeb239438336ea633226"
+      "bytes": 11613,
+      "sha256": "aaa23bd18bced014cee8c86942e3d2a68ad819f86c4723029749553ca39469e6"
     },
     {
       "path": "solver/data/eos/MURAM_LICENSE.txt",
@@ -3583,14 +3583,20 @@
     {
       "path": "solver/src/rt/README.md",
       "role": "numerical_source",
-      "bytes": 7799,
-      "sha256": "4a4db0be0fadbb37c79deb6f2c74484d7b4505c778ca0ac445d6ee463ec0622e"
+      "bytes": 10229,
+      "sha256": "d3db9b766f752bd7501735e504253b0ded878b1c443008ca2ce5faeca7b11399"
+    },
+    {
+      "path": "solver/src/rt/distributed.hpp",
+      "role": "numerical_source",
+      "bytes": 58745,
+      "sha256": "eb5492357df71c65825ab279295b5f37663786b76036195312c114cb33694bd3"
     },
     {
       "path": "solver/src/rt/main.cpp",
       "role": "numerical_source",
-      "bytes": 15102,
-      "sha256": "87dadb2f080b8ffa79ddf98ab0c18aa8d4954a20dabbf7663727c6c348f5dbcc"
+      "bytes": 33842,
+      "sha256": "3768733219c2731150e8c00aabba651b966f29fed36159fda62ddc55e1c90a9f"
     },
     {
       "path": "solver/src/rt/rt.hpp",
@@ -3663,6 +3669,18 @@
       "role": "test_source",
       "bytes": 3293,
       "sha256": "ed4e6ca7ed10021b15a841f5358fcc88437d71f8fdfe3a0395f9cb8bed25f426"
+    },
+    {
+      "path": "solver/tests/rt/distributed_test.cpp",
+      "role": "test_source",
+      "bytes": 5920,
+      "sha256": "862fe1dc5f20f9c67dae93210a69aac362113a5cdf88dd057d85d068e1594c6d"
+    },
+    {
+      "path": "solver/tests/rt/fourier_reference_test.py",
+      "role": "test_source",
+      "bytes": 2340,
+      "sha256": "2bbc339d0dda0a7f05a0a0ed244ac9aaf6fc5983d095cb70ea9ea8eaa80e7ceb"
     },
     {
       "path": "solver/tests/rt/quadrature_regression.py",
@@ -3821,10 +3839,28 @@
       "sha256": "62cf0b1cd606182adfbeee801c5e2c4c12741ef2f8983bbb7abd96782751ee4f"
     },
     {
+      "path": "solver/tools/rt/dense_stage2.py",
+      "role": "offline_tool_source",
+      "bytes": 4518,
+      "sha256": "ad9f786df618b198be7346b02a7ef87b92f152d1842ec2dd675c942677802c0f"
+    },
+    {
+      "path": "solver/tools/rt/fourier_stage2.py",
+      "role": "offline_tool_source",
+      "bytes": 6640,
+      "sha256": "e9326557dd2dda8b8fb429494af17533f0c4e3e1aaf79267214b872994482d39"
+    },
+    {
       "path": "solver/tools/rt/qualify.py",
       "role": "offline_tool_source",
       "bytes": 24718,
       "sha256": "e89c3970e5ae81099b9f8d26f07178865a41ea8ce9bf235d8b93dd5b5668bec2"
+    },
+    {
+      "path": "solver/tools/rt/qualify_stage2.py",
+      "role": "offline_tool_source",
+      "bytes": 36617,
+      "sha256": "b152cec4d0535ad1eb5a1f4c09b4465ca0a30769a1d400d4a536fbef7d7e1009"
     },
     {
       "path": "solver/tools/rt/reference.py",
@@ -3837,6 +3873,12 @@
       "role": "offline_tool_source",
       "bytes": 3205,
       "sha256": "1ebe0ce436873dfdeca479d8684c7b8ea14a524084fa6c436fef45a85854b78a"
+    },
+    {
+      "path": "solver/tools/rt/validate_v2.py",
+      "role": "offline_tool_source",
+      "bytes": 17657,
+      "sha256": "fd50e8ef28d2cfc0f4a37e50f11cdcd2f6a76f28892c2cdf59c1328de6777558"
     }
   ]
 }

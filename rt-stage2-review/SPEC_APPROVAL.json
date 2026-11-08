@@ -1,0 +1,7 @@
+{
+  "status": "approved_for_formal_runs",
+  "cases": 473,
+  "plan_sha256": "f6ee2340d86b7b569c617de8d5ce2af2fe9ec5733481c16d489c84ec9028033c",
+  "refinement_norm": "L1 as in Stage1; maximum errors additionally reported",
+  "source_gate": "Freeze final implementation and rebuild before formal qualification; rework requires renewed source identities"
+}

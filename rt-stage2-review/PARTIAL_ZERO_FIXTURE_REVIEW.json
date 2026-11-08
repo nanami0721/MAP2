@@ -1,0 +1,78 @@
+{
+  "status": "verified",
+  "original_D2_unanchored": [
+    {
+      "direction": 16,
+      "nodes": [
+        2,
+        7,
+        8,
+        13
+      ]
+    },
+    {
+      "direction": 17,
+      "nodes": [
+        1,
+        4,
+        11,
+        14
+      ]
+    },
+    {
+      "direction": 18,
+      "nodes": [
+        1,
+        4,
+        11,
+        14
+      ]
+    },
+    {
+      "direction": 19,
+      "nodes": [
+        2,
+        7,
+        8,
+        13
+      ]
+    },
+    {
+      "direction": 20,
+      "nodes": [
+        2,
+        7,
+        8,
+        13
+      ]
+    },
+    {
+      "direction": 21,
+      "nodes": [
+        1,
+        4,
+        11,
+        14
+      ]
+    },
+    {
+      "direction": 22,
+      "nodes": [
+        1,
+        4,
+        11,
+        14
+      ]
+    },
+    {
+      "direction": 23,
+      "nodes": [
+        2,
+        7,
+        8,
+        13
+      ]
+    }
+  ],
+  "isolated_zero_D2_all_directions_unique": true
+}

@@ -1,0 +1,8 @@
+{
+  "status": "approved_for_formal_runs",
+  "cases": 474,
+  "plan_sha256": "de12eaca88ef688ef8a2d33ad5ab68d7b54c247bcfd2ecf74a12105418cc40c3",
+  "user_decision": "同意修订周期 Fourier 项（推荐）",
+  "actual_case_changes": "12 Fourier cases add the explicit discrete-response error threshold; physical input definitions and all other thresholds retained",
+  "analytic_reference": "Executor uses continuous uniform-phase average 2/pi; parent independently also checks exact finite-grid phase averages; both satisfy approved asymptotic thresholds"
+}

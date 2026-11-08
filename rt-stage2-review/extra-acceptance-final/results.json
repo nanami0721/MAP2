@@ -1,0 +1,829 @@
+[
+  {
+    "case": "cpu-serial-release-1d1v-split-communicator",
+    "status": "passed"
+  },
+  {
+    "case": "cpu-serial-release-1d2v-split-communicator",
+    "status": "passed"
+  },
+  {
+    "case": "cpu-serial-release-1d3v-split-communicator",
+    "status": "passed"
+  },
+  {
+    "case": "cpu-serial-release-2d2v-split-communicator",
+    "status": "passed"
+  },
+  {
+    "case": "cpu-serial-release-split-communicator",
+    "status": "passed"
+  },
+  {
+    "case": "cpu-serial-release-3d3v-split-communicator",
+    "status": "passed"
+  },
+  {
+    "case": "cpu-serial-debug-3d3v-split-communicator",
+    "status": "passed"
+  },
+  {
+    "case": "periodic-D1-moments",
+    "status": "passed",
+    "errors": {
+      "J": 0.0,
+      "F": 0.0,
+      "Qabs": 0.0,
+      "Qdiv": 0.0
+    },
+    "raw": {
+      "status": "passed",
+      "nodes": 12,
+      "ranks": 4,
+      "intensity_saved": false,
+      "moment_errors": {},
+      "volume_Qabs": 78742.63672654596,
+      "volume_abs_Qabs": 1348960.648560747,
+      "outward_boundary_flux": 0.0,
+      "absolute_boundary_flux": 0.0,
+      "Qdiv_flux_difference": -2.8912057932946784e-11,
+      "energy_residual": 0.058372819704236155
+    },
+    "seams": {
+      "status": "recomputed",
+      "directions": [
+        {
+          "direction": 0,
+          "seam_nodes": 1,
+          "residual_I": 1.6428172883257637e-20,
+          "residual_rhs": 1.2492192550736084e-16
+        },
+        {
+          "direction": 1,
+          "seam_nodes": 1,
+          "residual_I": 4.052201879090587e-20,
+          "residual_rhs": 3.134152083796136e-16
+        },
+        {
+          "direction": 2,
+          "seam_nodes": 1,
+          "residual_I": 1.6428172883257637e-20,
+          "residual_rhs": 1.2492192550736084e-16
+        },
+        {
+          "direction": 3,
+          "seam_nodes": 1,
+          "residual_I": 4.052201879090587e-20,
+          "residual_rhs": 3.134152083796136e-16
+        },
+        {
+          "direction": 4,
+          "seam_nodes": 1,
+          "residual_I": 1.6428172883257637e-20,
+          "residual_rhs": 1.2492192550736084e-16
+        },
+        {
+          "direction": 5,
+          "seam_nodes": 1,
+          "residual_I": 4.052201879090587e-20,
+          "residual_rhs": 3.134152083796136e-16
+        },
+        {
+          "direction": 6,
+          "seam_nodes": 1,
+          "residual_I": 1.6428172883257637e-20,
+          "residual_rhs": 1.2492192550736084e-16
+        },
+        {
+          "direction": 7,
+          "seam_nodes": 1,
+          "residual_I": 4.052201879090587e-20,
+          "residual_rhs": 3.134152083796136e-16
+        },
+        {
+          "direction": 8,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 9,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        },
+        {
+          "direction": 10,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 11,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        },
+        {
+          "direction": 12,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 13,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        },
+        {
+          "direction": 14,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 15,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        },
+        {
+          "direction": 16,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 17,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        },
+        {
+          "direction": 18,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 19,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        },
+        {
+          "direction": 20,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 21,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        },
+        {
+          "direction": 22,
+          "seam_nodes": 1,
+          "residual_I": 1.1682256272538765e-21,
+          "residual_rhs": 3.5789109816219956e-18
+        },
+        {
+          "direction": 23,
+          "seam_nodes": 1,
+          "residual_I": 9.659765655355491e-20,
+          "residual_rhs": 2.9593114904470364e-16
+        }
+      ],
+      "maximum_I_residual": 9.659765655355491e-20,
+      "maximum_rhs_residual": 3.134152083796136e-16
+    }
+  },
+  {
+    "case": "mixed-D2-GL-moments",
+    "status": "passed",
+    "errors": {
+      "J": 0.0,
+      "F": 0.0,
+      "Qabs": 0.0,
+      "Qdiv": 0.0
+    },
+    "raw": {
+      "status": "passed",
+      "nodes": 64,
+      "ranks": 4,
+      "intensity_saved": false,
+      "moment_errors": {},
+      "volume_Qabs": -8293485167598794.0,
+      "volume_abs_Qabs": 1.4788290378205068e+16,
+      "outward_boundary_flux": 7627471512426432.0,
+      "absolute_boundary_flux": 9.723064861145549e+17,
+      "Qdiv_flux_difference": -66.0,
+      "energy_residual": 0.0006747210815346129
+    },
+    "seams": {
+      "status": "recomputed",
+      "directions": [
+        {
+          "direction": 0,
+          "seam_nodes": 8,
+          "residual_I": 2.7714271206850835e-13,
+          "residual_rhs": 2.891870914367208e-13
+        },
+        {
+          "direction": 1,
+          "seam_nodes": 8,
+          "residual_I": 9.383457743775977e-15,
+          "residual_rhs": 9.552372729544161e-15
+        },
+        {
+          "direction": 2,
+          "seam_nodes": 8,
+          "residual_I": 9.22760618684344e-15,
+          "residual_rhs": 9.564215462403388e-15
+        },
+        {
+          "direction": 3,
+          "seam_nodes": 8,
+          "residual_I": 2.7152118277511407e-13,
+          "residual_rhs": 2.8891585125627997e-13
+        },
+        {
+          "direction": 4,
+          "seam_nodes": 8,
+          "residual_I": 2.7151886631818254e-13,
+          "residual_rhs": 2.8891338639840244e-13
+        },
+        {
+          "direction": 5,
+          "seam_nodes": 8,
+          "residual_I": 9.173169448951931e-15,
+          "residual_rhs": 9.507792953713422e-15
+        },
+        {
+          "direction": 6,
+          "seam_nodes": 8,
+          "residual_I": 9.398512038564214e-15,
+          "residual_rhs": 9.567698022088167e-15
+        },
+        {
+          "direction": 7,
+          "seam_nodes": 8,
+          "residual_I": 2.7707718541722375e-13,
+          "residual_rhs": 2.891187170546014e-13
+        },
+        {
+          "direction": 8,
+          "seam_nodes": 7,
+          "residual_I": 1.0989412251506471e-16,
+          "residual_rhs": 1.1914730230685953e-16
+        },
+        {
+          "direction": 9,
+          "seam_nodes": 7,
+          "residual_I": 2.0616466690826311e-16,
+          "residual_rhs": 2.1977429855565799e-16
+        },
+        {
+          "direction": 10,
+          "seam_nodes": 7,
+          "residual_I": 2.7681660332064544e-16,
+          "residual_rhs": 3.0575403580549034e-16
+        },
+        {
+          "direction": 11,
+          "seam_nodes": 7,
+          "residual_I": 2.1311403770292366e-16,
+          "residual_rhs": 2.480701405288977e-16
+        },
+        {
+          "direction": 12,
+          "seam_nodes": 7,
+          "residual_I": 1.9931483137238025e-16,
+          "residual_rhs": 2.320075146666962e-16
+        },
+        {
+          "direction": 13,
+          "seam_nodes": 7,
+          "residual_I": 2.484400059091148e-16,
+          "residual_rhs": 2.744110488714547e-16
+        },
+        {
+          "direction": 14,
+          "seam_nodes": 7,
+          "residual_I": 2.4496532051178453e-16,
+          "residual_rhs": 2.61136315418661e-16
+        },
+        {
+          "direction": 15,
+          "seam_nodes": 7,
+          "residual_I": 1.1217172090915933e-16,
+          "residual_rhs": 1.2161667644793432e-16
+        },
+        {
+          "direction": 16,
+          "seam_nodes": 7,
+          "residual_I": 1.7141781293496033e-16,
+          "residual_rhs": 1.8895951452798476e-16
+        },
+        {
+          "direction": 17,
+          "seam_nodes": 7,
+          "residual_I": 3.091022218041726e-16,
+          "residual_rhs": 3.407335840517293e-16
+        },
+        {
+          "direction": 18,
+          "seam_nodes": 7,
+          "residual_I": 2.6175963326554756e-16,
+          "residual_rhs": 2.993421875249851e-16
+        },
+        {
+          "direction": 19,
+          "seam_nodes": 7,
+          "residual_I": 1.303007023998854e-16,
+          "residual_rhs": 1.573337577063019e-16
+        },
+        {
+          "direction": 20,
+          "seam_nodes": 7,
+          "residual_I": 2.3425170720334955e-16,
+          "residual_rhs": 2.8285113329866274e-16
+        },
+        {
+          "direction": 21,
+          "seam_nodes": 7,
+          "residual_I": 1.4217254417409718e-16,
+          "residual_rhs": 1.6258519256058373e-16
+        },
+        {
+          "direction": 22,
+          "seam_nodes": 7,
+          "residual_I": 3.3545191940059386e-16,
+          "residual_rhs": 3.6977972564302425e-16
+        },
+        {
+          "direction": 23,
+          "seam_nodes": 7,
+          "residual_I": 1.9689883918204905e-16,
+          "residual_rhs": 2.170480910118744e-16
+        },
+        {
+          "direction": 24,
+          "seam_nodes": 8,
+          "residual_I": 2.6106006327221837e-13,
+          "residual_rhs": 2.8871754581478836e-13
+        },
+        {
+          "direction": 25,
+          "seam_nodes": 8,
+          "residual_I": 8.612586871515981e-15,
+          "residual_rhs": 9.525030039036924e-15
+        },
+        {
+          "direction": 26,
+          "seam_nodes": 8,
+          "residual_I": 8.551200762829812e-15,
+          "residual_rhs": 9.645811701869673e-15
+        },
+        {
+          "direction": 27,
+          "seam_nodes": 8,
+          "residual_I": 2.4866180666031107e-13,
+          "residual_rhs": 2.886356763683545e-13
+        },
+        {
+          "direction": 28,
+          "seam_nodes": 8,
+          "residual_I": 2.4866412311724265e-13,
+          "residual_rhs": 2.8863836520956493e-13
+        },
+        {
+          "direction": 29,
+          "seam_nodes": 8,
+          "residual_I": 8.509504538061848e-15,
+          "residual_rhs": 9.598778081218541e-15
+        },
+        {
+          "direction": 30,
+          "seam_nodes": 8,
+          "residual_I": 8.653124867818167e-15,
+          "residual_rhs": 9.569862751700492e-15
+        },
+        {
+          "direction": 31,
+          "seam_nodes": 8,
+          "residual_I": 2.6100157273469667e-13,
+          "residual_rhs": 2.886528586150881e-13
+        }
+      ],
+      "maximum_I_residual": 2.7714271206850835e-13,
+      "maximum_rhs_residual": 2.891870914367208e-13
+    }
+  },
+  {
+    "case": "periodic-D3-moments",
+    "status": "passed",
+    "errors": {
+      "J": 0.0,
+      "F": 0.0,
+      "Qabs": 0.0,
+      "Qdiv": 0.0
+    },
+    "raw": {
+      "status": "passed",
+      "nodes": 96,
+      "ranks": 4,
+      "intensity_saved": false,
+      "moment_errors": {},
+      "volume_Qabs": 3.076236009688643e+20,
+      "volume_abs_Qabs": 1.5375713549864038e+22,
+      "outward_boundary_flux": 0.0,
+      "absolute_boundary_flux": 0.0,
+      "Qdiv_flux_difference": -72280.14483236696,
+      "energy_residual": 0.02000711056246131
+    },
+    "seams": {
+      "status": "recomputed",
+      "directions": [
+        {
+          "direction": 0,
+          "seam_nodes": 51,
+          "residual_I": 6.61405324937213e-17,
+          "residual_rhs": 5.937036133389852e-13
+        },
+        {
+          "direction": 1,
+          "seam_nodes": 51,
+          "residual_I": 5.611451983804138e-17,
+          "residual_rhs": 4.892609159118962e-13
+        },
+        {
+          "direction": 2,
+          "seam_nodes": 51,
+          "residual_I": 5.098232324906708e-17,
+          "residual_rhs": 4.667699585513462e-13
+        },
+        {
+          "direction": 3,
+          "seam_nodes": 51,
+          "residual_I": 1.1482018909536525e-16,
+          "residual_rhs": 9.848646647938041e-13
+        },
+        {
+          "direction": 4,
+          "seam_nodes": 51,
+          "residual_I": 7.576398017528664e-17,
+          "residual_rhs": 6.70662311343961e-13
+        },
+        {
+          "direction": 5,
+          "seam_nodes": 51,
+          "residual_I": 1.3955444726065345e-16,
+          "residual_rhs": 1.1516215702208715e-12
+        },
+        {
+          "direction": 6,
+          "seam_nodes": 51,
+          "residual_I": 8.3700971139359e-17,
+          "residual_rhs": 7.240802092150987e-13
+        },
+        {
+          "direction": 7,
+          "seam_nodes": 51,
+          "residual_I": 6.131876231138991e-17,
+          "residual_rhs": 6.15641937630229e-13
+        },
+        {
+          "direction": 8,
+          "seam_nodes": 51,
+          "residual_I": 2.7242289422292203e-16,
+          "residual_rhs": 2.1693495214964975e-12
+        },
+        {
+          "direction": 9,
+          "seam_nodes": 51,
+          "residual_I": 6.959790041330785e-17,
+          "residual_rhs": 6.123303742850612e-13
+        },
+        {
+          "direction": 10,
+          "seam_nodes": 51,
+          "residual_I": 1.2098378402929532e-16,
+          "residual_rhs": 9.745581013779213e-13
+        },
+        {
+          "direction": 11,
+          "seam_nodes": 51,
+          "residual_I": 1.7214879995432332e-16,
+          "residual_rhs": 1.3687801514213572e-12
+        },
+        {
+          "direction": 12,
+          "seam_nodes": 51,
+          "residual_I": 2.5677224566662224e-16,
+          "residual_rhs": 2.151120406563717e-12
+        },
+        {
+          "direction": 13,
+          "seam_nodes": 51,
+          "residual_I": 1.0209404202677813e-16,
+          "residual_rhs": 8.392055022504015e-13
+        },
+        {
+          "direction": 14,
+          "seam_nodes": 51,
+          "residual_I": 1.34085557176058e-16,
+          "residual_rhs": 1.0500663807910809e-12
+        },
+        {
+          "direction": 15,
+          "seam_nodes": 51,
+          "residual_I": 1.8304796174248876e-16,
+          "residual_rhs": 1.573602585122122e-12
+        },
+        {
+          "direction": 16,
+          "seam_nodes": 51,
+          "residual_I": 5.772493474561515e-17,
+          "residual_rhs": 4.818751441722134e-13
+        },
+        {
+          "direction": 17,
+          "seam_nodes": 51,
+          "residual_I": 2.247884390414689e-16,
+          "residual_rhs": 1.9674184030565333e-12
+        },
+        {
+          "direction": 18,
+          "seam_nodes": 51,
+          "residual_I": 2.579984455944871e-16,
+          "residual_rhs": 2.1871790905010753e-12
+        },
+        {
+          "direction": 19,
+          "seam_nodes": 51,
+          "residual_I": 2.4268214272760293e-16,
+          "residual_rhs": 2.082808237081408e-12
+        },
+        {
+          "direction": 20,
+          "seam_nodes": 51,
+          "residual_I": 1.3811061672494429e-16,
+          "residual_rhs": 1.0766586940548242e-12
+        },
+        {
+          "direction": 21,
+          "seam_nodes": 51,
+          "residual_I": 5.681076384940085e-17,
+          "residual_rhs": 4.466069946414968e-13
+        },
+        {
+          "direction": 22,
+          "seam_nodes": 51,
+          "residual_I": 2.828448517437604e-16,
+          "residual_rhs": 2.4793815489688264e-12
+        },
+        {
+          "direction": 23,
+          "seam_nodes": 51,
+          "residual_I": 7.043296145597894e-17,
+          "residual_rhs": 6.628141900848877e-13
+        }
+      ],
+      "maximum_I_residual": 2.828448517437604e-16,
+      "maximum_rhs_residual": 2.4793815489688264e-12
+    }
+  },
+  {
+    "case": "periodic-partial-vacuum-moments",
+    "status": "passed",
+    "errors": {
+      "J": 0.0,
+      "F": 0.0,
+      "Qabs": 0.0,
+      "Qdiv": 0.0
+    },
+    "raw": {
+      "status": "passed",
+      "nodes": 48,
+      "ranks": 4,
+      "intensity_saved": false,
+      "moment_errors": {},
+      "volume_Qabs": -1.239101933044278e+16,
+      "volume_abs_Qabs": 1.3954753237211528e+18,
+      "outward_boundary_flux": 0.0,
+      "absolute_boundary_flux": 0.0,
+      "Qdiv_flux_difference": 11.842378929335002,
+      "energy_residual": 0.008879425612056744
+    },
+    "seams": {
+      "status": "recomputed",
+      "directions": [
+        {
+          "direction": 0,
+          "seam_nodes": 13,
+          "residual_I": 1.6813669208817155e-16,
+          "residual_rhs": 2.5647254249875354e-16
+        },
+        {
+          "direction": 1,
+          "seam_nodes": 13,
+          "residual_I": 8.580769113465306e-17,
+          "residual_rhs": 1.318267336591726e-16
+        },
+        {
+          "direction": 2,
+          "seam_nodes": 13,
+          "residual_I": 9.392463489063376e-17,
+          "residual_rhs": 1.4490519879655285e-16
+        },
+        {
+          "direction": 3,
+          "seam_nodes": 13,
+          "residual_I": 1.590342856243699e-16,
+          "residual_rhs": 2.467316350330574e-16
+        },
+        {
+          "direction": 4,
+          "seam_nodes": 13,
+          "residual_I": 1.6813669208817155e-16,
+          "residual_rhs": 2.5647254249875354e-16
+        },
+        {
+          "direction": 5,
+          "seam_nodes": 13,
+          "residual_I": 8.580769113465306e-17,
+          "residual_rhs": 1.318267336591726e-16
+        },
+        {
+          "direction": 6,
+          "seam_nodes": 13,
+          "residual_I": 9.392463489063376e-17,
+          "residual_rhs": 1.4490519879655285e-16
+        },
+        {
+          "direction": 7,
+          "seam_nodes": 13,
+          "residual_I": 1.590342856243699e-16,
+          "residual_rhs": 2.467316350330574e-16
+        },
+        {
+          "direction": 8,
+          "seam_nodes": 13,
+          "residual_I": 1.34708914530595e-12,
+          "residual_rhs": 2.183536018451211e-12
+        },
+        {
+          "direction": 9,
+          "seam_nodes": 13,
+          "residual_I": 2.7315023171286863e-13,
+          "residual_rhs": 4.3852031474120206e-13
+        },
+        {
+          "direction": 10,
+          "seam_nodes": 13,
+          "residual_I": 1.5344966214342134e-13,
+          "residual_rhs": 2.4240188856567403e-13
+        },
+        {
+          "direction": 11,
+          "seam_nodes": 13,
+          "residual_I": 1.414305044376957e-12,
+          "residual_rhs": 2.303488344638188e-12
+        },
+        {
+          "direction": 12,
+          "seam_nodes": 13,
+          "residual_I": 1.34708914530595e-12,
+          "residual_rhs": 2.183536018451211e-12
+        },
+        {
+          "direction": 13,
+          "seam_nodes": 13,
+          "residual_I": 2.7315023171286863e-13,
+          "residual_rhs": 4.3852031474120206e-13
+        },
+        {
+          "direction": 14,
+          "seam_nodes": 13,
+          "residual_I": 1.5344966214342134e-13,
+          "residual_rhs": 2.4240188856567403e-13
+        },
+        {
+          "direction": 15,
+          "seam_nodes": 13,
+          "residual_I": 1.414305044376957e-12,
+          "residual_rhs": 2.303488344638188e-12
+        },
+        {
+          "direction": 16,
+          "seam_nodes": 13,
+          "residual_I": 7.956497868101315e-13,
+          "residual_rhs": 9.432437978869965e-13
+        },
+        {
+          "direction": 17,
+          "seam_nodes": 13,
+          "residual_I": 6.259749338802016e-13,
+          "residual_rhs": 7.525494888070145e-13
+        },
+        {
+          "direction": 18,
+          "seam_nodes": 13,
+          "residual_I": 9.293773048624587e-13,
+          "residual_rhs": 1.119699236173465e-12
+        },
+        {
+          "direction": 19,
+          "seam_nodes": 13,
+          "residual_I": 9.300776811522605e-13,
+          "residual_rhs": 1.0832538717454567e-12
+        },
+        {
+          "direction": 20,
+          "seam_nodes": 13,
+          "residual_I": 7.956497868101315e-13,
+          "residual_rhs": 9.432437978869965e-13
+        },
+        {
+          "direction": 21,
+          "seam_nodes": 13,
+          "residual_I": 6.259749338802016e-13,
+          "residual_rhs": 7.525494888070145e-13
+        },
+        {
+          "direction": 22,
+          "seam_nodes": 13,
+          "residual_I": 9.293773048624587e-13,
+          "residual_rhs": 1.119699236173465e-12
+        },
+        {
+          "direction": 23,
+          "seam_nodes": 13,
+          "residual_I": 9.300776811522605e-13,
+          "residual_rhs": 1.0832538717454567e-12
+        }
+      ],
+      "maximum_I_residual": 1.414305044376957e-12,
+      "maximum_rhs_residual": 2.303488344638188e-12
+    }
+  },
+  {
+    "case": "corrupt-missing_shard",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-checksum",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-duplicate_ids",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-wrong_owner",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-wrong_block",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-coordinates",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-output_mode",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-shape",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-residual",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-seam_offset",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  },
+  {
+    "case": "corrupt-outside_shard",
+    "status": "rejected_as_expected",
+    "returncode": 2
+  }
+]

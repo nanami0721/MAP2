@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "cases": 22,
+  "maximum": 8.153859370684609e-16,
+  "rows": [
+    {
+      "case": "mixed-D2-GL",
+      "scaled_max": 1.6307718741369218e-16
+    },
+    {
+      "case": "mixed-D3",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "mixed-vacuum-anchored",
+      "scaled_max": 0.0
+    },
+    {
+      "case": "open-D1-Carlson_A4",
+      "scaled_max": 1.6307718741369218e-16
+    },
+    {
+      "case": "open-D1-LSE_S4",
+      "scaled_max": 1.6307718741369218e-16
+    },
+    {
+      "case": "open-D2-Carlson_A4",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "open-D2-LSE_S4",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "open-D3-Carlson_A4",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "open-D3-LSE_S4",
+      "scaled_max": 4.892315622410766e-16
+    },
+    {
+      "case": "open-grazing",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "open-tie-D3",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "periodic-D1",
+      "scaled_max": 1.6307718741369218e-16
+    },
+    {
+      "case": "periodic-D2",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "periodic-D3",
+      "scaled_max": 8.153859370684609e-16
+    },
+    {
+      "case": "periodic-empty-ranks",
+      "scaled_max": 0.0
+    },
+    {
+      "case": "periodic-partial-vacuum",
+      "scaled_max": 4.892315622410766e-16
+    },
+    {
+      "case": "thin-thick-0.0001",
+      "scaled_max": 1.6307718741369218e-16
+    },
+    {
+      "case": "thin-thick-0.01",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "thin-thick-1",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "thin-thick-100",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "thin-thick-10000",
+      "scaled_max": 3.2615437482738435e-16
+    },
+    {
+      "case": "thin-thick-1e-06",
+      "scaled_max": 1.6307718741369218e-16
+    }
+  ]
+}

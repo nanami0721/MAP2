@@ -1,0 +1,14 @@
+[
+  {
+    "case": "solar-eos",
+    "status": "passed",
+    "matched_hdf5_files": 6,
+    "numeric_datasets_bitwise_identical": 48
+  },
+  {
+    "case": "mhd-khi",
+    "status": "passed",
+    "matched_hdf5_files": 6,
+    "numeric_datasets_bitwise_identical": 42
+  }
+]

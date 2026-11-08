@@ -1,0 +1,448 @@
+{
+  "commit": "d56982d",
+  "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+  "status": "passed",
+  "builds": [
+    {
+      "dimension": 1,
+      "components": 3,
+      "mode": "release",
+      "build_returncode": 0,
+      "build_seconds": 24.313866875017993,
+      "command": [
+        "/Users/nanami/workspace/2608_MAP/rt-stage2-review/candidate-final/scripts/build",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "1",
+        "--ncomp",
+        "3"
+      ],
+      "tests": [
+        {
+          "test": "sha256_test",
+          "returncode": 0,
+          "binary_sha256": "dcd1631d16c57c12c354d7ba38e3f96aa8cf17a496bfd727b63640ff970d21ef"
+        },
+        {
+          "test": "general_eos_test",
+          "returncode": 0,
+          "binary_sha256": "199357f0ef1c24addac9bedd1724038a0431c538cead2fa62fcd8d7aa287e2ba"
+        },
+        {
+          "test": "table_interpolation_test",
+          "returncode": 0,
+          "binary_sha256": "64653f519f24c82ddcde0626f09ebce918c7ec5fe90a9883a0297cdb82fa8843"
+        },
+        {
+          "test": "nd_numerics_test",
+          "returncode": 0,
+          "binary_sha256": "bb73213a58bec6f6d78b705372047d01543543d9602bfbd27dd1dd07915f0936"
+        },
+        {
+          "test": "nd_eos_flux_test",
+          "returncode": 0,
+          "binary_sha256": "9bcfa75459e729376be9f9723e29030993281cb189b72c4a55d247bb6697ea3c"
+        },
+        {
+          "test": "nd_physical_edges_test",
+          "returncode": 0,
+          "binary_sha256": "27663812a7268f8c601040a687818c2b186b1b2654a06efe23250308a78edb56"
+        },
+        {
+          "test": "rt_test",
+          "returncode": 0,
+          "binary_sha256": "cd18970778e3b0b6298ae5ef1ff56f26c804ac8c6b149afa54fdea6c133af1ef"
+        }
+      ],
+      "identity": {
+        "ndim": 1,
+        "ncomp": 3,
+        "preset": "cpu-serial-release",
+        "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "binary_sha256": "e85704eb1324493e96cae4fafa9b2b4fe880426489b1bfb9e794d6b7e1caa0d4",
+        "cmake_cache_sha256": "26dca058e28074c09e83a2922379fa57004d44d56cfb29cd953212156ad1577b",
+        "map_rt_binary_sha256": "cca491efe3d5df9cb7d55c88cba2aa55ec41cad8fd5ff4bc7715cc39d4b0043f"
+      }
+    },
+    {
+      "dimension": 2,
+      "components": 3,
+      "mode": "release",
+      "build_returncode": 0,
+      "build_seconds": 27.243162625003606,
+      "command": [
+        "/Users/nanami/workspace/2608_MAP/rt-stage2-review/candidate-final/scripts/build",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3"
+      ],
+      "tests": [
+        {
+          "test": "sha256_test",
+          "returncode": 0,
+          "binary_sha256": "dcd1631d16c57c12c354d7ba38e3f96aa8cf17a496bfd727b63640ff970d21ef"
+        },
+        {
+          "test": "general_eos_test",
+          "returncode": 0,
+          "binary_sha256": "199357f0ef1c24addac9bedd1724038a0431c538cead2fa62fcd8d7aa287e2ba"
+        },
+        {
+          "test": "table_interpolation_test",
+          "returncode": 0,
+          "binary_sha256": "64653f519f24c82ddcde0626f09ebce918c7ec5fe90a9883a0297cdb82fa8843"
+        },
+        {
+          "test": "nd_numerics_test",
+          "returncode": 0,
+          "binary_sha256": "9196f6cdb818b14cf90744fd2819749909b9babdbb9962eb520708d93cae9f03"
+        },
+        {
+          "test": "nd_eos_flux_test",
+          "returncode": 0,
+          "binary_sha256": "9bcfa75459e729376be9f9723e29030993281cb189b72c4a55d247bb6697ea3c"
+        },
+        {
+          "test": "nd_physical_edges_test",
+          "returncode": 0,
+          "binary_sha256": "bdb21ae808754f7ca5fe191e246475c09d4db0119f99b4faff9d9a6691148aba"
+        },
+        {
+          "test": "rt_test",
+          "returncode": 0,
+          "binary_sha256": "d8b4192ceb079a29468d60ed940804ba39cc77b2dae1914e3247806978f6fbd3"
+        }
+      ],
+      "identity": {
+        "ndim": 2,
+        "ncomp": 3,
+        "preset": "cpu-serial-release",
+        "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "binary_sha256": "fc58d3a101c83c72e25b2ca1ca3c578ec0ea7b4abb7b595335cfd19ee6fb111f",
+        "cmake_cache_sha256": "bf0b69f9d19bc858fbfa38d3944bc1e5d7b2516c37edae1dea79a3377a439fe1",
+        "map_rt_binary_sha256": "cbcebbaf242284710fbe89d91cbcac00b29dcf278c5df338e100d8ab5ae430dc"
+      }
+    },
+    {
+      "dimension": 3,
+      "components": 3,
+      "mode": "release",
+      "build_returncode": 0,
+      "build_seconds": 29.829457957996055,
+      "command": [
+        "/Users/nanami/workspace/2608_MAP/rt-stage2-review/candidate-final/scripts/build",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "3",
+        "--ncomp",
+        "3"
+      ],
+      "tests": [
+        {
+          "test": "sha256_test",
+          "returncode": 0,
+          "binary_sha256": "dcd1631d16c57c12c354d7ba38e3f96aa8cf17a496bfd727b63640ff970d21ef"
+        },
+        {
+          "test": "general_eos_test",
+          "returncode": 0,
+          "binary_sha256": "199357f0ef1c24addac9bedd1724038a0431c538cead2fa62fcd8d7aa287e2ba"
+        },
+        {
+          "test": "table_interpolation_test",
+          "returncode": 0,
+          "binary_sha256": "64653f519f24c82ddcde0626f09ebce918c7ec5fe90a9883a0297cdb82fa8843"
+        },
+        {
+          "test": "nd_numerics_test",
+          "returncode": 0,
+          "binary_sha256": "a010307e8462dd3ff5a61420d3741425d71a12b59b9c8963894f85efd40d29af"
+        },
+        {
+          "test": "nd_eos_flux_test",
+          "returncode": 0,
+          "binary_sha256": "9bcfa75459e729376be9f9723e29030993281cb189b72c4a55d247bb6697ea3c"
+        },
+        {
+          "test": "nd_physical_edges_test",
+          "returncode": 0,
+          "binary_sha256": "016ebce1640c9a9cc42f8f378308747d40975c3f7f66f67386b81364c1ab118f"
+        },
+        {
+          "test": "rt_test",
+          "returncode": 0,
+          "binary_sha256": "92622ae8f8e5e97a129997038f3823ac0cc1eccd5cd15a161969262c93893afc"
+        }
+      ],
+      "identity": {
+        "ndim": 3,
+        "ncomp": 3,
+        "preset": "cpu-serial-release",
+        "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "binary_sha256": "7709ee0826a43c3b73dc2c049577db7dcfed645526a0e8c94860343ec8788730",
+        "cmake_cache_sha256": "81b0cbce1ead097684b2be0e2100517b95d38fde2a6609866fcc958ae08a580d",
+        "map_rt_binary_sha256": "8778ed40d1fd95e45a5fed583d0f5a3d847fb0ea226342ba6d6d9ebe5db5b844"
+      }
+    },
+    {
+      "dimension": 1,
+      "components": 1,
+      "mode": "release",
+      "build_returncode": 0,
+      "build_seconds": 28.537426291033626,
+      "command": [
+        "/Users/nanami/workspace/2608_MAP/rt-stage2-review/candidate-final/scripts/build",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "1",
+        "--ncomp",
+        "1"
+      ],
+      "tests": [
+        {
+          "test": "sha256_test",
+          "returncode": 0,
+          "binary_sha256": "dcd1631d16c57c12c354d7ba38e3f96aa8cf17a496bfd727b63640ff970d21ef"
+        },
+        {
+          "test": "general_eos_test",
+          "returncode": 0,
+          "binary_sha256": "199357f0ef1c24addac9bedd1724038a0431c538cead2fa62fcd8d7aa287e2ba"
+        },
+        {
+          "test": "table_interpolation_test",
+          "returncode": 0,
+          "binary_sha256": "64653f519f24c82ddcde0626f09ebce918c7ec5fe90a9883a0297cdb82fa8843"
+        },
+        {
+          "test": "nd_numerics_test",
+          "returncode": 0,
+          "binary_sha256": "29de4fc7228492dd444ab766e6ee0e939b188897d68b366e759e1a90aa2a9f32"
+        },
+        {
+          "test": "nd_eos_flux_test",
+          "returncode": 0,
+          "binary_sha256": "9b2c5c3c1929369e0b75cce1c3494568ea261ec647e1454e43ca0b52c6a8ebd6"
+        },
+        {
+          "test": "nd_physical_edges_test",
+          "returncode": 0,
+          "binary_sha256": "27663812a7268f8c601040a687818c2b186b1b2654a06efe23250308a78edb56"
+        },
+        {
+          "test": "rt_test",
+          "returncode": 0,
+          "binary_sha256": "c0fe3dd65fe3ba824a54100c4f4f905f040ba022406f94a9d4a03f37eebe72de"
+        }
+      ],
+      "identity": {
+        "ndim": 1,
+        "ncomp": 1,
+        "preset": "cpu-serial-release",
+        "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "binary_sha256": "a2459777b834a98312a56d2c79c439a2931b001547aaf71ad738e9fa8969c720",
+        "cmake_cache_sha256": "ee514a71dbf8b74e80799a076487c52a5404e7963813686e0a369fa1c4b8c674",
+        "map_rt_binary_sha256": "c24167385386a6af58a440cea41d266ce5cb2d5e10294b652c6ae1b8803a7df5"
+      }
+    },
+    {
+      "dimension": 1,
+      "components": 2,
+      "mode": "release",
+      "build_returncode": 0,
+      "build_seconds": 27.427701165957842,
+      "command": [
+        "/Users/nanami/workspace/2608_MAP/rt-stage2-review/candidate-final/scripts/build",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "1",
+        "--ncomp",
+        "2"
+      ],
+      "tests": [
+        {
+          "test": "sha256_test",
+          "returncode": 0,
+          "binary_sha256": "dcd1631d16c57c12c354d7ba38e3f96aa8cf17a496bfd727b63640ff970d21ef"
+        },
+        {
+          "test": "general_eos_test",
+          "returncode": 0,
+          "binary_sha256": "199357f0ef1c24addac9bedd1724038a0431c538cead2fa62fcd8d7aa287e2ba"
+        },
+        {
+          "test": "table_interpolation_test",
+          "returncode": 0,
+          "binary_sha256": "64653f519f24c82ddcde0626f09ebce918c7ec5fe90a9883a0297cdb82fa8843"
+        },
+        {
+          "test": "nd_numerics_test",
+          "returncode": 0,
+          "binary_sha256": "a7057081b1c14ee19e11b80ed74d2c891e7baf8f4da6ad4396bc4a3548b72249"
+        },
+        {
+          "test": "nd_eos_flux_test",
+          "returncode": 0,
+          "binary_sha256": "debea99b5572e06174ac6b2b095dbec1941e659a124d79f0c8f9eb7fbe076890"
+        },
+        {
+          "test": "nd_physical_edges_test",
+          "returncode": 0,
+          "binary_sha256": "27663812a7268f8c601040a687818c2b186b1b2654a06efe23250308a78edb56"
+        },
+        {
+          "test": "rt_test",
+          "returncode": 0,
+          "binary_sha256": "33f87bfece6ac13aeb9d6af986914e6f10aac532090674eb3a2b06413e17bdc6"
+        }
+      ],
+      "identity": {
+        "ndim": 1,
+        "ncomp": 2,
+        "preset": "cpu-serial-release",
+        "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "binary_sha256": "82a8db97f1ee2cf23d52085ace24872c255de363f5a7faf8a7de4fa67839ad97",
+        "cmake_cache_sha256": "21c4baaa0e766a48c2925a52fa2967f80c0f5d747a3a92b0f27e30b08d019fde",
+        "map_rt_binary_sha256": "956148a3fa91889036a9c407ffbb3357cb453a7719bb6451ebec7dfc12ef440f"
+      }
+    },
+    {
+      "dimension": 2,
+      "components": 2,
+      "mode": "release",
+      "build_returncode": 0,
+      "build_seconds": 29.089174458989874,
+      "command": [
+        "/Users/nanami/workspace/2608_MAP/rt-stage2-review/candidate-final/scripts/build",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "2"
+      ],
+      "tests": [
+        {
+          "test": "sha256_test",
+          "returncode": 0,
+          "binary_sha256": "dcd1631d16c57c12c354d7ba38e3f96aa8cf17a496bfd727b63640ff970d21ef"
+        },
+        {
+          "test": "general_eos_test",
+          "returncode": 0,
+          "binary_sha256": "199357f0ef1c24addac9bedd1724038a0431c538cead2fa62fcd8d7aa287e2ba"
+        },
+        {
+          "test": "table_interpolation_test",
+          "returncode": 0,
+          "binary_sha256": "64653f519f24c82ddcde0626f09ebce918c7ec5fe90a9883a0297cdb82fa8843"
+        },
+        {
+          "test": "nd_numerics_test",
+          "returncode": 0,
+          "binary_sha256": "7adee1c6b12d9283ac639379c09cc952cc14990c2af53588348bd7214e314b28"
+        },
+        {
+          "test": "nd_eos_flux_test",
+          "returncode": 0,
+          "binary_sha256": "debea99b5572e06174ac6b2b095dbec1941e659a124d79f0c8f9eb7fbe076890"
+        },
+        {
+          "test": "nd_physical_edges_test",
+          "returncode": 0,
+          "binary_sha256": "2d1eb0ab2e6414d218e8701dc03ac0b9d8dd553b4dafb019177c9605a8532d23"
+        },
+        {
+          "test": "rt_test",
+          "returncode": 0,
+          "binary_sha256": "bcfc5a6059d00eb4aabad7948ba054c2ef2e14af79cba744e7d10d6bfb0d3059"
+        }
+      ],
+      "identity": {
+        "ndim": 2,
+        "ncomp": 2,
+        "preset": "cpu-serial-release",
+        "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "binary_sha256": "9f5f0b439a7bea3a9ef6af65791630b28f18badfb081d2ae0d137bf814c148c4",
+        "cmake_cache_sha256": "eba169180a5957c49fb9dc5375f8ec23e39902e1bbe67ec40c78634234eba614",
+        "map_rt_binary_sha256": "7494487fd0b3a240a88a7a44dbc94cabdf313428b25115ddea351cffff7b59f3"
+      }
+    },
+    {
+      "dimension": 3,
+      "components": 3,
+      "mode": "debug",
+      "build_returncode": 0,
+      "build_seconds": 17.337388499989174,
+      "command": [
+        "/Users/nanami/workspace/2608_MAP/rt-stage2-review/candidate-final/scripts/build",
+        "--preset",
+        "cpu-serial-debug",
+        "--ndim",
+        "3",
+        "--ncomp",
+        "3"
+      ],
+      "tests": [
+        {
+          "test": "sha256_test",
+          "returncode": 0,
+          "binary_sha256": "730a9b9a0b8a5a839277d8e2211c08a0661a1cb2b43e9a10952e26e5b4950f7d"
+        },
+        {
+          "test": "general_eos_test",
+          "returncode": 0,
+          "binary_sha256": "b6f7767848e3e40c5912ab948407a6092220bd5fb651babcaa00d94e616a2597"
+        },
+        {
+          "test": "table_interpolation_test",
+          "returncode": 0,
+          "binary_sha256": "be56af489944da0c57c77a4780bd6b28039532e00e9a2a7ed858bed9579c5910"
+        },
+        {
+          "test": "nd_numerics_test",
+          "returncode": 0,
+          "binary_sha256": "af52a7d897070744f960e257d150e82fdac13b2c5ed1a90b4f90718db003369d"
+        },
+        {
+          "test": "nd_eos_flux_test",
+          "returncode": 0,
+          "binary_sha256": "0a36a30e011419fde51e3542239b3814e44f36fb3362f1084060414b32eb7eaf"
+        },
+        {
+          "test": "nd_physical_edges_test",
+          "returncode": 0,
+          "binary_sha256": "c0d902d2dd9819cd633a5d47eec7c47ca29ac94dd09b752f3afe2e516b0d8470"
+        },
+        {
+          "test": "rt_test",
+          "returncode": 0,
+          "binary_sha256": "aaef3eb0a29d856eb83316df7196ab0f89945aa9d25a908882c418c384324347"
+        }
+      ],
+      "identity": {
+        "ndim": 3,
+        "ncomp": 3,
+        "preset": "cpu-serial-debug",
+        "source_sha256": "e5f618f722f0d90232974a524c5248bdfa4e7e2ca17ec0bcfcc9eb3a6c55fa30",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "binary_sha256": "f38404905b53445a4d667edffecfd29c268c8c73f91a40bde29fb12fa893882e",
+        "cmake_cache_sha256": "e7f151c62ba2c7c95756a2b8676f1b2970f3deda5249a08f25bc092abcf8358a",
+        "map_rt_binary_sha256": "b3e267b400ffff679a525e8d2f89a2b4ff295c181aef2419e5fd7974586f6e87"
+      }
+    }
+  ]
+}

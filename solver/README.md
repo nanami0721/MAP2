@@ -115,13 +115,20 @@ scripts/validate --suite diagnostics --run-dir runs/my-solar-eos
 
 ## 静态灰 LTE 辐射形式解
 
-阶段 1 的独立入口 `map_rt` 已完成 CPU 验收，公共模块为 `src/rt/rt.hpp`。支持六 D/V 配置中的一至三维空间，采用单块、单 rank、给定 T/χ 和入射边界，输出全部方向强度、J、F、Qabs 及 Qdiv。线性基线按用户确认的一维 ≥1.8 阶、二维／三维 ≥0.9 阶验收，高阶插值安排在阶段 4。
+独立入口 `map_rt` 已完成 CPU 阶段 1、2 验收。公共模块为 `src/rt/rt.hpp` 和 `src/rt/distributed.hpp`，支持一至三维均匀笛卡尔多块、MPI、周期／入射边界组合。介质 T/χ 静态给定，输出 I（可选）、J、F、Qabs、Qdiv 和周期接缝诊断。
 
 ```sh
-scripts/build --preset cpu-serial-release --ndim 2 --ncomp 3
-scripts/run-rt --preset cpu-serial-release --ndim 2 --ncomp 3 \
-  --input solver/inputs/rt/manufactured-2d.json --run-dir runs/my-static-rt
-scripts/validate-rt --run-dir runs/my-static-rt
+python3 solver/tools/rt/qualify_stage2.py --fixture mixed-D3 --directory runs/my-rt-input
+scripts/build --preset cpu-serial-release --ndim 3 --ncomp 3
+scripts/run-rt --preset cpu-serial-release --ndim 3 --ncomp 3 --ranks 2 \
+  --input runs/my-rt-input/input.json --run-dir runs/my-static-rt
+scripts/validate-rt runs/my-static-rt
 ```
 
-方向相关边界数组需匹配求积顺序，GL 的 μ 从正到负排列。详细输入约定、LSE_S4／GL 角度误差、能量诊断和完整资格命令见 [静态 RT 使用说明](docs/RT_STAGE1_CPU.md)，核查记录见 [独立验收](../rt-stage1-review/INDEPENDENT_ACCEPTANCE_REPORT.md)。下一阶段接入多块、MPI 与周期边界闭合。
+v2 输入要求 `shape` 和 `block_shape`，活动方向须整除。`periodic_axes` 默认全 false，`packs_per_rank=4`、`angle_batch_size=4`、`output_intensity=true`。每 rank 输出独立 HDF5，全部写入与校验成功后发布 `summary.json`。仅辐射矩模式减少强度工作区，全方向边界输入仍占用内存。旧 v1 单块入口与样例继续有效。
+
+方向规则支持 `LSE_S4`、`Carlson_A4`、`GL`、`custom`，默认 `LSE_S4`，旧 `A4` 别名对应 LSE_S4。方向相关边界数组需匹配求积顺序，GL 的 μ 从正到负排列。周期闭合采用可达性检查、固定点预迭代和 GMRES(40)，无约束真空闭环返回 `periodic_nonunique`。
+
+线性制造解按一维 ≥1.8 阶、二维／三维 ≥0.9 阶验收。周期 Fourier 项采用用户批准的离散参考、最细连续解精度及解析渐近阶数联合判据，保留原相邻阶数与失败记录。高阶插值进入阶段 4，EOS／opacity／物质能量耦合进入阶段 3。
+
+[阶段 1 输入](docs/RT_STAGE1_CPU.md) · [阶段 2 接口与格式](../docs/RT_STAGE2_CPU.md) · [阶段 2 独立验收](../rt-stage2-review/INDEPENDENT_ACCEPTANCE_REPORT.md)

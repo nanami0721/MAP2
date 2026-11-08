@@ -1,0 +1,3391 @@
+{
+  "commit": "47316a3e1b777750bf1d50cd6e332efa3056fea8",
+  "solver_source_sha256": "575e29b5e6443443e2e7384db0eeaf60675698501b28418ead90e7a230e53689",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 77,
+      "sha256": "500d5c5e4976154af05487c74a0f6012ebe4aec966cbfb80400580ae5db917d1"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 1574,
+      "sha256": "fdde886b99f3a998751d6e7fdf6cd5500a6fae620f0766b00846fa2649b572eb"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 5767,
+      "sha256": "cd0c0665dae34539dbaeff08ef1691ca1b6d37ea1228f715dda039d56790d1b7"
+    },
+    {
+      "path": "GPU_MHD_DEVELOPMENT_ROADMAP.md",
+      "bytes": 101167,
+      "sha256": "f2a05b2050a2f93aaced3107c6378741c3d172403f6b20998cc6a7c901c38ea5"
+    },
+    {
+      "path": "LICENSES.md",
+      "bytes": 1149,
+      "sha256": "dc2b6a9c85fcbbb397e0aeaf58fd6aaecec1b610865055f1bb3a7477002edb5b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4118,
+      "sha256": "a6f8828bc7579c8e952b947c8df22bbda0f955283571f268c22889d9b95edd1b"
+    },
+    {
+      "path": "RT_EOS_RESEARCH_20261107.md",
+      "bytes": 30994,
+      "sha256": "7107c3c8489472511845c453c94256b523be8df735aad48ad0008a987c69bd88"
+    },
+    {
+      "path": "amrvac-ct-review/SOURCE_IDENTITY.json",
+      "bytes": 1539,
+      "sha256": "9a83439cda4cba5cdbd5afb9b86550ffeaadf4479afe6432cfe6e6ba7cecce6a"
+    },
+    {
+      "path": "dimension-six-review/ACCEPTANCE.md",
+      "bytes": 9074,
+      "sha256": "e428e7f21600454cd9aae274c935b4d437e7fcaf80fe4a265cf14dc3f9f65b08"
+    },
+    {
+      "path": "dimension-six-review/ACCEPTANCE_SCOPE.md",
+      "bytes": 3666,
+      "sha256": "3c9509c5c4f766d79befa7fc8eac9f8cd899aa001d1a4150fb52b266ad694b97"
+    },
+    {
+      "path": "docs/DATA_ARTIFACTS.json",
+      "bytes": 606,
+      "sha256": "b44f3174a88c4092bb55594835336192777f8ddb2362883ee18c486f812d95a7"
+    },
+    {
+      "path": "docs/REPOSITORY_IMPORT.md",
+      "bytes": 2592,
+      "sha256": "011955cf08734185981ff8679089df3011a94a22c19c7773bee6e306000c6c29"
+    },
+    {
+      "path": "docs/REPOSITORY_LAYOUT.md",
+      "bytes": 2984,
+      "sha256": "01e3d5421f56f0a43822022498200f0450317ea2c8a8cddbfc73b428c65265e9"
+    },
+    {
+      "path": "docs/SOURCE_SNAPSHOT.json",
+      "bytes": 138201,
+      "sha256": "2a01942e56ed32c5c40a872a2b8e1b94a2cc4e9f1ba1522237bda2a70d8059df"
+    },
+    {
+      "path": "eos-cpu-extension-review/INDEPENDENT_ACCEPTANCE_REPORT.md",
+      "bytes": 12045,
+      "sha256": "db60007b5aef94bccb1666cb3233b6031dbdd7b90a34083c7e4c31b4de777e0c"
+    },
+    {
+      "path": "eos-round1-review/INDEPENDENT_ACCEPTANCE_REPORT.md",
+      "bytes": 13027,
+      "sha256": "8b9c79988e022a2c0dc6c03b7ab62ea5459aeae0d58bd28e0c46ab9debd0070c"
+    },
+    {
+      "path": "rt-quadrature-review/EXECUTION_REPORT.md",
+      "bytes": 4505,
+      "sha256": "888a4ecf559f713b1f8ae64cfd0cb48ba8c7fc0d123fd52528e257f0a5896dbb"
+    },
+    {
+      "path": "rt-quadrature-review/INDEPENDENT_REVIEW.md",
+      "bytes": 2997,
+      "sha256": "b67427cc1996a64384acc658ca32467180c08aa50df664ae8658f18b0acbadeb"
+    },
+    {
+      "path": "rt-quadrature-review/independent_results.json",
+      "bytes": 5166,
+      "sha256": "5583239411eff14ed5a0f01271924771b3fa48aaa13240121adc6280cc6bb6d5"
+    },
+    {
+      "path": "rt-quadrature-review/independent_review.py",
+      "bytes": 5331,
+      "sha256": "6f29f678651475cf59cb3e4f5369e3fcb5cb24fd73754536c95597bd66a0fadc"
+    },
+    {
+      "path": "rt-quadrature-review/supplemental_results.json",
+      "bytes": 388,
+      "sha256": "3e383b4442a41dcb2979dc3a046c0ecb976275d1b7a6da9329a144de67345cf7"
+    },
+    {
+      "path": "rt-stage1-review/INDEPENDENT_ACCEPTANCE_REPORT.md",
+      "bytes": 8151,
+      "sha256": "9514e2d644052acd2a41552e26bdd5219bbc2cbd1e1e0acc9c3222d7add6ce1e"
+    },
+    {
+      "path": "rt-stage1-work/EXECUTION_REPORT.md",
+      "bytes": 6060,
+      "sha256": "e40d1be62e872f6cf570b48a97b49f70f8a2a4a49bfb6702970d47517e06c6ad"
+    },
+    {
+      "path": "scripts/amax-env",
+      "bytes": 528,
+      "sha256": "7fa0a262abab76f1fb3b5dd14296630a22173943539f20e3ae55574a22eca68a"
+    },
+    {
+      "path": "scripts/audit_matrix.py",
+      "bytes": 2399,
+      "sha256": "480f705ee6f74911993e3895f811e0f8caf8efd044355a3d398f7013efc67ac9"
+    },
+    {
+      "path": "scripts/bootstrap",
+      "bytes": 3690,
+      "sha256": "0fa2e3984932a4e4f127363e1758296363d40cdde67d056e620e9a18eda846ab"
+    },
+    {
+      "path": "scripts/build",
+      "bytes": 2723,
+      "sha256": "371743c2842906369463ed9d6b757468ed3919e04a7620f88b6f8aa08b772c17"
+    },
+    {
+      "path": "scripts/decomposition_regression.py",
+      "bytes": 2787,
+      "sha256": "c43705a33dcb4ea0417f023117f6c60458304911666c2185a26d6a47ac4031d5"
+    },
+    {
+      "path": "scripts/diag_check.py",
+      "bytes": 965,
+      "sha256": "f2bfe63cecff7c80f3e371d3168071ba9ca03ac185b95fd3fdf0effa1ff2e1a3"
+    },
+    {
+      "path": "scripts/exact_sod.py",
+      "bytes": 2098,
+      "sha256": "e136659c8b33b2fc1756c0d3208606b085ff321e90b3fe118357ac48cd4d7a6d"
+    },
+    {
+      "path": "scripts/fetch-eos-data",
+      "bytes": 2493,
+      "sha256": "fd418695c850b95fa5b430f3b2c34a1d2f062b76d6e1898ae1766cb76e96b911"
+    },
+    {
+      "path": "scripts/free_energy_reference.py",
+      "bytes": 10830,
+      "sha256": "9e147bc64474034598cbd4870b90cd79a261e211f33d358445632d9d4a329010"
+    },
+    {
+      "path": "scripts/kernel_profile.cpp",
+      "bytes": 1541,
+      "sha256": "b8957024b8d744173cc14e56e52d4cb97e2208ca186c3109e2fded3f5e8742b3"
+    },
+    {
+      "path": "scripts/khi_compare.py",
+      "bytes": 3294,
+      "sha256": "1500e5f5676ab8ca66d17dbc3459e2b00d987ac25f14dcc768f0a9c7564bd686"
+    },
+    {
+      "path": "scripts/metrics.py",
+      "bytes": 9711,
+      "sha256": "453f641ffa726e855a4ae3bcf3ee2a325fde4542250ef588300735fcd6cf51e6"
+    },
+    {
+      "path": "scripts/mhd_metrics.py",
+      "bytes": 6890,
+      "sha256": "bb930371f654c3459d0f892f359da8bcf3647846b0479d97af47ace8de73b8e0"
+    },
+    {
+      "path": "scripts/migrate_schema2.py",
+      "bytes": 6182,
+      "sha256": "f431a81a7b82ad6b1d33819fb2a4a427e5a0adcf0e894a99f7105cd2e919c545"
+    },
+    {
+      "path": "scripts/nd_metrics.py",
+      "bytes": 18490,
+      "sha256": "50fa7e4160da6f457047d9c83e6dd0953609ec5395509f788126262f8a7d6fe5"
+    },
+    {
+      "path": "scripts/plot_khi.py",
+      "bytes": 2132,
+      "sha256": "1800697850aca680b600b76eaa1971c32191b5b3f01c70d820121cf420ba4247"
+    },
+    {
+      "path": "scripts/plot_nd.py",
+      "bytes": 1676,
+      "sha256": "d7d7819cfd0fd945729728b8bc6d7704372d0e8c90a6ba3ef02e872ab62bb47b"
+    },
+    {
+      "path": "scripts/profile",
+      "bytes": 208,
+      "sha256": "3cf23dd5c12c5e097d57684304bec58533d12e0a4b6c417a6b28e6d73e2c3b5b"
+    },
+    {
+      "path": "scripts/profile.py",
+      "bytes": 2452,
+      "sha256": "c42bb197a18905f16e370f03335942443014c59f221e419a5ebedbfa7f55269a"
+    },
+    {
+      "path": "scripts/rank-launch",
+      "bytes": 581,
+      "sha256": "de813c8919692f5cd63fce94061dfb35fa391f431062ed5f0f1caa0271344cd7"
+    },
+    {
+      "path": "scripts/reference_qualify.py",
+      "bytes": 1743,
+      "sha256": "b0843820ae2ab07f13bf7965af40c43fac1b112b6f9dba7db6bfd23a29dbd576"
+    },
+    {
+      "path": "scripts/regress",
+      "bytes": 208,
+      "sha256": "7ee9f11601ea2fa6d06897a1abf082a028a2588629d7d369226a1cd488e78a0b"
+    },
+    {
+      "path": "scripts/regress.py",
+      "bytes": 6160,
+      "sha256": "842ffa74acea8d98417c31389674deecfc1ee973ea060de76ad4dd017b09b521"
+    },
+    {
+      "path": "scripts/regression_checks.py",
+      "bytes": 9145,
+      "sha256": "11fed21963e0ba4683b01ecc3659d7c60d8c7f65abb3d8066b76119ef6d65358"
+    },
+    {
+      "path": "scripts/restart_negative_tests.py",
+      "bytes": 3055,
+      "sha256": "3f4c628634b3cd8ffc440dee652e17ec41702a8cb32095ded54ea5eeeec72733"
+    },
+    {
+      "path": "scripts/run",
+      "bytes": 2243,
+      "sha256": "07e43ce769e77c336f1fb00ff94d33cc4d9f5b32577ff48616217dd5f30fd992"
+    },
+    {
+      "path": "scripts/run-rt",
+      "bytes": 2466,
+      "sha256": "624ff47f201f3c1303e3a44bd61387b968e304a64fa36791c3aa84dfd00cb6c8"
+    },
+    {
+      "path": "scripts/solar_eos_reference.py",
+      "bytes": 5100,
+      "sha256": "64b8cc41470b4580b9328847fd4acd62dffeef1f302cb466d8c7aa5715e0d1d7"
+    },
+    {
+      "path": "scripts/source_hash.py",
+      "bytes": 732,
+      "sha256": "b11bde621a796a150401622cbf05bcdb8f3213da0560053908a0f60e1258a105"
+    },
+    {
+      "path": "scripts/validate",
+      "bytes": 244,
+      "sha256": "537d56455ed1f28252577fa3bf451da062753a67911dc62f01eb01bfe6b6d73a"
+    },
+    {
+      "path": "scripts/validate-rt",
+      "bytes": 5624,
+      "sha256": "85542d0b2bfb64b4ecb2dcf34cbbc412dc1fd41e95af53ca65e35b056c44cdb4"
+    },
+    {
+      "path": "scripts/validate.py",
+      "bytes": 3044,
+      "sha256": "18c8cc1fba867023e91213a961c7ae48fd2047d51970bbc2105a9fcc651673bd"
+    },
+    {
+      "path": "scripts/validate_mhd.py",
+      "bytes": 1038,
+      "sha256": "585fac2d9c51822d6013b49c629ed580551dfe43ef981c8df21b6baf1a7bb70d"
+    },
+    {
+      "path": "scripts/validate_nd.py",
+      "bytes": 1482,
+      "sha256": "a4cefdfeda09e1864ee1e39dcbc89ed47f8708df39cad8b9cbad7122c266057a"
+    },
+    {
+      "path": "scripts/validation_negative_tests.py",
+      "bytes": 1733,
+      "sha256": "ba48f0ab85b59f8eec960ef723704382463f7aafb7116a3db47ec402959912e2"
+    },
+    {
+      "path": "solver/ALGORITHM_SOURCES.md",
+      "bytes": 9087,
+      "sha256": "8c73377ba1d8e5768d994645b85ab3842d59a02b03049d084764060d0ef2d2a3"
+    },
+    {
+      "path": "solver/CMakeLists.txt",
+      "bytes": 7575,
+      "sha256": "3877ff7e7dd71da75b1f4752c040250308b91a849352e881842665855bc81476"
+    },
+    {
+      "path": "solver/CMakePresets.json",
+      "bytes": 852,
+      "sha256": "c68e7723b9b532533bb288c9186b19d6f943f8ac23188ad4c10d34c4cb64c6f6"
+    },
+    {
+      "path": "solver/README.md",
+      "bytes": 10781,
+      "sha256": "d8b6ad2787e9dceec235b1fe410155a239e47259fd85eeb239438336ea633226"
+    },
+    {
+      "path": "solver/data/eos/MURAM_LICENSE.txt",
+      "bytes": 666,
+      "sha256": "8be360c77e9ff20f03a01c3bfc632a9b2c5e6ac7ba830f67e008d8f6aa7c90ae"
+    },
+    {
+      "path": "solver/data/eos/README.md",
+      "bytes": 3928,
+      "sha256": "7ae5fdad222aae95cf4775fcc624442eb932887d8b5659602f4342ff21a11352"
+    },
+    {
+      "path": "solver/data/eos/abundance.txt",
+      "bytes": 258,
+      "sha256": "f95fe22a5b0e072e390df88e70c1f567c8595ee679f423ff7bde789d1d6daaeb"
+    },
+    {
+      "path": "solver/data/eos/abundance_normalized.json",
+      "bytes": 3198,
+      "sha256": "6e6300846ce63b098012b4f2852e8caa73054a6aaedaa23542cfc9216cbdafb9"
+    },
+    {
+      "path": "solver/data/eos/generated/solar-lte-v10.table-manifest.json",
+      "bytes": 633483,
+      "sha256": "cce6b8a0aae8a17c0ab9a889bc247ecb62ec492c4a56a641dd2f80ce2e41cbe9"
+    },
+    {
+      "path": "solver/data/eos/generated/solar-potential-v3.h5",
+      "bytes": 1900896,
+      "sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+    },
+    {
+      "path": "solver/data/eos/hydrogen_saha_constants.json",
+      "bytes": 308,
+      "sha256": "141cc1a327f048d8f3bc6ef03aa7baa20cb67c52b3de20f0f442bb65b0016c52"
+    },
+    {
+      "path": "solver/data/eos/normalize_abundance.py",
+      "bytes": 1387,
+      "sha256": "a25fcc869eaa48fc6cd0473746453a31f1004630e41f99dd0bd3190b8e25e1f1"
+    },
+    {
+      "path": "solver/data/eos/raw/cardona2005.pdf",
+      "bytes": 497671,
+      "sha256": "15c792f6e0b3ec05787d05045a09189f953baa19fe654a0c8d85e7fc51236152"
+    },
+    {
+      "path": "solver/data/eos/raw/feni_vizier_us.tsv",
+      "bytes": 80414,
+      "sha256": "abb0e6a4cf5c25ec30b367a1515dbb91a25e312e722756f937fb438b578a259e"
+    },
+    {
+      "path": "solver/data/eos/raw/halenka_fe2002.pdf",
+      "bytes": 95977,
+      "sha256": "227a564d2447e7da45d45dd01089fef5e84eeb01a38098bcd122ca04c9679825"
+    },
+    {
+      "path": "solver/data/eos/raw/halenka_ni2001.pdf",
+      "bytes": 78629,
+      "sha256": "985a623548d15360ea2af2f6d376cefae3e488fccd5642159ebdf59913c8476c"
+    },
+    {
+      "path": "solver/data/eos/raw/ni_vizier_us.txt",
+      "bytes": 80402,
+      "sha256": "6023ee93af700198dde7afd967b7b949e8de0e1f31bcb166cff5deb11ff35e56"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Al_ionization.csv",
+      "bytes": 1994,
+      "sha256": "27ed11a48d6558d960c69d0d2d98d6a775bf279ad0e8989ac14d254c87f3504c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Ar_ionization.csv",
+      "bytes": 2621,
+      "sha256": "e96e1a48db85e7768946844b9683eeed0461f08a080abcd5f959baabd90da7fb"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/CHAIN_COVERAGE.json",
+      "bytes": 1969,
+      "sha256": "c794043942d2df8cf433200e7cb86e6cbae6667118771601bd822d6af9fc6e02"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/C_ionization.csv",
+      "bytes": 928,
+      "sha256": "be7773c94fd96602b99adf54c2e6bd81953efb8575bc046587564f672018f208"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Ca_ionization.csv",
+      "bytes": 2960,
+      "sha256": "d9e3474511b927769fc9fddcc947002837f949f2d7ccb9bededad2c1d229b4f3"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Fe_ionization.csv",
+      "bytes": 3670,
+      "sha256": "78a655213154870ba5f472953b9972f4b710490ca07836d917211da122f46d72"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/H_ionization.csv",
+      "bytes": 274,
+      "sha256": "7cc7ce09ee519572fd04033f0b7d05068b8e025dac959d986a6170e49638027f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/He_ionization.csv",
+      "bytes": 403,
+      "sha256": "b8bbe8d87981defe7cf6bef91f0073723f87ef9c57ab849b586233787169796a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/IONIZATION_RETRIEVAL.json",
+      "bytes": 7290,
+      "sha256": "116a16268e4714dc216fbf1df6dd28aad2ed53f1b08ac86541a8a8a3c85c235b"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/LEVEL_RETRIEVAL.json",
+      "bytes": 96095,
+      "sha256": "4115bb5f9063d9c68cb19d142107d777e3af42ec7db1ba7c8eb68ce155fe93a3"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Mg_ionization.csv",
+      "bytes": 1860,
+      "sha256": "bba38dd50ed2a44f80878965ab7361c2d5dcbc387bd23ca02c7358e5f3eb49f4"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/N_ionization.csv",
+      "bytes": 1070,
+      "sha256": "5d5a825161e2edc85afc8fc64496c7db1bfa95982030a675a263b7d75108765d"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Na_ionization.csv",
+      "bytes": 1696,
+      "sha256": "4ddac971672250541e4bd4b7e20be1f33f1fb798fce213eddcb40a5bc023c913"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Ne_ionization.csv",
+      "bytes": 1453,
+      "sha256": "ff87fe5e17c663369d3f8ebacdda86211afef6d2d22e14002e4748c06c595578"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Ni_ionization.csv",
+      "bytes": 3979,
+      "sha256": "be1fc20092ee9f9bd09ec3a67df735d5b142f1611d74e0a397b74532a112f9d6"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/O_ionization.csv",
+      "bytes": 1198,
+      "sha256": "eec591300f54d4b1f80f3032dab63cd0f6469f94709343045aaeaceb678c6da7"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/S_ionization.csv",
+      "bytes": 2353,
+      "sha256": "0a6319c287f4ee85ba58d5f06ce3f520d366bc7b5ea22cf843d22e1414752230"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/Si_ionization.csv",
+      "bytes": 2114,
+      "sha256": "2647399671ca0b35f438e38be4e54fadf0107ae02923654b57a65833e6069811"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels-retrieval.log",
+      "bytes": 14552,
+      "sha256": "74ff8930d456a8991f303346ba5d68e990e810759dbdd0fc2af2a9d0779a4b05"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_1.csv",
+      "bytes": 14231,
+      "sha256": "74d69fe25a146e3c3003fe9f455575453d8352915428c9b9a3e745292670ea27"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_10.csv",
+      "bytes": 4426,
+      "sha256": "706babce2c69b2be1dfc8a4c252e078029bd01b47a832f90f44449feb93a3274"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_11.csv",
+      "bytes": 5542,
+      "sha256": "f569945bf716e52c18efbd5491f2f53777a2c600897b8711ad7c21d9b9b69bab"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_12.csv",
+      "bytes": 7868,
+      "sha256": "e117631e7e0ed09603c0298f6d116acf8ee17081d36463281a06deaeb7dede10"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_13.csv",
+      "bytes": 9560,
+      "sha256": "cdcfa0767412df87dfbc48465d13a4bed3d1b67e5a463ecb6e25882d7eb1df3d"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_2.csv",
+      "bytes": 15102,
+      "sha256": "cd6834b5d9d6227b613025c545d682fb90e8286f9b9121224eea5097e2cf7923"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_3.csv",
+      "bytes": 6333,
+      "sha256": "7f949d68616242852a42db1823da65cb72c7353e355ec5bd11a40089168c9df1"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_4.csv",
+      "bytes": 10313,
+      "sha256": "fbb70405c134e442ce24a69724df18e183fa26c19baa9da103b15d3a20179584"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_5.csv",
+      "bytes": 12805,
+      "sha256": "3db6ac3c9f87d67bad3e44ffc850f7c3692061ab719858d91ca3e7aa0631f0b8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_6.csv",
+      "bytes": 6740,
+      "sha256": "b660b2c9497713d588bea6429d8b27c3f4970f102c895bb9349070210a4bdad7"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_7.csv",
+      "bytes": 5651,
+      "sha256": "5691a11cdfa029f71910a146e8fce4393dae4b3fc7ba1b8f138db0eb1e039090"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_8.csv",
+      "bytes": 6965,
+      "sha256": "2a99e5bd5b6dc18125ff646bf4bdb6061d808bdf3e758b19ceb7a0426e3c33b8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Al_9.csv",
+      "bytes": 5168,
+      "sha256": "ca59939b94ff8218a4598f79695d968caf3afcd599106d74079ab7080e849034"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_1.csv",
+      "bytes": 44616,
+      "sha256": "d72847a2fa996942f8c353fe3bb1d8827b4466990a10bff3bcde89bf56d7b345"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_10.csv",
+      "bytes": 5628,
+      "sha256": "e6a378c7be006934628e48db220a8a111b667cb8391c376791f8f8f0330caa8e"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_11.csv",
+      "bytes": 3541,
+      "sha256": "181bbb7fac5666823ab56469100e3862a811a683c293006b6c4c6053ad5e9f54"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_12.csv",
+      "bytes": 3894,
+      "sha256": "5226a1c646c58bb7267425d2c2c300f0eea95188b493a71b11c206a5fe4d4087"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_13.csv",
+      "bytes": 3124,
+      "sha256": "7a587f748752b53cee0e767aa3ffd65c29e7e543015b51f7adcd7d131b8c6ba2"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_14.csv",
+      "bytes": 2653,
+      "sha256": "5313ad5ff5f46cc6bcd94c905c0ee326b1df98b9477fcd1d0bd926822378f711"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_15.csv",
+      "bytes": 1758,
+      "sha256": "c964cedefa0ca24565f79793bac6441cd501d0089beac1a38f01a872b93610d3"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_16.csv",
+      "bytes": 4056,
+      "sha256": "3f9bd33d4fc1ab30a4202610b13ff0af7ce46fbfebb9ae3519a3c3d6033ecf22"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_17.csv",
+      "bytes": 6442,
+      "sha256": "90377a1c8d6756868d2fa8c8384e9e2229774c9d3baa32ab1fd08fd2517aaf4d"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_18.csv",
+      "bytes": 3672,
+      "sha256": "6bbc654cc5303262908cc6dba67fac52384a3defc1b49aec8d7fa6b731e77a61"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_2.csv",
+      "bytes": 35892,
+      "sha256": "3c7b90b69ec333c0df54cd5e9e800a13ec7db1a6745b716de629404f9ece326b"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_3.csv",
+      "bytes": 10028,
+      "sha256": "37fa87c73ceb63af2f95276db5e471813adc9c0057d37667b7ff51da4e3cf984"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_4.csv",
+      "bytes": 4551,
+      "sha256": "2ea8edb701ead20c208b16c34681db8db7906c54ec3776b7957fd5e10433f72b"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_5.csv",
+      "bytes": 3488,
+      "sha256": "0782483ffa4b4db4b2966a34a8c491ec7d6e8c26b6a34ecf4dbc0b6110f80ea4"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_6.csv",
+      "bytes": 3302,
+      "sha256": "73f6cca07291271a87a9e9d59e634260f485894fab6e521016ce063608f6b85b"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_7.csv",
+      "bytes": 6393,
+      "sha256": "31ce794d73155bcd19cfad9197e2cd3affcaca5eec9fdbd105986866c8702345"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_8.csv",
+      "bytes": 5152,
+      "sha256": "69f725b6434dfe6288b4b66eb47fdbbbe9793a12dc86a9b9adcdf6998dc09962"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ar_9.csv",
+      "bytes": 7124,
+      "sha256": "e997adbde4b0c77ab23fe89332a236d74efcb8c56454f5c16f6cdbbbd5d842fa"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/C_1.csv",
+      "bytes": 36195,
+      "sha256": "776ba4801bed425f09369946731a4a0d694a49f40073e88254403af446f7d3b6"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/C_2.csv",
+      "bytes": 31603,
+      "sha256": "621aa6885b007b6211904855d88c5ee39833c88eb6817468e1efb364a5c9994e"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/C_3.csv",
+      "bytes": 15108,
+      "sha256": "fb1e6504f264c7a228258b7641ab3f31a1c7a37d5aa0a84cd5987cb2462d9e24"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/C_4.csv",
+      "bytes": 7881,
+      "sha256": "9d2bd34842eca48d4113f021a12a2c1f9203882c7ac1cfedac146e1cc80ba0cc"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/C_5.csv",
+      "bytes": 10917,
+      "sha256": "f478a4fb2387b43ed5238f3915df9e0f8beb79c4ed2b900ed9337a894b2d0f43"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/C_6.csv",
+      "bytes": 11239,
+      "sha256": "70a2c6cf69908c4c9eaf7bee0b383308407b5f81487c975810710bae4fa063a1"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_1.csv",
+      "bytes": 57647,
+      "sha256": "cffd1b8d6f5158d8af55ed92ea059ac882909c0050a21e2fbcc617846d9db0d0"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_10.csv",
+      "bytes": 3684,
+      "sha256": "f2373a7d4b3e7d707955fb48523ad2e921bc92122fbef2854e5f29f38efd9315"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_11.csv",
+      "bytes": 981,
+      "sha256": "36ca4fce5cf85a904e7c8e9e7c5a8f86c07b1482b34d2ee02fa5e69d84ff6ed9"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_12.csv",
+      "bytes": 2344,
+      "sha256": "76a3f1db9a74e4b092d8da5f3e0df2be895744257240080536a60a33d00d4716"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_13.csv",
+      "bytes": 2484,
+      "sha256": "61132ddb447a49a5b7d0498ece73a800d88ea30ebc7d3d054fd093e21c48ff4f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_14.csv",
+      "bytes": 2011,
+      "sha256": "64283296105fe3b81a33467f5d6bc859fd851b57c940573b720bdbdc1ef09bb1"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_15.csv",
+      "bytes": 2274,
+      "sha256": "a347d3627cc925266bf2be1f1af9ef553a3e8545af6a6078a56a8db7b724352c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_16.csv",
+      "bytes": 2188,
+      "sha256": "86430235d4c42a9758c6ade0bb850d741caa7aa83090c05cf30ca96d1389fcc5"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_17.csv",
+      "bytes": 1366,
+      "sha256": "3da470b3456aa8fc68773bf7edb6bd1f904344ac023155b5904094a8b5c613ca"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_18.csv",
+      "bytes": 3169,
+      "sha256": "9fec0b84a9010d7b761bac5d8e52d1e0954ebf80c40c86e8989aead60189c8fc"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_19.csv",
+      "bytes": 6437,
+      "sha256": "d756a1755d2fc2b397db186f9ff4f0e7003b20ae2e49e1a013c3f884e991261f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_2.csv",
+      "bytes": 5188,
+      "sha256": "08a9c946a30959e4ad1578459a64b7d28d54053d394227ec32408a8e4b00ae13"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_20.csv",
+      "bytes": 3654,
+      "sha256": "3c79342008391b6ef0aac7449a1297a30b0050ee5714aae716b57b980485d2d9"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_3.csv",
+      "bytes": 15556,
+      "sha256": "b10e0c9baba66f04e55220a6cd665a337f226ea84f84cfc0af8146013e0b76d8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_4.csv",
+      "bytes": 5593,
+      "sha256": "2c1f118c287b7751a93016599d52adaf97198e1df26918c50daa8f5926505082"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_5.csv",
+      "bytes": 3085,
+      "sha256": "ea05125859dd56df4922bffe1d5fd6dff8e8bc15933fc1a468e9d3ff98809403"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_6.csv",
+      "bytes": 2498,
+      "sha256": "141c5cc7a4946d56a6e560884d1a82892a23e922f7bbce22cbdebdba135f66fb"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_7.csv",
+      "bytes": 1947,
+      "sha256": "bfcb6b517dffcd1c74d8ba3caff802d1c693ece40d486c00acf373b8795fb58f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_8.csv",
+      "bytes": 2753,
+      "sha256": "736c95b228a22c3954f5bf736a9c5bb6ec5737fb97947285faa3c155594c2163"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ca_9.csv",
+      "bytes": 4976,
+      "sha256": "e3a43a2970ebcc7c11d818402ada12d2618849a93f28e82c96a37b5d9b48dfd2"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_1.csv",
+      "bytes": 69960,
+      "sha256": "d2694f884ed730c9124d1a5d3347d6cb84068007aed85a12aa24455227e9004a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_10.csv",
+      "bytes": 5121,
+      "sha256": "8cf6996203737e5ebefc82db1d3f89421d2d4d83d5b9b866fe5ea7f5e613a9e0"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_11.csv",
+      "bytes": 4925,
+      "sha256": "5c408b1dcc83e144a8d40fa9ddd3cb3cd8b83ac3f6cb44e87fd2e8f481db4b46"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_12.csv",
+      "bytes": 5802,
+      "sha256": "b11fe383414d1a940de73e1c94d89dc8c178156d8c0b174a0697992d2b52a620"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_13.csv",
+      "bytes": 3498,
+      "sha256": "a3beb3a77a721e1984a4ebe711eafe71a43f60f659713a984d00203a0c2415c4"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_14.csv",
+      "bytes": 5372,
+      "sha256": "f50e7a9f63a3db8cf107926089040ad7b08c6c22766ab41cce9277f1d2fdabdc"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_15.csv",
+      "bytes": 4845,
+      "sha256": "12f0606780713c455aa5f056926413e98837497a6953dcdbf6053887a3cbcb67"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_16.csv",
+      "bytes": 6429,
+      "sha256": "1da8668daab2edf90fa9491f0a61362400690913e306106e6efce0370796412d"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_17.csv",
+      "bytes": 5248,
+      "sha256": "b9e3a020a7dcf60758c9e1938bcf8d54af931c43559caf2fe5a935d7f6f9b7f1"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_18.csv",
+      "bytes": 5592,
+      "sha256": "4c3f49412056fa3ac034d571bb66170928932f3e17b64bc47f08110b018b531d"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_19.csv",
+      "bytes": 5151,
+      "sha256": "48a0b94f910053e6afb12db7485a00aeea84d166a6c942aae2b5c1cdab81f814"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_2.csv",
+      "bytes": 83374,
+      "sha256": "69db1575c21e3d3771c02b7565359e4182e6a6ce7c26a7fe505edcad45737816"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_20.csv",
+      "bytes": 4738,
+      "sha256": "f93906e3eba3162d39eec49c48bb75150854554a409e0197b7c04a1883f02386"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_21.csv",
+      "bytes": 3496,
+      "sha256": "e0c562b9817e0c48bb31700f11c0a1d577c6f66845a8e684cf4dcb0c001de9b5"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_22.csv",
+      "bytes": 4527,
+      "sha256": "c2c2530f33dad980d328ef4c27436a6974eca6ec53ec596d4e591211d6e40ec0"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_23.csv",
+      "bytes": 5216,
+      "sha256": "22fbfc3af5642a007c710a43520087717ef643eeea7381fa2f1481252a94f87f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_24.csv",
+      "bytes": 3756,
+      "sha256": "54b5bc12469f5fc25addedc00d8bf382083e31b8f2fa2373fbaa31139b2fc3d6"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_25.csv",
+      "bytes": 6443,
+      "sha256": "f81e384c61cd0f05c7dcdb3cb382d1637562df7ccc09d7fc75647ae8f5e3cc8a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_26.csv",
+      "bytes": 3630,
+      "sha256": "87fee3b8f756933b91589099545fd50808cadee35ab343701836d59478cea0c2"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_3.csv",
+      "bytes": 44497,
+      "sha256": "a0c26e4d635a67fc759af229650744350ba500fbf9512cab91dff16f223fc2f8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_4.csv",
+      "bytes": 21139,
+      "sha256": "86737ffde87c02be08725dd0329eb4ced816e3fa072b2af578454b499ad14131"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_5.csv",
+      "bytes": 24386,
+      "sha256": "fb5d4c54fb7019144bb22676e8fb5f3e0770bc056b455d3f547e377570bd9b86"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_6.csv",
+      "bytes": 7088,
+      "sha256": "5db49cb69c0a79e334c4e1841d31923555f26f3e657d4704e598b655cfc0a206"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_7.csv",
+      "bytes": 15674,
+      "sha256": "dfc39ae08dbfbee7e1653881c739de9d110246d3eadafc9cdf5babb356463deb"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_8.csv",
+      "bytes": 3279,
+      "sha256": "7be329b190ab74ed369980ce6980212dfa060d1ff83c661dfc532b1025a9836a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Fe_9.csv",
+      "bytes": 2769,
+      "sha256": "9ae3175ca149694627a61affeabb8c0ac63b58aa86b67efea75401eab9d1f65f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/H_1.csv",
+      "bytes": 7582,
+      "sha256": "a8962ae54171c4db27357b80b7724c10d5c974726165a7245ae2d50cb92622ae"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/He_1.csv",
+      "bytes": 66283,
+      "sha256": "bf4dcb4d16ccb89af2f4d4e9237f63b8892fc16ac6355ed2305f3f275073c938"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/He_2.csv",
+      "bytes": 11388,
+      "sha256": "3fff5e835b390564ea01901fe0883daf150a2d28d3190cbcabf05a5ab250696e"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_1.csv",
+      "bytes": 23359,
+      "sha256": "6f26a609909986c06e669b97554206bb2b3aefcddde3e32f25e06dc18a7b0939"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_10.csv",
+      "bytes": 4444,
+      "sha256": "c7bafe744df2e1c643b119c02cc30a00ad434ecd94574547c759e1b5e9e65607"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_11.csv",
+      "bytes": 7888,
+      "sha256": "adfd4e51e1210a6a0659ea1538a5a736eee769eef3bf5094b9fd9475edf19900"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_12.csv",
+      "bytes": 9579,
+      "sha256": "2e06b5344df84c8204de0d228493ba038a2ad1d6f7914608e5820dc3eab22886"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_2.csv",
+      "bytes": 11299,
+      "sha256": "02822e475174cfd3b26f391657c8e3e1f5281881f8c8b0d265bf6a8de18dd868"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_3.csv",
+      "bytes": 9506,
+      "sha256": "ea991235a05e3087ae9eae9c8888c8a99776bc0125869b9e59bf0dff99f1756c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_4.csv",
+      "bytes": 14080,
+      "sha256": "95b7e1543735438d3557817978df4d3e647f47f207bb62dbf796d3530fb827c2"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_5.csv",
+      "bytes": 8018,
+      "sha256": "12ea022ff7ab54f92634d8b014556c125ef79cb2d4f0c4199e5c4239479df735"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_6.csv",
+      "bytes": 9313,
+      "sha256": "10cac09a2ca383f643c907f0397debdbd014d9dd6c2930611ca529501fd969bb"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_7.csv",
+      "bytes": 7607,
+      "sha256": "c2287425026892419f644a73847f4fe34fbaa1e848842b71c3a4c805cdf7368e"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_8.csv",
+      "bytes": 8595,
+      "sha256": "b12435a5b14c7e31f3d7fb663f0a0ed56f76f5b44ea17d0855c03da4043a87ea"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Mg_9.csv",
+      "bytes": 6779,
+      "sha256": "6ba1951d1a4ce19785af87dc182c19b323643a99c10020d8d8f6202498c94da4"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/N_1.csv",
+      "bytes": 30662,
+      "sha256": "d5ef1f5930e387a1bd10d07039784a6aed194b133dcc844a2a9114920230294a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/N_2.csv",
+      "bytes": 15276,
+      "sha256": "145c526de1a86b500a41713f2d23fdddc636a90d41d1fde3290f4939140cade1"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/N_3.csv",
+      "bytes": 26520,
+      "sha256": "166219be9833304bfb6d5e03faf61083b20026e5555f66d130b7d08746bfad51"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/N_4.csv",
+      "bytes": 22173,
+      "sha256": "19d333dc4767e1bdb977db8d2dfb7608e59ff4e2b2d3edb378caa950aa07c5d3"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/N_5.csv",
+      "bytes": 10983,
+      "sha256": "4e08715af07099f1fd7cb8c37e6158c82ab2e041e209b98bd8bb659868383561"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/N_6.csv",
+      "bytes": 10322,
+      "sha256": "b8bbf9ea73d61f781ea8dfca34c88a6de94b12462f252556ec8ba229afe315a1"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/N_7.csv",
+      "bytes": 11189,
+      "sha256": "0c2b29d1ecbca0c99e909b5eb7c326d8676e33cf4ac70634e082a6e0721eb3ae"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_1.csv",
+      "bytes": 34827,
+      "sha256": "c363282563035ae887635bbf857bf138e1ab9861d188829a1883f66ce3cd5fdf"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_10.csv",
+      "bytes": 7891,
+      "sha256": "07b4b45713d24d6566d7e4e6bc790c2bfe9bc0dbdac60e450a4826cee2a36b1f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_11.csv",
+      "bytes": 9602,
+      "sha256": "5fbe348a7f320eac06f2aaaca4694e1e45f3533e38c86392140cecbf13a51e45"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_2.csv",
+      "bytes": 14160,
+      "sha256": "4a750c5a9c7011622a519cd7a1f6d92d1e4b9a3734305264730a385143355bff"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_3.csv",
+      "bytes": 9786,
+      "sha256": "c8bfbcced1da3a75db2c808ab3b9779ddeecc27fb65ca22a9b1e8de7bdc759d2"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_4.csv",
+      "bytes": 8071,
+      "sha256": "6239b7c46c760691278d3deb8ec05ff901448970f99e95006dff3fc5d6175597"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_5.csv",
+      "bytes": 7875,
+      "sha256": "f117440afc5e3c288ab1e78594c29c381fa326ad292fcaf7c5230eb7bd269c36"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_6.csv",
+      "bytes": 8512,
+      "sha256": "9888ad4e6b4788b6282b0f09114bf111b8bda986172470ed3b14c8245db4b9c8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_7.csv",
+      "bytes": 10676,
+      "sha256": "31987faf831c7482ee337fcd9c7c8ff453b2340f741a92133b3edb445b8004cc"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_8.csv",
+      "bytes": 6313,
+      "sha256": "fe036b3f2d6536193bfa7acc32830c626b0dade740a20750d9f6993ba22073ef"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Na_9.csv",
+      "bytes": 3429,
+      "sha256": "ab95e6257e3ff2684c1b0c0517e4276bfa0f5c3e8644fb7b6cb5c2e57588d834"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_1.csv",
+      "bytes": 33569,
+      "sha256": "72949da6f9d0c26ff0f42dd4e6c0a68931c8d326fa62c75a4e0ff216b85a4aaf"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_10.csv",
+      "bytes": 11236,
+      "sha256": "531333f7f888f65a0e48150d140555e7e5c382023b9686529a2d6737512bbede"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_2.csv",
+      "bytes": 32274,
+      "sha256": "b71c18f66f2ab9bbe3cc3e34658e77b1d4194b7f9a3cfd629652c1786129ab1b"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_3.csv",
+      "bytes": 22465,
+      "sha256": "f9b99d4455b8bca7d23e7aa94840f1370a37c827054901ecddd07d833c3dfe89"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_4.csv",
+      "bytes": 17504,
+      "sha256": "2183ca566a11068a2b5cca27822c92615d519b1b092c5183cc65f37513cf8795"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_5.csv",
+      "bytes": 11728,
+      "sha256": "e0e1e2d313b7e6c5f50bebb811c97d6e45646102389abee290e8813c6e57a4d0"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_6.csv",
+      "bytes": 10083,
+      "sha256": "5d726a7e50f8ab9083865b160b274d604f653f6414b2dc16d3c4958dc236c0da"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_7.csv",
+      "bytes": 14793,
+      "sha256": "8be29744cf3a1510be501dbde31e3f8cf48ce02824ca32e247581fa42c182fd3"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_8.csv",
+      "bytes": 13191,
+      "sha256": "baa82b20bde2c9c169a5c21eee3b53139cc09cecabfbdd6c1450dc91f1a892ed"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ne_9.csv",
+      "bytes": 7792,
+      "sha256": "9dc3c239c4e7ad6fe189a74b2d36fa65441f3f34b3e3209286430c35b44a0834"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_1.csv",
+      "bytes": 23804,
+      "sha256": "c25e800d15761ebe16b08b48d258b015d44d53b378adb5af7ac0483a852f22f5"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_10.csv",
+      "bytes": 2651,
+      "sha256": "6e297719651265a003a8cc0f0a0aaba316203a9be513896f5ec75a18fffeeff4"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_11.csv",
+      "bytes": 2277,
+      "sha256": "b94fdacf7065877807faa9886ed9811981c1e3bfe2dbcc669cdfe1c1365d5ff4"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_12.csv",
+      "bytes": 1992,
+      "sha256": "cd13557c717dfac84fe00c3b19f39406b10f3e564013187530d69dca1a93f05c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_13.csv",
+      "bytes": 1846,
+      "sha256": "e755e89a337933e4ca051c7689875d8b19f82698afd56d50a5c7586ad1b8f8c8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_14.csv",
+      "bytes": 2225,
+      "sha256": "bc68ca0cda3efef6677abca458d80d744c8f456eee32fd47cba8b634467db0a6"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_15.csv",
+      "bytes": 2560,
+      "sha256": "81552623944d0d9198508565796c38c1d963e3070582e594e0c3de0cc476615a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_16.csv",
+      "bytes": 4172,
+      "sha256": "af39869807f332e4b4d59f32418b3efefab4d0369d7306b59bb70eeff6c896cf"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_17.csv",
+      "bytes": 3701,
+      "sha256": "ccb2580b19eb1c38ea39d0c1169bd1133d230a424401a10cb1b081401ebd2493"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_18.csv",
+      "bytes": 2735,
+      "sha256": "73f6f07e74371fca3b33b8d06e2b2529cf3e023e5b0f1688099446d8ec81c189"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_19.csv",
+      "bytes": 5778,
+      "sha256": "d7e5a8dc73b6e88355a716ed94307418fcef29e8b2c59b3382b9a45bc0e3af78"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_2.csv",
+      "bytes": 60233,
+      "sha256": "886484aeb14768341fbc90a2c7815530f6a9e4ab6c0222df12d9ec70deaa6e88"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_20.csv",
+      "bytes": 5184,
+      "sha256": "f141e16313bcb7cb346716adaa011b9e7b13076d9514e64f035813935dd106be"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_21.csv",
+      "bytes": 2341,
+      "sha256": "22255ad08d3a23974e9b8328c5fb49c1255611e7803ce085b5a6799a29463823"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_22.csv",
+      "bytes": 1246,
+      "sha256": "40b019a3f711892f9fd6834c1293e33eca93a6cd780eeb0c99812b29c9e89ff5"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_23.csv",
+      "bytes": 1570,
+      "sha256": "e925fad19ae3b8e1eaa7f592ae77e244213bb5ae1a6891500703de132819039a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_24.csv",
+      "bytes": 1149,
+      "sha256": "30636e39c0516199399d02b1825bc3c9725121966f5b09d7459893ed3aa171e5"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_25.csv",
+      "bytes": 2138,
+      "sha256": "64389d40af358a04fb8e0a408bf8fd274d7d8891f225573fa39626cbf2ce65dc"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_26.csv",
+      "bytes": 2806,
+      "sha256": "e7726567eaf3633c6247cebb6968155565a0693c2c785de67fb29e02394de4f9"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_27.csv",
+      "bytes": 6478,
+      "sha256": "97a65ed1f75b2b19a83a458681ddb07b161eaa6010b13bb7e32f857eedeedd1f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_28.csv",
+      "bytes": 3656,
+      "sha256": "13a4748c94da403fd13e10984a6dac118a8e52a0a5d304c5c24d2ad0b84bb657"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_3.csv",
+      "bytes": 27723,
+      "sha256": "0ab4081c481ae2d8d4c938ccf0ff64fc8e253dba47faf832a72b36e6a7292f99"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_4.csv",
+      "bytes": 17959,
+      "sha256": "09c0f0f91323a972b74b6bcf98e35ee81919528c78af8ca09db43128f36d65a3"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_5.csv",
+      "bytes": 23811,
+      "sha256": "32e39dbf4b257d20cfb1f867ca938ec29034e24d9b3d59b48f46e28677309b1c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_6.csv",
+      "bytes": 20541,
+      "sha256": "f8a8bfc10bc2e336a8300d7b7ba92b94a7bc36547d1dd04c9ae1689d40012276"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_7.csv",
+      "bytes": 3182,
+      "sha256": "f3b527fcffb23adddcafc608989414372a73a50747dfa80fbcd07b84de4fa539"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_8.csv",
+      "bytes": 3236,
+      "sha256": "389ef064a1a186eb5da5c8cc75ef24a08d23df93044e7c5936eec1a37d1bdf26"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Ni_9.csv",
+      "bytes": 2300,
+      "sha256": "28f6682363d61b8e4f997a35283c2afde3688f83990be6c5864c6de83a1d8162"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_1.csv",
+      "bytes": 49505,
+      "sha256": "7c9357e6e8b09ab5c9c28d3ae7da88034bd53d59ffbd92fd3d434bf2e3e3d606"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_2.csv",
+      "bytes": 23551,
+      "sha256": "98096fdbc32b28db4346a9f8cded172517e8874998c6ae8c39d5204348d19e7d"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_3.csv",
+      "bytes": 14518,
+      "sha256": "b1dd682abd03ade631506f57863ee2a97f6f958138e56967b38f75ae38b8ed4a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_4.csv",
+      "bytes": 16571,
+      "sha256": "6612ca3d435e6941996789e52927bf008e59022a6dede9673859c92e45d5c5e0"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_5.csv",
+      "bytes": 13270,
+      "sha256": "e59e087d84f01fcc482e8848c57ac3f92f27702411c57e1899c27e0c695c5528"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_6.csv",
+      "bytes": 10860,
+      "sha256": "7616057ecd62371c5f4cbeb2e60eef5951b556425bcd29d65662f5405ce23fd8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_7.csv",
+      "bytes": 10395,
+      "sha256": "bb512aa37d544ef975e851843ec36d2cc778421e1194f0064823822023d82162"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/O_8.csv",
+      "bytes": 11153,
+      "sha256": "f88762d96813cc3698dbbf42509571e71d75f7b672f96cb9cdb92f4f7e35a548"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_1.csv",
+      "bytes": 30443,
+      "sha256": "73c7eac640ed711bff57b501de2e0c05502ceab6a46a94fee3dd608606ddc857"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_10.csv",
+      "bytes": 3364,
+      "sha256": "d10481ba70bd7fb4212743fd425e72f73e22d9925bdac09b90ad0d3861dfacac"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_11.csv",
+      "bytes": 4108,
+      "sha256": "96247f1ff128ef11829e0d225c9d9b986f873158db0d0ff95fdd4522c2acbb1f"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_12.csv",
+      "bytes": 3934,
+      "sha256": "882bbd9b0ffca30022e1e55af0bd3542adb4415040dac8e9730fda8d1a2f212a"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_13.csv",
+      "bytes": 2958,
+      "sha256": "935d48beb2b8be2ea9e7f432ddf0264bccb25d82c8a677b7219f3b6d66527622"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_14.csv",
+      "bytes": 4364,
+      "sha256": "125a38e8f75a0f80435e65b595da50354640ae2a36b3b110874b041a9a5d6661"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_15.csv",
+      "bytes": 8035,
+      "sha256": "5191066c57e8f698a4d66568553eac3ff4948eb006a16731ef65aa88cbbe4f01"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_16.csv",
+      "bytes": 3687,
+      "sha256": "48c76452c82efba42f20957a0f8d6fdcadc35f9914864d4298aeaf33b325d2c9"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_2.csv",
+      "bytes": 20091,
+      "sha256": "d9a733677f2bd0480db9f5cde47e9c5023d995fcb9b2722c763b5d23eb2d759d"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_3.csv",
+      "bytes": 4290,
+      "sha256": "0e22256675b5a1a594d272a19f4e019a42f4b5d1442d68f5b339209ea024c21e"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_4.csv",
+      "bytes": 10839,
+      "sha256": "28490f35129b80f118164f1e46927509bb7c7a41c7fec8d1241f9b1746c5480b"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_5.csv",
+      "bytes": 10183,
+      "sha256": "620132749699670ee3258cd12fb6637dced002468a7d32b99c53cf98e4f43c94"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_6.csv",
+      "bytes": 6574,
+      "sha256": "1932ff9884621e84bd8a2517f6297ce1fad9f9df67260c9c00356b7e8d2f9b15"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_7.csv",
+      "bytes": 4575,
+      "sha256": "5f29311d104efb5dfa2cee3041939bacd7a1febefc87858f3c20547df7f7461c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_8.csv",
+      "bytes": 4192,
+      "sha256": "cf4facaa00e32cf56599dcdc9339567290d1dc7b87bbbff5f5761bc1c68155af"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/S_9.csv",
+      "bytes": 3441,
+      "sha256": "7554acb0cca02db4fa419c5a32285e76837b4f674c41e7cca4080a30b98710c8"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_1.csv",
+      "bytes": 45259,
+      "sha256": "4b3f5a2d5af0cfb02fd791cf7da757435819eba38ecd93f913665f244638e373"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_10.csv",
+      "bytes": 4135,
+      "sha256": "c4189a213932b4b6e420ec7b3eac63a0072aa4bab5084c4ed47bb6d313d8da9c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_11.csv",
+      "bytes": 5173,
+      "sha256": "a19ed90ec018dbe8dc787b8a5dc2adc338c1cc59f8b6911c99daaf93b32dd02c"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_12.csv",
+      "bytes": 3841,
+      "sha256": "bb936401bf7d8f5fb4982999725d82abde9d397b177ff788e920a21f468a9ceb"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_13.csv",
+      "bytes": 7860,
+      "sha256": "bf7950d7f74929521346a207e979c5b0a018a127359bfcdde4b558cc481acc94"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_14.csv",
+      "bytes": 9546,
+      "sha256": "7fe536ddd1084d51c90854fee5358be97aa670ee6209f4877cfd857192af07b2"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_2.csv",
+      "bytes": 11445,
+      "sha256": "f8a7b8bcafe44cef568f9927dae0954a6d290cf7f873280ddc7f4a869552c1c2"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_3.csv",
+      "bytes": 13197,
+      "sha256": "7cca3d92a5d55cd707db5c80bec2df9bb3ad1e19be91daa3436997d49881bee9"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_4.csv",
+      "bytes": 4001,
+      "sha256": "747c859f6633b0768b3dbf13b733e8f7aed4be19492085ff8d564487861892f4"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_5.csv",
+      "bytes": 8276,
+      "sha256": "12f1b5bf69bca2d616800ecfdf05359d28c4120cbd66078349856914eb559bdf"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_6.csv",
+      "bytes": 5667,
+      "sha256": "1e37937b2b915bfda827143fa0a218ea40c72bd5797e9d954465196f8f78a923"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_7.csv",
+      "bytes": 4985,
+      "sha256": "6eab9cfd9e22dc6dc057ad194fa60ac61d2e0091a49056354b2f17d71a0072a9"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_8.csv",
+      "bytes": 4569,
+      "sha256": "17af1f898005f138cc125bce0fcb98fccf7bee8d7f6363ba313b38c905c271be"
+    },
+    {
+      "path": "solver/data/eos/raw/nist/levels/Si_9.csv",
+      "bytes": 4866,
+      "sha256": "224b7651ffb9c17c05c69730baa913ce943d32444cd48b9042b0244a9d660bdd"
+    },
+    {
+      "path": "solver/data/eos/raw/nist_citation.txt",
+      "bytes": 94339,
+      "sha256": "c9452ca595f6b922dbda9d56b7550fe00f8d16a9d17ee3efb8ea1783715f1f34"
+    },
+    {
+      "path": "solver/data/eos/raw/popovas2016.pdf",
+      "bytes": 1196601,
+      "sha256": "59fcbf4e054a2e8f48fb6ab1e4fc243acea92359d00718ef9e3fc1a8ef2f42ea"
+    },
+    {
+      "path": "solver/data/eos/raw/popovas2016.txt",
+      "bytes": 158721,
+      "sha256": "ceba7f53bfce987e2c57b46559f2a28939b8e7ef8e45deda50f6c258f876ca48"
+    },
+    {
+      "path": "solver/data/eos/raw/stancil1994.pdf",
+      "bytes": 232931,
+      "sha256": "8a736e3447b3c896d59c7e8fa8562470fffb3303c90e8ca9c0dc74871ed8dab5"
+    },
+    {
+      "path": "solver/data/eos/raw/stancil_h2plus_table2.json",
+      "bytes": 508,
+      "sha256": "d2eac21fe7d612b16bdd2fd5c622998f1ec19da20db0374b082b10b1a21017d9"
+    },
+    {
+      "path": "solver/data/eos/solar-mixture-0p1-v1.json",
+      "bytes": 2647790,
+      "sha256": "6e0b521c4cfc8c2937dbfefdc58d0a6769e67f1fb667fd2564ec24cf19556519"
+    },
+    {
+      "path": "solver/data/eos/solar-mixture-cut0.03-v1.json",
+      "bytes": 2441229,
+      "sha256": "1b7ae2e3b76f84d587047d890be5042cc161b03204fec6d4efc560571dc137b6"
+    },
+    {
+      "path": "solver/data/eos/solar-mixture-cut0.3-v1.json",
+      "bytes": 2937032,
+      "sha256": "7183c1e3bd5a795ffa9a001e85618328f7b0cb2cb3cbdab4093b9501c3eb5397"
+    },
+    {
+      "path": "solver/data/eos/solar-mixture-explicit-feni-v1.json",
+      "bytes": 2961490,
+      "sha256": "18eadc059e87a1ad012a33011c2a291b4f05c43ddb8c81aef61815bce08d63b6"
+    },
+    {
+      "path": "solver/data/eos/solar-nonideal-composition-v1.json",
+      "bytes": 2799,
+      "sha256": "b0e8de4a6551560987ba8bf1e4208f8c6724f8b4274986f6f6d00bf48c5a5150"
+    },
+    {
+      "path": "solver/data/eos/solar-nonideal-microphysics-v3.json",
+      "bytes": 6287531,
+      "sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d"
+    },
+    {
+      "path": "solver/data/eos/validation/solar-lte-v10-plan.json",
+      "bytes": 1019,
+      "sha256": "e6720e6ef048dd6beddc56e13df1c489dbb0be06e7566b7087c07236d5681077"
+    },
+    {
+      "path": "solver/data/rt/manufactured-1d/medium.h5",
+      "bytes": 4128,
+      "sha256": "42c380a8adee9ae4b071e8aac7752e352dc75dd4cad42484984434c3f51e7739"
+    },
+    {
+      "path": "solver/data/rt/manufactured-2d/medium.h5",
+      "bytes": 22848,
+      "sha256": "ad01f6bf812674d93b3cb0cedc65e835c203471d1591e3523acfaee5fe9c1a2a"
+    },
+    {
+      "path": "solver/data/rt/manufactured-3d/medium.h5",
+      "bytes": 210048,
+      "sha256": "c58388e2db31b0556c9166f164aa12b62cced5192b695142779ad463f0f4f1f0"
+    },
+    {
+      "path": "solver/dependencies.lock",
+      "bytes": 946,
+      "sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263"
+    },
+    {
+      "path": "solver/docs/EOS_CPU_EXTENSION.md",
+      "bytes": 8454,
+      "sha256": "cc0e9ed5844263edc085805adade9fd359efaca0ac9e04e5c806ae2d211fd2e3"
+    },
+    {
+      "path": "solver/docs/EOS_CPU_ROUND1.md",
+      "bytes": 7678,
+      "sha256": "3ef84ac3e86716d4c2e91b337af222beeba302e8c7f09d61d677c50603166b33"
+    },
+    {
+      "path": "solver/docs/EOS_CPU_ROUND1_ACCEPTANCE.md",
+      "bytes": 7585,
+      "sha256": "3cc2af251eb7193f714e373f005dfcde920144edec861f817d605129f57e3397"
+    },
+    {
+      "path": "solver/docs/EOS_ELEMENT_SELECTION_ZH.md",
+      "bytes": 13651,
+      "sha256": "6abf4596aa0416d394b499d8070a26e31ea7d3028f718486e44bbb4051b5d801"
+    },
+    {
+      "path": "solver/docs/EOS_NI_ABLATION_ZH.md",
+      "bytes": 10640,
+      "sha256": "d636968014fa70beb6c9f1e6ab33b819e4b164709ab347b1f7facb8935fcff03"
+    },
+    {
+      "path": "solver/docs/EOS_NONIDEAL_MODEL_DEFINITION.md",
+      "bytes": 13450,
+      "sha256": "f7d86451f1ca9f979dc5d972a49db09cdf6080d5c480fa762cbd5f8565c9e28a"
+    },
+    {
+      "path": "solver/docs/EOS_PHYSICS_REPORT_ZH.md",
+      "bytes": 5053,
+      "sha256": "91ca04609e5ba4f4e318b7267cb86e33f5af56d226f01384397a7a47b1872d0c"
+    },
+    {
+      "path": "solver/docs/EOS_PHYSICS_ROUND1_ZH.md",
+      "bytes": 21437,
+      "sha256": "6d734e9564bbc9bc07b88d83ae82434ddc8da1153a9820665530843790e28a0e"
+    },
+    {
+      "path": "solver/docs/RT_STAGE1_CPU.md",
+      "bytes": 7100,
+      "sha256": "f8d89436d2c1ab828adc1030e922ccd9c74b1e51c6885ef26be96710cff1e1f9"
+    },
+    {
+      "path": "solver/docs/validation-step2.md",
+      "bytes": 10454,
+      "sha256": "609b0f7b0cef4ee13ccd06ca4d2a51ca9b0a086d99d411eb68c6b023a6411664"
+    },
+    {
+      "path": "solver/inputs/boundary-multipack.ini",
+      "bytes": 116,
+      "sha256": "d3382647665f755fa47f1c85c91f0f44cd87aedf5d85f685e303f8de18cfcf2c"
+    },
+    {
+      "path": "solver/inputs/boundary-outflow.ini",
+      "bytes": 131,
+      "sha256": "3447aa06a004c03b9ad251b7056336c0f3803285aceac41efcf4755ef04a4621"
+    },
+    {
+      "path": "solver/inputs/boundary-peer.ini",
+      "bytes": 112,
+      "sha256": "417030728d07fcea8e9f63dfb4bc9f727d11e53bd3ee9a3a3ff02561cb24589c"
+    },
+    {
+      "path": "solver/inputs/boundary-reflect.ini",
+      "bytes": 134,
+      "sha256": "1d79ed7ae8c8d56080f396cb06b0ea301fc362df93c65d4347ffa5e6891fe199"
+    },
+    {
+      "path": "solver/inputs/boundary-self.ini",
+      "bytes": 112,
+      "sha256": "4789c41c843448c0e6e6b41769c7f663196bc874d805fafa5afc86a2c6eb5848"
+    },
+    {
+      "path": "solver/inputs/diag64-b16.ini",
+      "bytes": 110,
+      "sha256": "0fc62cc7ae7a4a5cc5708081d2edb7b97bf8fc6e75c11862eac5ac83074fde05"
+    },
+    {
+      "path": "solver/inputs/diag64-b32.ini",
+      "bytes": 110,
+      "sha256": "00f30f72bf9ad255f4edbd110555f4d002e51f713106571da47e28e8c9c493a3"
+    },
+    {
+      "path": "solver/inputs/diag64-b64.ini",
+      "bytes": 110,
+      "sha256": "36e138f366d51cabfe40aa026c3908cfc09a9870929a5f575ac580d1c1092003"
+    },
+    {
+      "path": "solver/inputs/eos/coleman1-n1024.ini",
+      "bytes": 310,
+      "sha256": "17608a6d7caade24fec442d2158e5797903d2092e3ffa7c7434cebe3257a5f05"
+    },
+    {
+      "path": "solver/inputs/eos/coleman1-n128.ini",
+      "bytes": 309,
+      "sha256": "8c8f38aebf3088d9dab4f2ff8577af0d4633df679e45de781ddda5f85ff1556a"
+    },
+    {
+      "path": "solver/inputs/eos/coleman1-n256.ini",
+      "bytes": 309,
+      "sha256": "3e062b0fbb71bc72a8f6cede09bfaa10c6b1b55bbe0820b0c1ad48001c6a33a5"
+    },
+    {
+      "path": "solver/inputs/eos/coleman1-n512.ini",
+      "bytes": 309,
+      "sha256": "a2245347feaf8734fe239574994aecfba7fece6dbf872f3602597aa3747e1bec"
+    },
+    {
+      "path": "solver/inputs/eos/coleman2-n1024.ini",
+      "bytes": 307,
+      "sha256": "01f9ae41d1a35b6d9760c7ed0064d9cdb454da4a224600d16ea5430f4ebcd4ab"
+    },
+    {
+      "path": "solver/inputs/eos/coleman2-n128.ini",
+      "bytes": 306,
+      "sha256": "11e9326c290c9ee931b5cab04d3bb5cea944b12dd209d526bab776bf879352ce"
+    },
+    {
+      "path": "solver/inputs/eos/coleman2-n256.ini",
+      "bytes": 306,
+      "sha256": "63389b517e72849ca3203e779253fa76de611b42d7ca67ccb9ec174049eb99c5"
+    },
+    {
+      "path": "solver/inputs/eos/coleman2-n512.ini",
+      "bytes": 306,
+      "sha256": "ef514cc018c2fa05b564105078894e92b23cab58d74a4bc3da12545b733f903c"
+    },
+    {
+      "path": "solver/inputs/eos/coleman5-n1024.ini",
+      "bytes": 310,
+      "sha256": "823c5db6c51f9a41ac71235eeb5cf5a9e2d0f79cacfc96de4398254589e9e1cc"
+    },
+    {
+      "path": "solver/inputs/eos/coleman5-n128.ini",
+      "bytes": 309,
+      "sha256": "8c0734f1a822f960d72035ebca9425072d89e7b6ea2d25c27eefb252b9b7ada8"
+    },
+    {
+      "path": "solver/inputs/eos/coleman5-n256.ini",
+      "bytes": 309,
+      "sha256": "b3649dcc3e6f87e396a70097be123f6cc02200bef968d41981d4f0af8673c3a4"
+    },
+    {
+      "path": "solver/inputs/eos/coleman5-n512.ini",
+      "bytes": 309,
+      "sha256": "7f92e3ccf37ff2b7487107707ca60a5cec666bde085baf98413ba6f5a41cbe01"
+    },
+    {
+      "path": "solver/inputs/eos/coleman6-n1024.ini",
+      "bytes": 310,
+      "sha256": "5b8b045a2b898cde4dfb6a6fc400e2042ba0a4c8174a7155ba9232df1f95c8a7"
+    },
+    {
+      "path": "solver/inputs/eos/coleman6-n128.ini",
+      "bytes": 309,
+      "sha256": "8b7edd7c4a94239c33b1680ae4d4adfc06a3d8401ff4d600a137de854f35a3e7"
+    },
+    {
+      "path": "solver/inputs/eos/coleman6-n256.ini",
+      "bytes": 309,
+      "sha256": "cca7ebbdee9a643c311653b72dcd7df6ce08e7777f3519fa764eb6031fed235c"
+    },
+    {
+      "path": "solver/inputs/eos/coleman6-n512.ini",
+      "bytes": 309,
+      "sha256": "bd9b24fa730fcbeb16fe34fda3a976ed65beaddc6c7a3adc45b21e18676a47b7"
+    },
+    {
+      "path": "solver/inputs/eos/coleman7-n1024.ini",
+      "bytes": 362,
+      "sha256": "60c34a9a2f50083559385f1376776a698fe10d6ad2053db2d0dead160c1955e4"
+    },
+    {
+      "path": "solver/inputs/eos/coleman7-n128.ini",
+      "bytes": 361,
+      "sha256": "449229c7220e101b593315d8b5f67f1c36ffcaebd507250d7c7693d8db35d226"
+    },
+    {
+      "path": "solver/inputs/eos/coleman7-n256.ini",
+      "bytes": 361,
+      "sha256": "28722878ef56184908b48de9365dd23e309094a7f398160c41302ec71c3c0206"
+    },
+    {
+      "path": "solver/inputs/eos/coleman7-n512.ini",
+      "bytes": 361,
+      "sha256": "56d178a6b5de87295f3967c333e6a0f6eafe0156043ce90053bf30907367405c"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-advection-n128.ini",
+      "bytes": 533,
+      "sha256": "613d950f4ad7eb147c2820174a77cdd2ebb3aea3c048f05831e21eca6059b78d"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-advection-n256.ini",
+      "bytes": 533,
+      "sha256": "2395a60b068ed68231cf0147bf943d0e57fc9bfdd25d402e43f2c1003c20871c"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-advection-n32.ini",
+      "bytes": 532,
+      "sha256": "69ca3a50921784508d7dc4523adff1b5229b8a1d29fa1a40ca110dd60c1e376d"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-advection-n64.ini",
+      "bytes": 532,
+      "sha256": "c8b2f066d308185695e0088300653c4ae5517fbdf8b799773ed901aec3fb1734"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-hydro-n128.ini",
+      "bytes": 548,
+      "sha256": "b8d89374039431fb1ede4782f99941557cd6541930d1af95b3818a131c6e270a"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-hydro-n256.ini",
+      "bytes": 548,
+      "sha256": "65b0ecc67e732fa945eb86fbd9bf0346734637970819365f0cebba24473e9162"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-hydro-n32.ini",
+      "bytes": 547,
+      "sha256": "aef473a98c4776fccc2cd33156a2ca9cab831534660b685c80fd30c59983e235"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-hydro-n64.ini",
+      "bytes": 547,
+      "sha256": "93fc72418e180fc59df888b4855c52c068ca6179ea3c75dd9f5a6eb1c3acb3c9"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_contact-n128.ini",
+      "bytes": 583,
+      "sha256": "abde417ffef1663173de5cae3ba84424bb341cd32169ff55efcd32a2b7965ac3"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_contact-n256.ini",
+      "bytes": 583,
+      "sha256": "7541dbcba2291ddeb4cdd16495dcd1553689a9ae3ebbbe9ff29c582f305e12ce"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_contact-n32.ini",
+      "bytes": 582,
+      "sha256": "866574018b78a0443d1add977c982fcb16e21b8ca0b4ae26e8a20745751fc7b3"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_contact-n64.ini",
+      "bytes": 582,
+      "sha256": "f180d960da13aa100578e4a886d467730173e516e7a0b1d2b2dc313153f46b05"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_hll-n128.ini",
+      "bytes": 579,
+      "sha256": "d57f00246f9e84304ee90c0187688b777920220aef0994c44806155157da36f4"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_hll-n256.ini",
+      "bytes": 579,
+      "sha256": "9f2fa844fdf1b71d058475346758b5e244726ef5766bcad40b80de247c895063"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_hll-n32.ini",
+      "bytes": 578,
+      "sha256": "b36ee394106cf2fac055455de32dee0a23564768978c64806537a7c6c9adcea3"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/hydrogen_saha-wave-uct_hll-n64.ini",
+      "bytes": 578,
+      "sha256": "064eaf8a3eb1cadbeb3ac0e92c1bd1b7c48c7261bc8405b1a1960bf8a9409417"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d1v-n16.ini",
+      "bytes": 538,
+      "sha256": "d85d833dae83e45b9dd5cbeadb2b831c2f087038e780a0d4fc5d75d75361e6a6"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d1v-n32.ini",
+      "bytes": 538,
+      "sha256": "59eed4b969e677d433d85088f79812fe10ba4525cc30904bd4b350e2f1e7cb70"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d1v-n64.ini",
+      "bytes": 538,
+      "sha256": "6696fd9575f9393cbfc670661d4f560f89ed4bf710a63c411e4c48f5e7688063"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d2v-n16.ini",
+      "bytes": 569,
+      "sha256": "84a834de1186ff25f25139ce8a64caebd7ace8b3120c9218b356b3a92fd825eb"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d2v-n32.ini",
+      "bytes": 569,
+      "sha256": "76790b7c950ab7d0b09e8752e13ed81c174d6bc8bda24d0f41d01db89883a2f9"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d2v-n64.ini",
+      "bytes": 569,
+      "sha256": "1928adeee66384c186741a91b2603a5760f973182df60db9de9980c44a9cc5ac"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d3v-n16.ini",
+      "bytes": 601,
+      "sha256": "e5bd6d012fb3d9690d0699f068df88f6f116044ec5a1e1456e2be7e82743f2d6"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d3v-n32.ini",
+      "bytes": 601,
+      "sha256": "a0f8a3e3bfcb910af7af5a089c9f102f21ce9983fa3557ee302ee68f0bbcb1e3"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-1d3v-n64.ini",
+      "bytes": 601,
+      "sha256": "b659a711aad12523f12f528cd77503e81504e956c043f3954bb48eabf1cda581"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-2d2v-n16.ini",
+      "bytes": 570,
+      "sha256": "1566818460cb030d0ab2490e7397c070c79613c33dd5f230d2c7d3a895f6ff7d"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-2d2v-n32.ini",
+      "bytes": 570,
+      "sha256": "2e3479223342896213871d9c52bc5ce09f83e044a051ae0e9b405ac9cd4601ac"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-2d2v-n64.ini",
+      "bytes": 570,
+      "sha256": "8d7cf2038045a056539c628e38d984462c66290c5201ff63ec19912ca6f8a15a"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-2d3v-n16.ini",
+      "bytes": 602,
+      "sha256": "c628d56be673da8f658400d6256efc4ae370aeab6b68b1f65cf1468aa8ee3945"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-2d3v-n32.ini",
+      "bytes": 602,
+      "sha256": "912f686ef2a31e7641bef0f115e07e28b13cf60e3a5870b3f55c7b8d3b3083f7"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-2d3v-n64.ini",
+      "bytes": 602,
+      "sha256": "2b5e035815256ecdf2af4b6096ceac5e5a262df7c9450da7c61e469da91c462a"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-3d3v-n16.ini",
+      "bytes": 603,
+      "sha256": "6e30527bb0787598da31c93de5beed908c1757db5a32f86f610349ec596b0cce"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-3d3v-n32.ini",
+      "bytes": 603,
+      "sha256": "75d76be1d57b7c7bb9090b510707a9e1bbc2f8d39245c1ce5a1d718649b4fbe1"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/ideal-entropy-3d3v-n64.ini",
+      "bytes": 603,
+      "sha256": "a0c7c267497afe190612f60c51b0f9ac859436b449458b95391974b56a952e86"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-2d-uct_contact-mpi1.ini",
+      "bytes": 579,
+      "sha256": "2082277fa736262bcb7c6ce75299b433c370bec75e3828af158b21300e0feedd"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-2d-uct_contact-mpi2.ini",
+      "bytes": 579,
+      "sha256": "2082277fa736262bcb7c6ce75299b433c370bec75e3828af158b21300e0feedd"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-2d-uct_contact-mpi4.ini",
+      "bytes": 579,
+      "sha256": "2082277fa736262bcb7c6ce75299b433c370bec75e3828af158b21300e0feedd"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-2d-uct_hll-mpi1.ini",
+      "bytes": 575,
+      "sha256": "c9009d26179b39de3200bde32b32db9472c6cd6d1ef44ec9f5fbcc5a79422caf"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-2d-uct_hll-mpi2.ini",
+      "bytes": 575,
+      "sha256": "c9009d26179b39de3200bde32b32db9472c6cd6d1ef44ec9f5fbcc5a79422caf"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-2d-uct_hll-mpi4.ini",
+      "bytes": 575,
+      "sha256": "c9009d26179b39de3200bde32b32db9472c6cd6d1ef44ec9f5fbcc5a79422caf"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-contact-u0-n128.ini",
+      "bytes": 541,
+      "sha256": "394ce89c7160bee1c87d64d24e543d24d2767476ff38a9912b02dfb9d1257451"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-contact-u0.4-n128.ini",
+      "bytes": 543,
+      "sha256": "bfe4f1c927ba471b9c5f580b42b88da183b92272bbc10edd004a224b1bcd3be5"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-contact-u0.4-n256.ini",
+      "bytes": 543,
+      "sha256": "b90d8ba83f12acd86d1a68a34163ef4196e531dce9da8ab8ed664b09389be268"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-contact-u0.4-n512.ini",
+      "bytes": 543,
+      "sha256": "1959ccada5d9c39ff7c6fb967df8151dee66d40bb3d830051e9fe9aba82df0fc"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-contact-u0.4-n64.ini",
+      "bytes": 542,
+      "sha256": "602206cb0fe4dedcb1c19a55477db2586f6cc0addab3f316e2826f2e7e4a44f6"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-contact-u0.4.ini",
+      "bytes": 535,
+      "sha256": "4351a72842317d3c0d2b823500a6987199935cc0e7135e96f3e689ab3f01f1ff"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-contact-u0.ini",
+      "bytes": 533,
+      "sha256": "6fb6d0496b3c9bf7afd4b5802e59746a3976f43a59af0b4de09dc3b54599f4ba"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-dissociation-n1024.ini",
+      "bytes": 541,
+      "sha256": "0af91b0aad33d83a56cad6b6981bad1e2307aeef89e047fd5b4e2069b08ee177"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-dissociation-n128.ini",
+      "bytes": 540,
+      "sha256": "476ce57f798b0c1a3b9254691fce8c9d2fc4954352a962e72c30e11624797b82"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-dissociation-n256.ini",
+      "bytes": 540,
+      "sha256": "87a92d331c80fc18a242a9cf557c7a249d9a3d3e50334259ab82f8c784c3d6dc"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-dissociation-n512.ini",
+      "bytes": 540,
+      "sha256": "03984c75fef8ac8aa7106f0a08a16fad235f543e01da91e4a3fa7b1bd2b57bf9"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-empty-ranks.ini",
+      "bytes": 522,
+      "sha256": "537b39608cff9871b67b7a4e1fd535cc9a408326664f1df58972f5882fb0ad56"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-ionization-n1024.ini",
+      "bytes": 539,
+      "sha256": "ac9f5fe921257aa0a06a838c3adc99c72c512d5e7d289277fe8b0ae79d6e2903"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-ionization-n128.ini",
+      "bytes": 538,
+      "sha256": "440e829faf73421744fb502868d7baf3eeb357c60789ef4c480e6dbc4c907b2e"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-ionization-n256.ini",
+      "bytes": 538,
+      "sha256": "a460ccab174841dc57b4963169e99e478d36981d94284e7e3a04c76ae73a6f59"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar-ionization-n512.ini",
+      "bytes": 538,
+      "sha256": "54600289fbe78dd8556269ddef376a140acff7fc95ec8870c4520f04a1f0f474"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-advection-n128.ini",
+      "bytes": 535,
+      "sha256": "f1747a5017673bf3dc51895961ba09c8b4c60aea2b9cef4bc6a02b89a71e905c"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-advection-n256.ini",
+      "bytes": 535,
+      "sha256": "a6e8c1ea221b75f95bae961dc7bf7ac6dfb0420d03f4468721782ef66a022677"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-advection-n32.ini",
+      "bytes": 534,
+      "sha256": "bd35625d2e4ddb812f685a57c8b3e22d6ffd5121ebaf96d83a8835e37e5a077c"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-advection-n64.ini",
+      "bytes": 534,
+      "sha256": "7c6319dc1b12a4ef94d0678c1ff61b869732e4152e1b3d738b8e1532fcc7800e"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-hydro-n128.ini",
+      "bytes": 565,
+      "sha256": "772e3d24b55ee70dc1f88af583004205810de719069a2ca73f7f54aa5ac45fb4"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-hydro-n256.ini",
+      "bytes": 565,
+      "sha256": "a4df7e76964a15f21c8fdef16eec9ca5dbac6da0cae25050503243c163950d06"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-hydro-n32.ini",
+      "bytes": 564,
+      "sha256": "61f1140852d8e1b02e6e423e650a67cffcf6c3c61a7ed541c8c6604016db2c62"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-hydro-n64.ini",
+      "bytes": 564,
+      "sha256": "b7b333221d315aa8ebd31d905a5077ce385c1e0b7e274dd157918551a66b7baf"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_contact-n128.ini",
+      "bytes": 601,
+      "sha256": "52edcc7d975733c8b4103e24d2a1a363569c413a29360071688fb2fbd01afa21"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_contact-n256.ini",
+      "bytes": 601,
+      "sha256": "57c8311c11261abae20786c75229ea47c531b5d01e3064a456ee815bbb3394de"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_contact-n32.ini",
+      "bytes": 600,
+      "sha256": "7444812940705359e4af037c77ca8d58e36e0317e1a257c1fa8643af69a68b24"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_contact-n64.ini",
+      "bytes": 600,
+      "sha256": "ea750272d416c76f4e475db2ba3df28613d9caeedbe76f376681adea8cacd975"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_hll-n128.ini",
+      "bytes": 597,
+      "sha256": "1a12f90bade06790b7453492eb2dd3306a58267534ee9077ae35b3b9734a8a07"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_hll-n256.ini",
+      "bytes": 597,
+      "sha256": "712161316259d2a352f62840607db41b06ae36635ccc906cb72646cce5f00eec"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_hll-n32.ini",
+      "bytes": 596,
+      "sha256": "57251e1f32dae9734f53aad0b1d3c858033485973a8ad16a8f98045ad9fe5614"
+    },
+    {
+      "path": "solver/inputs/eos/fluid/solar_lte_table-wave-uct_hll-n64.ini",
+      "bytes": 596,
+      "sha256": "d5dd3c783c1ca0328aa648810548523aeb86ee01339bfcb0d3b67c6bfb0a8c42"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-davis-n1024.ini",
+      "bytes": 327,
+      "sha256": "3f35c857193340639260b5242a3292530478ee402a3ec4da059bbab5f70ff950"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-davis-n128.ini",
+      "bytes": 326,
+      "sha256": "c7c804a6e1a3b30e7eed746c9a82cff397c7905a8e2b332516e3dddceafc01ca"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-davis-n4096.ini",
+      "bytes": 327,
+      "sha256": "e1e4d8ad9c1a83d988473da70651d855020e4d930b773ae54f53aa38f013464f"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-davis-n512.ini",
+      "bytes": 326,
+      "sha256": "831ad34a5a63a8871e6c49dd43a18e7c4f0fbbf27b6bf2bd6c61403d96bd30ac"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-n1024.ini",
+      "bytes": 307,
+      "sha256": "df26e527f0992df91c9c9a93a9fc6845fa95e79944dbddcce7eb8c2198ad7134"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-n128.ini",
+      "bytes": 306,
+      "sha256": "ce54cf6d0ce94c252c5132adb2a54d7afafe52bc62dd08869e0448a7bdb10ec9"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-n256.ini",
+      "bytes": 306,
+      "sha256": "08f2acff7db2bdc186599e0404377328547594716f1fd6f3d3d1b92262eed54c"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-euler-n512.ini",
+      "bytes": 306,
+      "sha256": "55953a88d459448759f60605fcd15ca08d7fe23047af67fb2ba25ffcd3e05991"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-mhd-n1024.ini",
+      "bytes": 315,
+      "sha256": "e5666327c0f408261375f0d4fbaa89d9132c8f36f2b980a3fb8c7ad52564b935"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-mhd-n128.ini",
+      "bytes": 314,
+      "sha256": "1b7953b15f8c37d0a96db7fb2bdac691eeb38942aef8cb1ef40b0220d3dbc143"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-mhd-n256.ini",
+      "bytes": 314,
+      "sha256": "7f021bf6110551fea829c45bcfc924f2bf172427f7c7162b8a191ee3e23ccdb9"
+    },
+    {
+      "path": "solver/inputs/eos/hshock3-mhd-n512.ini",
+      "bytes": 314,
+      "sha256": "d583041430c2233aaf4391359557ea4b1a9b86ea50cb2120698c9284bcad3976"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-davis-n1024.ini",
+      "bytes": 327,
+      "sha256": "7a1e400daf9bc9031a5d29333c515cca008478923f7317aaa53867021dc5b1f3"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-davis-n128.ini",
+      "bytes": 326,
+      "sha256": "c8429bdb4a41c3c37f31586c637e44afc1392ad235946db918a713f003940595"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-davis-n4096.ini",
+      "bytes": 327,
+      "sha256": "1c352df924923e056d39b55a3bf7d497ce22e556b52b5bb1d390de2bce66c60b"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-davis-n512.ini",
+      "bytes": 326,
+      "sha256": "bd8419976fa1ae2335ad046b15d37729375c17ff487418bc3742cade7c063ee4"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-n1024.ini",
+      "bytes": 307,
+      "sha256": "a6210c5815bf558133906c7f8da5c31392d542086079e9e14853ae954d54e487"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-n128.ini",
+      "bytes": 306,
+      "sha256": "51d9bcda1f617e347bf1b9f1d1217bf8a5cc7bda4094c63c224c06940c9aad26"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-n256.ini",
+      "bytes": 306,
+      "sha256": "4938367e14d5fb504a07340a4b43d072334f09fa9a372cea208ae38cfa630159"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-euler-n512.ini",
+      "bytes": 306,
+      "sha256": "07bf7a087a554e6cfb5d8a65bed28aa57d9d7e69bd58dca08930f26dd8293762"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-mhd-n1024.ini",
+      "bytes": 315,
+      "sha256": "a0982e52ed88e81dc6269fa57b9b7ddca27368fddeef395388c3179417a784aa"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-mhd-n128.ini",
+      "bytes": 314,
+      "sha256": "acef969d732119672d603cc71cd78e8694746467fe86ad28154840b069dd1381"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-mhd-n256.ini",
+      "bytes": 314,
+      "sha256": "caff99e3fbe3ec24cf8da951b41674f5dabfd82115ffa7603b1666749bbac7ea"
+    },
+    {
+      "path": "solver/inputs/eos/hshock4-mhd-n512.ini",
+      "bytes": 314,
+      "sha256": "537b7dbfe6696a9d3f54461a588fd044f2fd26f9ff77da6b6bd5550151c79879"
+    },
+    {
+      "path": "solver/inputs/eos/hydrogen_advection_1d1v.ini",
+      "bytes": 259,
+      "sha256": "17a17cd312a93b70289a0f0d6318c58045810926277a9e19386682a4b5365732"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-hydro-1d-n512.ini",
+      "bytes": 548,
+      "sha256": "fcb43a646309d71dc1d2be01423f584e90066a7a612c038a26f24682f561c5a9"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_contact-1d-n512.ini",
+      "bytes": 583,
+      "sha256": "f760783bfa515a89457865b63856a5bf98ba980956e740727efda4f1689b6b83"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_contact-2d-n128.ini",
+      "bytes": 583,
+      "sha256": "073682e0ebe4a8ba1ecc2b04b5d120def8135b55b9c6a8867f3969b3bf42e9c9"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_contact-2d-n256.ini",
+      "bytes": 583,
+      "sha256": "2281308a0ac68e945ba78e2aff2203634a621389465c97b19bfc262991fe8f1e"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_contact-2d-n64.ini",
+      "bytes": 582,
+      "sha256": "482ad2a355d704a2f2475f60b36ae1bb75dea1f1fd290c31e2cc6ca0d9d5ea60"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_hll-1d-n512.ini",
+      "bytes": 579,
+      "sha256": "235bbca539887c8f1f6710b0212d1a452b05e4210a257f2f0a4fb7197104d5bf"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_hll-2d-n128.ini",
+      "bytes": 579,
+      "sha256": "340748cbed7ff72fe3027ba621726cd94d53eb29304f6b8fe5f0d55153e687de"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_hll-2d-n256.ini",
+      "bytes": 579,
+      "sha256": "b4693a5e06ebd322539f839a5168729c878b7d36cda9c13f9633d38f546bd050"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/hydrogen_saha-wave-uct_hll-2d-n64.ini",
+      "bytes": 578,
+      "sha256": "9866c5456570ef61826208760626a31a7343bb3aecd223b049b843029e21847a"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar-shifted-T10005-wave-n128.ini",
+      "bytes": 562,
+      "sha256": "72929d884bc959ad8afd0b07b56fab7acd69c32469057088ccca8111e794e153"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar-shifted-T10005-wave-n256.ini",
+      "bytes": 562,
+      "sha256": "47e38e06a8381f27f21886d3030dc09e0d6aa112555349cabc0a1ba64c075bfd"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar-shifted-T10005-wave-n512.ini",
+      "bytes": 562,
+      "sha256": "cf604a572676cddb829ae3b3a797a0ecadea869b13a0d2a11f6e7bfaa1d8edf7"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar-shifted-T10005-wave-n64.ini",
+      "bytes": 561,
+      "sha256": "76a2d7c0cee572f83e372e27f0ba2d822b6bfef9a69404f68e2875944cc5514d"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-hydro-1d-n512.ini",
+      "bytes": 565,
+      "sha256": "5dac9153babc6b7afecdbbbc580d86bc76c7bbd3a7928fce4c69a25e992d5945"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_contact-1d-n512.ini",
+      "bytes": 601,
+      "sha256": "83282f9ca82fcc6373dbce32712b3afeae38260f4f1edcb8eec08b9260aae421"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_contact-2d-n128.ini",
+      "bytes": 601,
+      "sha256": "b80c9fa774385e1566c262d125ed04273255f4e62000c6dbfdfa7ad320b376ba"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_contact-2d-n256.ini",
+      "bytes": 601,
+      "sha256": "7a01c876f9c95715c78c3bb58d9dac3a3df29a85023d2a7ca27790193b4be3ec"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_contact-2d-n64.ini",
+      "bytes": 600,
+      "sha256": "4cf95893ece8c5dbbac2cd67a1bb586f0fdaef82b7047d1525921d9d1a96607b"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_hll-1d-n512.ini",
+      "bytes": 597,
+      "sha256": "122db3dd87686e666d041e2ddc2fe61ef243e87cbe0cb0583c9c451cdc01c16d"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_hll-2d-n128.ini",
+      "bytes": 597,
+      "sha256": "b74a7928aee32de5d6126e4b6b6e272a54d4217b13125b9ce45d0bd351448681"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_hll-2d-n256.ini",
+      "bytes": 597,
+      "sha256": "ea2fd888b7489001fb711d76761c9f77d4cb2864a036b172136e4eeba48e4f31"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/solar_lte_table-wave-uct_hll-2d-n64.ini",
+      "bytes": 596,
+      "sha256": "90ba403b99bbe602ef52cbadde961b22b7cbc40d5e8427a7a29a884c92e755e2"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/weak4-per-side-oblique-inversebeta0.0001-n1024.ini",
+      "bytes": 419,
+      "sha256": "e33fb3873156bf0bfca3cd6ebc07c34cfbdf8ea6b9d72cdf8df30efee1e7a055"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/weak4-per-side-oblique-inversebeta0.0001-n2048.ini",
+      "bytes": 419,
+      "sha256": "2192e5dfd4c6c704187718c546a63a5cb919efc06c1cca4d30d0c4b11854c3ad"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/weak4-per-side-oblique-inversebeta0.0001-n4096.ini",
+      "bytes": 419,
+      "sha256": "749c4c048ab2834e1ba738d54a22b0357641ae92daeae2789b492a2b23445e83"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/weak4-per-side-oblique-inversebeta1e-08-n1024.ini",
+      "bytes": 419,
+      "sha256": "056bbe7a060c2a27e77e0889e6de11ca73588402f9f06fd11f8c5589d855505f"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/weak4-per-side-oblique-inversebeta1e-08-n2048.ini",
+      "bytes": 419,
+      "sha256": "8d1e6b5c56219f00b44d739bceea6045ae83ca2c042ebfc634be062cf63b0538"
+    },
+    {
+      "path": "solver/inputs/eos/qualified/weak4-per-side-oblique-inversebeta1e-08-n4096.ini",
+      "bytes": 419,
+      "sha256": "729ef5d4be8f0f0c93773ec547ee8b7dedec70eb72a22a4dbf9bff95b39fe515"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/hydrogen-uct_contact.ini",
+      "bytes": 524,
+      "sha256": "e6d0c686b998f2452d6fe6b41c1a0e135a5caea5bfce591e9abc224cf5df2453"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/hydrogen-uct_hll.ini",
+      "bytes": 520,
+      "sha256": "b70cb08d5fb8e1fbebbc5b3d637d258aa18d25a0a24e937db6bd0e5b01147950"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/ideal_gas-entropy-1d1v.ini",
+      "bytes": 522,
+      "sha256": "e7ae18f02331015f45f90a89161ba4e431d3cc21107018bc09c9a8ed814c9535"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/ideal_gas-entropy-1d2v.ini",
+      "bytes": 553,
+      "sha256": "60ae85fe6ed1359b7f525792009f67bf4ace91c0671a072c08d106aa8cd839de"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/ideal_gas-entropy-1d3v.ini",
+      "bytes": 585,
+      "sha256": "46993a868a4cdf0c6bbeeaab6c15ef02e74625232ae3f4d666d471de33a6bedb"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/ideal_gas-entropy-2d2v.ini",
+      "bytes": 554,
+      "sha256": "9b8a18d5777a5e55fdbdc6f21d812ecb46aaf6a1a3e01ac281093eb660fea6cf"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/ideal_gas-entropy-2d3v.ini",
+      "bytes": 586,
+      "sha256": "111325577d6f400a342338fc7d48b32f7b76da6f6b483ae7a6fd3d6aa65b1559"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/ideal_gas-entropy-3d3v.ini",
+      "bytes": 587,
+      "sha256": "5ef5b363c2ad203fbbe67e25d8ec4cdbde78c735cad3598a702f876e96fd9d37"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-2d-uct_contact-mpi1.ini",
+      "bytes": 581,
+      "sha256": "173e733971cc81cfec784d0991d14bc9d344b2e792e78e7b0dcb014c46c77da3"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-2d-uct_contact-mpi2.ini",
+      "bytes": 581,
+      "sha256": "173e733971cc81cfec784d0991d14bc9d344b2e792e78e7b0dcb014c46c77da3"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-2d-uct_contact-mpi4.ini",
+      "bytes": 581,
+      "sha256": "173e733971cc81cfec784d0991d14bc9d344b2e792e78e7b0dcb014c46c77da3"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-2d-uct_hll-mpi1.ini",
+      "bytes": 577,
+      "sha256": "578f3e992de21649094160f5eb0b4c21c657637e7a3d37eea6ee6ee5e1b89076"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-2d-uct_hll-mpi2.ini",
+      "bytes": 577,
+      "sha256": "578f3e992de21649094160f5eb0b4c21c657637e7a3d37eea6ee6ee5e1b89076"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-2d-uct_hll-mpi4.ini",
+      "bytes": 577,
+      "sha256": "578f3e992de21649094160f5eb0b4c21c657637e7a3d37eea6ee6ee5e1b89076"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-advection-n128.ini",
+      "bytes": 537,
+      "sha256": "e7313da768a607d9d9cf5384c7d0bc3085ce5edf166468953280c416aaf01f69"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-advection-n256.ini",
+      "bytes": 537,
+      "sha256": "382861d4cfeefa2feb64cb566928ddcdc13bb4d285158d33edaebf8da4664091"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-advection-n32.ini",
+      "bytes": 536,
+      "sha256": "1caa5aed1dbee4bed8e90292e448a6568df928e0ceb9b2f5e8448fe6555cd676"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-advection-n64.ini",
+      "bytes": 536,
+      "sha256": "207c3d15f498e0d1fd2263ec6130d96971ce0060350cc93422656b6123c04344"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-contact-u0-n128.ini",
+      "bytes": 545,
+      "sha256": "ab478acd0ae3836ac7b543e31e3f9f40fe749544c05113000be99f68df25683a"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-contact-u0-n64.ini",
+      "bytes": 544,
+      "sha256": "a161f2dd4ba20cf5383039af6c5180e023ac3d9488d8caeadadb50f3fe9a5b44"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-contact-u0.4-n128.ini",
+      "bytes": 547,
+      "sha256": "e9b6edc5750dbd068a2045a80ee95972629ccc8e270e7c0b583bee91e9725d5a"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-contact-u0.4-n256.ini",
+      "bytes": 547,
+      "sha256": "1035234a1b4e70e32fecd236c5bd0d1d8bb99976ef47de71b8eada43c6671a7d"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-contact-u0.4-n512.ini",
+      "bytes": 547,
+      "sha256": "5f9e1877f15656735b3d62d8c7d646367e930f4aee997cab245a084c6e0b1695"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-contact-u0.4-n64.ini",
+      "bytes": 546,
+      "sha256": "c88aa402716df5407f11a34e854bf6edad04e93653f1379da786f637f82ed5ea"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-dissociation-n1024.ini",
+      "bytes": 513,
+      "sha256": "324706a66cefd1bd4b5c08baf65c460f0529bb187240bd12acacbbb028450341"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-dissociation-n128.ini",
+      "bytes": 512,
+      "sha256": "ad38a5a5eb5594d155d5b82d5cdf5790d5b31da20b0aacec6915bcda73e98578"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-dissociation-n2048.ini",
+      "bytes": 513,
+      "sha256": "387b3f8c6d8985d5c5313e2d0260f2bb6e495b9eb4c931fc247d553dd7813734"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-dissociation-n256.ini",
+      "bytes": 512,
+      "sha256": "6b733c1d721d09680364d85b2eb4c564e8eb07301441801420e0cf77a1573951"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-dissociation-n512.ini",
+      "bytes": 512,
+      "sha256": "4ed4a268772e8bed5dc7571c6a0ec2fc2196dabbc931236c8746bf00266f4780"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-dissociation-n64.ini",
+      "bytes": 511,
+      "sha256": "03f9ee236047fb39944f844c571699245466f92abf787566f494fb6b7b3d099e"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-empty-rank.ini",
+      "bytes": 524,
+      "sha256": "e5bc6abc16d25343f641c8d4c1ea893a348d3bfa4e7ed21e5b1569778237ab28"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-ionization-n1024.ini",
+      "bytes": 511,
+      "sha256": "ed361a6f060f3ab89ff5581c4d2f04fb2f14f2e4140dc5525b9cc222d4158723"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-ionization-n128.ini",
+      "bytes": 510,
+      "sha256": "da228c30b1c1e58a28c76467d282d8aa01a5c10291ccd7cce6ddbb28b813575e"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-ionization-n2048.ini",
+      "bytes": 511,
+      "sha256": "4b257d38e28d9a7823800986275994145b32763139e3755f98d43fd38bf3451f"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-ionization-n256.ini",
+      "bytes": 510,
+      "sha256": "050e97b638bee1cec821c0d115d2562251a6b1a941ed7c15637f33ddc8cd6ca0"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-ionization-n512.ini",
+      "bytes": 510,
+      "sha256": "7cc9996dc87ecbb1030d915e6e319c1acdb5b7a06f6b03690b621702a0f61edb"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-ionization-n64.ini",
+      "bytes": 509,
+      "sha256": "92674e815d43d033b920b91467d27b95b9fe4bd75f071b6283fd3691cd371ae3"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-euler-n128.ini",
+      "bytes": 563,
+      "sha256": "4b11d6dc89aa90f0ee042fba27980a7328e64da73989cf00f777f09736822155"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-euler-n256.ini",
+      "bytes": 563,
+      "sha256": "fc8f8818aae28f3c5d6f0cf3916c9870f616425a4a0309835f8d7d619695b812"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-euler-n32.ini",
+      "bytes": 562,
+      "sha256": "77d4670345ef6111e14a6109c3a5adaeb93742aded763c008f2dbc6af4acdb91"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-euler-n64.ini",
+      "bytes": 562,
+      "sha256": "c6d08adb240f88f76f22e49825310a6d10f3d3c9f0c326478903ebea23c7a88e"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_contact-n128.ini",
+      "bytes": 602,
+      "sha256": "4827633ec72cf774a8a7736a0dfe953039b64cf560ced75c254dc1fa25b4702c"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_contact-n256.ini",
+      "bytes": 602,
+      "sha256": "aca70e738e9f744641f886906ca3e4ffb2eb8700ff12e03dc1af8d63e8ddb6cc"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_contact-n32.ini",
+      "bytes": 601,
+      "sha256": "7de0d9660afc4ba48ff7140c631ed2523db5286f664f2e5360c2e36f1635da2c"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_contact-n64.ini",
+      "bytes": 601,
+      "sha256": "7810bd73520dcb037dc3fb23ed2de9989375d6962cbd56802eb56595b7e70690"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_hll-n128.ini",
+      "bytes": 598,
+      "sha256": "186f2f88e821a58b942e1bc36f3124079fd6dad2d8e0883aeb7be0b5dbe167d3"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_hll-n256.ini",
+      "bytes": 598,
+      "sha256": "6fe3434d646754d5d53fdc7429535c784596508bc0dfcde30611f81f51c79761"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_hll-n32.ini",
+      "bytes": 597,
+      "sha256": "f47529dd8bc5ada146075ff489e78d6218a253aecf44c9e2a1665917033f28f4"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar-wave-uct_hll-n64.ini",
+      "bytes": 597,
+      "sha256": "37a167f026a2e7712d5285b1b7b18a78ca0fef5002449999dd0dc7083fc2b96d"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar_free_energy_table-entropy-1d1v.ini",
+      "bytes": 552,
+      "sha256": "26ff9d53a2a0d2c402c3a32ddd2086668e8ec79ab9031033968fefdbe5d5201b"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar_free_energy_table-entropy-1d2v.ini",
+      "bytes": 583,
+      "sha256": "f950c0afefd732ce2b9878a8daa25de05356815fab2896dc4360b8dc66a20b9f"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar_free_energy_table-entropy-1d3v.ini",
+      "bytes": 615,
+      "sha256": "102968ee913ec79fb298e7a94716a7037cb96ca28ce984e97bbd0a8da343464e"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar_free_energy_table-entropy-2d2v.ini",
+      "bytes": 584,
+      "sha256": "4af49a22b7215b5bcc738108138b3d4990b4ce009bac24acd4d5482cbdb11ae0"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar_free_energy_table-entropy-2d3v.ini",
+      "bytes": 616,
+      "sha256": "86f6c102bdd7c74ad69c536663cce987cd3900f6242537ee2978e0efc8423182"
+    },
+    {
+      "path": "solver/inputs/eos/solar_free_energy/solar_free_energy_table-entropy-3d3v.ini",
+      "bytes": 617,
+      "sha256": "01704312e9219d61f717f1b84bf1829fafe30dc93b029a88170e3d36515fc7f0"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta0.0001-n1024.ini",
+      "bytes": 336,
+      "sha256": "3cf73a4c48eb9ac93ca03b2f6061270d64f0ac84af6a1be7eb3fe082490d5cee"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta0.0001-n128.ini",
+      "bytes": 335,
+      "sha256": "7dc59cacb054f17d823f6730fcab3bfa4f672bd31baa7c7ea1f16c8a4bf19a1c"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta0.0001-n256.ini",
+      "bytes": 335,
+      "sha256": "88bec4f38b170df7478a7da17eb312b471f17247406eea547d71b4d97934667e"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta0.0001-n512.ini",
+      "bytes": 335,
+      "sha256": "22fbe3057e54913ab2b993db6e7ccf2c050b3a67e8dcd7a26bed09a071e5184a"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta1e-08-n1024.ini",
+      "bytes": 336,
+      "sha256": "e776e7658c3faac7d5139e4208437b3c68b194fd5145120e9bb311d627e38c0a"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta1e-08-n128.ini",
+      "bytes": 335,
+      "sha256": "9b843953c8982f2b4747e923e3b22c459e99a6e2a72fc75ffa10c20baf5edb77"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta1e-08-n256.ini",
+      "bytes": 335,
+      "sha256": "20aac5140b4996eae04fa9e4500ae5d358aa25f3b674725a6eb1d9d072f386e3"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-beta1e-08-n512.ini",
+      "bytes": 335,
+      "sha256": "bf4c0c7412c49e98e39be0414b6aaa6c9bd39b7aa50cc8a091087fac2e925038"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-inversebeta0.0001-n2048.ini",
+      "bytes": 336,
+      "sha256": "6c4d8b2db23ae0dfd24221212e664a428ddb05c6bc68410cf0a0a663b87c1bb0"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-inversebeta0.0001-n4096.ini",
+      "bytes": 336,
+      "sha256": "71bde5f04f373e95e574b4aa7ea32d1df30b28bbe22c9bc49d146a2355dfbc6c"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-inversebeta1e-08-n2048.ini",
+      "bytes": 336,
+      "sha256": "1a992d0daa1b1af3f1f6c02360015e7dbca27090ba278ced9f3ac9edba5f9bf2"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-aligned-inversebeta1e-08-n4096.ini",
+      "bytes": 336,
+      "sha256": "61ca2db7cfe4b36d7edb8b000ac63292a69f5e784028506d96622da0311ca5cf"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta0.0001-n1024.ini",
+      "bytes": 381,
+      "sha256": "6d97b64ac1c4d35ac9ae6e39386464b951552c2e41915dca4e8e8a0b2b30098b"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta0.0001-n128.ini",
+      "bytes": 380,
+      "sha256": "3273764002122a3a6b343ca45f4f77eff77a6df0accd16b36995488b02d23def"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta0.0001-n256.ini",
+      "bytes": 380,
+      "sha256": "6ce41e44aea35872250b4961ae4c18e036639b1379cf18fc6c1156029f548afc"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta0.0001-n512.ini",
+      "bytes": 380,
+      "sha256": "f1b0e8320db04d86e70ef1ffc5ea6de6ad65fd395fef8fe066ebb4d13618de31"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta1e-08-n1024.ini",
+      "bytes": 383,
+      "sha256": "df82758bdb091655468af1b34ad9651d141e393121f842c0d2d99fdf421ff645"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta1e-08-n128.ini",
+      "bytes": 382,
+      "sha256": "203f1480d3cb6d9ed64e1fe62d84c11e9a4b2225284c68dd1770c1e654e1fa48"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta1e-08-n256.ini",
+      "bytes": 382,
+      "sha256": "7f4d7944d674001cf736e36e3dbcdffe80924f9b44d776cda42401a339091dc8"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-beta1e-08-n512.ini",
+      "bytes": 382,
+      "sha256": "f0fac32d1c65c9c7e018ac275a84d8517e19a397e41011aeaf918f653b6e393d"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-inversebeta0.0001-n2048.ini",
+      "bytes": 381,
+      "sha256": "d48aa6b79c00a18409bd5627511ecf727bc6bedf76645e28050280c4f49870fe"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-inversebeta0.0001-n4096.ini",
+      "bytes": 381,
+      "sha256": "3cf9ae28cae5c6fdfbf6d245ce71879539b07ff401c7edf57d3656178e8ae4fa"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-inversebeta1e-08-n2048.ini",
+      "bytes": 383,
+      "sha256": "6652cc9647f30f69cda57aa4c8ef3db8d07fb8ac2b9e6ff14dcbc5251329f283"
+    },
+    {
+      "path": "solver/inputs/eos/weak-3-oblique-inversebeta1e-08-n4096.ini",
+      "bytes": 383,
+      "sha256": "fbbdcd2aeaa4b9b2594225dbc4d814e966483f0f40c3c9fca71bc341fda0d3d7"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta0.0001-n1024.ini",
+      "bytes": 336,
+      "sha256": "0398f457e89cd054bd74dbac88fca4017ed885229df985f247bcfd4c498fb43a"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta0.0001-n128.ini",
+      "bytes": 335,
+      "sha256": "aaf6f9d3e45f1d5e93269035a25f66b30849ceaf4b6d19d8e66eec0b0d9a06bf"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta0.0001-n256.ini",
+      "bytes": 335,
+      "sha256": "c44c17ad1b7b49eff666493cf9b21c1db1070bcf32330f598af975768393c150"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta0.0001-n512.ini",
+      "bytes": 335,
+      "sha256": "87e1c525fe7954c370f5a0bbbd16568eabb13c6e7d77161cc224859d366df1e8"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta1e-08-n1024.ini",
+      "bytes": 336,
+      "sha256": "4c62edf99cd0f9310327adacabf68474e6937fa603082fbad36202698ce12af9"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta1e-08-n128.ini",
+      "bytes": 335,
+      "sha256": "2bfcc37453d0f8961371615b71b114dc92120e9993ce10b1cb1f0d96c65b7051"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta1e-08-n256.ini",
+      "bytes": 335,
+      "sha256": "ab453d24e26b7a2f77e6884db59bbb8dbde24c871c6ae8d81aef2cca7f668181"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-beta1e-08-n512.ini",
+      "bytes": 335,
+      "sha256": "6a03fc879baf1d05a75fc26e33a6c5fc7dac4afc6de67bb05490d8c501c6e471"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-inversebeta0.0001-n2048.ini",
+      "bytes": 336,
+      "sha256": "519ac1cadc50674a5a79045250726e2ca5a4d387e22405b021b0f422d480ed58"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-inversebeta0.0001-n4096.ini",
+      "bytes": 336,
+      "sha256": "81956da237c0274a0ffa80114ae35589d14dbc43115b4fe949edf4b451e01357"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-inversebeta1e-08-n2048.ini",
+      "bytes": 336,
+      "sha256": "a3d391b4d0d95d72da89b8fb51d0d55ddf4e9d66a4840fb31d1b78a3f24d0b58"
+    },
+    {
+      "path": "solver/inputs/eos/weak-4-aligned-inversebeta1e-08-n4096.ini",
+      "bytes": 336,
+      "sha256": "1eb2aa1959c74aa3ca1c05a4c760c4129ba1cf7e565ddfdeb3b26a81acffbe58"
+    },
+    {
+      "path": "solver/inputs/khi128.ini",
+      "bytes": 401,
+      "sha256": "8136c6245c5be3180565bdef0f8cb479b864361a53500144a68004d3db20fdec"
+    },
+    {
+      "path": "solver/inputs/khi256.ini",
+      "bytes": 401,
+      "sha256": "8a10b19a2efb445c089eedf37a2f8e10070a43a7922b44e56d2eaf8be01431f4"
+    },
+    {
+      "path": "solver/inputs/khi256t1.ini",
+      "bytes": 401,
+      "sha256": "55f638f223ec54abf1c3ebfff3c278eacb828d09e83af51e67aa27b605564c0c"
+    },
+    {
+      "path": "solver/inputs/khi512.ini",
+      "bytes": 401,
+      "sha256": "33c863383b78a8c2e1221163b5d87dd14a5a8448e9deff8ec77cd2327be800b4"
+    },
+    {
+      "path": "solver/inputs/mhd/khi256.ini",
+      "bytes": 196,
+      "sha256": "7439c290836fb10d84142a5f286e79dddaeefc8fbad79f4e835f87dc777fb830"
+    },
+    {
+      "path": "solver/inputs/mhd/low-beta.ini",
+      "bytes": 278,
+      "sha256": "6ee430dd52b470cb04d2f060dfdd86a572eed13b0d2a9d852382898026d11f43"
+    },
+    {
+      "path": "solver/inputs/mhd/orszag-tang128.ini",
+      "bytes": 169,
+      "sha256": "7009efaa4c494b3b2bbec11b9e4666316684546e0ada9ad6f6748ffe43ebdbb0"
+    },
+    {
+      "path": "solver/inputs/mhd/uniform64.ini",
+      "bytes": 264,
+      "sha256": "1608aa457c18d6576e056e15930c3844f78f91b495aecb9fcc3997c322d07ce5"
+    },
+    {
+      "path": "solver/inputs/mhd_contact_ot.ini",
+      "bytes": 244,
+      "sha256": "89d217e66d780838c87a2dbf76c51395c86bddefb000920e1465641a0eb8c0aa"
+    },
+    {
+      "path": "solver/inputs/nd/entropy-1d1v.ini",
+      "bytes": 216,
+      "sha256": "42cc2633f26d82e17bbd92de1eae8e33a8d0cdee7c0c91d129abb15e9cebaf86"
+    },
+    {
+      "path": "solver/inputs/nd/entropy-1d2v.ini",
+      "bytes": 232,
+      "sha256": "a5a768c3056454d30574dbc11261c6b517f6835531c056c549174235083243b1"
+    },
+    {
+      "path": "solver/inputs/nd/entropy-1d3v.ini",
+      "bytes": 248,
+      "sha256": "5739c8f83833891ba62eec96cd5ace80f1565670550d4e5bde8941fd7035db89"
+    },
+    {
+      "path": "solver/inputs/nd/khi-2d2v.ini",
+      "bytes": 266,
+      "sha256": "83953b0e36f9dacb9817b126ccc2ae113e9238d59a9577f996c3a134042bff9a"
+    },
+    {
+      "path": "solver/inputs/nd/khi-2d3v.ini",
+      "bytes": 282,
+      "sha256": "d097fb5b234270f3f7b8ba7eeae4fc56c540f2dc24693e38fec906bc87915212"
+    },
+    {
+      "path": "solver/inputs/nd/khi-3d3v.ini",
+      "bytes": 330,
+      "sha256": "b6900d7eddae40603562115437581f02bff7d013a15b7f4b039ae417f7a2c74c"
+    },
+    {
+      "path": "solver/inputs/rt/manufactured-1d.json",
+      "bytes": 448,
+      "sha256": "939be40a98026afe2e3643fc57d4ca6c27dd010ac041a870a57a506bf4e09787"
+    },
+    {
+      "path": "solver/inputs/rt/manufactured-2d.json",
+      "bytes": 490,
+      "sha256": "0e5716d16dc9ff79ee9bcc026f90724bb6acff5d0876117e0a416cea178d1553"
+    },
+    {
+      "path": "solver/inputs/rt/manufactured-3d.json",
+      "bytes": 532,
+      "sha256": "6a6785e97d00a3dc35268627f97f9cad294c365c45a872f60ccd5d3119dc9810"
+    },
+    {
+      "path": "solver/inputs/smooth128.ini",
+      "bytes": 133,
+      "sha256": "afcaf8086b1dfc7a37ef280cfd3f818056f60746c9ad889ee89df9c53cb0b955"
+    },
+    {
+      "path": "solver/inputs/smooth32.ini",
+      "bytes": 131,
+      "sha256": "c49929a8c6fd662266dde0301013f1645b9599e34447fdfe42fff8b32d03b39b"
+    },
+    {
+      "path": "solver/inputs/smooth64.ini",
+      "bytes": 131,
+      "sha256": "39b7254801ac529fcf98341777a96b92846cb4d2593b7ede682cb7315476d0fd"
+    },
+    {
+      "path": "solver/inputs/sod-y.ini",
+      "bytes": 179,
+      "sha256": "9a39083276f36ff9dc844f5663111cf6eb26808dfc7ead9978cfec841cc779e1"
+    },
+    {
+      "path": "solver/inputs/sod512.ini",
+      "bytes": 177,
+      "sha256": "65ea6fe5cde8ea5a4595f44e8a07296d949e4a233c68a312323004ef836b733c"
+    },
+    {
+      "path": "solver/inputs/uniform64.ini",
+      "bytes": 136,
+      "sha256": "6a0959a699a0c86dedb560ef280c9debc2fd8e5c41610291fb860dc63d6388fc"
+    },
+    {
+      "path": "solver/src/boundary/host_staging.hpp",
+      "bytes": 10749,
+      "sha256": "9fc77d997e4c70268751b53448ad5da065f678eb309598f946ad75d6a8f48ae5"
+    },
+    {
+      "path": "solver/src/core/config.hpp",
+      "bytes": 16654,
+      "sha256": "6ddba8563a748c76d3567ccf748211415763f983a0c3536f29e8d4488386a8ef"
+    },
+    {
+      "path": "solver/src/core/dimensions.hpp",
+      "bytes": 1404,
+      "sha256": "9530f2be9cef9be149eb715fa02336d170dc4a391546ffd56f69516bfc789953"
+    },
+    {
+      "path": "solver/src/driver/diagnostics.hpp",
+      "bytes": 4019,
+      "sha256": "d44462c2da8164aa8d62ad440e7c1599b709e621a5615a4e2227df99697fc8ff"
+    },
+    {
+      "path": "solver/src/driver/rk2.hpp",
+      "bytes": 19168,
+      "sha256": "0a684db70de8faaa066e6c33179cec11a981799f46816da56e437bf70ce19993"
+    },
+    {
+      "path": "solver/src/eos/README.md",
+      "bytes": 2263,
+      "sha256": "932d187ef897ed885fad4703a5b7be16ff5ff6ffd0cfe314bb3b7486a4fef186"
+    },
+    {
+      "path": "solver/src/eos/free_energy.hpp",
+      "bytes": 5912,
+      "sha256": "62206d27129654e2a44a855ee50d1eb91c286d0b628bace4073b54c040b185d8"
+    },
+    {
+      "path": "solver/src/eos/general.hpp",
+      "bytes": 24921,
+      "sha256": "9bb0a49a1a2df7835a40603b896e2ec8fffacb4a73e4b43e4f6bd683140a1011"
+    },
+    {
+      "path": "solver/src/eos/ideal_gas.hpp",
+      "bytes": 2082,
+      "sha256": "287403681e8746d24c0915a99fd00cd0104e8af21fbd21185990082c9dd4ba88"
+    },
+    {
+      "path": "solver/src/eos/load_free_energy.hpp",
+      "bytes": 6973,
+      "sha256": "3f22c2a2c605cf442035c1ad8d048570f5b6815cbf1fd7bc431cba8a2866c71e"
+    },
+    {
+      "path": "solver/src/eos/load_table.hpp",
+      "bytes": 7933,
+      "sha256": "c7f2b8c42da3a9cc128f6e28c6e1b0efa06e82b78d2ed189e8ac30c281f969da"
+    },
+    {
+      "path": "solver/src/eos/table_file.hpp",
+      "bytes": 7507,
+      "sha256": "268bb1ae3c70526155f0eb9bb30eb63e93072aff783225959bd35d04f1f60027"
+    },
+    {
+      "path": "solver/src/eos/units.hpp",
+      "bytes": 842,
+      "sha256": "f046373091fe202f8c1577528441ce2810673629b884e18e851b9da3da216087"
+    },
+    {
+      "path": "solver/src/field/store.hpp",
+      "bytes": 1729,
+      "sha256": "80af7026db78c8d79258c133dcc7fee0a05ad71f4e87e123dc7501f39e784cc3"
+    },
+    {
+      "path": "solver/src/hydro/flux.hpp",
+      "bytes": 6014,
+      "sha256": "0b0d0aeeaf5f0451487620fc3f72bceca90fad8fb1bbbf8813066114ad8623e6"
+    },
+    {
+      "path": "solver/src/hydro/riemann_hllc.hpp",
+      "bytes": 2634,
+      "sha256": "3074dee54dd6e21af60f12b05d893e8524ac4bd8f8f8d7ba4ad90449cf3ed83e"
+    },
+    {
+      "path": "solver/src/io/output.hpp",
+      "bytes": 14377,
+      "sha256": "9bee604456659da65f08ebc2f7f8dce467851586a2e79a0cb46ed6c32e0d32cd"
+    },
+    {
+      "path": "solver/src/io/restart.hpp",
+      "bytes": 11150,
+      "sha256": "889a087ab1bb29025ca8574d754e1b56caef00e6d1790a0d8da0872f8f7048c7"
+    },
+    {
+      "path": "solver/src/io/sha256.hpp",
+      "bytes": 3691,
+      "sha256": "a6fdb6883022a3a91748008e16aee5b54ac8e4ea4410aaf3f2f8a229e505b178"
+    },
+    {
+      "path": "solver/src/main.cpp",
+      "bytes": 7658,
+      "sha256": "b3ffefa023b2ad72de3a3a0a7aff2bd7d6244ddc2b025473b1f9ccb3e902f36f"
+    },
+    {
+      "path": "solver/src/mesh/topology.hpp",
+      "bytes": 1764,
+      "sha256": "ab4d15633a33a62f52174b762aaa08f8c7dd10aba1461254058f00f419bfe0a8"
+    },
+    {
+      "path": "solver/src/mhd/driver.hpp",
+      "bytes": 14286,
+      "sha256": "7a16554dc6e2cc1147b3aee18da48929a370bec105b58c86427879da8faec4b9"
+    },
+    {
+      "path": "solver/src/mhd/exchange.hpp",
+      "bytes": 10578,
+      "sha256": "c329c21004409cd4c75b4467af565074c386f7de7fc78e57825860d7ec2044a1"
+    },
+    {
+      "path": "solver/src/mhd/initialize.hpp",
+      "bytes": 5642,
+      "sha256": "74b006f501e4178373f33a9e94ea64c17725317da9c15623be9e13db5b2ced44"
+    },
+    {
+      "path": "solver/src/mhd/io.hpp",
+      "bytes": 20981,
+      "sha256": "a363cce9b9500e6187bee8e304663218e148b6f87158a56a805b6df33ce2b686"
+    },
+    {
+      "path": "solver/src/mhd/numerics.hpp",
+      "bytes": 15202,
+      "sha256": "fc9df1f96c6c11f1fa5bf29f044fc2a6be1182ffb1484e33bfd6509fd75bb245"
+    },
+    {
+      "path": "solver/src/mhd/state.hpp",
+      "bytes": 6291,
+      "sha256": "58962fc627222f9d50315594c3c614f76355aa340fdc1e1328f617286eafb472"
+    },
+    {
+      "path": "solver/src/nd/driver.hpp",
+      "bytes": 18003,
+      "sha256": "ffdbc4a22a1c8d29da533b44bcfe3516c5546a09c48e14d1dc627af98ed11fbc"
+    },
+    {
+      "path": "solver/src/nd/exchange.hpp",
+      "bytes": 8461,
+      "sha256": "fbbeb999ed187944689a4033cb5fc4921fcf8686fb9cd12c98b62eeb0b89608c"
+    },
+    {
+      "path": "solver/src/nd/initialize.hpp",
+      "bytes": 11800,
+      "sha256": "e0d410fcc668f0c2c0831d02e5ea2026e499648db7083362ade08a8ef8602af0"
+    },
+    {
+      "path": "solver/src/nd/io.hpp",
+      "bytes": 27475,
+      "sha256": "7e037a5a259e8fadcc02e28aae370347c730d49c22feefed04c17e4ff4037054"
+    },
+    {
+      "path": "solver/src/nd/main.cpp",
+      "bytes": 8090,
+      "sha256": "06a623499bb80d30404aa8ef9a390ce8ec4f8932d73a5cc4f18475d497ce4b14"
+    },
+    {
+      "path": "solver/src/nd/numerics.hpp",
+      "bytes": 21142,
+      "sha256": "35b8cf36088e4536b1d201e82143738013e5964ee9e8173bbf070098afa0f017"
+    },
+    {
+      "path": "solver/src/nd/sentinel.hpp",
+      "bytes": 6487,
+      "sha256": "fb4a1c24f09372cb426525badbbd2c75d70f872b67b9452b3c335fcddab7bf52"
+    },
+    {
+      "path": "solver/src/nd/state.hpp",
+      "bytes": 20948,
+      "sha256": "092666eb5a0720ebc753d9f5a90407df889e997c2bc1353f43ddf147ef0896ab"
+    },
+    {
+      "path": "solver/src/nd/traits.hpp",
+      "bytes": 1248,
+      "sha256": "8f4160400786aa5ee9f03221cdbe362705af5cfa8832245f35f096cdc839c627"
+    },
+    {
+      "path": "solver/src/physics/atmosphere_contract.hpp",
+      "bytes": 2577,
+      "sha256": "906a5811f19bdd82bdfd942484e1c83e132ab15698c83e369f5623e88645e448"
+    },
+    {
+      "path": "solver/src/platform/binding.hpp",
+      "bytes": 4280,
+      "sha256": "5e11d6f68a64751180be315e11adabe81bbe341c0d4ccded5ffb170a192c27eb"
+    },
+    {
+      "path": "solver/src/problems/initialize.hpp",
+      "bytes": 3605,
+      "sha256": "04dd62fef2a531d5195071c883fbe2c3b8f15a62a474e15d98095daf40c55c2e"
+    },
+    {
+      "path": "solver/src/rt/README.md",
+      "bytes": 7799,
+      "sha256": "4a4db0be0fadbb37c79deb6f2c74484d7b4505c778ca0ac445d6ee463ec0622e"
+    },
+    {
+      "path": "solver/src/rt/main.cpp",
+      "bytes": 15102,
+      "sha256": "87dadb2f080b8ffa79ddf98ab0c18aa8d4954a20dabbf7663727c6c348f5dbcc"
+    },
+    {
+      "path": "solver/src/rt/rt.hpp",
+      "bytes": 17546,
+      "sha256": "30aa57c2e1d8781120ed7d99dd5c3eee8c41acccb38248bb5b503102b4b5b7bf"
+    },
+    {
+      "path": "solver/tests/boundary_test.hpp",
+      "bytes": 2432,
+      "sha256": "51cbe5e642eb747b24d5f2029fac157039b293b4f15f863b43cfa932aba250bf"
+    },
+    {
+      "path": "solver/tests/config_test.cpp",
+      "bytes": 971,
+      "sha256": "5f23734c25c46659c9e90254d1d35cda21d9c62cd959784b85dbfd79bdae0ec2"
+    },
+    {
+      "path": "solver/tests/contact_test.hpp",
+      "bytes": 8168,
+      "sha256": "023717ae9413262c278b52614bf35f892ac3d30b7555ac0c36ee62ddfc101617"
+    },
+    {
+      "path": "solver/tests/general_eos_test.cpp",
+      "bytes": 4008,
+      "sha256": "6e0d5121b9816245091367f66ee355374d75843155d35a2d2febb9b3a15bbec7"
+    },
+    {
+      "path": "solver/tests/metadata_tool.cpp",
+      "bytes": 294,
+      "sha256": "0dbc384441bac918dca09e8675cb129b921a603a8f11ba6f38e05cef9ecd8593"
+    },
+    {
+      "path": "solver/tests/mhd_flux_kernel_test.cpp",
+      "bytes": 3822,
+      "sha256": "71b9ef28393b2eb48a0c384f20b06130cbd353d2441a816e191285c8bf1dc70c"
+    },
+    {
+      "path": "solver/tests/mhd_statistics_test.cpp",
+      "bytes": 4121,
+      "sha256": "46107f921657140cae02cf0ccfaa0c3d70eead8cf6513c8aaf38798b185c9cfe"
+    },
+    {
+      "path": "solver/tests/mhd_test.cpp",
+      "bytes": 7830,
+      "sha256": "b81e0c9c5e2ffdc21ac78014081d5e1204f844a7267b2c64b04b83e0aa8ef708"
+    },
+    {
+      "path": "solver/tests/nd_eos_flux_test.cpp",
+      "bytes": 2261,
+      "sha256": "cd1757dc82736dafa5ff410452476d4d5ab1c681bb427aeefcc7a0f80c2993b0"
+    },
+    {
+      "path": "solver/tests/nd_numerics_test.cpp",
+      "bytes": 3804,
+      "sha256": "a6c63d8724acab99ddcc58fae7f85e4be18fb5e32d69bdd67045ee32ce067ca2"
+    },
+    {
+      "path": "solver/tests/nd_physical_edges_test.cpp",
+      "bytes": 3293,
+      "sha256": "ed4e6ca7ed10021b15a841f5358fcc88437d71f8fdfe3a0395f9cb8bed25f426"
+    },
+    {
+      "path": "solver/tests/rt/quadrature_regression.py",
+      "bytes": 3656,
+      "sha256": "3350d23ee4ea1ce53adacc871ec3e99eb338fa8f3ca4d5296df98f6293c51e59"
+    },
+    {
+      "path": "solver/tests/rt/rt_test.cpp",
+      "bytes": 4681,
+      "sha256": "ede27a9366b4dfdda631cb66807634496c38f2dc07f032130e23bf641547175b"
+    },
+    {
+      "path": "solver/tests/sha256_test.cpp",
+      "bytes": 468,
+      "sha256": "15244e9f125e572ed411dc8eae0461a57450b38840b23ecfe26b09b1988c2c26"
+    },
+    {
+      "path": "solver/tests/statistics_test.cpp",
+      "bytes": 1892,
+      "sha256": "dc765eec16502097496026e17677aedbec55d34605637a76d141d2d4bf76b507"
+    },
+    {
+      "path": "solver/tests/table_interpolation_test.cpp",
+      "bytes": 12525,
+      "sha256": "b7cc0efd3d648f00e8236643658777fa310f966b432b08beffe324dad0832c5e"
+    },
+    {
+      "path": "solver/third_party/AMRVAC-GPL-3.0.txt",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "solver/third_party/nlohmann/LICENSE.MIT",
+      "bytes": 1076,
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14"
+    },
+    {
+      "path": "solver/third_party/nlohmann/json.hpp",
+      "bytes": 919975,
+      "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6"
+    },
+    {
+      "path": "solver/tools/eos/assemble_data.py",
+      "bytes": 6755,
+      "sha256": "0e299874eb571cff48c3e8354075bb108df0333d9c34ddcd9ee4347b780a0172"
+    },
+    {
+      "path": "solver/tools/eos/chemistry.py",
+      "bytes": 11844,
+      "sha256": "a2b5436a718504a40644305ef4ba477d8b34b33aff2ccd8f5347647a10f64e47"
+    },
+    {
+      "path": "solver/tools/eos/eos_adiabat.cpp",
+      "bytes": 2741,
+      "sha256": "937b16cbb759fd402c4cb30de70e2d51f8770bb11983bd23ae90777db9ab464c"
+    },
+    {
+      "path": "solver/tools/eos/eos_benchmark.cpp",
+      "bytes": 4832,
+      "sha256": "2a174be6722f7d0fbd68da918df6f3d11330690239633b49310c8d846185f8de"
+    },
+    {
+      "path": "solver/tools/eos/eos_probe.cpp",
+      "bytes": 2157,
+      "sha256": "6bb93bee7fde413dfc4247e10dbd6ae0778f38b8ddf1576a739305758d7a2d4d"
+    },
+    {
+      "path": "solver/tools/eos/generate_free_energy.py",
+      "bytes": 13317,
+      "sha256": "0ed81a9e6a50a9e41f842c97fcf7a99c2e8bfc55405f7b665fcdb58cbc078940"
+    },
+    {
+      "path": "solver/tools/eos/generate_table.py",
+      "bytes": 3915,
+      "sha256": "cb1b26513c199783190a40623c5207e9398725b97f27a5362112be5af1199bc1"
+    },
+    {
+      "path": "solver/tools/eos/native_chemistry.hpp",
+      "bytes": 15047,
+      "sha256": "5806bc01c4c2be44a8284279645de3ed218089e5ac9c59a2b44d34849f24353a"
+    },
+    {
+      "path": "solver/tools/eos/native_generate.cpp",
+      "bytes": 12185,
+      "sha256": "6a68f474afa1bdaeaba88c71e6d11f122665dafc40e0f95e23b6a2bdfe9b9f8c"
+    },
+    {
+      "path": "solver/tools/eos/native_mesh_check.cpp",
+      "bytes": 8132,
+      "sha256": "be9ed8ce40fca1deb975745ba0c813f866baaab631977d687f6fbda2e7d27cd5"
+    },
+    {
+      "path": "solver/tools/eos/native_probe.cpp",
+      "bytes": 663,
+      "sha256": "be2c5abf6b070025e9df25b0a55c3cc02fba3c1a5b26dc801621340491e7904d"
+    },
+    {
+      "path": "solver/tools/eos/nonideal_chemistry.py",
+      "bytes": 26756,
+      "sha256": "c2b672c6b5867a74a4d0a3b6adf4d95ffe5de9f029b57541aa5f506bf8d2cd1f"
+    },
+    {
+      "path": "solver/tools/eos/nonideal_thermodynamics.py",
+      "bytes": 5652,
+      "sha256": "61cc098249c50cb353b3e9a54bd3593e357a629d6ede616792524250a67e12cd"
+    },
+    {
+      "path": "solver/tools/eos/potential_format.py",
+      "bytes": 2778,
+      "sha256": "07eb5d3be090075a9e1eaa45939528633c09fe02158d5f64e7773787433a6c05"
+    },
+    {
+      "path": "solver/tools/eos/table_repack.cpp",
+      "bytes": 1012,
+      "sha256": "433561d7a4ab86562179094e4de93a925264e06dd66c929c271e7929fa9b03f2"
+    },
+    {
+      "path": "solver/tools/eos/thermodynamics.py",
+      "bytes": 2663,
+      "sha256": "9074f93f1430b4769472579ec4537a2921707e8cf48dcf786becba6da22879b8"
+    },
+    {
+      "path": "solver/tools/eos/validate_free_energy.py",
+      "bytes": 6536,
+      "sha256": "1518fb54da25ceb27790c29b36546cae80c5f0493869f2595bfd32732589c78a"
+    },
+    {
+      "path": "solver/tools/eos/validate_table.py",
+      "bytes": 8874,
+      "sha256": "62cf0b1cd606182adfbeee801c5e2c4c12741ef2f8983bbb7abd96782751ee4f"
+    },
+    {
+      "path": "solver/tools/rt/qualify.py",
+      "bytes": 24718,
+      "sha256": "e89c3970e5ae81099b9f8d26f07178865a41ea8ce9bf235d8b93dd5b5668bec2"
+    },
+    {
+      "path": "solver/tools/rt/reference.py",
+      "bytes": 7910,
+      "sha256": "256ed44797894db46813add7a71837a5659ef7af4b6ac67a703cfe72c881373c"
+    },
+    {
+      "path": "solver/tools/rt/regression.py",
+      "bytes": 3205,
+      "sha256": "1ebe0ce436873dfdeca479d8684c7b8ea14a524084fa6c436fef45a85854b78a"
+    },
+    {
+      "path": "spec/PRODUCTION_SPEC_DECISION_frozen_v1.md",
+      "bytes": 5446,
+      "sha256": "594c096e757e818ab6bffe45e2db44b2ff961f5430525f5b7f8980bfb2197c80"
+    },
+    {
+      "path": "step1-design/00_STATUS.md",
+      "bytes": 4276,
+      "sha256": "c766d71dba31ff48a0ace58924b9587af5c2e895528a0fb49a77915aaa7266c8"
+    },
+    {
+      "path": "step1-design/01_MAP_AUDIT.md",
+      "bytes": 6323,
+      "sha256": "39a6a9dfc73eb7ef525ccf756672e4dd7ec21415dbf0a083949174a3e6d6c1a4"
+    },
+    {
+      "path": "step1-design/02_INHERITANCE.md",
+      "bytes": 6043,
+      "sha256": "ea3219ccb92db6b75b4fc730566b91291f60efec8ed8ad8096faaeecd5031bef"
+    },
+    {
+      "path": "step1-design/03_ARCHITECTURE.md",
+      "bytes": 17865,
+      "sha256": "5bb01eb9e772f8771b32ad611158cb595cbe7502c607d62788796659ed05e28e"
+    },
+    {
+      "path": "step1-design/04_NUMERICS.md",
+      "bytes": 7681,
+      "sha256": "669e02b79c73e4204919d3acee65c82297eb130620855874949e1212de9f0f6c"
+    },
+    {
+      "path": "step1-design/05_KHI_VALIDATION.md",
+      "bytes": 18515,
+      "sha256": "5d2acc30551f0917bb9eff458ccc5f5e5e4d4a88b8fd74e971ae29b451e3c6b6"
+    },
+    {
+      "path": "step1-design/06_PLATFORM_BUILD.md",
+      "bytes": 12416,
+      "sha256": "1caedbd7c5fecdc93c48a9314aa92421bf2ed4d96a96a7ec94e62b2e78acb19f"
+    },
+    {
+      "path": "step1-design/07_ACCEPTANCE_HANDOFF.md",
+      "bytes": 13465,
+      "sha256": "531098b4f745604d8f4d5927518dfca671a7100ce6c2e4949604182037f4448e"
+    },
+    {
+      "path": "step1-design/08_INDEPENDENT_REVIEW.md",
+      "bytes": 12685,
+      "sha256": "744b2a5758eae22216939bb8838f708b1ce33aa31651ccfe66c01d3062bc42ae"
+    },
+    {
+      "path": "step1-design/09_REPAIR_LOG.md",
+      "bytes": 6297,
+      "sha256": "ed4270a6a6b325f6f272b22060f62af0418390cbb474b791b40af564d5aee98d"
+    },
+    {
+      "path": "step1-design/10_INDEPENDENT_RECHECK.md",
+      "bytes": 4820,
+      "sha256": "0a7ce7ad6ebc6b8888e459d2829067a453f6f451c53100e7f2504d84a08d3278"
+    },
+    {
+      "path": "step1-design/DECISIONS.md",
+      "bytes": 5951,
+      "sha256": "d1e2705f9bf41629e1b27b0c4a1bdbd38f9bc3f8e119de852f5c5b65602a5bb8"
+    },
+    {
+      "path": "step3-work/00_DESIGN.md",
+      "bytes": 11238,
+      "sha256": "b9fc28374df1e8257a86a923c060510e21ea09e9a2157c2931a6f260055763d7"
+    },
+    {
+      "path": "step3-work/SOURCES.md",
+      "bytes": 2191,
+      "sha256": "104224677b5b16136bbacf0668651d2feb8cf31b0cb2a86b83091ab87d3bde80"
+    }
+  ]
+}

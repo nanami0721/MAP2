@@ -1,0 +1,613 @@
+{
+  "seed": 2026110803,
+  "cases": [
+    {
+      "name": "open-D1-LSE_S4",
+      "shape": [
+        12
+      ],
+      "block_shape": [
+        3
+      ],
+      "periodic_axes": [
+        false
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "3ea53a8a98c2eaca5fb60a342ee965e81f7664c8da0eb3e3a41e856156ca58b0",
+      "medium_sha256": "2db608eb8b8e87df032654e0316b84c68c54b239b2c6c57ebf39a73d513a6a99"
+    },
+    {
+      "name": "open-D1-Carlson_A4",
+      "shape": [
+        12
+      ],
+      "block_shape": [
+        3
+      ],
+      "periodic_axes": [
+        false
+      ],
+      "rule": "Carlson_A4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "bb419df66d0dff8c098a3f489dcd04b716abf8f453b2646b48fd58acc684eae9",
+      "medium_sha256": "3e218c98d0f7e32095512bd92da38eb4f0626a0e750b0d970411f546cad65686"
+    },
+    {
+      "name": "periodic-D1",
+      "shape": [
+        12
+      ],
+      "block_shape": [
+        3
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 0.0001,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "8a30d5347fcbc51202ec0637c3670d6227d1c127ba8dbc2104dffc3ce1ddd488",
+      "medium_sha256": "61e08e7bece6ab836feef071231cd8926ab2beb8d98aef27dbcd55481c2be452"
+    },
+    {
+      "name": "open-D2-LSE_S4",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        false,
+        false
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "2ccc8b840e0e23332618e9bc605bd8812dff2d6063cb1c3e174f5312b0e1936d",
+      "medium_sha256": "db0085cdfbfdb27f135f86dbbcf2300b8670882b4d4245998f258734518b6739"
+    },
+    {
+      "name": "open-D2-Carlson_A4",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        false,
+        false
+      ],
+      "rule": "Carlson_A4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "3112317313bcb965afd9030abb4aec368b43c90e2e7db14c29162d34b2b6f1ea",
+      "medium_sha256": "f2989d3f99d7274adf0095ed1b2fa4466f1b31c1bbd0e90468302bdc13beaebc"
+    },
+    {
+      "name": "periodic-D2",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        true,
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 0.0001,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "f3ccb93523a2b507ea85e02111fb12c8fbb5fea3476214c1795341695c1409ba",
+      "medium_sha256": "4bac43356611dcb8abefff1d8d7e5e73c9aeb9964abfc66b78cde1c295649fa3"
+    },
+    {
+      "name": "open-D3-LSE_S4",
+      "shape": [
+        6,
+        4,
+        4
+      ],
+      "block_shape": [
+        3,
+        2,
+        2
+      ],
+      "periodic_axes": [
+        false,
+        false,
+        false
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "a609474035434e290a60ad6a05da50fc6ac70f84971a37dc190cff58cba24870",
+      "medium_sha256": "58c04412e8967bd9433aa4eaee4e67257ebf527648593cfaaae24c9765c2a1d3"
+    },
+    {
+      "name": "open-D3-Carlson_A4",
+      "shape": [
+        6,
+        4,
+        4
+      ],
+      "block_shape": [
+        3,
+        2,
+        2
+      ],
+      "periodic_axes": [
+        false,
+        false,
+        false
+      ],
+      "rule": "Carlson_A4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "b9b6d9385963910bf87c3975368ed4cc8fae125d18b3767dd68c9cad917d24c6",
+      "medium_sha256": "62583f3727966a416cc0ff4d60821aa08663ea5cfa6f8eecb17a59af6a04f87c"
+    },
+    {
+      "name": "periodic-D3",
+      "shape": [
+        6,
+        4,
+        4
+      ],
+      "block_shape": [
+        3,
+        2,
+        2
+      ],
+      "periodic_axes": [
+        true,
+        true,
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 0.0001,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "b9c98f2b14fe575346f43fb24a924414c4bd7556f4bc743e1c08b816ce09454f",
+      "medium_sha256": "1a275b96ef190f0ea64377e20f12f7878cfa6c32a4e303d4abc904f4e54edb5f"
+    },
+    {
+      "name": "mixed-D2-GL",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        true,
+        false
+      ],
+      "rule": "GL",
+      "tau": 0.01,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "f794a9281d23784c95bff08c268421b14cbf82bf49be3973e55c9f10eb2d396d",
+      "medium_sha256": "8bf4cbfc690c044329ed3b4ff3cf43541f658515bcd1f372942ede018cee878f"
+    },
+    {
+      "name": "mixed-D3",
+      "shape": [
+        6,
+        4,
+        4
+      ],
+      "block_shape": [
+        3,
+        2,
+        2
+      ],
+      "periodic_axes": [
+        true,
+        false,
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "6c9bb507be73d3cf58ad7d427a5f6121fcbbc2474cddebb7cb4945ca82d6ab2c",
+      "medium_sha256": "6b73ca39b03dc72e19ab73ca54dfc8d1975af4c4dd449c6f3b81e2c3f0bf7ae6"
+    },
+    {
+      "name": "periodic-partial-vacuum",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        true,
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "vacuum_stripe",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "f3ccb93523a2b507ea85e02111fb12c8fbb5fea3476214c1795341695c1409ba",
+      "medium_sha256": "f3233f66a6ba73bcae275037fed77b7077225c7244a97f5ae361e4b675d324f2"
+    },
+    {
+      "name": "periodic-vacuum-loop",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        true,
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "vacuum_stripe",
+      "directions": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "expected": "periodic_nonunique",
+      "input_sha256": "9cd9498f0913c03883e6b99a0e6e577261acb0b40ebd5a7d861661590730b33c",
+      "medium_sha256": "d9957cbd2db3fcbd195b959a9eaac90f09bab65b5003960c1ce3ef42ac056857"
+    },
+    {
+      "name": "mixed-parallel-vacuum-loop",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        true,
+        false
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "vacuum",
+      "directions": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "expected": "periodic_nonunique",
+      "input_sha256": "6e75daa4418f949de859917bf412ebfa1850ce73f1d6382a99fb72dbf3f99a24",
+      "medium_sha256": "2600ceef025a7d6ffe02ef6e7f5e63a26185c9bb5ad748099cdf9198eed91da7"
+    },
+    {
+      "name": "mixed-vacuum-anchored",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        true,
+        false
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "vacuum",
+      "directions": [
+        [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ]
+      ],
+      "expected": "success",
+      "input_sha256": "6e75daa4418f949de859917bf412ebfa1850ce73f1d6382a99fb72dbf3f99a24",
+      "medium_sha256": "25ce195cb1f24e9a0f965527e737cebfd0e3fffda6f7e0fdc79c920444ee054f"
+    },
+    {
+      "name": "periodic-vacuum-D3",
+      "shape": [
+        4,
+        4,
+        4
+      ],
+      "block_shape": [
+        2,
+        2,
+        2
+      ],
+      "periodic_axes": [
+        true,
+        true,
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "vacuum",
+      "directions": null,
+      "expected": "periodic_nonunique",
+      "input_sha256": "64f3b2a7a0b40bcf3b33db59de67af99ef841f8a3e327df5b969f59df398da37",
+      "medium_sha256": "4f4021553048cf504db766d042242261ac1e673c9690c7ecc9ecf9fb00399d65"
+    },
+    {
+      "name": "periodic-empty-ranks",
+      "shape": [
+        1
+      ],
+      "block_shape": [
+        1
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 1e-06,
+      "medium": "uniform",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "7e1603b9d74a4420eab77935dc32c7f8515466854d4432e123425d581a2d9827",
+      "medium_sha256": "1c975459688916e8113b8f35f795f0e63c68ea0cf00aaa463ffc6cc9796501f0"
+    },
+    {
+      "name": "open-grazing",
+      "shape": [
+        8,
+        6
+      ],
+      "block_shape": [
+        2,
+        3
+      ],
+      "periodic_axes": [
+        false,
+        false
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": [
+        [
+          1e-12,
+          1.0,
+          0.0
+        ]
+      ],
+      "expected": "success",
+      "input_sha256": "715b5e74cc43c277cab5cf28fd57bcff7c4382a56ac11afa2db26cbaffba47b9",
+      "medium_sha256": "c8c02532cd49b84eea51a367b63feebf403860ac73a42890b1ff38d960a5126c"
+    },
+    {
+      "name": "open-tie-D3",
+      "shape": [
+        4,
+        4,
+        4
+      ],
+      "block_shape": [
+        2,
+        2,
+        2
+      ],
+      "periodic_axes": [
+        false,
+        false,
+        false
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "random",
+      "directions": [
+        [
+          0.5773502691896258,
+          0.5773502691896258,
+          0.5773502691896258
+        ],
+        [
+          -0.5773502691896258,
+          -0.5773502691896258,
+          -0.5773502691896258
+        ]
+      ],
+      "expected": "success",
+      "input_sha256": "b8560fe4d6f5d8696340a1f564bac5ad0d9b654cbd35408345ae1bfb732cf6ab",
+      "medium_sha256": "6ea20d5338e8a6ada4c0e667169d78625dfbafa120d6b54393a64004e3a1c453"
+    },
+    {
+      "name": "thin-thick-1e-06",
+      "shape": [
+        8
+      ],
+      "block_shape": [
+        2
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 1e-06,
+      "medium": "fourier",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "0c471bb4e1a2e8457e1338b38a55d83b71dd6b09b6ddf9faf1504b0a460254c6",
+      "medium_sha256": "20c654812313afb534cb56e4562b22ed0fe20301334538ad773e82ca369fef71"
+    },
+    {
+      "name": "thin-thick-0.0001",
+      "shape": [
+        8
+      ],
+      "block_shape": [
+        2
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 0.0001,
+      "medium": "fourier",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "0c471bb4e1a2e8457e1338b38a55d83b71dd6b09b6ddf9faf1504b0a460254c6",
+      "medium_sha256": "af98e12049d74fa529035013e76c03693ebbd705a2f6d86637438ded1f95b132"
+    },
+    {
+      "name": "thin-thick-0.01",
+      "shape": [
+        8
+      ],
+      "block_shape": [
+        2
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 0.01,
+      "medium": "fourier",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "0c471bb4e1a2e8457e1338b38a55d83b71dd6b09b6ddf9faf1504b0a460254c6",
+      "medium_sha256": "2af92e3cfbe4be5c46dd7b3e8c0b1d78aaeea1bd43d3f909e6a8a6712890f962"
+    },
+    {
+      "name": "thin-thick-1",
+      "shape": [
+        8
+      ],
+      "block_shape": [
+        2
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 1.0,
+      "medium": "fourier",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "0c471bb4e1a2e8457e1338b38a55d83b71dd6b09b6ddf9faf1504b0a460254c6",
+      "medium_sha256": "373eb4b0075cb1db19ef15f4d05f8173d0714c802925879fca3269b7eda79a0d"
+    },
+    {
+      "name": "thin-thick-100",
+      "shape": [
+        8
+      ],
+      "block_shape": [
+        2
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 100.0,
+      "medium": "fourier",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "0c471bb4e1a2e8457e1338b38a55d83b71dd6b09b6ddf9faf1504b0a460254c6",
+      "medium_sha256": "ee090c454e1a7d260ff9f69e2a88bde550a91993ca19f7c52afbcd634971394c"
+    },
+    {
+      "name": "thin-thick-10000",
+      "shape": [
+        8
+      ],
+      "block_shape": [
+        2
+      ],
+      "periodic_axes": [
+        true
+      ],
+      "rule": "LSE_S4",
+      "tau": 10000.0,
+      "medium": "fourier",
+      "directions": null,
+      "expected": "success",
+      "input_sha256": "0c471bb4e1a2e8457e1338b38a55d83b71dd6b09b6ddf9faf1504b0a460254c6",
+      "medium_sha256": "90e9d5f265cd4160f456bc577f0aa592b30507737530dd252d59e18a19f8831a"
+    }
+  ],
+  "normalizations": {
+    "I": 23391973617.67053,
+    "J": 23391973617.67053,
+    "F": 293952209880.95996,
+    "Qabs": 2939.5220988096
+  },
+  "thresholds": {
+    "nonperiodic_partition": 1e-12,
+    "periodic_partition": 1e-09,
+    "dense_I": 1e-08,
+    "full_moments": 1e-12
+  },
+  "partition_variants": [
+    {
+      "ranks": 1,
+      "packs": 1,
+      "batch": 1
+    },
+    {
+      "ranks": 2,
+      "packs": 2,
+      "batch": 3
+    },
+    {
+      "ranks": 4,
+      "packs": 4,
+      "batch": 8
+    },
+    {
+      "ranks": 4,
+      "packs": 1,
+      "batch": 24
+    }
+  ],
+  "process_timeout_seconds": 180
+}

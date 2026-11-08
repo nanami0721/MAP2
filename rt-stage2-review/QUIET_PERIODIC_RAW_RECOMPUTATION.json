@@ -1,0 +1,2557 @@
+{
+  "status": "passed",
+  "completed": 15,
+  "seconds": 1.5144167919643223,
+  "rows": [
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r1-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982939826092.322,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 90462616.82130904,
+        "energy_residual": 8.031705177562884e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1949253761476175e-13,
+            "residual_rhs": 1.8959033184601132e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937273e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.89240661746649e-13,
+            "residual_rhs": 6.133998037946112e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1940560360316879e-13,
+            "residual_rhs": 1.894523998174879e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1945080928919713e-13,
+            "residual_rhs": 1.8952412447232008e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923718438618527e-13,
+            "residual_rhs": 6.133943238629498e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1939053504115935e-13,
+            "residual_rhs": 1.894284915992105e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923834350633984e-13,
+            "residual_rhs": 6.133961505068369e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r1-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982939826092.322,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 90462616.82130904,
+        "energy_residual": 8.031705177562884e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1949253761476175e-13,
+            "residual_rhs": 1.8959033184601132e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937273e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.89240661746649e-13,
+            "residual_rhs": 6.133998037946112e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1940560360316879e-13,
+            "residual_rhs": 1.894523998174879e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1945080928919713e-13,
+            "residual_rhs": 1.8952412447232008e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923718438618527e-13,
+            "residual_rhs": 6.133943238629498e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1939053504115935e-13,
+            "residual_rhs": 1.894284915992105e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923834350633984e-13,
+            "residual_rhs": 6.133961505068369e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r1-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982939826092.322,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 90462616.82130904,
+        "energy_residual": 8.031705177562884e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1949253761476175e-13,
+            "residual_rhs": 1.8959033184601132e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937273e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.89240661746649e-13,
+            "residual_rhs": 6.133998037946112e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1940560360316879e-13,
+            "residual_rhs": 1.894523998174879e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1945080928919713e-13,
+            "residual_rhs": 1.8952412447232008e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923718438618527e-13,
+            "residual_rhs": 6.133943238629498e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1939053504115935e-13,
+            "residual_rhs": 1.894284915992105e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923834350633984e-13,
+            "residual_rhs": 6.133961505068369e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r1-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982939826092.322,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 90462616.82130904,
+        "energy_residual": 8.031705177562884e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1949253761476175e-13,
+            "residual_rhs": 1.8959033184601132e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937273e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.89240661746649e-13,
+            "residual_rhs": 6.133998037946112e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1940560360316879e-13,
+            "residual_rhs": 1.894523998174879e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1945080928919713e-13,
+            "residual_rhs": 1.8952412447232008e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923718438618527e-13,
+            "residual_rhs": 6.133943238629498e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1939053504115935e-13,
+            "residual_rhs": 1.894284915992105e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923834350633984e-13,
+            "residual_rhs": 6.133961505068369e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r1-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 1,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982939826092.322,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 90462616.82130904,
+        "energy_residual": 8.031705177562884e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1949253761476175e-13,
+            "residual_rhs": 1.8959033184601132e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937273e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.89240661746649e-13,
+            "residual_rhs": 6.133998037946112e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1940560360316879e-13,
+            "residual_rhs": 1.894523998174879e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1945080928919713e-13,
+            "residual_rhs": 1.8952412447232008e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8924993470788556e-13,
+            "residual_rhs": 6.134144169457079e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923718438618527e-13,
+            "residual_rhs": 6.133943238629498e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892580485489676e-13,
+            "residual_rhs": 6.134272034529176e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852287e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1939053504115935e-13,
+            "residual_rhs": 1.894284915992105e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923834350633984e-13,
+            "residual_rhs": 6.133961505068369e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1936967087837703e-13,
+            "residual_rhs": 1.8939538791236488e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r2-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982421722014.164,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 61679056.9236198,
+        "energy_residual": 8.031384660078955e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.89248775587731e-13,
+            "residual_rhs": 6.134125903018209e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.892557303086585e-13,
+            "residual_rhs": 6.134235501651435e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8927775359159535e-13,
+            "residual_rhs": 6.134582563989982e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942530864579651e-13,
+            "residual_rhs": 1.8948366441061989e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1951456089769864e-13,
+            "residual_rhs": 1.8962527462657058e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866040494196858e-13,
+            "residual_rhs": 4.2636263528051394e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892719579908225e-13,
+            "residual_rhs": 6.134491231795628e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8657159405535775e-13,
+            "residual_rhs": 4.2631435349701546e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892673215102042e-13,
+            "residual_rhs": 6.134418166040144e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942762688610568e-13,
+            "residual_rhs": 1.8948734259804716e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941487656440536e-13,
+            "residual_rhs": 1.8946711256719706e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892279114249487e-13,
+            "residual_rhs": 6.133797107118531e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.892441391071127e-13,
+            "residual_rhs": 6.134052837262724e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942994512641483e-13,
+            "residual_rhs": 1.8949102078547446e-13
+          }
+        ],
+        "maximum_I_residual": 3.8927775359159535e-13,
+        "maximum_rhs_residual": 6.134582563989982e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r2-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982421722014.164,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 61679056.9236198,
+        "energy_residual": 8.031384660078955e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.89248775587731e-13,
+            "residual_rhs": 6.134125903018209e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.892557303086585e-13,
+            "residual_rhs": 6.134235501651435e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8927775359159535e-13,
+            "residual_rhs": 6.134582563989982e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942530864579651e-13,
+            "residual_rhs": 1.8948366441061989e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1951456089769864e-13,
+            "residual_rhs": 1.8962527462657058e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866040494196858e-13,
+            "residual_rhs": 4.2636263528051394e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892719579908225e-13,
+            "residual_rhs": 6.134491231795628e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8657159405535775e-13,
+            "residual_rhs": 4.2631435349701546e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892673215102042e-13,
+            "residual_rhs": 6.134418166040144e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942762688610568e-13,
+            "residual_rhs": 1.8948734259804716e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941487656440536e-13,
+            "residual_rhs": 1.8946711256719706e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892279114249487e-13,
+            "residual_rhs": 6.133797107118531e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.892441391071127e-13,
+            "residual_rhs": 6.134052837262724e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942994512641483e-13,
+            "residual_rhs": 1.8949102078547446e-13
+          }
+        ],
+        "maximum_I_residual": 3.8927775359159535e-13,
+        "maximum_rhs_residual": 6.134582563989982e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r2-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982421722014.164,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 61679056.9236198,
+        "energy_residual": 8.031384660078955e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.89248775587731e-13,
+            "residual_rhs": 6.134125903018209e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.892557303086585e-13,
+            "residual_rhs": 6.134235501651435e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8927775359159535e-13,
+            "residual_rhs": 6.134582563989982e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942530864579651e-13,
+            "residual_rhs": 1.8948366441061989e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1951456089769864e-13,
+            "residual_rhs": 1.8962527462657058e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866040494196858e-13,
+            "residual_rhs": 4.2636263528051394e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892719579908225e-13,
+            "residual_rhs": 6.134491231795628e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8657159405535775e-13,
+            "residual_rhs": 4.2631435349701546e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892673215102042e-13,
+            "residual_rhs": 6.134418166040144e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942762688610568e-13,
+            "residual_rhs": 1.8948734259804716e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941487656440536e-13,
+            "residual_rhs": 1.8946711256719706e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892279114249487e-13,
+            "residual_rhs": 6.133797107118531e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.892441391071127e-13,
+            "residual_rhs": 6.134052837262724e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942994512641483e-13,
+            "residual_rhs": 1.8949102078547446e-13
+          }
+        ],
+        "maximum_I_residual": 3.8927775359159535e-13,
+        "maximum_rhs_residual": 6.134582563989982e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r2-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982421722014.164,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 61679056.9236198,
+        "energy_residual": 8.031384660078955e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.89248775587731e-13,
+            "residual_rhs": 6.134125903018209e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.892557303086585e-13,
+            "residual_rhs": 6.134235501651435e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8927775359159535e-13,
+            "residual_rhs": 6.134582563989982e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942530864579651e-13,
+            "residual_rhs": 1.8948366441061989e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1951456089769864e-13,
+            "residual_rhs": 1.8962527462657058e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866040494196858e-13,
+            "residual_rhs": 4.2636263528051394e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892719579908225e-13,
+            "residual_rhs": 6.134491231795628e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8657159405535775e-13,
+            "residual_rhs": 4.2631435349701546e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892673215102042e-13,
+            "residual_rhs": 6.134418166040144e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942762688610568e-13,
+            "residual_rhs": 1.8948734259804716e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941487656440536e-13,
+            "residual_rhs": 1.8946711256719706e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892279114249487e-13,
+            "residual_rhs": 6.133797107118531e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.892441391071127e-13,
+            "residual_rhs": 6.134052837262724e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942994512641483e-13,
+            "residual_rhs": 1.8949102078547446e-13
+          }
+        ],
+        "maximum_I_residual": 3.8927775359159535e-13,
+        "maximum_rhs_residual": 6.134582563989982e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r2-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 2,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.6708235435553066e-16
+        },
+        "volume_Qabs": -12982421722014.164,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 61679056.9236198,
+        "energy_residual": 8.031384660078955e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659477645844925e-13,
+            "residual_rhs": 4.263488404852286e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.89248775587731e-13,
+            "residual_rhs": 6.134125903018209e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.892557303086585e-13,
+            "residual_rhs": 6.134235501651435e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.8927775359159535e-13,
+            "residual_rhs": 6.134582563989982e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942530864579651e-13,
+            "residual_rhs": 1.8948366441061989e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.1951456089769864e-13,
+            "residual_rhs": 1.8962527462657058e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866040494196858e-13,
+            "residual_rhs": 4.2636263528051394e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892719579908225e-13,
+            "residual_rhs": 6.134491231795628e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.8657159405535775e-13,
+            "residual_rhs": 4.2631435349701546e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.892673215102042e-13,
+            "residual_rhs": 6.134418166040144e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942762688610568e-13,
+            "residual_rhs": 1.8948734259804716e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941487656440536e-13,
+            "residual_rhs": 1.8946711256719706e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892279114249487e-13,
+            "residual_rhs": 6.133797107118531e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925688942881305e-13,
+            "residual_rhs": 6.134253768090305e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.8659941293906753e-13,
+            "residual_rhs": 4.263557378828714e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.892441391071127e-13,
+            "residual_rhs": 6.134052837262724e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.8925109382804014e-13,
+            "residual_rhs": 6.13416243589595e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942994512641483e-13,
+            "residual_rhs": 1.8949102078547446e-13
+          }
+        ],
+        "maximum_I_residual": 3.8927775359159535e-13,
+        "maximum_rhs_residual": 6.134582563989982e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r4-rep0/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.53294004724249e-16
+        },
+        "volume_Qabs": -12984041825242.691,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 94574553.94955036,
+        "energy_residual": 8.032386913163622e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1950992441708035e-13,
+            "residual_rhs": 1.89617918251716e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926848063035877e-13,
+            "residual_rhs": 6.134436432479015e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923486614587613e-13,
+            "residual_rhs": 6.133906705751757e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937283e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942067216517822e-13,
+            "residual_rhs": 1.8947630803576529e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.892522529481947e-13,
+            "residual_rhs": 6.134180702334821e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815657e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892661623900496e-13,
+            "residual_rhs": 6.134399899601273e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815667e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.8929050391329564e-13,
+            "residual_rhs": 6.134783494817564e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1937546647914989e-13,
+            "residual_rhs": 1.894045833809331e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1938473944038646e-13,
+            "residual_rhs": 1.8941929613064227e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892267523047941e-13,
+            "residual_rhs": 6.13377884067966e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.865530481328846e-13,
+            "residual_rhs": 4.262867639064449e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.892592076691222e-13,
+            "residual_rhs": 6.134290300968047e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941024008378708e-13,
+            "residual_rhs": 1.894597561923425e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r4-rep1/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.53294004724249e-16
+        },
+        "volume_Qabs": -12984041825242.691,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 94574553.94955036,
+        "energy_residual": 8.032386913163622e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1950992441708035e-13,
+            "residual_rhs": 1.89617918251716e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926848063035877e-13,
+            "residual_rhs": 6.134436432479015e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923486614587613e-13,
+            "residual_rhs": 6.133906705751757e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937283e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942067216517822e-13,
+            "residual_rhs": 1.8947630803576529e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.892522529481947e-13,
+            "residual_rhs": 6.134180702334821e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815657e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892661623900496e-13,
+            "residual_rhs": 6.134399899601273e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815667e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.8929050391329564e-13,
+            "residual_rhs": 6.134783494817564e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1937546647914989e-13,
+            "residual_rhs": 1.894045833809331e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1938473944038646e-13,
+            "residual_rhs": 1.8941929613064227e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892267523047941e-13,
+            "residual_rhs": 6.13377884067966e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.865530481328846e-13,
+            "residual_rhs": 4.262867639064449e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.892592076691222e-13,
+            "residual_rhs": 6.134290300968047e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941024008378708e-13,
+            "residual_rhs": 1.894597561923425e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r4-rep2/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.53294004724249e-16
+        },
+        "volume_Qabs": -12984041825242.691,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 94574553.94955036,
+        "energy_residual": 8.032386913163622e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1950992441708035e-13,
+            "residual_rhs": 1.89617918251716e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926848063035877e-13,
+            "residual_rhs": 6.134436432479015e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923486614587613e-13,
+            "residual_rhs": 6.133906705751757e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937283e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942067216517822e-13,
+            "residual_rhs": 1.8947630803576529e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.892522529481947e-13,
+            "residual_rhs": 6.134180702334821e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815657e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892661623900496e-13,
+            "residual_rhs": 6.134399899601273e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815667e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.8929050391329564e-13,
+            "residual_rhs": 6.134783494817564e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1937546647914989e-13,
+            "residual_rhs": 1.894045833809331e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1938473944038646e-13,
+            "residual_rhs": 1.8941929613064227e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892267523047941e-13,
+            "residual_rhs": 6.13377884067966e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.865530481328846e-13,
+            "residual_rhs": 4.262867639064449e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.892592076691222e-13,
+            "residual_rhs": 6.134290300968047e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941024008378708e-13,
+            "residual_rhs": 1.894597561923425e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r4-rep3/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.53294004724249e-16
+        },
+        "volume_Qabs": -12984041825242.691,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 94574553.94955036,
+        "energy_residual": 8.032386913163622e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1950992441708035e-13,
+            "residual_rhs": 1.89617918251716e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926848063035877e-13,
+            "residual_rhs": 6.134436432479015e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923486614587613e-13,
+            "residual_rhs": 6.133906705751757e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937283e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942067216517822e-13,
+            "residual_rhs": 1.8947630803576529e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.892522529481947e-13,
+            "residual_rhs": 6.134180702334821e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815657e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892661623900496e-13,
+            "residual_rhs": 6.134399899601273e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815667e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.8929050391329564e-13,
+            "residual_rhs": 6.134783494817564e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1937546647914989e-13,
+            "residual_rhs": 1.894045833809331e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1938473944038646e-13,
+            "residual_rhs": 1.8941929613064227e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892267523047941e-13,
+            "residual_rhs": 6.13377884067966e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.865530481328846e-13,
+            "residual_rhs": 4.262867639064449e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.892592076691222e-13,
+            "residual_rhs": 6.134290300968047e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941024008378708e-13,
+            "residual_rhs": 1.894597561923425e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    },
+    {
+      "directory": "rt-stage2-work/build/rt-stage2-evidence-d56982d/quiet-periodic-performance/periodic-perf-D3-r4-rep4/output",
+      "raw": {
+        "status": "passed",
+        "nodes": 13824,
+        "ranks": 4,
+        "intensity_saved": true,
+        "moment_errors": {
+          "J": 8.153859370684609e-16,
+          "F": 1.53294004724249e-16
+        },
+        "volume_Qabs": -12984041825242.691,
+        "volume_abs_Qabs": 1.6164612045722308e+26,
+        "outward_boundary_flux": 0.0,
+        "absolute_boundary_flux": 0.0,
+        "Qdiv_flux_difference": 94574553.94955036,
+        "energy_residual": 8.032386913163622e-14
+      },
+      "seams": {
+        "status": "recomputed",
+        "directions": [
+          {
+            "direction": 0,
+            "seam_nodes": 1657,
+            "residual_I": 1.1950992441708035e-13,
+            "residual_rhs": 1.89617918251716e-13
+          },
+          {
+            "direction": 1,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658550349721267e-13,
+            "residual_rhs": 4.2633504568994336e-13
+          },
+          {
+            "direction": 2,
+            "seam_nodes": 1657,
+            "residual_I": 3.892545711885039e-13,
+            "residual_rhs": 6.134217235212563e-13
+          },
+          {
+            "direction": 3,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926848063035877e-13,
+            "residual_rhs": 6.134436432479015e-13
+          },
+          {
+            "direction": 4,
+            "seam_nodes": 1657,
+            "residual_I": 3.8923486614587613e-13,
+            "residual_rhs": 6.133906705751757e-13
+          },
+          {
+            "direction": 5,
+            "seam_nodes": 1657,
+            "residual_I": 3.892916630334502e-13,
+            "residual_rhs": 6.134801761256434e-13
+          },
+          {
+            "direction": 6,
+            "seam_nodes": 1657,
+            "residual_I": 2.8656695757473946e-13,
+            "residual_rhs": 4.2630745609937283e-13
+          },
+          {
+            "direction": 7,
+            "seam_nodes": 1657,
+            "residual_I": 1.1942067216517822e-13,
+            "residual_rhs": 1.8947630803576529e-13
+          },
+          {
+            "direction": 8,
+            "seam_nodes": 1657,
+            "residual_I": 1.195122426573895e-13,
+            "residual_rhs": 1.8962159643914328e-13
+          },
+          {
+            "direction": 9,
+            "seam_nodes": 1657,
+            "residual_I": 3.892522529481947e-13,
+            "residual_rhs": 6.134180702334821e-13
+          },
+          {
+            "direction": 10,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815657e-13
+          },
+          {
+            "direction": 11,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 12,
+            "seam_nodes": 1657,
+            "residual_I": 3.892661623900496e-13,
+            "residual_rhs": 6.134399899601273e-13
+          },
+          {
+            "direction": 13,
+            "seam_nodes": 1657,
+            "residual_I": 2.866086859003041e-13,
+            "residual_rhs": 4.2636953267815667e-13
+          },
+          {
+            "direction": 14,
+            "seam_nodes": 1657,
+            "residual_I": 3.8929050391329564e-13,
+            "residual_rhs": 6.134783494817564e-13
+          },
+          {
+            "direction": 15,
+            "seam_nodes": 1657,
+            "residual_I": 1.1937546647914989e-13,
+            "residual_rhs": 1.894045833809331e-13
+          },
+          {
+            "direction": 16,
+            "seam_nodes": 1657,
+            "residual_I": 1.1938473944038646e-13,
+            "residual_rhs": 1.8941929613064227e-13
+          },
+          {
+            "direction": 17,
+            "seam_nodes": 1657,
+            "residual_I": 3.892267523047941e-13,
+            "residual_rhs": 6.13377884067966e-13
+          },
+          {
+            "direction": 18,
+            "seam_nodes": 1657,
+            "residual_I": 3.892395026264944e-13,
+            "residual_rhs": 6.133979771507241e-13
+          },
+          {
+            "direction": 19,
+            "seam_nodes": 1657,
+            "residual_I": 2.865530481328846e-13,
+            "residual_rhs": 4.262867639064449e-13
+          },
+          {
+            "direction": 20,
+            "seam_nodes": 1657,
+            "residual_I": 2.8658086701659433e-13,
+            "residual_rhs": 4.263281482923007e-13
+          },
+          {
+            "direction": 21,
+            "seam_nodes": 1657,
+            "residual_I": 3.8926152590943134e-13,
+            "residual_rhs": 6.134326833845789e-13
+          },
+          {
+            "direction": 22,
+            "seam_nodes": 1657,
+            "residual_I": 3.892592076691222e-13,
+            "residual_rhs": 6.134290300968047e-13
+          },
+          {
+            "direction": 23,
+            "seam_nodes": 1657,
+            "residual_I": 1.1941024008378708e-13,
+            "residual_rhs": 1.894597561923425e-13
+          }
+        ],
+        "maximum_I_residual": 3.892916630334502e-13,
+        "maximum_rhs_residual": 6.134801761256434e-13
+      }
+    }
+  ]
+}
