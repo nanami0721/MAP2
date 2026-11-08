@@ -147,3 +147,32 @@ Both V2 output modes retain `periodic_seam_offsets` (angle CSR offsets),
 `periodic_seam_fluctuation`. These small owned-surface diagnostics preserve the
 constant/fluctuation representation used by the final periodic solve so an
 independent checker can recompute thin-medium closure from raw fields.
+
+Stage2's user-approved periodic Fourier gate separates actual-solver agreement
+with an independent discrete response, finest continuum L1 accuracy, and
+analytic-response asymptotic order. Original actual adjacent orders and their
+strict failures remain visible. See `docs/RT_STAGE2_FOURIER_ACCEPTANCE.md` at
+repository root; manufactured and other qualification criteria are unchanged.
+
+## V2 normal entry example
+
+With the locked CPU dependencies available (set `MAP_DEPENDENCY_ROOT` when
+reusing another checkout), generate a small D3 fixture with horizontal
+periodicity and incident vertical faces, then run the normal launcher:
+
+```sh
+python3 solver/tools/rt/qualify_stage2.py --fixture mixed-D3 \
+  --directory /tmp/unique-rt-v2-input
+scripts/build --preset cpu-serial-release --ndim 3 --ncomp 3
+scripts/run-rt --preset cpu-serial-release --ndim 3 --ncomp 3 --ranks 2 \
+  --input /tmp/unique-rt-v2-input/input.json --run-dir /tmp/unique-rt-v2-output
+scripts/validate-rt /tmp/unique-rt-v2-output
+```
+
+The generated JSON records `shape`, `block_shape`, `periodic_axes`, Pack/batch
+options and quadrature. For this example the global input T/chi datasets are
+`[1,6,4,4]` and boundary is `[24,1,6,4,4]`: periodic axes have four centers,
+and the vertical incident axis has four centers plus two physical endpoints.
+Set `output_intensity` to false to retain moments and seam diagnostics while
+omitting I from the rank shards. Existing fixture/output directories are
+rejected so reproduction cannot overwrite evidence.

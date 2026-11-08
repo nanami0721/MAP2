@@ -411,8 +411,22 @@ def concrete():
         )
         if case["formula"] not in ["manufactured", "Fourier"]:
             case["incoming_formula"] = "Bstar*(" + case["incoming_formula"] + ")"
+    for case in cases:
+        if case["family"] == "Fourier":
+            case["fourier_actual_discrete_normalized_max"] = 1e-8
     return dict(
-        format="map.rt.stage2.caseplan.v2",
+        format="map.rt.stage2.caseplan.v3",
+        fourier_acceptance={
+            "approval": "Explicit user approval relayed by parent on 2026-11-09; docs/RT_STAGE2_FOURIER_ACCEPTANCE.md",
+            "algorithm": "unchanged linear/bilinear Stage1 SC",
+            "actual_N": [16, 32, 64, 128],
+            "actual_discrete_normalized_max": 1e-8,
+            "continuum_finest_L1_max": 1e-3,
+            "analytic_response_N": [512, 1024, 2048],
+            "analytic_response_actual_solver_run": False,
+            "analytic_response_min_order": {"1": 1.8, "2": 0.9, "3": 0.9},
+            "retain_original_adjacent_orders_and_failures": True,
+        },
         seed=SEED,
         baseline="47316a3e1b777750bf1d50cd6e332efa3056fea8",
         dv=DV,
@@ -744,6 +758,15 @@ def run(plan_path, evidence, select):
                             receipt["pass"] = (
                                 receipt["pass"] and max(matching.values()) <= 1e-12
                             )
+                if case["family"] == "Fourier":
+                    from fourier_stage2 import check_actual
+
+                    response = check_actual(case, config, fields)
+                    receipt["fourier_discrete_response"] = response
+                    (directory / "fourier_response.json").write_text(
+                        json.dumps(response, indent=2) + "\n"
+                    )
+                    receipt["pass"] = receipt["pass"] and response["pass"]
                 if case["reference"] == "analytic":
                     expected = {
                         "I": exact.reshape(len(fields["weights"]), -1),
@@ -813,6 +836,7 @@ def run(plan_path, evidence, select):
         "passed": sum(bool(r.get("pass")) for r in results),
         "failed": [r["case"]["id"] for r in results if not r.get("pass")],
         "refinement": {},
+        "original_strict_failed_aggregate_gates": [],
         "performance": {},
     }
     lookup = {r["case"]["id"]: r for r in results}
@@ -833,7 +857,18 @@ def run(plan_path, evidence, select):
                     order is None or order >= (1.8 if D == 1 else 0.9)
                     for order in orders
                 )
-                row[field] = {"L1": values, "orders": orders, "pass": ok}
+                legacy_ok = ok
+                if family == "Fourier":
+                    ok = (
+                        values[-1]
+                        <= plan["fourier_acceptance"]["continuum_finest_L1_max"]
+                    )
+                row[field] = {
+                    "L1": values,
+                    "orders": orders,
+                    "original_strict_pass": legacy_ok,
+                    "pass": ok,
+                }
                 passed = passed and ok
             if family == "manufactured":
                 energy = lookup[ids[-1]]["validation"]["energy"]
@@ -842,6 +877,32 @@ def run(plan_path, evidence, select):
                     passed
                     and energy["relative_residual"] <= 0.01
                     and abs(energy["volume_Qabs"]) > 0
+                )
+            if family == "Fourier":
+                from fourier_stage2 import asymptotic
+
+                row["original_strict_pass"] = all(
+                    row[field]["original_strict_pass"]
+                    for field in ["I", "J", "F", "Qabs"]
+                )
+                if not row["original_strict_pass"]:
+                    summary["original_strict_failed_aggregate_gates"].append(
+                        f"Fourier-D{D}-refinement"
+                    )
+                row["analytic_response_asymptotic"] = asymptotic(D)
+                row["actual_discrete_comparisons"] = {
+                    name: lookup[name]["fourier_discrete_response"][
+                        "normalized_max_errors"
+                    ]
+                    for name in ids
+                }
+                passed = (
+                    passed
+                    and row["analytic_response_asymptotic"]["pass"]
+                    and all(
+                        lookup[name]["fourier_discrete_response"]["pass"]
+                        for name in ids
+                    )
                 )
             row["pass"] = passed
             summary["refinement"][f"{family}-D{D}"] = row
@@ -886,7 +947,19 @@ if __name__ == "__main__":
     parser.add_argument("--run", type=pathlib.Path)
     parser.add_argument("--evidence", type=pathlib.Path)
     parser.add_argument("--select", nargs="*")
+    parser.add_argument(
+        "--fixture", help="write one named frozen fixture, e.g. mixed-D3"
+    )
+    parser.add_argument("--directory", type=pathlib.Path)
     args = parser.parse_args()
+    if args.fixture:
+        if args.directory is None:
+            parser.error("--fixture requires --directory")
+        matches = [case for case in concrete()["cases"] if case["id"] == args.fixture]
+        if len(matches) != 1:
+            parser.error("unknown fixture case ID")
+        fixture(matches[0], args.directory)
+        print(args.directory / "input.json")
     if args.plan:
         args.plan.write_text(json.dumps(concrete(), indent=2) + "\n")
     if args.run:

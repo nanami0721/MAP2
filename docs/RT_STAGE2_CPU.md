@@ -89,3 +89,16 @@ Final shards include the owned seam CSR diagnostics
 `periodic_seam_constant`, and `periodic_seam_fluctuation` in both output modes.
 They retain the split representation for independent residual reconstruction;
 their allocation is reported separately and included in measured process peak.
+
+## User-approved Fourier acceptance revision
+
+The user approved the narrowly scoped revision recorded in
+`RT_STAGE2_FOURIER_ACCEPTANCE.md`. The final 474 actual cases retain their
+original fields and continuum orders. Actual Fourier I/J/F/Qabs must match the
+independent discrete response at normalized max <=1e-8; finest continuum L1
+errors remain <=1e-3. Analytic response coefficients at N512/1024/2048 establish
+the original asymptotic order limits using exact uniform-phase averaging.
+Those coefficient evaluations are not high-resolution solver runs. Original
+strict Fourier adjacent-order failures remain in both old raw logs and the
+final summary's explicit original-strict fields. Manufactured gates and every
+other threshold remain unchanged.

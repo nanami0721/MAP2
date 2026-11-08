@@ -1,5 +1,29 @@
 {
-  "format": "map.rt.stage2.caseplan.v2",
+  "format": "map.rt.stage2.caseplan.v3",
+  "fourier_acceptance": {
+    "approval": "Explicit user approval relayed by parent on 2026-11-09; docs/RT_STAGE2_FOURIER_ACCEPTANCE.md",
+    "algorithm": "unchanged linear/bilinear Stage1 SC",
+    "actual_N": [
+      16,
+      32,
+      64,
+      128
+    ],
+    "actual_discrete_normalized_max": 1e-08,
+    "continuum_finest_L1_max": 0.001,
+    "analytic_response_N": [
+      512,
+      1024,
+      2048
+    ],
+    "analytic_response_actual_solver_run": false,
+    "analytic_response_min_order": {
+      "1": 1.8,
+      "2": 0.9,
+      "3": 0.9
+    },
+    "retain_original_adjacent_orders_and_failures": true
+  },
   "seed": 2026110802,
   "baseline": "47316a3e1b777750bf1d50cd6e332efa3056fea8",
   "dv": [
@@ -6871,7 +6895,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D1-N32",
@@ -6973,7 +6998,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D1-N64",
@@ -7075,7 +7101,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D1-N128",
@@ -7177,7 +7204,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "perf-D1-r1-rep0",
@@ -15447,7 +15475,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D2-N32",
@@ -15559,7 +15588,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D2-N64",
@@ -15671,7 +15701,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D2-N128",
@@ -15783,7 +15814,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "perf-D2-r1-rep0",
@@ -24793,7 +24825,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D3-N32",
@@ -24915,7 +24948,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D3-N64",
@@ -25037,7 +25071,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "manufactured-D3-N128",
@@ -25159,7 +25194,8 @@
       "periodic_max_matvec": 1000,
       "family": "Fourier",
       "coordinate_definition": "s_d=x_d/L, L=1e8 cm; B terms include active axes only",
-      "Bstar_cgs": 23391973617.67053
+      "Bstar_cgs": 23391973617.67053,
+      "fourier_actual_discrete_normalized_max": 1e-08
     },
     {
       "id": "perf-D3-r1-rep0",
