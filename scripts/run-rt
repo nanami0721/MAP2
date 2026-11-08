@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch the standalone, single-rank RT solver without overwriting evidence."""
+"""Launch standalone v1/v2 CPU RT without overwriting evidence."""
 import argparse, hashlib, json, os, pathlib, platform, subprocess, sys
 p = argparse.ArgumentParser()
 p.add_argument('--preset', default='cpu-serial-debug')
@@ -12,8 +12,8 @@ p.add_argument('--binary')
 p.add_argument('--mpirun', action='store_true')
 a = p.parse_args()
 root = pathlib.Path(__file__).resolve().parent.parent
-if a.ranks != 1:
-    p.error('RT Stage1 requires exactly one MPI rank')
+if a.ranks < 1:
+    p.error('ranks must be positive')
 if not a.preset.startswith('cpu-serial-'):
     p.error('Stage1 is qualified only for CPU Serial')
 name = a.preset + (f'-{a.ndim}d{a.ncomp}v' if (a.ndim, a.ncomp) != (2, 3) else '')
@@ -28,8 +28,8 @@ config = pathlib.Path(a.input)
 if not config.is_file():
     config = root / 'solver' / config
 command = [str(binary), '--input', str(config.resolve()), '--run-dir', str(run.resolve())]
-if a.mpirun:
-    command = [os.environ.get('MPIEXEC', 'mpirun'), '-n', '1'] + command
+if a.mpirun or a.ranks != 1:
+    command = [os.environ.get('MPIEXEC', 'mpirun'), '-n', str(a.ranks)] + command
 result = subprocess.run(command, text=True, capture_output=True)
 receipt = {
     'command': command,

@@ -1,9 +1,11 @@
 # Static gray LTE pure absorption transfer
 
 `map_rt` is independent of the fluid state. Its public module is `rt.hpp`.
-Stage1 supports one uniform Cartesian block and exactly one MPI rank. Periodic
-closure, MPI/block transport, EOS/opacity coupling, scattering and high-order
-upstream interpolation are later stages.
+V1 retains the Stage1 one-block, one-rank interface. V2 adds CPU distributed
+uniform Cartesian blocks and per-axis incident/periodic closure. See
+`docs/RT_STAGE2_CPU.md` at repository root for the public distributed API,
+input/output ownership, cache, memory and qualification contract. EOS/opacity
+coupling, scattering and higher-order interpolation remain later stages.
 
 The frequency-integrated cgs equation is `n.grad I = chi (B-I)`, with
 `B = sigmaSB*T^4/pi`, `sigmaSB=5.670374419e-5`, `T>0` and `chi>=0` in cm^-1.
@@ -133,3 +135,9 @@ GL and custom through the normal launcher and validator. `rt_test` checks all
 angular monomials through degree four against each rule's mathematical moments.
 New qualification plans include both 24-ray rules and the compatibility alias;
 old frozen plans remain reproducible without relabelling their stored evidence.
+
+V2 outputs per-rank `rank-N.h5` shards and publishes `summary.json` last.
+`global_node_ids` is signed int64 with x-fast global augmented-grid indexing;
+`global_indices` gives x/y/z indices and `pack_slot_node` gives local addresses.
+Scalar fields are `[owned_node]`, F is `[owned_node,3]`, I/boundary are
+`[angle,owned_node]`. `scripts/validate-rt` validates both output formats.

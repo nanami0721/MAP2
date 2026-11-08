@@ -133,3 +133,6 @@ target_compile_definitions(map_rt PRIVATE MAP_SOURCE_HASH="${MAP_SOURCE_SHA256}"
 add_executable(rt_test tests/rt/rt_test.cpp)
 target_include_directories(rt_test PRIVATE src)
 target_link_libraries(rt_test PRIVATE Kokkos::kokkos)
+add_executable(rt_distributed_test tests/rt/distributed_test.cpp)
+target_include_directories(rt_distributed_test PRIVATE src)
+target_link_libraries(rt_distributed_test PRIVATE Kokkos::kokkos MPI::MPI_CXX)

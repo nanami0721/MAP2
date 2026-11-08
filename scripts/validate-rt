@@ -14,6 +14,10 @@ run = pathlib.Path(a.run_dir or a.directory or '')
 try:
     c = json.loads((run / 'input.json').read_text())
     s = json.loads((run / 'summary.json').read_text())
+    if s.get('format') == 'map.rt.output.v2':
+        from validate_v2 import validate
+        print(json.dumps(validate(run), indent=2))
+        sys.exit(0)
     if s['status'] != 'success' or s['format'] != 'map.rt.output.v1':
         raise ValueError('not successful RT output')
     if hashlib.sha256((run / 'rt.h5').read_bytes()).hexdigest() != s['output_sha256']:

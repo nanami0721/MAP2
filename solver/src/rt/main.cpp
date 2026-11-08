@@ -1,3 +1,4 @@
+#include "distributed.hpp"
 #include "io/sha256.hpp"
 #include "rt.hpp"
 #include <chrono>
@@ -7,6 +8,7 @@
 #include <iostream>
 #include <mpi.h>
 #include <nlohmann/json.hpp>
+#include <sys/resource.h>
 using json = nlohmann::json;
 namespace fs = std::filesystem;
 namespace rt = map::rt;
@@ -83,6 +85,389 @@ void dump_json(const fs::path &p, const json &j) {
   if (!f)
     throw std::runtime_error("JSON output failed");
 }
+std::vector<double> read_slab(hid_t f, const char *name,
+                              const std::vector<hsize_t> &full,
+                              const std::vector<hsize_t> &start,
+                              const std::vector<hsize_t> &count) {
+  hid_t d = H5Dopen2(f, name, H5P_DEFAULT);
+  if (d < 0)
+    throw std::runtime_error(std::string("missing HDF5 dataset ") + name);
+  hid_t s = H5Dget_space(d);
+  int rank = H5Sget_simple_extent_ndims(s);
+  std::vector<hsize_t> actual(rank);
+  H5Sget_simple_extent_dims(s, actual.data(), nullptr);
+  if (actual != full) {
+    H5Sclose(s);
+    H5Dclose(d);
+    throw std::runtime_error(std::string("wrong shape for ") + name);
+  }
+  size_t n = 1;
+  for (auto x : count)
+    n *= x;
+  std::vector<double> out(n);
+  hid_t mem = H5Screate_simple(count.size(), count.data(), nullptr);
+  herr_t status = H5Sselect_hyperslab(s, H5S_SELECT_SET, start.data(), nullptr,
+                                      count.data(), nullptr);
+  if (status >= 0)
+    status = H5Dread(d, H5T_NATIVE_DOUBLE, mem, s, H5P_DEFAULT, out.data());
+  H5Sclose(mem);
+  H5Sclose(s);
+  H5Dclose(d);
+  if (status < 0)
+    throw std::runtime_error("HDF5 hyperslab read failure");
+  return out;
+}
+void write_ids(hid_t f, const char *name, const std::vector<long long> &ids) {
+  hsize_t n = ids.size();
+  hid_t s = H5Screate_simple(1, &n, nullptr);
+  hid_t d = H5Dcreate2(f, name, H5T_STD_I64LE, s, H5P_DEFAULT, H5P_DEFAULT,
+                       H5P_DEFAULT);
+  if (d < 0 || H5Dwrite(d, H5T_NATIVE_LLONG, H5S_ALL, H5S_ALL, H5P_DEFAULT,
+                        ids.data()) < 0)
+    throw std::runtime_error("HDF5 ID output failed");
+  H5Dclose(d);
+  H5Sclose(s);
+}
+int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
+               const json &command) {
+  namespace dist = rt::distributed;
+  dist::Options options;
+  options.packs_per_rank = c.value("packs_per_rank", 4);
+  options.angle_batch_size = c.value("angle_batch_size", 4);
+  options.output_intensity = c.value("output_intensity", true);
+  options.periodic_max_matvec = c.value("periodic_max_matvec", 1000);
+  options.periodic_relative_tolerance =
+      c.value("periodic_relative_tolerance", 1e-10);
+  if (c.at("ndim").get<int>() != rt::dimensions ||
+      (c.contains("ncomp") && c.at("ncomp").get<int>() != MAP_NCOMP))
+    throw std::runtime_error("input D/V mismatch");
+  Kokkos::Timer init;
+  dist::Geometry g(
+      c.at("shape").get<std::vector<int>>(),
+      c.at("block_shape").get<std::vector<int>>(),
+      c.at("lower_cm").get<std::vector<double>>(),
+      c.at("upper_cm").get<std::vector<double>>(),
+      c.value("periodic_axes", std::vector<bool>(rt::dimensions, false)),
+      options, MPI_COMM_WORLD);
+  std::string error;
+  if (fs::exists(dir))
+    error = "run directory already exists";
+  dist::coordinated(g.comm, error);
+  const auto requested = c.at("quadrature").value("rule", "LSE_S4"),
+             rule = rt::canonical_rule(requested);
+  if (requested == "A4" && g.rank == 0)
+    std::cerr << "Deprecated quadrature A4: using historical LSE_S4\n";
+  rt::Angles angles;
+  if (rule == "custom") {
+    int count = c.at("quadrature").at("count");
+    if (count < 1 || count > 100000)
+      throw std::runtime_error("invalid angle count");
+    angles = {rt::Vectors("rt_angles", count, 3),
+              Kokkos::View<double *>("rt_weights", count)};
+  } else
+    angles = rt::make_angles(rule, c.at("quadrature").value("polar", 4));
+  dist::Medium medium(g);
+  dist::Boundary boundary(g, angles.size());
+  fs::path path = c.at("medium_h5").get<std::string>();
+  if (path.is_relative())
+    path = input.parent_path() / path;
+  try {
+    if (const char *inject = std::getenv("MAP_RT_FAIL_READ_RANK"))
+      if (g.rank == std::atoi(inject))
+        throw std::runtime_error("injected_ranklocal_read");
+    H5File f(path, false);
+    if (rule == "custom") {
+      auto n = read(f.id, "angles", {(hsize_t)angles.size(), 3}),
+           w = read(f.id, "weights", {(hsize_t)angles.size()});
+      auto hn = Kokkos::create_mirror_view(angles.direction);
+      auto hw = Kokkos::create_mirror_view(angles.weight);
+      std::copy(n.begin(), n.end(), hn.data());
+      std::copy(w.begin(), w.end(), hw.data());
+      Kokkos::deep_copy(angles.direction, hn);
+      Kokkos::deep_copy(angles.weight, hw);
+    }
+    std::vector<hsize_t> full{1, (hsize_t)g.n[2], (hsize_t)g.n[1],
+                              (hsize_t)g.n[0]};
+    auto bf = full;
+    bf.insert(bf.begin(), angles.size());
+    for (int id : g.local_blocks) {
+      const auto &b = g.blocks[id];
+      std::vector<hsize_t> start{0, (hsize_t)b.begin[2], (hsize_t)b.begin[1],
+                                 (hsize_t)b.begin[0]},
+          count{1, (hsize_t)(b.end[2] - b.begin[2]),
+                (hsize_t)(b.end[1] - b.begin[1]),
+                (hsize_t)(b.end[0] - b.begin[0])};
+      auto t = read_slab(f.id, "T", full, start, count),
+           chi = read_slab(f.id, "chi", full, start, count);
+      auto bs = start, bc = count;
+      bs.insert(bs.begin(), 0);
+      bc.insert(bc.begin(), angles.size());
+      auto incoming = read_slab(f.id, "boundary", bf, bs, bc);
+      for (size_t p = 0; p < b.ids.size(); ++p) {
+        medium.temperature(b.pack, b.slot, p) = t[p];
+        medium.chi(b.pack, b.slot, p) = chi[p];
+        for (int q = 0; q < angles.size(); ++q)
+          boundary.incoming(q, b.pack, b.slot, p) =
+              incoming[q * b.ids.size() + p];
+      }
+    }
+    f.close();
+  } catch (const std::exception &e) {
+    error = e.what();
+  }
+  dist::coordinated(g.comm, error);
+  if (const char *inject = std::getenv("MAP_RT_INVALID_RANK"))
+    if (g.rank == std::atoi(inject) && !g.ids.empty())
+      dist::at(medium.chi, g, 0) = -1;
+  const double initialization = init.seconds();
+  auto result = dist::solve(g, medium, angles, boundary);
+  double local_energy[6] = {}, global_energy[6] = {};
+  double volume = 1;
+  for (int d = 0; d < rt::dimensions; ++d)
+    volume *= g.dx[d];
+  for (size_t i = 0; i < g.ids.size(); ++i) {
+    auto v = g.coord(g.ids[i]);
+    auto a = g.address[i];
+    bool interior = true;
+    for (int d = 0; d < rt::dimensions; ++d)
+      if (!g.periodic[d] && (v[d] == 0 || v[d] == g.n[d] - 1))
+        interior = false;
+    if (interior) {
+      double q = dist::get(result.Qabs, g, i),
+             qd = dist::get(result.Qdiv, g, i);
+      local_energy[0] += q * volume;
+      local_energy[1] += qd * volume;
+      local_energy[4] += std::abs(q) * volume;
+      local_energy[5] += std::abs(q - qd) * volume;
+    }
+    for (int d = 0; d < rt::dimensions; ++d)
+      if (!g.periodic[d] && (v[d] == 0 || v[d] == g.n[d] - 1)) {
+        bool face = true;
+        for (int e = 0; e < rt::dimensions; ++e)
+          if (e != d && !g.periodic[e] && (v[e] == 0 || v[e] == g.n[e] - 1))
+            face = false;
+        if (face) {
+          double flux = result.F(a[0], a[1], a[2], d) * (v[d] == 0 ? -1 : 1) *
+                        volume / g.dx[d];
+          local_energy[2] += flux;
+          local_energy[3] += std::abs(flux);
+        }
+      }
+  }
+  Kokkos::Timer reduce_timer;
+  dist::checkmpi(MPI_Allreduce(local_energy, global_energy, 6, MPI_DOUBLE,
+                               MPI_SUM, g.comm),
+                 g.comm);
+  result.reduce_seconds += reduce_timer.seconds();
+  json energy = {
+      {"volume_Qabs", global_energy[0]},
+      {"volume_Qdiv", global_energy[1]},
+      {"outward_boundary_flux", global_energy[2]},
+      {"absolute_boundary_flux", global_energy[3]},
+      {"volume_absolute_Qabs", global_energy[4]},
+      {"volume_absolute_Qabs_minus_Qdiv", global_energy[5]},
+      {"relative_residual",
+       std::abs(global_energy[0] + global_energy[2]) /
+           std::max({std::abs(global_energy[0]), global_energy[3], 1e-300})},
+      {"Qdiv_flux_residual", global_energy[1] + global_energy[2]}};
+  Kokkos::Timer io;
+  error.clear();
+  try {
+    if (g.rank == 0 && !fs::create_directories(dir))
+      throw std::runtime_error("cannot reserve run directory");
+  } catch (const std::exception &e) {
+    error = e.what();
+  }
+  dist::coordinated(g.comm, error);
+  MPI_Barrier(g.comm);
+  json metadata;
+  error.clear();
+  try {
+    const std::string filename = "rank-" + std::to_string(g.rank) + ".h5";
+    if (const char *inject = std::getenv("MAP_RT_FAIL_WRITE_RANK"))
+      if (g.rank == std::atoi(inject))
+        throw std::runtime_error("injected_ranklocal_write");
+    H5File f(dir / filename, true);
+    hsize_t count = g.ids.size();
+    std::vector<double> t(count), chi(count), B(count), J(count), Q(count),
+        Qd(count), F(count * 3), coords(count * 3), indices(count * 3),
+        owned(count * 3), bc(count * angles.size()),
+        I(options.output_intensity ? count * angles.size() : 0);
+    std::vector<long long> blockids(count), owners(count, g.rank);
+    for (size_t i = 0; i < count; ++i) {
+      auto a = g.address[i];
+      t[i] = dist::get(medium.temperature, g, i);
+      chi[i] = dist::get(medium.chi, g, i);
+      B[i] = dist::get(medium.source, g, i);
+      J[i] = dist::get(result.J, g, i);
+      Q[i] = dist::get(result.Qabs, g, i);
+      Qd[i] = dist::get(result.Qdiv, g, i);
+      auto v = g.coord(g.ids[i]);
+      blockids[i] = g.block_of(g.ids[i]);
+      for (int d = 0; d < 3; ++d) {
+        F[i * 3 + d] = result.F(a[0], a[1], a[2], d);
+        coords[i * 3 + d] = g.coordinate(d, v[d]);
+        indices[i * 3 + d] = v[d];
+        owned[i * 3 + d] = a[d];
+      }
+      for (int q = 0; q < angles.size(); ++q) {
+        bc[q * count + i] = boundary.incoming(q, a[0], a[1], a[2]);
+        if (options.output_intensity)
+          I[q * count + i] = result.intensity(q, a[0], a[1], a[2]);
+      }
+    }
+    write_ids(f.id, "global_node_ids", g.ids);
+    write_ids(f.id, "global_block_ids", blockids);
+    write_ids(f.id, "owners", owners);
+    write(f.id, "global_indices", {count, 3}, indices.data());
+    write(f.id, "pack_slot_node", {count, 3}, owned.data());
+    write(f.id, "coordinates_cm", {count, 3}, coords.data());
+    for (auto item :
+         std::vector<std::pair<const char *, const std::vector<double> *>>{
+             {"T", &t},
+             {"chi", &chi},
+             {"B", &B},
+             {"J", &J},
+             {"Qabs", &Q},
+             {"Qdiv", &Qd}})
+      write(f.id, item.first, {count}, item.second->data());
+    write(f.id, "F", {count, 3}, F.data());
+    if (options.output_intensity)
+      write(f.id, "I", {(hsize_t)angles.size(), count}, I.data());
+    write(f.id, "boundary", {(hsize_t)angles.size(), count}, bc.data());
+    auto hn = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),
+                                                  angles.direction);
+    auto hw =
+        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), angles.weight);
+    write(f.id, "angles", {(hsize_t)angles.size(), 3}, hn.data());
+    write(f.id, "weights", {(hsize_t)angles.size()}, hw.data());
+    f.close();
+    if (const char *inject = std::getenv("MAP_RT_REMOVE_SHARD_RANK"))
+      if (g.rank == std::atoi(inject))
+        fs::remove(dir / filename);
+    if (!fs::is_regular_file(dir / filename))
+      throw std::runtime_error("missing_output_shard");
+    struct rusage usage;
+    getrusage(RUSAGE_SELF, &usage);
+    long long peak_bytes = usage.ru_maxrss;
+#ifndef __APPLE__
+    peak_bytes *= 1024;
+#endif
+    metadata = {
+        {"peak_process_memory_bytes", peak_bytes},
+        {"input_boundary_bytes", boundary.incoming.size() * sizeof(double)},
+        {"periodic_residual_history", result.residual_history},
+        {"residual_history_columns",
+         {"operator_calls",
+          "kind:0warmup,1GMRES_L2_estimate,2true_max,3final_true_max",
+          "I_scale_normalized", "rhs_scale_normalized"}},
+        {"direction_sweep_counts", result.direction_sweeps},
+        {"sweep_count_columns",
+         {"physical_including_source_and_final", "homogeneous_operator",
+          "transmission_deficit", "reserved"}},
+        {"rank", g.rank},
+        {"file", filename},
+        {"sha256", map::hash_file((dir / filename).string())},
+        {"owned_nodes", count},
+        {"owned_blocks", g.local_blocks},
+        {"periodic_residual_I", result.residual_I},
+        {"periodic_residual_rhs", result.residual_rhs},
+        {"periodic_matvecs", result.matvecs},
+        {"messages", result.messages},
+        {"working_intensity_bytes", result.working_intensity_bytes},
+        {"timing_seconds",
+         {{"initialization", initialization + result.initialization_seconds},
+          {"medium_exchange", result.medium_exchange_seconds},
+          {"sweep_inclusive", result.sweep_seconds},
+          {"sweep_kernel_exclusive", result.kernel_seconds},
+          {"transport_inclusive", result.transport_seconds},
+          {"closure", result.closure_seconds},
+          {"wait", result.wait_seconds},
+          {"reduce", result.reduce_seconds},
+          {"io", io.seconds()}}}};
+  } catch (const std::exception &e) {
+    error = e.what();
+  }
+  dist::coordinated(g.comm, error);
+  std::string text = metadata.dump();
+  int length = text.size();
+  std::vector<int> counts(g.size), disps(g.size);
+  MPI_Gather(&length, 1, MPI_INT, counts.data(), 1, MPI_INT, 0, g.comm);
+  int total = 0;
+  if (g.rank == 0)
+    for (int r = 0; r < g.size; ++r) {
+      disps[r] = total;
+      total += counts[r];
+    }
+  std::vector<char> buffer(total);
+  MPI_Gatherv(text.data(), length, MPI_CHAR, buffer.data(), counts.data(),
+              disps.data(), MPI_CHAR, 0, g.comm);
+  error.clear();
+  if (g.rank == 0)
+    try {
+      json shards = json::array();
+      for (int r = 0; r < g.size; ++r)
+        shards.push_back(
+            json::parse(std::string(buffer.data() + disps[r], counts[r])));
+      char mpi_version[MPI_MAX_LIBRARY_VERSION_STRING];
+      int mpi_length = 0;
+      dist::checkmpi(MPI_Get_library_version(mpi_version, &mpi_length), g.comm);
+      unsigned hdf_major, hdf_minor, hdf_release;
+      H5get_libversion(&hdf_major, &hdf_minor, &hdf_release);
+      json manifest = {
+          {"energy", energy},
+          {"timing_semantics",
+           "sweep_inclusive includes plan construction, medium exchange, "
+           "transport, closure and reductions; closure includes "
+           "transport/reductions; transport includes kernel/halo staging/wait; "
+           "kernel is exclusive; rank io excludes metadata publication"},
+          {"MPI_library", std::string(mpi_version, mpi_length)},
+          {"HDF5_version", std::to_string(hdf_major) + "." +
+                               std::to_string(hdf_minor) + "." +
+                               std::to_string(hdf_release)},
+          {"format", "map.rt.output.v2"},
+          {"status", "success"},
+          {"ndim", rt::dimensions},
+          {"ncomp", MAP_NCOMP},
+          {"shape", c.at("shape")},
+          {"block_shape", c.at("block_shape")},
+          {"augmented_shape", g.n},
+          {"periodic_axes", g.periodic},
+          {"lower_cm", g.lower},
+          {"upper_cm", g.upper},
+          {"ranks", g.size},
+          {"packs_per_rank", options.packs_per_rank},
+          {"angle_batch_size", options.angle_batch_size},
+          {"output_intensity", options.output_intensity},
+          {"global_node_order", "x-fast: (z*ny+y)*nx+x"},
+          {"shards", shards},
+          {"source_sha256", MAP_SOURCE_HASH},
+          {"dependency_sha256", MAP_DEPENDENCY_HASH},
+          {"binary_sha256",
+           map::hash_file(
+               fs::canonical(command.at(0).get<std::string>()).string())},
+          {"config_sha256", map::hash_file(input.string())},
+          {"input_medium_sha256", map::hash_file(path.string())},
+          {"quadrature",
+           {{"rule", rule},
+            {"requested_rule", requested},
+            {"count", angles.size()},
+            {"polar", rule == "GL" ? json(c.at("quadrature").value("polar", 4))
+                                   : json(nullptr)}}},
+          {"command", command},
+          {"compiler", __VERSION__},
+          {"Kokkos_version", KOKKOS_VERSION}};
+      fs::copy_file(input, dir / "input.json");
+      dump_json(dir / "summary.pending.json", manifest);
+      fs::rename(dir / "summary.pending.json", dir / "summary.json");
+      std::cout << manifest.dump() << '\n';
+    } catch (const std::exception &e) {
+      error = e.what();
+    }
+  dist::coordinated(g.comm, error);
+  return 0;
+}
+
 int execute(int argc, char **argv) {
   json command = json::array();
   for (int i = 0; i < argc; ++i)
@@ -92,9 +477,7 @@ int execute(int argc, char **argv) {
   MPI_Get_library_version(mpi_version, &mpi_length);
   int ranks = 0;
   MPI_Comm_size(MPI_COMM_WORLD, &ranks);
-  if (ranks != 1)
-    throw std::runtime_error(
-        "RT Stage1 requires exactly one MPI rank; MPI decomposition is Stage2");
+
   fs::path input, dir;
   bool coeff = false;
   for (int i = 1; i < argc; ++i) {
@@ -132,6 +515,10 @@ int execute(int argc, char **argv) {
       throw std::runtime_error("cannot read input");
     f >> c;
   }
+  if (c.at("format") == "map.rt.input.v2")
+    return execute_v2(c, input, dir, command);
+  if (ranks != 1)
+    throw std::runtime_error("v1 requires exactly one MPI rank");
   if (c.at("format") != "map.rt.input.v1")
     throw std::runtime_error("wrong RT input format");
   if (c.contains("ncomp") && c.at("ncomp").get<int>() != MAP_NCOMP)
@@ -149,8 +536,9 @@ int execute(int argc, char **argv) {
   const auto requested_rule = c.at("quadrature").value("rule", "LSE_S4");
   const auto rule = rt::canonical_rule(requested_rule);
   if (requested_rule == "A4")
-    std::cerr << "Deprecated quadrature rule 'A4': using LSE_S4 (historical nodes); "
-                 "select 'LSE_S4' explicitly, or 'Carlson_A4' for Carlson's rule.\n";
+    std::cerr
+        << "Deprecated quadrature rule 'A4': using LSE_S4 (historical nodes); "
+           "select 'LSE_S4' explicitly, or 'Carlson_A4' for Carlson's rule.\n";
   if (rule != "custom")
     a = rt::make_angles(rule, c.at("quadrature").value("polar", 4));
   else {
@@ -301,9 +689,12 @@ int execute(int argc, char **argv) {
         {"ncomp", MAP_NCOMP},
         {"ranks", ranks},
         {"blocks", 1},
-        {"quadrature", {{"rule", rule}, {"requested_rule", requested_rule},
-                        {"count", a.size()},
-                        {"polar", rule == "GL" ? json(c.at("quadrature").value("polar", 4)) : json(nullptr)}}},
+        {"quadrature",
+         {{"rule", rule},
+          {"requested_rule", requested_rule},
+          {"count", a.size()},
+          {"polar", rule == "GL" ? json(c.at("quadrature").value("polar", 4))
+                                 : json(nullptr)}}},
         {"centering", "interior cell centers plus actual boundary endpoints"},
         {"sigmaSB_cgs", rt::sigma_sb},
         {"chi_units", "cm^-1"},
