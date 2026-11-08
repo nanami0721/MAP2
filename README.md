@@ -38,13 +38,13 @@ scripts/validate-rt runs/rt-example
 
 ## EOS 数据
 
-当前统一自由能运行表 `solar-potential-v3.h5` 约 1.9 MB，随 Git 仓库提供。第一轮稀薄 LTE 运行表 `solar-lte-v10-runtime-v1.h5` 为 718,384,452 字节，通过私有 Release `eos-data-v1` 的 gzip 附件保存，压缩后约 504 MB。需要运行 `solar_lte_table` 样例时，登录 GitHub CLI 后执行
+当前统一自由能运行表 `solar-potential-v3.h5` 约 1.9 MB，随 Git 仓库提供。第一轮稀薄 LTE 运行表 `solar-lte-v10-runtime-v1.h5` 为 718,384,452 字节，保存在维护者的独立本地归档中，gzip 压缩后约 504 MB。运行 `solar_lte_table` 样例可按生成说明重建，或取得归档后执行
 
 ```sh
-python3 scripts/fetch-eos-data
+python3 scripts/fetch-eos-data --archive /path/to/solar-lte-v10-runtime-v1.h5.gz
 ```
 
-下载器校验压缩文件及解压后表格的固定 SHA256，并安装到输入文件预期路径。表格来源、生成器和重建方法见 [EOS 数据说明](solver/data/eos/README.md) 与 [大文件清单](docs/DATA_ARTIFACTS.json)。
+恢复入口校验压缩文件及解压后表格的固定 SHA256，并安装到输入文件预期路径。表格来源、生成器和重建方法见 [EOS 数据说明](solver/data/eos/README.md) 与 [大文件清单](docs/DATA_ARTIFACTS.json)。当前统一自由能 EOS 和静态 RT 样例所需运行数据均随 Git 提供。
 
 ## 当前验收范围
 

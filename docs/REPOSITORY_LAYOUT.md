@@ -21,7 +21,7 @@
 - `solver/inputs/` 保存文本运行配置。
 - `solver/data/eos/` 保存组成、配分函数、能级、数据来源、生成清单与表身份。
 - `solver/data/rt/` 保存随样例提供的小型 HDF5 静态介质。
-- 当前约 1.9 MB 的统一自由能运行表纳入 Git，第一轮约 718 MB 的稀薄 LTE 表通过私有 Release 下载。
+- 当前约 1.9 MB 的统一自由能运行表纳入 Git，第一轮约 718 MB 的稀薄 LTE 表保存在独立本地归档中，支持从生成流程重建或从校验归档恢复。
 - `solver/dependencies.lock` 保存外部构建依赖身份，`scripts/bootstrap` 将依赖放入本地 `build/step2/`。
 - `solver/third_party/` 保存随仓库分发的 JSON 头文件与许可证。它与项目自产数值源码在目录上分开。
 

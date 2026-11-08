@@ -49,8 +49,8 @@
     {
       "path": "scripts/fetch-eos-data",
       "role": "workflow_script",
-      "bytes": 2560,
-      "sha256": "bee3662e4dcfaf98bc5162597a7f6d2bae9400ba714c67c25c2c6b64094b9bc3"
+      "bytes": 2493,
+      "sha256": "fd418695c850b95fa5b430f3b2c34a1d2f062b76d6e1898ae1766cb76e96b911"
     },
     {
       "path": "scripts/free_energy_reference.py",

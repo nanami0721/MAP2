@@ -1,7 +1,6 @@
 {
   "schema_version": 1,
-  "repository": "nanami0721/MAP",
-  "release": "eos-data-v1",
+  "repository": "nanami0721/MAP2",
   "artifacts": [
     {
       "name": "solar-lte-v10-runtime-v1.h5.gz",
@@ -13,5 +12,7 @@
       "download_bytes": 503599855,
       "download_sha256": "36e0b377f71da37d32bff2bef8c06e8936f8b21e1a56f50373b9c5b4794146d8"
     }
-  ]
+  ],
+  "distribution": "separate_local_archive",
+  "local_archive_directory": "artifacts/eos"
 }

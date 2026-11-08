@@ -47,7 +47,7 @@
 !/rt-quadrature-review/independent_results.json
 !/rt-quadrature-review/supplemental_results.json
 
-# Large immutable runtime artifact is distributed through a private release.
+# Large historical runtime artifact is retained in a separate local archive.
 /solver/data/eos/generated/solar-lte-v10-runtime-v1.h5
 
 # Local caches and machine files anywhere in the tracked trees.

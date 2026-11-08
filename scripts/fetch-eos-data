@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Restore the immutable large EOS artifact from this repository's private release."""
+"""Verify or restore the immutable large EOS artifact from a supplied gzip archive."""
+import argparse
 import hashlib
 import gzip
 import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import tempfile
 
 
@@ -19,6 +19,9 @@ def digest(path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, help="Path to the separately supplied .h5.gz archive")
+    args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     manifest = json.loads((root / "docs/DATA_ARTIFACTS.json").read_text())
     for artifact in manifest["artifacts"]:
@@ -28,18 +31,15 @@ def main():
                 raise SystemExit(f"Existing artifact has a different identity: {target}")
             print(f"Verified {artifact['path']}")
             continue
-        if shutil.which("gh") is None:
-            raise SystemExit("Install GitHub CLI and run gh auth login to access the private release.")
+        if args.archive is None:
+            raise SystemExit("Supply --archive PATH to the EOS .h5.gz archive, or rebuild using solver/data/eos/README.md.")
+        downloaded = args.archive.resolve()
+        if downloaded.stat().st_size != artifact["download_bytes"] or digest(downloaded) != artifact["download_sha256"]:
+            raise SystemExit(f"Supplied archive failed SHA256/size verification: {downloaded}")
+        if artifact["compression"] != "gzip":
+            raise SystemExit(f"Unsupported compression: {artifact['compression']}")
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".eos-download-", dir=target.parent) as temporary:
-            subprocess.run(["gh", "release", "download", manifest["release"],
-                            "--repo", manifest["repository"], "--pattern", artifact["name"],
-                            "--dir", temporary], check=True)
-            downloaded = Path(temporary) / artifact["name"]
-            if downloaded.stat().st_size != artifact["download_bytes"] or digest(downloaded) != artifact["download_sha256"]:
-                raise SystemExit(f"Downloaded archive failed SHA256/size verification: {artifact['name']}")
-            if artifact["compression"] != "gzip":
-                raise SystemExit(f"Unsupported compression: {artifact['compression']}")
             restored = Path(temporary) / target.name
             with gzip.open(downloaded, "rb") as source, restored.open("xb") as destination:
                 shutil.copyfileobj(source, destination, 1024 * 1024)
