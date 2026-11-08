@@ -79,7 +79,15 @@ std::string hash_bytes(const double *p, size_t n) {
   h.update(reinterpret_cast<const char *>(p), n * sizeof(double));
   return h.finish();
 }
+void validate_json_finite(const json &j) {
+  if (j.is_number_float() && !std::isfinite(j.get<double>()))
+    throw std::runtime_error("nonfinite_output_diagnostics");
+  if (j.is_structured())
+    for (const auto &value : j)
+      validate_json_finite(value);
+}
 void dump_json(const fs::path &p, const json &j) {
+  validate_json_finite(j);
   std::ofstream f(p);
   f << j.dump(2) << '\n';
   if (!f)
@@ -259,17 +267,21 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
                                MPI_SUM, g.comm),
                  g.comm);
   result.reduce_seconds += reduce_timer.seconds();
-  json energy = {
-      {"volume_Qabs", global_energy[0]},
-      {"volume_Qdiv", global_energy[1]},
-      {"outward_boundary_flux", global_energy[2]},
-      {"absolute_boundary_flux", global_energy[3]},
-      {"volume_absolute_Qabs", global_energy[4]},
-      {"volume_absolute_Qabs_minus_Qdiv", global_energy[5]},
-      {"relative_residual",
-       std::abs(global_energy[0] + global_energy[2]) /
-           std::max({std::abs(global_energy[0]), global_energy[3], 1e-300})},
-      {"Qdiv_flux_residual", global_energy[1] + global_energy[2]}};
+  error.clear();
+  for (double value : global_energy)
+    if (!std::isfinite(value))
+      error = "nonfinite_global_energy_diagnostics";
+  dist::coordinated(g.comm, error);
+  json energy = {{"volume_Qabs", global_energy[0]},
+                 {"volume_Qdiv", global_energy[1]},
+                 {"outward_boundary_flux", global_energy[2]},
+                 {"absolute_boundary_flux", global_energy[3]},
+                 {"volume_absolute_Qabs", global_energy[4]},
+                 {"volume_absolute_Qabs_minus_Qdiv", global_energy[5]},
+                 {"relative_residual",
+                  std::abs(global_energy[0] + global_energy[2]) /
+                      std::max(global_energy[4] + global_energy[3], 1e-300)},
+                 {"Qdiv_flux_residual", global_energy[1] + global_energy[2]}};
   Kokkos::Timer io;
   error.clear();
   try {
@@ -385,6 +397,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           {"wait", result.wait_seconds},
           {"reduce", result.reduce_seconds},
           {"io", io.seconds()}}}};
+    validate_json_finite(metadata);
   } catch (const std::exception &e) {
     error = e.what();
   }

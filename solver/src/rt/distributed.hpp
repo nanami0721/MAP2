@@ -1177,7 +1177,9 @@ struct BatchSolver {
         auto returned = s.extract();
         for (size_t i = 0; i < direct.size(); ++i)
           direct[i] -= returned[i];
-        if (norm > tolerance * scale || norm > tolerance * rhs_scale[q] ||
+        if (!std::isfinite(norm) || !std::isfinite(scale) || scale <= 0 ||
+            !std::isfinite(rhs_scale[q]) || rhs_scale[q] <= 0 ||
+            norm > tolerance * scale || norm > tolerance * rhs_scale[q] ||
             s.maximum(direct) > tolerance * scale)
           throw std::runtime_error("periodic_final_residual direction=" +
                                    std::to_string(angles[q]));
@@ -1228,7 +1230,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
         double t = temperature(p, b, node), c = chi(p, b, node);
         double B = sigma_sb / pi * t * t * t * t;
         if (!Kokkos::isfinite(t) || t <= 0 || !Kokkos::isfinite(c) || c < 0 ||
-            !Kokkos::isfinite(B))
+            !Kokkos::isfinite(B) || B <= 0)
           ++bad;
         source(p, b, node) = B;
         for (int q = 0; q < nangle; ++q)
@@ -1437,6 +1439,22 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
         });
     Kokkos::fence();
   }
+  int terminal_invalid = 0;
+  Kokkos::parallel_reduce(
+      "rt_validate_final_moments", int(g.ids.size()),
+      KOKKOS_LAMBDA(int i, int &bad) {
+        int p = addresses(i, 0), b = addresses(i, 1), node = addresses(i, 2);
+        if (!Kokkos::isfinite(J(p, b, node)) ||
+            !Kokkos::isfinite(Qabs(p, b, node)) ||
+            !Kokkos::isfinite(Qdiv(p, b, node)))
+          ++bad;
+        for (int d = 0; d < 3; ++d)
+          if (!Kokkos::isfinite(F(p, b, node, d)))
+            ++bad;
+      },
+      terminal_invalid);
+  Kokkos::fence();
+  coordinated(g.comm, terminal_invalid ? "nonfinite_final_moments" : "");
   result.messages += faces.messages;
   result.wait_seconds += faces.wait_seconds;
   return result;
