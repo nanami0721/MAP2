@@ -291,7 +291,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
     error = e.what();
   }
   dist::coordinated(g.comm, error);
-  MPI_Barrier(g.comm);
+  dist::checkmpi(MPI_Barrier(g.comm), g.comm);
   json metadata;
   error.clear();
   try {
@@ -425,7 +425,9 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
   std::string text = metadata.dump();
   int length = text.size();
   std::vector<int> counts(g.size), disps(g.size);
-  MPI_Gather(&length, 1, MPI_INT, counts.data(), 1, MPI_INT, 0, g.comm);
+  dist::checkmpi(
+      MPI_Gather(&length, 1, MPI_INT, counts.data(), 1, MPI_INT, 0, g.comm),
+      g.comm);
   int total = 0;
   if (g.rank == 0)
     for (int r = 0; r < g.size; ++r) {
@@ -433,8 +435,9 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
       total += counts[r];
     }
   std::vector<char> buffer(total);
-  MPI_Gatherv(text.data(), length, MPI_CHAR, buffer.data(), counts.data(),
-              disps.data(), MPI_CHAR, 0, g.comm);
+  dist::checkmpi(MPI_Gatherv(text.data(), length, MPI_CHAR, buffer.data(),
+                             counts.data(), disps.data(), MPI_CHAR, 0, g.comm),
+                 g.comm);
   error.clear();
   if (g.rank == 0)
     try {
