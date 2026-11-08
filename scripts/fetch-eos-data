@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Restore the immutable large EOS artifact from this repository's private release."""
+import hashlib
+import gzip
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+
+def digest(path):
+    result = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "docs/DATA_ARTIFACTS.json").read_text())
+    for artifact in manifest["artifacts"]:
+        target = root / artifact["path"]
+        if target.exists():
+            if target.stat().st_size != artifact["bytes"] or digest(target) != artifact["sha256"]:
+                raise SystemExit(f"Existing artifact has a different identity: {target}")
+            print(f"Verified {artifact['path']}")
+            continue
+        if shutil.which("gh") is None:
+            raise SystemExit("Install GitHub CLI and run gh auth login to access the private release.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".eos-download-", dir=target.parent) as temporary:
+            subprocess.run(["gh", "release", "download", manifest["release"],
+                            "--repo", manifest["repository"], "--pattern", artifact["name"],
+                            "--dir", temporary], check=True)
+            downloaded = Path(temporary) / artifact["name"]
+            if downloaded.stat().st_size != artifact["download_bytes"] or digest(downloaded) != artifact["download_sha256"]:
+                raise SystemExit(f"Downloaded archive failed SHA256/size verification: {artifact['name']}")
+            if artifact["compression"] != "gzip":
+                raise SystemExit(f"Unsupported compression: {artifact['compression']}")
+            restored = Path(temporary) / target.name
+            with gzip.open(downloaded, "rb") as source, restored.open("xb") as destination:
+                shutil.copyfileobj(source, destination, 1024 * 1024)
+            if restored.stat().st_size != artifact["bytes"] or digest(restored) != artifact["sha256"]:
+                raise SystemExit(f"Restored artifact failed SHA256/size verification: {target.name}")
+            # A hard link publishes the verified file atomically and rejects concurrent overwrite.
+            os.link(restored, target)
+        print(f"Installed {artifact['path']}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,21 @@
+{
+  "root": "/Users/nanami/codes/amrvac",
+  "branch": "amrvac3.3",
+  "commit": "9b88501a53ed08b30b5063daf018e30cf32e6231",
+  "worktree_status": "?? AGENTS.md\n?? todo.md\n",
+  "scope": "Read-only source inspection; no numerical runs or performance claims; not a verified official AMRVAC4 release.",
+  "files": {
+    "src/mhd/mod_mhd_phys.t": "6e718f04c3e53527d0c9a4b2c9d833a17e705ddf31557c1ce478a832113b2e73",
+    "src/mod_finite_volume.t": "c9c310c53e269f6d2312c96ec09f5a02c64f8fb55e17a909495f54b029a18b53",
+    "src/mod_constrained_transport.t": "dc1cfc9aa332621c86a09eb554c6f371249c058a4f983bfe4d2aca543815c778",
+    "src/amr/mod_amr_fct.t": "0bbc37121db2960ab0d64e2efde6f9ff1992b5839ffc7f805efe1bd76573d4e5",
+    "src/mod_fix_conserve.t": "f157514e3408c8055b4e89b01cbfa4a96d4477ff730ead4ed02d56274d95c150",
+    "doc/methods.md": "b038061d8c7953d38c77e98228109310c31c43961431f1e8d53403f4a79f498f",
+    "doc/par.md": "d1ddcd788196322ecba6a38a79c463b6098b9b0fb9abf600a17f08eb21e3af03",
+    "LICENSE": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "tests/mhd/Orszag_Tang_2.5D/amrvac.par": "d245d91fe8c4a3eb30ecb326de895e953044509109fe1a998ab4d88edefc68bb",
+    "tests/mhd/solar_atmosphere_2.5D/amrvac.par": "8930f248d2e8037af7fdf39b77fbe0c3322042a09e6619713bdd94b5f9cdba4f",
+    "tests/mhd/solar_atmosphere_2.5D/relax.par": "e2f37f9119304e957fc64e4724db25c4e044ad887c7ca818ab420f2cd9869fe0",
+    "tests/mhd/solar_atmosphere_2.5D/conv.par": "66aa0eb92cd2badddbed8b24428d348ca4bb6a297b24ad1389128daf4b4086d0"
+  }
+}

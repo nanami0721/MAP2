@@ -1,0 +1,135 @@
+# Static gray LTE pure absorption transfer
+
+`map_rt` is independent of the fluid state. Its public module is `rt.hpp`.
+Stage1 supports one uniform Cartesian block and exactly one MPI rank. Periodic
+closure, MPI/block transport, EOS/opacity coupling, scattering and high-order
+upstream interpolation are later stages.
+
+The frequency-integrated cgs equation is `n.grad I = chi (B-I)`, with
+`B = sigmaSB*T^4/pi`, `sigmaSB=5.670374419e-5`, `T>0` and `chi>=0` in cm^-1.
+This chi is extinction per length; mass opacity would require `chi=rho*kappa`.
+The full three-dimensional unit direction is retained in D=1/2; it is never
+renormalized after projection. F always has three components, independent of
+fluid velocity/magnetic component count V. `sum(w)=4pi`, `J=sum(wI)/(4pi)`,
+`F=sum(wnI)`, and `Qabs=4pi chi(J-B)` is positive for matter heating.
+
+## Array ownership and execution
+
+`Geometry`, `Medium`, `Angles`, `Boundary`, and `Results` own reference-counted
+Kokkos Views in `DefaultExecutionSpace` memory. Array dimensions are explicit:
+medium and scalar results `[block=1,node]`, intensity/boundary
+`[angle,block=1,node]`, flux `[node,3]`, directions `[angle,3]`, weights `[angle]`.
+Flattening is x fastest. Coordinates are `[axis,max_augmented_count]`; only the
+first augmented count of each axis is used. Inactive axes contain one point.
+Every active axis contains physical left endpoint, N interior cell centers,
+and physical right endpoint. Given T, chi and angle-specific incoming values
+cover all augmented nodes, including unique edge and corner values.
+
+Host code constructs geometry, validates input and builds signed-index-sum
+wavefront schedules. Local transport and moments are Kokkos kernels. Every
+wavefront is fenced before the next wavefront; all interpolation dependencies
+are on earlier levels. The nearest upstream coordinate plane uses the first
+axis on exact ties. Zero components are skipped. Convex fractions are checked
+before clamping roundoff. Incoming nodes on *any* incoming face use their one
+specified boundary value; remaining surface nodes are swept to obtain actual
+outgoing boundary flux. Source integration is exact for linear B in optical
+depth, with trapezoidal endpoint extinction. Vacuum transmits Iu exactly.
+
+The solver owns output Views after inputs go out of scope. `solve` validates
+shapes/positivity/geometry and returns after terminal finite-value checks.
+Low-level `sweep_direction` and `moments` are advanced interfaces requiring the
+same previously validated shapes and geometry; they fence before returning.
+I/O uses host mirrors explicitly. The current qualified backend is Kokkos
+Serial CPU. No GPU or multi-rank acceptance is implied.
+
+## Input and output
+
+JSON `format=map.rt.input.v1` specifies `ndim`, active `shape`, `lower_cm`,
+`upper_cm`, `medium_h5`, and `quadrature` (`LSE_S4` (default), `Carlson_A4`, `GL` with even `polar` in
+4..32, or `custom` with `count`). An optional ncomp must match the executable;
+otherwise the same D input is intentionally independent of V. HDF5 T and chi
+are `[1,nz,ny,nx]`; boundary is `[nangle,1,nz,ny,nx]`. Custom angles and weights
+are `[nangle,3]` and `[nangle]`. The built-in rules are normalized solid-angle rules;
+custom directions need positive weights summing to 4pi, but need not reproduce
+isotropic moments (useful for single-ray transport diagnostics).
+
+Output `rt.h5` retains all input physical arrays, coordinates, B, directions,
+weights, every I, J, F, Qabs and Qdiv. `summary.json` is the final completion
+record with format `map.rt.output.v1`; it is published last after successful
+HDF close, input copy, and checksum generation. A failure never publishes a
+successful completion record. Existing directories are rejected.
+
+Qdiv uses internal face fluxes linearly interpolated between interior centers
+and the actual boundary flux values at physical boundary faces. The volume
+integral of Qdiv therefore equals minus the midpoint boundary-face flux sum up
+to roundoff. Qabs is a distinct collocation diagnostic; its disagreement with
+Qdiv and the volume-Qabs versus outward-flux energy residual are reported.
+
+## Angular rule selection
+
+Set `"quadrature": {"rule": "LSE_S4"}` or `{"rule": "Carlson_A4"}`.
+Both use the three permutations of `(b,a,a)` times eight sign masks (24 rays),
+with weight `4pi/24`. LSE-S4 uses `a²=(5-sqrt(10))/15`,
+`b²=(5+2sqrt(10))/15`; Carlson A4 uses `a=1/3`, `b=sqrt(7)/3`.
+When changing rules, regenerate direction-dependent incoming `boundary` arrays
+for the selected nodes; changing only `rule` while reusing old angle-dependent
+boundary data changes their physical meaning even though both rules have 24 rays.
+Large-component axis is x, y, z in order; masks 0..7 select positive components
+with bits 0/1/2 for x/y/z. LSE-S4 has normalized fourth moments `1/5` and
+`1/15`; Carlson A4 has `17/81` and `5/81` and is not fourth-moment exact.
+Both have zero first moment and second moment `delta_ij/3`.
+Carlson nodes follow Bruls et al. (1999), A&A 348, 233, Appendix B (B5,
+B6, B12); the LSE-S4 identification follows Kayakol & Selcuk (1999), Table 3.
+
+Legacy `"A4"` is a deprecated alias for **LSE_S4**, preserving historical
+nodes, order, weights and transport results. The executable and normal launcher
+print a deprecation warning. It never selects Carlson A4. Omitted `rule` uses
+LSE_S4. GL remains `{"rule":"GL","polar":8}`; custom remains
+`{"rule":"custom","count":N}` plus HDF5 angles/weights.
+`summary.json.quadrature` records canonical `rule`, `requested_rule`, `count`
+and GL `polar` (null for other rules). An omitted rule records the effective
+default request LSE_S4. Historical acceptance numbers labelled A4 refer to LSE-S4.
+
+## Reproduction
+
+From repository root:
+
+```sh
+scripts/build --preset cpu-serial-release --ndim 1 --ncomp 1
+scripts/run-rt --preset cpu-serial-release --ndim 1 --ncomp 1 \
+  --input inputs/rt/manufactured-1d.json --run-dir /tmp/unique-rt-run
+scripts/validate-rt /tmp/unique-rt-run
+```
+
+Use `--mpirun` for an explicit `mpirun -n 1` launcher. Direct invocation also
+initializes MPI and enforces size=1. The Python validator uses the existing
+locked validation NumPy/h5py packages. `tools/rt/reference.py` constructs
+fixtures and independent whole-characteristic oracles. `qualify.py --plan`
+freezes concrete case parameters before `--run` executes them. All failed
+qualification outputs and receipts are retained; they are evidence, not a
+successful acceptance claim.
+
+## Accepted linear-baseline accuracy policy
+
+The user selected the linear/bilinear upstream interpolation baseline for Stage1.
+Smooth manufactured solutions must show L1 orders >=1.8 in D1 and >=0.9 in D2/D3,
+with finest normalized I/J/F/Qabs errors <=1e-3 in every dimension. The energy
+residual threshold remains1%; the explicitly refined D3N128 case supplies that
+energy check, while the original D3N64 miss remains recorded. Linear upstream
+intensity interpolation accumulates transport diffusion in multiple dimensions;
+it is not described as globally second order. Higher-order upstream interpolation
+remains Stage4. All acceptance thresholds are explicit in the frozen qualification
+plan and consumed by the qualifier. Original stricter-plan failures are retained.
+
+Quadrature regression after a D1V1 build:
+
+```sh
+build/step2/cpu-serial-release-1d1v/rt_test
+python3 solver/tests/rt/quadrature_regression.py --evidence /tmp/unique-rt-quadrature
+```
+
+The regression covers default, both named 24-ray rules, the deprecated alias,
+GL and custom through the normal launcher and validator. `rt_test` checks all
+angular monomials through degree four against each rule's mathematical moments.
+New qualification plans include both 24-ray rules and the compatibility alias;
+old frozen plans remain reproducible without relabelling their stored evidence.

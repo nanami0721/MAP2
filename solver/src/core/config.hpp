@@ -1,0 +1,377 @@
+#pragma once
+#include "nd/traits.hpp"
+#include <Kokkos_Core.hpp>
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <map>
+#include <set>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <vector>
+namespace map {
+inline std::string trim(std::string x) {
+  auto a = x.find_first_not_of(" \t\r\n");
+  if (a == std::string::npos)
+    return "";
+  return x.substr(a, x.find_last_not_of(" \t\r\n") - a + 1);
+}
+// Canonical public name; accept the pre-rename spelling for existing inputs.
+inline std::string canonical_ct(std::string name) {
+  if (name == "amrvac_uct_contact")
+    return "uct_contact";
+  if (name == "hll_uct")
+    return "uct_hll";
+  return name;
+}
+// Starting points from the current Pack scan, not platform-wide optima.
+// Classify the execution space, including device backends with host-accessible
+// memory.
+inline constexpr int default_packs_per_rank() {
+  return std::is_same_v<Kokkos::DefaultExecutionSpace,
+                        Kokkos::DefaultHostExecutionSpace>
+             ? 4
+             : 1;
+}
+struct Config {
+  int nx = 64, ny = nd::D >= 2 ? 64 : 1, nz = nd::D == 3 ? 64 : 1, bx = 16,
+      by = nd::D >= 2 ? 16 : 1, bz = nd::D == 3 ? 16 : 1,
+      packs = default_packs_per_rank(), steps = -1;
+  double xmin = 0, xmax = 1, ymin = 0, ymax = 1, gamma = 5. / 3, cfl = .3,
+         end = 1, a = .025, sigma = .05, amp = .01, kx = 12.566370614359172;
+  double zmin = 0, zmax = 1, perturb_z = 0;
+  std::string eos = "ideal_gas", riemann = "", eos_table, eos_table_sha256;
+  std::string
+      eos_atomic_sha256 =
+          "141cc1a327f048d8f3bc6ef03aa7baa20cb67c52b3de20f0f442bb65b0016c52",
+      eos_abundance_sha256 = "none", eos_energy_zero = "neutral-H-ground";
+  double unit_density = 1, unit_length = 1, unit_velocity = 1;
+  std::string bcz = "periodic";
+  std::string physics = "euler", wave_direction = "x", ct = "uct_hll";
+  double magnetic_x = .1, magnetic_y = 0, magnetic_z = .05, pressure = 1,
+         velocity_x = .2, velocity_y = -.1, velocity_z = .3;
+  std::string problem = "uniform", bcx = "periodic", bcy = "periodic", input,
+              canonical;
+  std::vector<double> outputs, checkpoints;
+  double dx() const { return (xmax - xmin) / nx; }
+  double dy() const { return (ymax - ymin) / ny; }
+  double dz() const { return (zmax - zmin) / nz; }
+};
+inline std::vector<double> times(const std::string &s) {
+  std::vector<double> v;
+  if (trim(s).empty())
+    return v;
+  std::stringstream z(s);
+  std::string a;
+  while (std::getline(z, a, ',')) {
+    size_t used = 0;
+    double t = std::stod(trim(a), &used);
+    if (used != trim(a).size() || !std::isfinite(t))
+      throw std::runtime_error("invalid time list");
+    v.push_back(t);
+  }
+  return v;
+}
+inline bool near(double a, double b) {
+  return std::abs(a - b) <= 32 * std::numeric_limits<double>::epsilon() *
+                                std::max(1., std::abs(b));
+}
+inline Config read_config(const std::string &path) {
+  Config c;
+  c.input = path;
+  std::ifstream f(path);
+  if (!f)
+    throw std::runtime_error("cannot read input " + path);
+  std::map<std::string, std::string> m;
+  std::string line;
+  std::set<std::string> keys = {"schema_version",
+                                "eos",
+                                "unit_density",
+                                "unit_length",
+                                "unit_velocity",
+                                "eos_table",
+                                "eos_table_sha256",
+                                "problem",
+                                "physics",
+                                "wave_direction",
+                                "ct",
+                                "magnetic_x",
+                                "magnetic_y",
+                                "magnetic_z",
+                                "pressure",
+                                "velocity_x",
+                                "velocity_y",
+                                "velocity_z",
+                                "ndim",
+                                "ncomp",
+                                "nz",
+                                "block_nz",
+                                "zmin",
+                                "zmax",
+                                "boundary_z",
+                                "perturb_z",
+                                "nx",
+                                "ny",
+                                "block_nx",
+                                "block_ny",
+                                "xmin",
+                                "xmax",
+                                "ymin",
+                                "ymax",
+                                "boundary_x",
+                                "boundary_y",
+                                "gamma",
+                                "shear_a",
+                                "perturb_sigma",
+                                "perturb_amplitude",
+                                "perturb_kx",
+                                "cfl",
+                                "t_end",
+                                "output_dt",
+                                "output_times",
+                                "checkpoint_times",
+                                "reconstruction",
+                                "riemann",
+                                "time_integrator",
+                                "precision",
+                                "packs_per_rank",
+                                "max_steps"};
+  while (std::getline(f, line)) {
+    line = trim(line.substr(0, line.find('#')));
+    if (line.empty())
+      continue;
+    auto eq = line.find('=');
+    if (eq == std::string::npos)
+      throw std::runtime_error("expected key=value");
+    auto k = trim(line.substr(0, eq)), v = trim(line.substr(eq + 1));
+    if (!keys.count(k) || m.count(k))
+      throw std::runtime_error("unknown/duplicate key: " + k);
+    m[k] = v;
+  }
+  auto str = [&](std::string k, std::string d) {
+    return m.count(k) ? m[k] : d;
+  };
+  auto number = [&](std::string k, double d) {
+    if (!m.count(k))
+      return d;
+    size_t n;
+    double x = std::stod(m[k], &n);
+    if (n != m[k].size() || !std::isfinite(x))
+      throw std::runtime_error("invalid numeric key: " + k);
+    return x;
+  };
+  auto integer = [&](std::string k, int d) {
+    double x = number(k, d);
+    if (x != std::floor(x) || std::abs(x) > 1e8)
+      throw std::runtime_error("invalid integer: " + k);
+    return int(x);
+  };
+  if (integer("schema_version", 1) != 1 || integer("ndim", nd::D) != nd::D ||
+      integer("ncomp", nd::V) != nd::V || str("precision", "fp64") != "fp64" ||
+      str("reconstruction", "mc_plm") != "mc_plm" ||
+      str("time_integrator", "ssprk2") != "ssprk2")
+    throw std::runtime_error("unsupported schema/numerics");
+  c.physics = str("physics", "euler");
+  c.ct = canonical_ct(str("ct", "uct_hll"));
+  if (c.ct != "uct_hll" && c.ct != "uct_contact")
+    throw std::runtime_error("unknown CT method");
+  if (c.physics != "ideal_mhd" && m.count("ct"))
+    throw std::runtime_error("ct requires ideal_mhd");
+  c.wave_direction = str("wave_direction", "x");
+  c.magnetic_x = number("magnetic_x", .1);
+  c.magnetic_y = number("magnetic_y", 0);
+  c.magnetic_z = number("magnetic_z", .05);
+  c.pressure = number("pressure", 1);
+  c.velocity_x = number("velocity_x", c.physics == "euler" ? .3 : .2);
+  c.velocity_y = number("velocity_y", c.physics == "euler" ? -.2 : -.1);
+  c.velocity_z = number("velocity_z", c.physics == "euler" ? .1 : .3);
+  if (c.physics != "euler" && c.physics != "ideal_mhd")
+    throw std::runtime_error("unknown physics");
+  c.nx = integer("nx", c.nx);
+  c.ny = integer("ny", c.ny);
+  c.nz = integer("nz", c.nz);
+  c.bz = integer("block_nz", c.bz);
+  c.zmin = number("zmin", 0);
+  c.zmax = number("zmax", 1);
+  c.bcz = str("boundary_z", c.bcz);
+  c.perturb_z = number("perturb_z", 0);
+  c.bx = integer("block_nx", c.bx);
+  c.by = integer("block_ny", c.by);
+  c.packs = integer("packs_per_rank", c.packs);
+  c.steps = integer("max_steps", -1);
+  c.problem = str("problem", c.problem);
+  c.bcx = str("boundary_x", c.bcx);
+  c.bcy = str("boundary_y", c.bcy);
+  c.xmin = number("xmin", 0);
+  c.xmax = number("xmax", 1);
+  c.ymin = number("ymin", 0);
+  c.ymax = number("ymax", 1);
+  c.riemann =
+      str("riemann",
+          str("physics", "euler") == "ideal_mhd"
+              ? (str("eos", "ideal_gas") == "ideal_gas" ? "hlle_mhd"
+                                                        : "hlld_general")
+              : (str("eos", "ideal_gas") == "ideal_gas" ? "hllc_ideal"
+                                                        : "hllc_general"));
+  if (c.physics == "ideal_mhd"
+          ? (c.riemann != "hlle_mhd" && c.riemann != "hlld_general")
+          : (c.riemann != "hllc_ideal" && c.riemann != "hllc_general" &&
+             c.riemann != "hlle_general" && c.riemann != "hllc_davis"))
+    throw std::runtime_error("unsupported Riemann solver");
+  c.eos = str("eos", "ideal_gas");
+  if (c.eos != "ideal_gas" && c.eos != "hydrogen_saha" &&
+      c.eos != "solar_lte_table" && c.eos != "solar_free_energy_table")
+    throw std::runtime_error("unsupported or unavailable EOS: " + c.eos);
+  c.eos_table = str("eos_table", "");
+  c.eos_table_sha256 = str("eos_table_sha256", "");
+  if (!c.eos_table.empty() && std::filesystem::path(c.eos_table).is_relative())
+    c.eos_table = (std::filesystem::absolute(path).parent_path() / c.eos_table)
+                      .lexically_normal()
+                      .string();
+  if ((c.eos == "solar_lte_table" || c.eos == "solar_free_energy_table") &&
+      (c.eos_table.empty() || c.eos_table_sha256.size() != 64 ||
+       c.eos_table_sha256.find_first_not_of("0123456789abcdef") !=
+           std::string::npos))
+    throw std::runtime_error(
+        "solar_lte_table requires path and lowercase SHA256 identity");
+  c.unit_density = number("unit_density", 1);
+  c.unit_length = number("unit_length", 1);
+  c.unit_velocity = number("unit_velocity", 1);
+  if (c.unit_density <= 0 || c.unit_length <= 0 || c.unit_velocity <= 0)
+    throw std::runtime_error("EOS units must be positive");
+  if (c.eos != "ideal_gas" &&
+      (!m.count("unit_density") || !m.count("unit_length") ||
+       !m.count("unit_velocity")))
+    throw std::runtime_error(
+        "physical EOS requires explicit density,length,velocity units");
+  c.gamma = number("gamma", c.gamma);
+  c.cfl = number("cfl", c.cfl);
+  c.end = number("t_end", 1);
+  c.a = number("shear_a", .025);
+  c.sigma = number("perturb_sigma", .05);
+  c.amp = number("perturb_amplitude", .01);
+  c.kx = number("perturb_kx", c.kx);
+  if (c.cfl <= 0 || c.cfl > .95)
+    throw std::runtime_error("cfl must satisfy 0 < cfl <= 0.95");
+  if (c.bx < 2 || (nd::D >= 2 && c.by < 2) || (nd::D == 3 && c.bz < 2) ||
+      c.nz < c.bz || c.nz % c.bz || c.zmax <= c.zmin ||
+      (nd::D < 3 && (c.nz != 1 || c.bz != 1 || m.count("boundary_z"))) ||
+      (nd::D < 2 && (c.ny != 1 || c.by != 1 || m.count("boundary_y"))) ||
+      c.nx < c.bx || c.ny < c.by || c.nx % c.bx || c.ny % c.by || c.packs < 1 ||
+      c.steps < -1 || c.xmax <= c.xmin || c.ymax <= c.ymin || c.gamma <= 1 ||
+      c.end <= 0 || c.a <= 0 || c.sigma <= 0)
+    throw std::runtime_error("invalid grid/EOS/time configuration");
+  for (auto bc : {c.bcx, c.bcy, c.bcz})
+    if (bc != "periodic" && bc != "outflow" && bc != "reflecting")
+      throw std::runtime_error("unknown boundary");
+  if (c.physics == "ideal_mhd") {
+    if (c.bcx == "reflecting" || c.bcy == "reflecting" || c.bcz == "reflecting")
+      throw std::runtime_error("MHD reflecting boundary not implemented");
+    if (c.problem != "mhd_uniform" && c.problem != "alfven" &&
+        c.problem != "brio_wu" && c.problem != "orszag_tang" &&
+        c.problem != "field_loop" && c.problem != "mhd_khi" &&
+        c.problem != "mhd_entropy" && c.problem != "mhd_abc" &&
+        c.problem != "boundary_sentinel" &&
+        c.problem != "mhd_hydrogen_shock3" &&
+        c.problem != "mhd_hydrogen_shock4" && c.problem != "mhd_sound_wave" &&
+        c.problem != "mhd_hydrogen_shock1" &&
+        c.problem != "mhd_hydrogen_shock2" &&
+        c.problem != "mhd_hydrogen_shock5" &&
+        c.problem != "mhd_hydrogen_shock6" &&
+        c.problem != "mhd_hydrogen_shock7" &&
+        c.problem != "mhd_lte_dissociation_shock" &&
+        c.problem != "mhd_lte_ionization_shock" &&
+        c.problem != "mhd_lte_contact")
+      throw std::runtime_error("unknown MHD problem");
+    if (c.wave_direction != "x" && c.wave_direction != "y" &&
+        c.wave_direction != "z" && c.wave_direction != "diagonal")
+      throw std::runtime_error("unknown wave direction");
+  } else if (c.problem != "uniform" && c.problem != "smooth_advection" &&
+             c.problem != "sod" && c.problem != "sod_y" &&
+             c.problem != "khi_periodic_smooth_v1" &&
+             c.problem != "diagnostic_field" &&
+             c.problem != "boundary_sentinel" &&
+             c.problem != "hydrogen_shock3" && c.problem != "hydrogen_shock4" &&
+             c.problem != "sound_wave" && c.problem != "hydrogen_shock1" &&
+             c.problem != "hydrogen_shock2" && c.problem != "hydrogen_shock5" &&
+             c.problem != "hydrogen_shock6" &&
+             c.problem != "lte_dissociation_shock" &&
+             c.problem != "lte_ionization_shock" && c.problem != "lte_contact")
+    throw std::runtime_error("unknown problem");
+  if (c.problem.find("lte_") != std::string::npos &&
+      c.eos != "solar_lte_table" && c.eos != "solar_free_energy_table")
+    throw std::runtime_error("LTE mixture benchmark requires solar_lte_table");
+  if (c.problem == "mhd_hydrogen_shock7" && nd::V != 3)
+    throw std::runtime_error("Coleman7 requires3vectorcomponents");
+  if (c.problem.find("hydrogen_shock") != std::string::npos &&
+      c.eos != "hydrogen_saha")
+    throw std::runtime_error("hydrogen benchmark requires hydrogen_saha EOS");
+  if ((c.wave_direction == "y" && nd::D < 2) ||
+      (c.wave_direction == "z" && nd::D < 3) ||
+      (c.wave_direction == "diagonal" && nd::D < 2))
+    throw std::runtime_error(
+        "wave direction is inactive in compiled dimension");
+  if ((c.problem == "alfven" && nd::V < 3) ||
+      (c.problem == "brio_wu" && nd::V < 2) ||
+      ((c.problem == "orszag_tang" || c.problem == "field_loop" ||
+        c.problem == "mhd_khi" || c.problem == "khi_periodic_smooth_v1" ||
+        c.problem == "sod_y") &&
+       nd::D < 2))
+    throw std::runtime_error(
+        "problem requires additional active dimensions/components");
+  if (c.problem == "mhd_abc" && nd::D != 3)
+    throw std::runtime_error("mhd_abc requires 3D");
+  if (nd::D < 3 && c.perturb_z != 0)
+    throw std::runtime_error("z perturbation requires 3D");
+  for (int d = nd::V; d < 3; ++d) {
+    std::string axis(1, "xyz"[d]);
+    if (m.count("velocity_" + axis) || m.count("magnetic_" + axis))
+      throw std::runtime_error("input requests disabled vector component: " +
+                               axis);
+  }
+  if (m.count("output_dt") && m.count("output_times"))
+    throw std::runtime_error(
+        "output_dt and output_times are mutually exclusive");
+  if (m.count("output_times"))
+    c.outputs = times(m["output_times"]);
+  else {
+    double dt = number("output_dt", c.end);
+    if (dt <= 0 || c.end / dt > 1e6)
+      throw std::runtime_error("invalid output_dt");
+    for (int n = 0; double(n) * dt < c.end && !near(double(n) * dt, c.end); ++n)
+      c.outputs.push_back(double(n) * dt);
+    c.outputs.push_back(c.end);
+  }
+  if (c.outputs.empty() || !near(c.outputs.front(), 0) ||
+      !near(c.outputs.back(), c.end))
+    throw std::runtime_error("output_times must contain 0 and t_end");
+  c.outputs.front() = 0;
+  c.outputs.back() = c.end;
+  for (size_t i = 0; i < c.outputs.size(); ++i)
+    if (c.outputs[i] < 0 || c.outputs[i] > c.end ||
+        (i && (!(c.outputs[i] > c.outputs[i - 1]) ||
+               near(c.outputs[i], c.outputs[i - 1]))))
+      throw std::runtime_error("invalid output schedule");
+  c.checkpoints = times(str("checkpoint_times", ""));
+  for (size_t i = 0; i < c.checkpoints.size(); ++i) {
+    int match = 0;
+    double canonical = 0;
+    for (double o : c.outputs)
+      if (near(o, c.checkpoints[i])) {
+        ++match;
+        canonical = o;
+      }
+    if (match != 1 || (i && (canonical <= c.checkpoints[i - 1] ||
+                             near(canonical, c.checkpoints[i - 1]))))
+      throw std::runtime_error("checkpoint must be unique output event");
+    c.checkpoints[i] = canonical;
+  }
+  for (auto &kv : m)
+    c.canonical += kv.first + "=" + kv.second + "\n";
+  return c;
+}
+} // namespace map

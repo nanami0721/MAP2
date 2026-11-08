@@ -1,0 +1,10 @@
+{
+ "version":3,
+ "cmakeMinimumRequired":{"major":3,"minor":23,"patch":0},
+ "configurePresets":[
+  {"name":"cpu-serial-debug","generator":"Unix Makefiles","binaryDir":"${sourceDir}/../build/step2/cpu-serial-debug","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug","MAP_ENABLE_CUDA":"OFF"}},
+  {"name":"cpu-serial-release","inherits":"cpu-serial-debug","binaryDir":"${sourceDir}/../build/step2/cpu-serial-release","cacheVariables":{"CMAKE_BUILD_TYPE":"Release"}},
+  {"name":"cuda-debug","inherits":"cpu-serial-debug","binaryDir":"${sourceDir}/../build/step2/cuda-debug","cacheVariables":{"MAP_ENABLE_CUDA":"ON","CMAKE_CXX_COMPILER":"${sourceDir}/../build/step2/deps/kokkos-4.5.01/bin/nvcc_wrapper"}},
+  {"name":"cuda-release","inherits":"cuda-debug","binaryDir":"${sourceDir}/../build/step2/cuda-release","cacheVariables":{"CMAKE_BUILD_TYPE":"Release"}}
+ ]
+}

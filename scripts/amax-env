@@ -1,0 +1,8 @@
+# Source from the independent amax project; no system changes.
+export MAP_CUDA_ROOT=/opt/nvidia/hpc_sdk/Linux_x86_64/25.3/cuda/12.8
+export MAP_MPI_ROOT=${MAP_MPI_ROOT:-/opt/nvidia/hpc_sdk/Linux_x86_64/25.3/comm_libs/12.8/hpcx/hpcx-2.22.1/ompi}
+export OPAL_PREFIX=$MAP_MPI_ROOT
+export PATH=$MAP_MPI_ROOT/bin:$MAP_CUDA_ROOT/bin:$PATH
+export LD_LIBRARY_PATH=$MAP_CUDA_ROOT/lib64:$MAP_MPI_ROOT/lib:${LD_LIBRARY_PATH:-}
+export CMAKE=$PWD/build/step2/cmake-wheel/cmake/data/bin/cmake
+export NVCC_WRAPPER_DEFAULT_COMPILER=/usr/bin/g++

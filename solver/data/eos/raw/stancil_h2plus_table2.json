@@ -1,0 +1,26 @@
+{
+  "reference": "Stancil1994 ApJ430 p364 Table2",
+  "source_pdf_sha256": "8a736e3447b3c896d59c7e8fa8562470fffb3303c90e8ca9c0dc74871ed8dab5",
+  "temperature_K": [
+    3150,
+    4200,
+    5040,
+    6300,
+    8400,
+    12600,
+    16800,
+    25200
+  ],
+  "partition_function": [
+    142.07,
+    247.23,
+    358.74,
+    568.37,
+    999.84,
+    1968.2,
+    2877.3,
+    4313.9
+  ],
+  "verification": "parent visually transcribed from page5, not OCR",
+  "scope": "8 tabulated points, no extrapolation validation"
+}

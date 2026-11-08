@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "archived_A4_max_differences": {
+    "B": 0.0,
+    "F": 0.0,
+    "I": 0.0,
+    "J": 0.0,
+    "Qabs": 0.0,
+    "Qdiv": 0.0,
+    "T": 0.0,
+    "angles": 0.0,
+    "boundary": 0.0,
+    "chi": 0.0,
+    "coordinate_0": 0.0,
+    "coordinate_1": 0.0,
+    "coordinate_2": 0.0,
+    "weights": 0.0
+  },
+  "legacy_output_validation": true,
+  "unknown_rule_rejected": true
+}

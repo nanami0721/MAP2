@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "repository": "nanami0721/MAP",
+  "release": "eos-data-v1",
+  "artifacts": [
+    {
+      "name": "solar-lte-v10-runtime-v1.h5.gz",
+      "path": "solver/data/eos/generated/solar-lte-v10-runtime-v1.h5",
+      "bytes": 718384452,
+      "sha256": "155f0087509b43323619dd79aca8d3dc0579798ab278aaa29c76ea6623a7e1eb",
+      "backend": "solar_lte_table",
+      "compression": "gzip",
+      "download_bytes": 503599855,
+      "download_sha256": "36e0b377f71da37d32bff2bef8c06e8936f8b21e1a56f50373b9c5b4794146d8"
+    }
+  ]
+}

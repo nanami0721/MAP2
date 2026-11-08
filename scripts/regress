@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+export PYTHONPATH="$root/build/step2/validation-python:$root/scripts:${PYTHONPATH:-}"
+exec python3 "$root/scripts/regress.py" "$@"

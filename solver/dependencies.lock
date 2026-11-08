@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kokkos": {
+    "version": "4.5.01",
+    "url": "https://github.com/kokkos/kokkos/archive/refs/tags/4.5.01.tar.gz",
+    "sha256": "e0008c89d7f03ebbe31eb3c89d40fe529b4e4072b40331ae6b9d6599f02dff44",
+    "commit": "175257a51ff29a0059ec48bcd233ee096b2c0438"
+  },
+  "hdf5": {
+    "version": "1.14.6",
+    "url": "https://github.com/HDFGroup/hdf5/archive/refs/tags/hdf5_1.14.6.tar.gz",
+    "sha256": "09ee1c671a87401a5201c06106650f62badeea5a3b3941e9b1e2e1e08317357f",
+    "commit": "7bf340440909d468dbb3cf41f0ea0d87f5050cea"
+  },
+  "cmake": {
+    "version": "3.31.6",
+    "linux_wheel_sha256": "1c8b05df0602365da91ee6a3336fe57525b137706c4ab5675498f662ae1dbcec"
+  },
+  "nlohmann_json": {
+    "version": "3.11.3",
+    "url": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp",
+    "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6",
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,167 @@
+[
+  {
+    "element": "H",
+    "atomic_number": 1,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=H&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:17.119626+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "7cc7ce09ee519572fd04033f0b7d05068b8e025dac959d986a6170e49638027f",
+    "bytes": 274,
+    "csv_header": true
+  },
+  {
+    "element": "He",
+    "atomic_number": 2,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=He&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:17.143850+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "b8bbe8d87981defe7cf6bef91f0073723f87ef9c57ab849b586233787169796a",
+    "bytes": 403,
+    "csv_header": true
+  },
+  {
+    "element": "C",
+    "atomic_number": 6,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=C&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:19.749330+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "be7773c94fd96602b99adf54c2e6bd81953efb8575bc046587564f672018f208",
+    "bytes": 928,
+    "csv_header": true
+  },
+  {
+    "element": "N",
+    "atomic_number": 7,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=N&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:18.233288+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "5d5a825161e2edc85afc8fc64496c7db1bfa95982030a675a263b7d75108765d",
+    "bytes": 1070,
+    "csv_header": true
+  },
+  {
+    "element": "O",
+    "atomic_number": 8,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=O&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:20.405552+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "eec591300f54d4b1f80f3032dab63cd0f6469f94709343045aaeaceb678c6da7",
+    "bytes": 1198,
+    "csv_header": true
+  },
+  {
+    "element": "Ne",
+    "atomic_number": 10,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Ne&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:22.502781+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "ff87fe5e17c663369d3f8ebacdda86211afef6d2d22e14002e4748c06c595578",
+    "bytes": 1453,
+    "csv_header": true
+  },
+  {
+    "element": "Na",
+    "atomic_number": 11,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Na&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:21.454204+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "4ddac971672250541e4bd4b7e20be1f33f1fb798fce213eddcb40a5bc023c913",
+    "bytes": 1696,
+    "csv_header": true
+  },
+  {
+    "element": "Mg",
+    "atomic_number": 12,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Mg&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:22.590352+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "bba38dd50ed2a44f80878965ab7361c2d5dcbc387bd23ca02c7358e5f3eb49f4",
+    "bytes": 1860,
+    "csv_header": true
+  },
+  {
+    "element": "Al",
+    "atomic_number": 13,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Al&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:24.633861+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "27ed11a48d6558d960c69d0d2d98d6a775bf279ad0e8989ac14d254c87f3504c",
+    "bytes": 1994,
+    "csv_header": true
+  },
+  {
+    "element": "Si",
+    "atomic_number": 14,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Si&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:23.384429+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "2647399671ca0b35f438e38be4e54fadf0107ae02923654b57a65833e6069811",
+    "bytes": 2114,
+    "csv_header": true
+  },
+  {
+    "element": "S",
+    "atomic_number": 16,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=S&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:24.710186+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "0a6319c287f4ee85ba58d5f06ce3f520d366bc7b5ea22cf843d22e1414752230",
+    "bytes": 2353,
+    "csv_header": true
+  },
+  {
+    "element": "Ar",
+    "atomic_number": 18,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Ar&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:26.366359+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "e96e1a48db85e7768946844b9683eeed0461f08a080abcd5f959baabd90da7fb",
+    "bytes": 2621,
+    "csv_header": true
+  },
+  {
+    "element": "Ca",
+    "atomic_number": 20,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Ca&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:27.254474+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "d9e3474511b927769fc9fddcc947002837f949f2d7ccb9bededad2c1d229b4f3",
+    "bytes": 2960,
+    "csv_header": true
+  },
+  {
+    "element": "Fe",
+    "atomic_number": 26,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Fe&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:27.575819+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "78a655213154870ba5f472953b9972f4b710490ca07836d917211da122f46d72",
+    "bytes": 3670,
+    "csv_header": true
+  },
+  {
+    "element": "Ni",
+    "atomic_number": 28,
+    "url": "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=Ni&units=1&format=2&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&e_out=0&unc_out=on",
+    "retrieved_utc": "2026-11-07T13:11:28.490818+00:00",
+    "curl_status": 0,
+    "error": "",
+    "sha256": "be1fc20092ee9f9bd09ec3a67df735d5b142f1611d74e0a397b74532a112f9d6",
+    "bytes": 3979,
+    "csv_header": true
+  }
+]

@@ -1,0 +1,11 @@
+# Thermodynamic identities
+
+`general.hpp` is an independent C++17/Kokkos-inline implementation. `GeneralEos` is a lightweight device-callable dispatch handle with unmanaged const table Views. `ideal_gas` preserves historical rho/p positivity thresholds and arithmetic where possible. Its temperature/electron/temperature-derivative fields are marked unavailable because the old dimensionless input has no particle mass or temperature convention.
+
+`hydrogen_saha` contains only neutral H ground, proton and electron. Constants: k_B and h exact SI converted to cgs, electron mass CODATA2022; hydrogen mass 1.6735575e-24 g (explicit historical atomic-H mass approximation); ionization threshold13.598434599702 eV. Neutral statistical weight2, proton1 and electron spin2 cancel, so there is no extra2 in Saha. Chemical energy zero is neutral-H ground. Electronic excitation, molecules, nonideality and helium/metals are absent in this analytic benchmark, distinct from the solar mixture. T domain1..1e9K is an algorithmic bracket for analytic benchmarks, not a validity claim. All positive finite density accepted; nonideal applicability must be judged separately.
+
+x²/(1-x)=S(T)/nH is solved by a stable quadratic root. Exact analytic derivatives of x are used for p/e derivatives; cs² follows the thermodynamic identity in the phase-A specification. Inversion uses a96-iteration safeguarded Newton bracket with2e-13 relative target residual. It does not clamp targets. Returned derivative units are documented in the header; availability bits must be checked before using T/ne.
+
+Coleman normalization: nq=(2*pi*me*chi/h²)^(3/2), rho0=mH*nq, v0=sqrt(chi/mH), T0=chi/kB. Then x²/(1-x)=Ttilde^(3/2)*exp(-1/Ttilde)/rhotilde. No reference implementation was copied.
+
+`solar_lte_table` loads an explicitly SHA256-identified table into host-owned resident allocations and passes unmanaged const Views to kernels. Tables carry physical applicability and sensitivity masks; no extrapolation or substitute EOS is used. Only log-coordinate boundary excursions within8double-epsilon times the boundary magnitude are canonicalized as representational roundoff; larger excursions fail. Numerical table qualification is recorded separately from source-data model limitations.

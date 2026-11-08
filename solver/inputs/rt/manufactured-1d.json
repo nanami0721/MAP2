@@ -1,0 +1,29 @@
+{
+  "format": "map.rt.input.v1",
+  "ndim": 1,
+  "shape": [
+    8
+  ],
+  "lower_cm": [
+    0.0
+  ],
+  "upper_cm": [
+    100000000.0
+  ],
+  "quadrature": {
+    "rule": "LSE_S4",
+    "polar": 4
+  },
+  "medium_h5": "../../data/rt/manufactured-1d/medium.h5",
+  "periodic": false,
+  "blocks": 1,
+  "validation_fixture": {
+    "id": "manufactured-1d",
+    "ndim": 1,
+    "shape": [
+      8
+    ],
+    "fixture": "manufactured",
+    "rule": "LSE_S4"
+  }
+}

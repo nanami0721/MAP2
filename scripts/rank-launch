@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# This adapter is used only for an explicitly requested isolated CUDA launch.
+local_rank=${OMPI_COMM_WORLD_LOCAL_RANK:-${MPI_LOCALRANKID:-0}}
+if [[ ${CUDA_VISIBLE_DEVICES:-} == *,* ]];then
+ IFS=, read -ra visible <<< "$CUDA_VISIBLE_DEVICES"
+ export CUDA_VISIBLE_DEVICES=${visible[$local_rank]:?No visible GPU for local rank}
+elif [[ -z ${CUDA_VISIBLE_DEVICES:-} ]];then
+ mapfile -t visible < <(nvidia-smi --query-gpu=uuid --format=csv,noheader)
+ export CUDA_VISIBLE_DEVICES=${visible[$local_rank]:?No physical GPU for local rank}
+fi
+exec "$@"

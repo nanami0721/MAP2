@@ -1,0 +1,1 @@
+{"model":"hydrogen_saha_ground_state_v1","energy_zero":"neutral-H-ground","kB_erg_K":1.380649e-16,"h_erg_s":6.62607015e-27,"electron_mass_g":9.1093837139e-28,"hydrogen_mass_g":1.6735575e-24,"ionization_eV":13.598434599702,"eV_erg":1.602176634e-12,"statistical_weights":{"neutral":2,"proton":1,"electron":2}}

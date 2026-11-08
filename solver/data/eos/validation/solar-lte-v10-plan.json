@@ -1,0 +1,42 @@
+{
+  "status": "frozen before table validation",
+  "seed": 20261107,
+  "samples": "4096 64x64 stratified;512 each dissociation,Hion,Heion,boundary; invalid statuses reported as coverage",
+  "tolerances": {
+    "p": 0.001,
+    "e": 0.001,
+    "ne": 0.005,
+    "cs2": 0.005,
+    "cv": 0.005,
+    "Maxwell": 0.005
+  },
+  "roundtrip": 1e-10,
+  "low_ne": "max(ne,1e-10*n_nuclei)",
+  "derivatives": "same C++ log-bilinear representation; direct finite differences, right-sided at source knots",
+  "required_valid_anchors": [
+    {
+      "name": "photosphere",
+      "rho": 3e-07,
+      "T": 5770
+    },
+    {
+      "name": "chromosphere",
+      "rho": 1e-13,
+      "T": 10000
+    },
+    {
+      "name": "corona",
+      "rho": 1e-15,
+      "T": 1000000.0
+    }
+  ],
+  "required_invalid_anchors": [
+    {
+      "name": "dense_edge_nonideal",
+      "rho": 0.0001,
+      "T": 20000,
+      "interpretation": "rho/T envelope point only; no mapping to geometrical depth is implied"
+    }
+  ],
+  "check_sensitivity_interiors": true
+}

@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Launch the standalone, single-rank RT solver without overwriting evidence."""
+import argparse, hashlib, json, os, pathlib, platform, subprocess, sys
+p = argparse.ArgumentParser()
+p.add_argument('--preset', default='cpu-serial-debug')
+p.add_argument('--ndim', type=int, default=2)
+p.add_argument('--ncomp', type=int, default=3)
+p.add_argument('--ranks', type=int, default=1)
+p.add_argument('--input', required=True)
+p.add_argument('--run-dir', required=True)
+p.add_argument('--binary')
+p.add_argument('--mpirun', action='store_true')
+a = p.parse_args()
+root = pathlib.Path(__file__).resolve().parent.parent
+if a.ranks != 1:
+    p.error('RT Stage1 requires exactly one MPI rank')
+if not a.preset.startswith('cpu-serial-'):
+    p.error('Stage1 is qualified only for CPU Serial')
+name = a.preset + (f'-{a.ndim}d{a.ncomp}v' if (a.ndim, a.ncomp) != (2, 3) else '')
+binary = pathlib.Path(a.binary or root / 'build' / 'step2' / name / 'map_rt').resolve()
+if not binary.is_file():
+    p.error(f'missing executable: {binary}')
+run = pathlib.Path(a.run_dir)
+if run.exists():
+    p.error('run directory already exists; choose a unique directory')
+source = subprocess.check_output([sys.executable, str(root / 'scripts' / 'source_hash.py'), str(root / 'solver')], text=True).strip()
+config = pathlib.Path(a.input)
+if not config.is_file():
+    config = root / 'solver' / config
+command = [str(binary), '--input', str(config.resolve()), '--run-dir', str(run.resolve())]
+if a.mpirun:
+    command = [os.environ.get('MPIEXEC', 'mpirun'), '-n', '1'] + command
+result = subprocess.run(command, text=True, capture_output=True)
+receipt = {
+    'command': command,
+    'returncode': result.returncode,
+    'current_source_sha256': source,
+    'stdout': result.stdout,
+    'stderr': result.stderr,
+    'platform': platform.platform(),
+    'machine': platform.machine(),
+    'python': platform.python_version(),
+    'execution_environment': {k: os.environ[k] for k in ['OMP_NUM_THREADS', 'KOKKOS_NUM_THREADS', 'OMPI_MCA_btl', 'OMPI_MCA_pml'] if k in os.environ},
+}
+if result.returncode:
+    run.parent.mkdir(parents=True, exist_ok=True)
+    failure = run.with_name(run.name + '.failure.json')
+    with failure.open('x') as f:
+        json.dump(receipt, f, indent=2)
+    sys.stderr.write(result.stderr)
+    sys.exit(result.returncode)
+(run / 'launch.json').write_text(json.dumps(receipt, indent=2) + '\n')
+sys.stderr.write(result.stderr)
+print(result.stdout, end='')

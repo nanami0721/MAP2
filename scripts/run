@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+if [[ -n ${MAP_MPI_ROOT:-} ]];then export PATH="$MAP_MPI_ROOT/bin:$PATH";export MPIEXEC=${MPIEXEC:-$MAP_MPI_ROOT/bin/mpirun};fi
+preset=cpu-serial-debug;ranks=1;input=;dir=;extra=();binding=auto;dim=2;comp=3;binary_override=
+while (($#));do case "$1" in --binary)binary_override=$2;shift 2;;--preset)preset=$2;shift 2;;--ndim)dim=$2;shift 2;;--ncomp)comp=$2;shift 2;;--ranks)ranks=$2;shift 2;;--input)input=$2;shift 2;;--run-dir)dir=$2;shift 2;;--binding-mode)binding=$2;shift 2;;--transport)[ "$2" = host-staging ]||exit 2;shift 2;;*)extra+=("$1");shift;;esac;done
+build_name=$preset
+if [[ $dim != 2 || $comp != 3 ]];then build_name=$preset-${dim}d${comp}v;fi
+binary=${binary_override:-$root/build/step2/$build_name/map_solver}
+[[ -x $binary ]]||{ echo "Missing executable: $binary" >&2;exit 2;}
+extra+=(--binding-mode "$binding")
+[[ -n $input && -n $dir ]]||{ echo '--input and --run-dir required' >&2;exit 2;}
+[[ -f $input ]]||input=$root/solver/$input
+# Validate before touching any old record. Only input .ini files are allowed.
+python3 - "$dir" <<'PY'
+import pathlib,sys
+p=pathlib.Path(sys.argv[1])
+if p.exists()and any(not x.is_file()or x.suffix!='.ini'for x in p.iterdir()):
+ raise SystemExit('Run directory contains existing artifacts; choose a new --run-dir.')
+p.mkdir(parents=True,exist_ok=True)
+PY
+launch_tmp=$(mktemp -d "${TMPDIR:-/tmp}/map-step2-launch.XXXXXX")
+trap 'rm -rf "$launch_tmp"' EXIT
+python3 "$root/scripts/source_hash.py" "$root/solver" > "$launch_tmp/current-source.sha256"
+{ uname -a; "${MPIEXEC:-mpirun}" --version; } > "$launch_tmp/environment.txt" 2>&1
+printf '%q ' "${MPIEXEC:-mpirun}" -n "$ranks" "$binary" --input "$input" --run-dir "$dir" "${extra[@]}" > "$launch_tmp/command.txt"
+printf '\n' >> "$launch_tmp/command.txt"
+status=0
+command=("$binary" --input "$input" --run-dir "$dir" "${extra[@]}")
+if [[ $preset == cuda-* && $binding == isolated ]];then command=("$root/scripts/rank-launch" "${command[@]}");fi
+"${MPIEXEC:-mpirun}" -n "$ranks" "${command[@]}" > "$launch_tmp/run.log" 2>&1 || status=$?
+for name in current-source.sha256 environment.txt command.txt run.log;do mv "$launch_tmp/$name" "$dir/$name";done
+exit "$status"

@@ -1,0 +1,127 @@
+{
+  "source_commit": "c5edc583fd7f2bc17c493853c33184fba01385ab",
+  "source_sha256": "f95fe22a5b0e072e390df88e70c1f567c8595ee679f423ff7bde789d1d6daaeb",
+  "normalization": "selected-subset mass sum=1",
+  "species": [
+    {
+      "Z": 1,
+      "symbol": "H",
+      "atomic_weight_u": 1.008,
+      "log_epsilon": 12.0,
+      "number_per_H": 1.0,
+      "mass_fraction": 0.737447770005228
+    },
+    {
+      "Z": 2,
+      "symbol": "He",
+      "atomic_weight_u": 4.002602,
+      "log_epsilon": 10.93,
+      "number_per_H": 0.08511380382023759,
+      "mass_fraction": 0.24923736010922468
+    },
+    {
+      "Z": 6,
+      "symbol": "C",
+      "atomic_weight_u": 12.011,
+      "log_epsilon": 8.43,
+      "number_per_H": 0.0002691534803926914,
+      "mass_fraction": 0.002365102142688279
+    },
+    {
+      "Z": 7,
+      "symbol": "N",
+      "atomic_weight_u": 14.007,
+      "log_epsilon": 7.83,
+      "number_per_H": 6.760829753919819e-05,
+      "mass_fraction": 0.000692812736781371
+    },
+    {
+      "Z": 8,
+      "symbol": "O",
+      "atomic_weight_u": 15.999,
+      "log_epsilon": 8.69,
+      "number_per_H": 0.0004897788193684457,
+      "mass_fraction": 0.005732757523736825
+    },
+    {
+      "Z": 10,
+      "symbol": "Ne",
+      "atomic_weight_u": 20.1797,
+      "log_epsilon": 7.93,
+      "number_per_H": 8.51138038202376e-05,
+      "mass_fraction": 0.001256566392510702
+    },
+    {
+      "Z": 11,
+      "symbol": "Na",
+      "atomic_weight_u": 22.98976928,
+      "log_epsilon": 6.24,
+      "number_per_H": 1.7378008287493763e-06,
+      "mass_fraction": 2.9228420541029272e-05
+    },
+    {
+      "Z": 12,
+      "symbol": "Mg",
+      "atomic_weight_u": 24.305,
+      "log_epsilon": 7.6,
+      "number_per_H": 3.9810717055349695e-05,
+      "mass_fraction": 0.0007078909497337781
+    },
+    {
+      "Z": 13,
+      "symbol": "Al",
+      "atomic_weight_u": 26.9815385,
+      "log_epsilon": 6.45,
+      "number_per_H": 2.818382931264455e-06,
+      "mass_fraction": 5.5633635949760586e-05
+    },
+    {
+      "Z": 14,
+      "symbol": "Si",
+      "atomic_weight_u": 28.085,
+      "log_epsilon": 7.51,
+      "number_per_H": 3.235936569296281e-05,
+      "mass_fraction": 0.0006648828988189731
+    },
+    {
+      "Z": 16,
+      "symbol": "S",
+      "atomic_weight_u": 32.06,
+      "log_epsilon": 7.12,
+      "number_per_H": 1.3182567385564074e-05,
+      "mass_fraction": 0.0003091962745843033
+    },
+    {
+      "Z": 18,
+      "symbol": "Ar",
+      "atomic_weight_u": 39.948,
+      "log_epsilon": 6.4,
+      "number_per_H": 2.5118864315095823e-06,
+      "mass_fraction": 7.341178360561433e-05
+    },
+    {
+      "Z": 20,
+      "symbol": "Ca",
+      "atomic_weight_u": 40.078,
+      "log_epsilon": 6.34,
+      "number_per_H": 2.1877616239495517e-06,
+      "mass_fraction": 6.414706280753327e-05
+    },
+    {
+      "Z": 26,
+      "symbol": "Fe",
+      "atomic_weight_u": 55.845,
+      "log_epsilon": 7.5,
+      "number_per_H": 3.1622776601683795e-05,
+      "mass_fraction": 0.0012919777362982122
+    },
+    {
+      "Z": 28,
+      "symbol": "Ni",
+      "atomic_weight_u": 58.6934,
+      "log_epsilon": 6.22,
+      "number_per_H": 1.6595869074375596e-06,
+      "mass_fraction": 7.126232749084715e-05
+    }
+  ]
+}

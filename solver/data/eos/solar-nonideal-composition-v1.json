@@ -1,0 +1,112 @@
+{
+  "atomic_mass_unit_g": 1.66053906892e-24,
+  "elements": [
+    {
+      "Z": 1,
+      "atomic_weight_u": 1.008,
+      "mass_fraction": 0.7374477700052281,
+      "nuclei_per_g": 4.405768124453972e+23,
+      "symbol": "H"
+    },
+    {
+      "Z": 2,
+      "atomic_weight_u": 4.002602,
+      "mass_fraction": 0.2492373601092247,
+      "nuclei_per_g": 3.749916838222315e+22,
+      "symbol": "He"
+    },
+    {
+      "Z": 6,
+      "atomic_weight_u": 12.011,
+      "mass_fraction": 0.0023651021426882796,
+      "nuclei_per_g": 1.1858278244999673e+20,
+      "symbol": "C"
+    },
+    {
+      "Z": 7,
+      "atomic_weight_u": 14.007,
+      "mass_fraction": 0.0006928127367813711,
+      "nuclei_per_g": 2.9786648224679936e+19,
+      "symbol": "N"
+    },
+    {
+      "Z": 8,
+      "atomic_weight_u": 15.999,
+      "mass_fraction": 0.005732757523736826,
+      "nuclei_per_g": 2.1578519104061984e+20,
+      "symbol": "O"
+    },
+    {
+      "Z": 10,
+      "atomic_weight_u": 20.1797,
+      "mass_fraction": 0.0012565663925107023,
+      "nuclei_per_g": 3.7499168382223155e+19,
+      "symbol": "Ne"
+    },
+    {
+      "Z": 11,
+      "atomic_weight_u": 22.98976928,
+      "mass_fraction": 2.9228420541029275e-05,
+      "nuclei_per_g": 7.6563474979537e+17,
+      "symbol": "Na"
+    },
+    {
+      "Z": 12,
+      "atomic_weight_u": 24.305,
+      "mass_fraction": 0.0007078909497337782,
+      "nuclei_per_g": 1.7539678821411582e+19,
+      "symbol": "Mg"
+    },
+    {
+      "Z": 13,
+      "atomic_weight_u": 26.9815385,
+      "mass_fraction": 5.563363594976059e-05,
+      "nuclei_per_g": 1.2417141681070088e+18,
+      "symbol": "Al"
+    },
+    {
+      "Z": 14,
+      "atomic_weight_u": 28.085,
+      "mass_fraction": 0.0006648828988189732,
+      "nuclei_per_g": 1.4256786189760498e+19,
+      "symbol": "Si"
+    },
+    {
+      "Z": 16,
+      "atomic_weight_u": 32.06,
+      "mass_fraction": 0.00030919627458430335,
+      "nuclei_per_g": 5.807933518578475e+18,
+      "symbol": "S"
+    },
+    {
+      "Z": 18,
+      "atomic_weight_u": 39.948,
+      "mass_fraction": 7.341178360561435e-05,
+      "nuclei_per_g": 1.1066789172193356e+18,
+      "symbol": "Ar"
+    },
+    {
+      "Z": 20,
+      "atomic_weight_u": 40.078,
+      "mass_fraction": 6.414706280753328e-05,
+      "nuclei_per_g": 9.638770426700595e+17,
+      "symbol": "Ca"
+    },
+    {
+      "Z": 26,
+      "atomic_weight_u": 55.845,
+      "mass_fraction": 0.0012919777362982124,
+      "nuclei_per_g": 1.393226211584274e+19,
+      "symbol": "Fe"
+    },
+    {
+      "Z": 28,
+      "atomic_weight_u": 58.6934,
+      "mass_fraction": 7.126232749084717e-05,
+      "nuclei_per_g": 7.311755096549548e+17,
+      "symbol": "Ni"
+    }
+  ],
+  "format": "map_fixed_solar_composition_v1",
+  "source": "selected15 MURaM abundance, same as accepted round1; no composition change"
+}
