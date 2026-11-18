@@ -7,6 +7,8 @@ All returned fields use physical cgs units.
 
 import hashlib
 import json
+import math
+from fractions import Fraction
 from pathlib import Path
 
 import h5py
@@ -24,18 +26,30 @@ def stream_sha(path):
 
 
 def hermite_transform(order):
+    # Exact rational inversion preserves polynomial constraints. A floating
+    # inverse leaks a large free-energy offset into small derivative terms.
     count = 2 * order
-    constraints = np.zeros((count, count))
+    rows = []
     for endpoint in (0, 1):
         for derivative in range(order):
-            for power in range(derivative, count):
-                factor = 1
-                for k in range(derivative):
-                    factor *= power - k
-                constraints[endpoint * order + derivative, power] = (
-                    factor * endpoint ** (power - derivative)
-                )
-    return np.linalg.inv(constraints)
+            row = [
+                Fraction(math.prod(range(power - derivative + 1, power + 1))
+                         * endpoint ** (power - derivative))
+                if power >= derivative else Fraction(0)
+                for power in range(count)
+            ]
+            rows.append(row + [Fraction(int(k == len(rows))) for k in range(count)])
+    for column in range(count):
+        pivot = next(k for k in range(column, count) if rows[k][column])
+        rows[column], rows[pivot] = rows[pivot], rows[column]
+        divisor = rows[column][column]
+        rows[column] = [v / divisor for v in rows[column]]
+        for k in range(count):
+            if k == column:
+                continue
+            factor = rows[k][column]
+            rows[k] = [v - factor * w for v, w in zip(rows[k], rows[column])]
+    return np.array([[float(v) for v in row[count:]] for row in rows])
 
 
 def tensor_coefficients(jets, x, y, order):
@@ -45,16 +59,21 @@ def tensor_coefficients(jets, x, y, order):
         for j in range(len(y) - 1):
             data = np.empty((2 * order, 2 * order))
             hx, hy = x[i + 1] - x[i], y[j + 1] - y[j]
+            offset = jets[i, j, 0]
             for endpoint_x in (0, 1):
                 for endpoint_y in (0, 1):
                     for a in range(order):
                         for b in range(order):
                             data[endpoint_x * order + a, endpoint_y * order + b] = (
-                                jets[i + endpoint_x, j + endpoint_y, a * order + b]
+                                (jets[i + endpoint_x, j + endpoint_y, a * order + b]
+                                 - (offset if a == b == 0 else 0))
                                 * hx**a
                                 * hy**b
                             )
             coefficients[i, j] = transform @ data @ transform.T
+            # Local centering is only a representation change: restore the
+            # original f (and its physical energy zero) in the constant term.
+            coefficients[i, j, 0, 0] += offset
     return coefficients
 
 

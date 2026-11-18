@@ -133,6 +133,14 @@ def assemble(manifest):
             cv=1.380649e-16/(config['ideal_mu']*1.6735575e-24*(c['gamma']-1))
             actualT=thermal/rho*c['unit_velocity']**2/cv
             if not np.allclose(T,actualT,rtol=1e-12,atol=1e-10):raise ValueError('radiation T does not match accepted energy')
+        elif c['eos']=='solar_free_energy_table':
+            # Forward-check the stored accepted-state T against actual raw
+            # internal energy with the existing public EOS inverse budget.
+            # This also covers its documented endpoint snapping allowance.
+            at_stored_T=reference._evaluate((rho*c['unit_density']).ravel(),np.log(T).ravel())
+            target_energy=thermal/rho*c['unit_velocity']**2
+            if np.max(abs(at_stored_T['e']/target_energy.ravel()-1))>1e-10:
+                raise ValueError('radiation T does not match accepted energy')
     return dict(U=u,B=B,p=pressure,div=div,metadata=m,divB_normalized=norm,dx=dx)
 
 def _audit_raw(run,initial_manifest=None):

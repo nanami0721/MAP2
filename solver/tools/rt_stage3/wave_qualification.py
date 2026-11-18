@@ -119,7 +119,7 @@ def audit(case,run,eos_table,opacity_table=None):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--plan',type=Path,required=True)
-    p.add_argument('--runs',type=Path,required=True,help='JSON array with id/run records');p.add_argument('--group',default='coupled_plane_waves')
+    p.add_argument('--runs',type=Path,required=True,help='JSON array with id/run records');p.add_argument('--group',default='coupled_plane_waves');p.add_argument('--require-complete',action='store_true')
     p.add_argument('--eos-table',type=Path,required=True);p.add_argument('--opacity-table',type=Path);p.add_argument('--output',type=Path,required=True)
     a=p.parse_args();group=next(g for g in json.loads(a.plan.read_text())['groups'] if g['id']==a.group)
     cases={c['id']:c for c in group['cases']};rows=[audit(cases[r['id']],Path(r['run']),a.eos_table,a.opacity_table) for r in json.loads(a.runs.read_text())]
@@ -129,9 +129,13 @@ def main():
         complete=[r['N'] for r in subset]==([16,32,64] if a.group=='oblique_medium_coupling' else [32,64,128])
         decreasing={k:all(y[k]<x[k] for x,y in zip(subset,subset[1:])) for k in ['amplitude_relative_error','phase_absolute_error_rad']}
         ladders.append(dict(key=list(key),complete=complete,decreasing=decreasing,finest_pass=subset[-1]['finest_gate_pass']))
-    result=dict(status='development_evidence_not_final_freeze',rows=rows,ladders=ladders,
+    present=[r['id'] for r in rows];expected=set(cases)
+    complete=len(present)==len(expected) and set(present)==expected
+    numerical=bool(ladders) and all(r['complete'] and all(r['decreasing'].values()) and r['finest_pass'] for r in ladders)
+    result=dict(status='development_evidence_not_final_freeze',rows=rows,ladders=ladders,complete_frozen_matrix=complete,missing_cases=sorted(expected-set(present)),numerical_gates_pass=numerical,
                 off_control_interpretation='same initial state evolves as a mode superposition; compare each run with its own matrix reference, not instantaneous on/off amplitude ratio')
     a.output.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(ladders,indent=2))
+    if a.require_complete and not (complete and numerical):raise SystemExit(2)
 
 
 if __name__=='__main__':main()

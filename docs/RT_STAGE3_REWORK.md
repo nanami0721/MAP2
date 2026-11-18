@@ -87,3 +87,57 @@ new rejected dt exceeds its recomputed bound by only9.1781e-5 relative.
 No timestep-growth limiter, relaxed threshold, or source/global-energy
 correction was introduced. Final qualification still requires the frozen
 source/data/input/binary snapshot and independent parent checks.
+
+## 2026-11-19: short uniform-flow time error in profile comparison
+
+The64 analytic Euler flow/shock/profile runs and their refined numerical
+references pass normal raw-field validation. Their baseline reference comparisons
+show16decreasing ladders and preserve all uniform off controls within12eps.
+The required16 half-timestep reference runs expose four short uniform heated/
+cooled radiation controls with an unresolved energy-time-error budget. The
+reference time difference corresponds to0.00174–0.0380K, while the N64 versus
+same-auto-timestep refined reference difference is much smaller; the ratio to
+the frozen25percent time budget is235–53401. Using the improved-time reference
+also removes energy monotonicity in three short controls. Thus their apparent
+baseline spatial convergence was contaminated by common temporal error.
+
+Retained reports are `build/rt-stage3-flow-ladder-development/`:
+`analytic-euler-profiles-baseline.json`, `analytic-euler-profiles-timehalf.json`,
+and `analytic-euler-profiles-vs-timehalf.json`. These short-control profile gates
+are not passed. Advected-profile and controlled-shock rho/momentum/E ladders
+and their initial half-timestep reference budgets pass. No frozen subgroup or
+threshold is changed here. Further time-qualified coarse profiles or an explicit
+revision of the short-control argument responsibilities require parent review.
+
+## 2026-11-19: independent potential-EOS reference conditioning
+
+Four representative real-EOS/coarse-opacity waves complete normally, but the
+original independent raw validator differs from online minimum pressure by
+6.66e-12–6.74e-12, above its unchanged3e-12 gate. Actual-state C++ eos_probe
+reproduces online minimum pressure exactly and has an energy-inversion residual
+below1.93e-14. At the identical stored T, Python and C++ forward pressure differ
+by only3.91e-14, but the original Python transformed polynomial energy differs
+by about2e-12. A Fraction-exact Hermite constraint inverse and independent
+Decimal70 tensor evaluation establishes the cause: the old Python energy is
+low by1.966e-12, whereas production C++ forward energy differs from Decimal by
+only5.55e-16. Original failures and high-precision diagnostics are retained in
+`build/rt-stage3-real-wave-coarse-development/`.
+
+The independent reader now forms the same polynomial coefficients using exact
+rational inversion and centers each cell's function values before transformation,
+then restores only the constant coefficient. It still uses its independent
+coefficient/Horner formulation; production EOS, table bytes, energy zero and
+all numerical thresholds are unchanged. Minimum-pressure differences become
+5.37e-14–1.21e-13 and all four normal validators pass. A permanent synthetic
+large-offset test checks exact derivative invariance and Hermite constraints.
+
+The normal schema5 reader additionally checks production Solar accepted T
+against raw internal energy through independent forward EOS evaluation, using
+the existing public1e-10 inverse-energy budget including endpoint snapping.
+A retained negative fixture coherently copies every initial RT diagnostic column
+into an unchanged actual final U/B shard. The old reader accepted that stale
+but internally consistent diagnostic; the strengthened reader rejects it for
+T/energy inconsistency. Shard hashes in the copied fixture are intentionally
+refreshed so this tests numerical freshness rather than only file integrity.
+The opacity table remains explicitly unqualified development data; passing
+these coupling checks does not grant production-data acceptance.

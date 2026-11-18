@@ -29,6 +29,10 @@ class RadiationDriver {
   double center_sweep_seconds=0,face_seconds=0,periodic_closure_seconds=0,
          transport_wait_seconds=0,transport_reduce_seconds=0,medium_exchange_seconds=0;
   long long rhs_calls=0,eos_queries=0,opacity_queries=0;
+  long long successful_periodic_operator_calls=0;
+  int peak_successful_periodic_operator_calls=0;
+  std::vector<double> last_periodic_mean_losses;
+  std::string last_periodic_preconditioner="none";
   Mesh &mesh;
   std::string run_directory;
   std::unique_ptr<rt::distributed::Geometry> geometry;
@@ -238,6 +242,12 @@ public:
       throw;
     }
     transfer_seconds+=MPI_Wtime()-phase_started;
+    last_periodic_mean_losses=rhs.transfer->periodic_mean_losses;
+    last_periodic_preconditioner=rhs.transfer->periodic_preconditioner;
+    for(int calls:rhs.transfer->matvecs) {
+      successful_periodic_operator_calls+=calls;
+      peak_successful_periodic_operator_calls=std::max(peak_successful_periodic_operator_calls,calls);
+    }
     center_sweep_seconds+=rhs.transfer->center_sweep_seconds;
     face_seconds+=rhs.transfer->face_seconds;
     periodic_closure_seconds+=rhs.transfer->closure_seconds;
@@ -297,6 +307,8 @@ public:
     eos_seconds=opacity_seconds=response_seconds=transfer_seconds=budget_seconds=audit_seconds=total_rhs_seconds=0;
     center_sweep_seconds=face_seconds=periodic_closure_seconds=transport_wait_seconds=transport_reduce_seconds=medium_exchange_seconds=0;
     rhs_calls=eos_queries=opacity_queries=0;
+    successful_periodic_operator_calls=peak_successful_periodic_operator_calls=0;
+    last_periodic_mean_losses.clear();last_periodic_preconditioner="none";
   }
   Json performance_record() const {
     return {{"rank",mesh.rank},{"rhs_calls",rhs_calls},{"EOS_queries",eos_queries},{"opacity_queries",opacity_queries},
@@ -304,6 +316,11 @@ public:
       {"response_bound_preparation_seconds",response_seconds},{"transport_total_seconds",transfer_seconds},
       {"timestep_and_scalar_budget_seconds",budget_seconds},{"audit_IO_seconds",audit_seconds},
       {"RHS_total_seconds",total_rhs_seconds},
+      {"periodic_solver",{{"preconditioner",last_periodic_preconditioner},
+        {"last_successful_evaluation_mean_losses",last_periodic_mean_losses},
+        {"successful_operator_calls",successful_periodic_operator_calls},
+        {"peak_successful_calls_one_direction",peak_successful_periodic_operator_calls}}},
+      {"counter_semantics","per-rank successful EOS/material and opacity phases; RHS_calls/total include attempted evaluations and output refreshes; profile resets after20warmupsteps. Periodic operator counts here cover successful solves; failed solve traces retain their own counts."},
       {"transport_inclusive_breakdown",{{"center_sweep_seconds",center_sweep_seconds},
         {"shared_face_seconds",face_seconds},{"periodic_closure_seconds",periodic_closure_seconds},
         {"MPI_wait_seconds",transport_wait_seconds},{"MPI_reduction_seconds",transport_reduce_seconds},
