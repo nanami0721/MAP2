@@ -6,7 +6,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'solver/tools/rt'))
 from validate_faces import validate_faces
 
-def stage_fields(path):
+def stage_fields(path, return_fields=False):
     manifest=json.loads((path/'manifest.json').read_text())
     if manifest.get('status')!='success':raise ValueError('uncommitted radiation RHS audit')
     fields={};face_records=[];seen=None;meta=None
@@ -67,29 +67,69 @@ def stage_fields(path):
         coord=[anchor%n[0],anchor//n[0]%n[1],anchor//(n[0]*n[1])]
         sign=-1 if coord[axis]==0 else 1 if coord[axis]==n[axis]-2 else 0
         flux=sign*faces['Fface'][i]*vol/h[axis];boundary+=flux;absboundary+=abs(flux)
-    return dict(volume_source_cgs=source,absolute_source_cgs=absolute,boundary_flux_cgs=boundary,absolute_boundary_flux_cgs=absboundary)
+    budgets=dict(volume_source_cgs=source,absolute_source_cgs=absolute,boundary_flux_cgs=boundary,absolute_boundary_flux_cgs=absboundary)
+    return (budgets,fields,meta) if return_fields else budgets
 
 def audit_radiation(run):
+    from radiation_fluid_metrics import read_stage_energy,read_endpoint_energy,weak_wave_allowance
     run=pathlib.Path(run);rows=[json.loads(line) for line in (run/'radiation_steps.jsonl').read_text().splitlines()]
-    worst=0.;stages=0
+    worst=0.;stages=0;books=[]
     for row in rows:
-        expected_source=0.;absolute=0.;expected_boundary=0.
+        expected_source=0.;absolute=0.;expected_boundary=0.;fluid_stages=[]
         for entry in row['stages']:
             if (run/'radiation_audit').is_dir():
                 attempt=run/'radiation_audit'/f"step_{entry['state_version']}_attempt_{entry['attempt']}"
                 status=json.loads((attempt/'attempt_status.json').read_text())
                 if status['status']!='accepted':raise ValueError('accepted RK book references rejected attempt')
-                raw=stage_fields(attempt/f"stage_{entry['stage']}");stages+=1
+                folder=attempt/f"stage_{entry['stage']}"
+                raw,fields,meta=stage_fields(folder,True);stages+=1
                 scale=max(raw['absolute_source_cgs']+raw['absolute_boundary_flux_cgs'],1)
                 for key,value in raw.items():
                     if abs(value-entry[key])>1e-10*scale:raise ValueError('raw RK stage budget mismatch '+key)
+                if meta['config']['radiation']['mode']=='coupled':
+                    fluid_stages.append(read_stage_energy(folder,fields,meta))
             else:raw=entry
             weight=.5*row['dt_seconds'];expected_source+=weight*raw['volume_source_cgs'];absolute+=weight*raw['absolute_source_cgs'];expected_boundary+=weight*raw['boundary_flux_cgs']
         error=abs(row['source_integral_cgs']-expected_source)/max(absolute,1)
         if error>1e-10:raise ValueError('RK weighted source mismatch')
-        error=abs(row['gas_delta_cgs']-row['source_integral_cgs'])/max(absolute,1)
-        # Fluid contribution is included in solver units; raw conservation
-        # validation handles coupled-flow conversion with config unit adapter.
-        if row.get('fluid_boundary_integral_solver',0)==0:worst=max(worst,error)
-    if worst>1e-10:raise ValueError('single-step actual gas/RK source defect '+str(worst))
-    return dict(status='pass',accepted_steps=len(rows),raw_RHS_stages=stages,max_single_step_algebraic_defect=worst)
+        books.append(dict(row=row,source=expected_source,absolute=absolute,fluid=fluid_stages))
+    branch=[];cumulative_residual=0.;cumulative_limit=0.
+    for i,book in enumerate(books):
+        row=book['row'];absolute=book['absolute'];source=book['source']
+        allowance=0.;absfluid=0.;fluid_cgs=0.;gas=row['gas_delta_cgs']
+        if book['fluid']:
+            a,b=book['fluid'];dt=row['dt_solver'];scale=a['energy_unit']
+            fluid_cgs=.5*dt*(a['boundary']+b['boundary'])*scale
+            absfluid=.5*dt*(a['absolute_boundary']+b['absolute_boundary'])*scale
+            if abs(fluid_cgs-row['fluid_boundary_integral_solver']*scale)>1e-12*max(absfluid,1.):
+                raise ValueError('raw fluid boundary ledger mismatch')
+            end=books[i+1]['fluid'][0]['E'] if i+1<len(books) else read_endpoint_energy(run,a,row['time_end'])
+            gas=float(np.sum(end-a['E']))*a['volume']*scale
+            delta_scale=float(np.sum(abs(end)+abs(a['E'])))*a['volume']*scale
+            if abs(gas-row['gas_delta_cgs'])>8*np.finfo(float).eps*delta_scale:
+                raise ValueError('actual endpoint gas delta differs from logged increment')
+            if a['config']['problem']=='radiation_wave':
+                detail=weak_wave_allowance(a,b,end,dt);allowance=detail['allowance_cgs']
+                branch.append(dict(step=row['step'],**detail))
+        else:
+            # Without immutable fluid stages the original absolute-source gate
+            # remains applicable; a weak-wave allowance cannot be inferred.
+            c=json.loads((run/'run_summary.json').read_text())['config']
+            scale=c['unit_density']*c['unit_velocity']**2*c['unit_length']**c['ndim']
+            fluid_cgs=row.get('fluid_boundary_integral_solver',0)*scale
+        residual=abs(gas+fluid_cgs-source)
+        relative=residual/max(absolute+absfluid,1e-300)
+        worst=max(worst,relative)
+        limit=1e-10*((absolute+absfluid) if allowance else max(absolute+absfluid,1.))+allowance
+        if residual>limit:raise ValueError('single-step actual gas/fluid/RK source defect '+str(relative))
+        cumulative_residual+=gas+fluid_cgs-source;cumulative_limit+=limit
+        if allowance:
+            branch[-1].update(unfloored_source_relative_error=residual/max(absolute,1e-300),
+                              absolute_residual_cgs=residual,ratio_to_accepted_bound=residual/limit)
+    if abs(cumulative_residual)>cumulative_limit:
+        raise ValueError('cumulative actual gas/fluid/RK source defect')
+    return dict(status='pass',accepted_steps=len(rows),raw_RHS_stages=stages,
+                max_single_step_algebraic_defect=worst,
+                weak_wave_arithmetic_branch=branch,
+                cumulative_signed_energy_residual_cgs=cumulative_residual,
+                cumulative_accepted_error_bound_cgs=cumulative_limit)

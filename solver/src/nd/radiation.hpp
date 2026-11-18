@@ -17,6 +17,18 @@ struct RadiationRhs {
   int attempt=0, stage=0;
 };
 class RadiationDriver {
+  struct WallAccumulator {
+    double &seconds;double started=MPI_Wtime();
+    explicit WallAccumulator(double &value):seconds(value){}
+    ~WallAccumulator(){seconds+=MPI_Wtime()-started;}
+  };
+  // Disjoint material/query/transport/budget timers, plus separately labelled
+  // inclusive transport diagnostics. All counters are per MPI rank.
+  double eos_seconds=0,opacity_seconds=0,response_seconds=0,transfer_seconds=0,
+         budget_seconds=0,audit_seconds=0,total_rhs_seconds=0;
+  double center_sweep_seconds=0,face_seconds=0,periodic_closure_seconds=0,
+         transport_wait_seconds=0,transport_reduce_seconds=0,medium_exchange_seconds=0;
+  long long rhs_calls=0,eos_queries=0,opacity_queries=0;
   Mesh &mesh;
   std::string run_directory;
   std::unique_ptr<rt::distributed::Geometry> geometry;
@@ -99,6 +111,9 @@ public:
   }
   RadiationRhs evaluate(int state,long long version,int attempt,int stage) {
     namespace dist=rt::distributed;
+    WallAccumulator rhs_wall(total_rhs_seconds);
+    ++rhs_calls;
+    double phase_started=MPI_Wtime();
     RadiationRhs rhs;
     rhs.state_version=version;rhs.attempt=attempt;rhs.stage=stage;
     auto nodes=this->nodes;
@@ -171,6 +186,8 @@ public:
       },invalid);
     Kokkos::fence();
     material_failures(invalid,"EOS_or_internal_energy",rhs);
+    eos_seconds+=MPI_Wtime()-phase_started;eos_queries+=nodes.extent(0);
+    phase_started=MPI_Wtime();
     invalid=0;
     Kokkos::parallel_reduce("radiation_stage_opacity_query",int(nodes.extent(0)),KOKKOS_LAMBDA(int i,int &bad) {
       auto value=adapter.finish_opacity(material(i));material(i)=value;
@@ -179,6 +196,8 @@ public:
     },invalid);
     Kokkos::fence();
     material_failures(invalid,"opacity",rhs);
+    opacity_seconds+=MPI_Wtime()-phase_started;opacity_queries+=nodes.extent(0);
+    phase_started=MPI_Wtime();
     double maxima[3]{};
     for(int which=0;which<3;++which) {
       double maximum=0;
@@ -203,12 +222,22 @@ public:
       });
       Kokkos::fence();
     }
+    response_seconds+=MPI_Wtime()-phase_started;
+    phase_started=MPI_Wtime();
     try {
       rhs.transfer=std::make_shared<dist::Results>(dist::solve(*geometry,*medium,angles,*boundary,cache.get()));
     } catch(const std::exception &error) {
       transport_failure(error.what(),rhs);
       throw;
     }
+    transfer_seconds+=MPI_Wtime()-phase_started;
+    center_sweep_seconds+=rhs.transfer->center_sweep_seconds;
+    face_seconds+=rhs.transfer->face_seconds;
+    periodic_closure_seconds+=rhs.transfer->closure_seconds;
+    transport_wait_seconds+=rhs.transfer->wait_seconds;
+    transport_reduce_seconds+=rhs.transfer->reduce_seconds;
+    medium_exchange_seconds+=rhs.transfer->medium_exchange_seconds;
+    phase_started=MPI_Wtime();
     auto J=rhs.transfer->J,Qabs=rhs.transfer->Qabs,Qface=rhs.transfer->Qface,Qrad=rhs.transfer->Qrad;
     double dt=INFINITY;
     double safety=mesh.c.radiation_safety;
@@ -253,8 +282,26 @@ public:
     MPI_Allreduce(MPI_IN_PLACE,budgets,4,MPI_DOUBLE,MPI_SUM,geometry->comm);
     rhs.volume_source=budgets[0];rhs.absolute_source=budgets[1];
     rhs.boundary_flux=budgets[2];rhs.absolute_boundary_flux=budgets[3];
+    budget_seconds+=MPI_Wtime()-phase_started;
     if(mesh.c.radiation_audit&&stage>=0)write_audit(rhs);
     return rhs;
+  }
+  void reset_performance() {
+    eos_seconds=opacity_seconds=response_seconds=transfer_seconds=budget_seconds=audit_seconds=total_rhs_seconds=0;
+    center_sweep_seconds=face_seconds=periodic_closure_seconds=transport_wait_seconds=transport_reduce_seconds=medium_exchange_seconds=0;
+    rhs_calls=eos_queries=opacity_queries=0;
+  }
+  Json performance_record() const {
+    return {{"rank",mesh.rank},{"rhs_calls",rhs_calls},{"EOS_queries",eos_queries},{"opacity_queries",opacity_queries},
+      {"EOS_material_adapter_seconds",eos_seconds},{"opacity_query_seconds",opacity_seconds},
+      {"response_bound_preparation_seconds",response_seconds},{"transport_total_seconds",transfer_seconds},
+      {"timestep_and_scalar_budget_seconds",budget_seconds},{"audit_IO_seconds",audit_seconds},
+      {"RHS_total_seconds",total_rhs_seconds},
+      {"transport_inclusive_breakdown",{{"center_sweep_seconds",center_sweep_seconds},
+        {"shared_face_seconds",face_seconds},{"periodic_closure_seconds",periodic_closure_seconds},
+        {"MPI_wait_seconds",transport_wait_seconds},{"MPI_reduction_seconds",transport_reduce_seconds},
+        {"medium_exchange_seconds",medium_exchange_seconds}}},
+      {"timing_semantics","rank-local wall seconds; transport diagnostics are inclusive and overlap; do not sum inclusive breakdown. RHS total includes its own raw audit, but fluid audit and attempt publication are outside RHS."}};
   }
   void transport_failure(const std::string &error,const RadiationRhs &rhs) {
     auto addresses=rt_addresses;auto T=medium->temperature,chi=medium->chi;
@@ -341,6 +388,7 @@ public:
       (selected_attempt<0||attempt==selected_attempt);
   }
   void write_audit(const RadiationRhs &rhs,bool accepted_state=false) {
+    WallAccumulator io_wall(audit_seconds);
     namespace dist=rt::distributed;
     std::string tag="step_"+std::to_string(rhs.state_version)+"_attempt_"+std::to_string(rhs.attempt);
     fs::path directory=accepted_state?fs::path(run_directory)/"radiation_accepted"/("state_"+std::to_string(rhs.state_version)):
@@ -438,6 +486,7 @@ public:
   }
   void write_fluid_audit(int stage,long long version,int attempt,bool thermal_only) {
     if(!mesh.c.radiation_audit)return;
+    WallAccumulator io_wall(audit_seconds);
     fs::path directory=fs::path(run_directory)/"radiation_audit"/
       ("step_"+std::to_string(version)+"_attempt_"+std::to_string(attempt))/("stage_"+std::to_string(stage));
     std::string error;Json shard;
@@ -496,6 +545,7 @@ public:
   }
   void finalize_attempt(long long version,int attempt,bool accepted) {
     if(!mesh.c.radiation_audit)return;
+    WallAccumulator io_wall(audit_seconds);
     fs::path directory=fs::path(run_directory)/"radiation_audit"/
       ("step_"+std::to_string(version)+"_attempt_"+std::to_string(attempt));
     std::string error;

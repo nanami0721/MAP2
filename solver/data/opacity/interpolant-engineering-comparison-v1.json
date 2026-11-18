@@ -1,0 +1,573 @@
+{
+  "status": "read_only_interpolant_engineering_comparison_not_production_algorithm_change",
+  "points_sha256": "8f2d0134a465c32895c535c1d9fa58e5bcb7ccd160af8ae6f66c35122b1cfb76",
+  "case_sha256": "b40b15ae479f1571fd89982dfc0eb9476352edb5835676afc2b7aa3a99a3c861",
+  "source_training_grid": [
+    17,
+    17
+  ],
+  "mixed_jet_method": "symmetrized5point FD of actual Dlnrho vslnT and DlnT vslnrho on separate regular training grid",
+  "maximum_mixed_jet_chain_disagreement": [
+    4.690462212852964e-06,
+    3.943613310575245e-06
+  ],
+  "heldout_points_exclude_all_mixed_jet_training_vertices": true,
+  "limitations": "Mixed jets are empirical FD estimates, not independently certified second responses; single difficult physical basecell, not global acceptance.",
+  "comparisons": [
+    {
+      "interpolant": "bilinear",
+      "mixed_method": "none",
+      "axis_nodes": 2,
+      "vertices": 4,
+      "cells": 1,
+      "source_training_state_count": 4,
+      "distinct_nominal_training_T_count": 2,
+      "stored_shared_log_jets_bytes": 64,
+      "heldout_points": 3054,
+      "maximum_mean_relative_error": [
+        0.011051519146079157,
+        0.010836862239414739
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          0.03578300004168489,
+          1.6904997213416244
+        ],
+        [
+          0.035203067686777056,
+          1.6550438742757314
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          4.618207671709235,
+          1505.4943689262582
+        ],
+        [
+          4.524189569092037,
+          1459.0595508457052
+        ]
+      ],
+      "mean_failed_point_count": 3049,
+      "derivative_failed_point_count": 3053
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "fine_auxiliary_FD",
+      "axis_nodes": 2,
+      "vertices": 4,
+      "cells": 1,
+      "source_training_state_count": 289,
+      "distinct_nominal_training_T_count": 17,
+      "stored_shared_log_jets_bytes": 256,
+      "heldout_points": 2769,
+      "maximum_mean_relative_error": [
+        1.5628967561312097e-05,
+        1.5208155488939397e-05
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          3.983014887554148e-05,
+          0.002454848364880413
+        ],
+        [
+          3.90914196020109e-05,
+          0.0023906681556913334
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.004762839025960259,
+          1.9176383998997237
+        ],
+        [
+          0.004662258431337285,
+          1.3826961685703132
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 139
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "self_grid_FD",
+      "axis_nodes": 2,
+      "vertices": 4,
+      "cells": 1,
+      "source_training_state_count": 4,
+      "distinct_nominal_training_T_count": 2,
+      "stored_shared_log_jets_bytes": 256,
+      "heldout_points": 3054,
+      "maximum_mean_relative_error": [
+        0.00013417970568178103,
+        0.00013054252560789405
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          0.002296851600218641,
+          0.04875572917752402
+        ],
+        [
+          0.002245765637823194,
+          0.04760634173095646
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.2847721036967585,
+          13.146656577173523
+        ],
+        [
+          0.27748286576140074,
+          9.766160389387156
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 1829
+    },
+    {
+      "interpolant": "bilinear",
+      "mixed_method": "none",
+      "axis_nodes": 3,
+      "vertices": 9,
+      "cells": 4,
+      "source_training_state_count": 9,
+      "distinct_nominal_training_T_count": 3,
+      "stored_shared_log_jets_bytes": 144,
+      "heldout_points": 3049,
+      "maximum_mean_relative_error": [
+        0.0032354414495192403,
+        0.0031737512680203436
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          0.018849516769843477,
+          0.8983494449785785
+        ],
+        [
+          0.018541264910882815,
+          0.8798883277091063
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          2.4067740850027017,
+          698.4961051792171
+        ],
+        [
+          2.3572297085259515,
+          673.1996211501348
+        ]
+      ],
+      "mean_failed_point_count": 2718,
+      "derivative_failed_point_count": 3049
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "fine_auxiliary_FD",
+      "axis_nodes": 3,
+      "vertices": 9,
+      "cells": 4,
+      "source_training_state_count": 289,
+      "distinct_nominal_training_T_count": 17,
+      "stored_shared_log_jets_bytes": 576,
+      "heldout_points": 2769,
+      "maximum_mean_relative_error": [
+        1.252954236160515e-06,
+        1.2205973713672844e-06
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          4.236027152604294e-06,
+          0.0003554594370973607
+        ],
+        [
+          4.316380302848977e-06,
+          0.00034784819306199477
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.0005186094914715018,
+          0.32218421787931495
+        ],
+        [
+          0.0005267676448749985,
+          0.33153384321027435
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "self_grid_FD",
+      "axis_nodes": 3,
+      "vertices": 9,
+      "cells": 4,
+      "source_training_state_count": 9,
+      "distinct_nominal_training_T_count": 3,
+      "stored_shared_log_jets_bytes": 576,
+      "heldout_points": 3049,
+      "maximum_mean_relative_error": [
+        2.4340937153576087e-06,
+        2.3836216311685123e-06
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          3.8594513876555325e-05,
+          0.000802915151627781
+        ],
+        [
+          3.760927347962184e-05,
+          0.0007831629786827499
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.004296074383646112,
+          0.4492148016939206
+        ],
+        [
+          0.004179929425162247,
+          0.5720282541459148
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    },
+    {
+      "interpolant": "bilinear",
+      "mixed_method": "none",
+      "axis_nodes": 5,
+      "vertices": 25,
+      "cells": 16,
+      "source_training_state_count": 25,
+      "distinct_nominal_training_T_count": 5,
+      "stored_shared_log_jets_bytes": 400,
+      "heldout_points": 3033,
+      "maximum_mean_relative_error": [
+        0.0008703695319204178,
+        0.0008537737503573047
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          0.009752495065246003,
+          0.46290788139779293
+        ],
+        [
+          0.009589829366684177,
+          0.45346710609500995
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          1.2345582233427868,
+          334.11333326359784
+        ],
+        [
+          1.209307284192168,
+          318.8184706535026
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 2885
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "fine_auxiliary_FD",
+      "axis_nodes": 5,
+      "vertices": 25,
+      "cells": 16,
+      "source_training_state_count": 289,
+      "distinct_nominal_training_T_count": 17,
+      "stored_shared_log_jets_bytes": 1600,
+      "heldout_points": 2769,
+      "maximum_mean_relative_error": [
+        8.880845076215916e-08,
+        8.6842350417928e-08
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          5.623986500946643e-07,
+          4.587575187342541e-05
+        ],
+        [
+          5.728596201848291e-07,
+          4.494840957713908e-05
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          7.082547919543834e-05,
+          0.03619817998777586
+        ],
+        [
+          7.187443739020179e-05,
+          0.03901770749296929
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "self_grid_FD",
+      "axis_nodes": 5,
+      "vertices": 25,
+      "cells": 16,
+      "source_training_state_count": 25,
+      "distinct_nominal_training_T_count": 5,
+      "stored_shared_log_jets_bytes": 1600,
+      "heldout_points": 3033,
+      "maximum_mean_relative_error": [
+        8.897357202684341e-08,
+        8.698639165384055e-08
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          5.569328258570039e-07,
+          4.532233383869322e-05
+        ],
+        [
+          5.671406732021822e-07,
+          4.438998911715508e-05
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          7.012968813166167e-05,
+          0.035545554841387786
+        ],
+        [
+          7.114945096342094e-05,
+          0.03910218378257169
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    },
+    {
+      "interpolant": "bilinear",
+      "mixed_method": "none",
+      "axis_nodes": 9,
+      "vertices": 81,
+      "cells": 64,
+      "source_training_state_count": 81,
+      "distinct_nominal_training_T_count": 9,
+      "stored_shared_log_jets_bytes": 1296,
+      "heldout_points": 2977,
+      "maximum_mean_relative_error": [
+        0.00022521023026112445,
+        0.00022090368548179274
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          0.004955892773037318,
+          0.23527470375579096
+        ],
+        [
+          0.004872399395723148,
+          0.23048907978595468
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.635619873341473,
+          159.03785840281176
+        ],
+        [
+          0.622358179614622,
+          155.73374911361472
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 2490
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "fine_auxiliary_FD",
+      "axis_nodes": 9,
+      "vertices": 81,
+      "cells": 64,
+      "source_training_state_count": 289,
+      "distinct_nominal_training_T_count": 17,
+      "stored_shared_log_jets_bytes": 5184,
+      "heldout_points": 2769,
+      "maximum_mean_relative_error": [
+        5.777229378258069e-09,
+        5.655369522021786e-09
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          6.89535321063417e-08,
+          5.721415097470484e-06
+        ],
+        [
+          7.061969542476731e-08,
+          5.611688541407034e-06
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          8.815594168360459e-06,
+          0.004545169789232917
+        ],
+        [
+          8.992281357444197e-06,
+          0.004571580031365041
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "self_grid_FD",
+      "axis_nodes": 9,
+      "vertices": 81,
+      "cells": 64,
+      "source_training_state_count": 81,
+      "distinct_nominal_training_T_count": 9,
+      "stored_shared_log_jets_bytes": 5184,
+      "heldout_points": 2977,
+      "maximum_mean_relative_error": [
+        5.8074167865616924e-09,
+        5.687835996159641e-09
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          6.895732551637224e-08,
+          5.6893180528927445e-06
+        ],
+        [
+          7.052043027311328e-08,
+          5.58078628043468e-06
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          8.816079149511125e-06,
+          0.004544846746321052
+        ],
+        [
+          8.979641538378234e-06,
+          0.004569695382067307
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    },
+    {
+      "interpolant": "bilinear",
+      "mixed_method": "none",
+      "axis_nodes": 17,
+      "vertices": 289,
+      "cells": 256,
+      "source_training_state_count": 289,
+      "distinct_nominal_training_T_count": 17,
+      "stored_shared_log_jets_bytes": 4624,
+      "heldout_points": 2769,
+      "maximum_mean_relative_error": [
+        5.723164908091882e-05,
+        5.613491378748036e-05
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          0.002497017337955154,
+          0.11756665604920702
+        ],
+        [
+          0.002454746996636059,
+          0.11516356381283854
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.32228886345300445,
+          80.5950249219121
+        ],
+        [
+          0.3154968904940589,
+          76.22560476817713
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 2143
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "fine_auxiliary_FD",
+      "axis_nodes": 17,
+      "vertices": 289,
+      "cells": 256,
+      "source_training_state_count": 289,
+      "distinct_nominal_training_T_count": 17,
+      "stored_shared_log_jets_bytes": 18496,
+      "heldout_points": 2769,
+      "maximum_mean_relative_error": [
+        3.726103870588552e-10,
+        3.641904556369961e-10
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          7.76471564822856e-09,
+          7.300191751102858e-07
+        ],
+        [
+          7.972356330654407e-09,
+          7.163455082448422e-07
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          9.97370579272362e-07,
+          0.0005546589886536539
+        ],
+        [
+          1.0198222398076079e-06,
+          0.0005633468028627686
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    },
+    {
+      "interpolant": "bicubic_hermite_C1",
+      "mixed_method": "self_grid_FD",
+      "axis_nodes": 17,
+      "vertices": 289,
+      "cells": 256,
+      "source_training_state_count": 289,
+      "distinct_nominal_training_T_count": 17,
+      "stored_shared_log_jets_bytes": 18496,
+      "heldout_points": 2769,
+      "maximum_mean_relative_error": [
+        3.726103870588552e-10,
+        3.641904556369961e-10
+      ],
+      "maximum_derivative_absolute_error": [
+        [
+          7.76471564822856e-09,
+          7.300191751102858e-07
+        ],
+        [
+          7.972356330654407e-09,
+          7.163455082448422e-07
+        ]
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          9.97370579272362e-07,
+          0.0005546589886536539
+        ],
+        [
+          1.0198222398076079e-06,
+          0.0005633468028627686
+        ]
+      ],
+      "mean_failed_point_count": 0,
+      "derivative_failed_point_count": 0
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "status": "coarse_logbilinear_failed_all_required_raw_evidence_retained",
+  "table_sha256": "4172a7c1f38dd93194bf71ed0837be07edab5d1955db5466fad357a7cdf0a1b4",
+  "qualification_receipt_sha256": "1e7ebc73bb08c6ed680b8f621028963486be6504fc422e528388eedec117abe8",
+  "raw_samples_sha256": "fd1b59cf860151dd9b40069423fe7992ee53f6b288ce0e6479b396eced4e6641",
+  "sample_count": 22512,
+  "physical_valid_cells": 5628,
+  "failed_cells": 5306,
+  "passed_cells": 322,
+  "failure_point_count": {
+    "mean_interpolation": 18329,
+    "log_derivative_interpolation": 14258
+  },
+  "failure_cell_count": {
+    "mean_interpolation": 4964,
+    "log_derivative_interpolation": 4852
+  },
+  "mean_order": [
+    "planck",
+    "rosseland"
+  ],
+  "axis_order": [
+    "lnrho",
+    "lnT"
+  ],
+  "maximum_mean_relative_error": [
+    0.019599504119523787,
+    0.019451890850625302
+  ],
+  "maximum_derivative_absolute_error": [
+    [
+      0.04406387839226167,
+      2.0663878413508048
+    ],
+    [
+      0.042878200731781946,
+      2.0069793339403166
+    ]
+  ],
+  "maximum_derivative_budget_ratio": [
+    [
+      13.140656487238664,
+      1167.4198750981184
+    ],
+    [
+      12.350979506531473,
+      759.5043761050848
+    ]
+  ],
+  "direct_reference_failed_points": 0,
+  "reference_orders": {
+    "[2, 4]": 22512
+  },
+  "maximum_response_h_halving_change": 2.9923299393885827e-09,
+  "maximum_spectral_derivative_change": 2.3595346831939423e-07,
+  "maximum_spectral_mean_change": 4.781814355592218e-08,
+  "maximum_KKT_active_residual": 5.547562409446982e-12,
+  "maximum_KKT_constraint_residual": 2.856048730848215e-13,
+  "maximum_equilibrium_residuals": {
+    "element_residual": 2.1565480311716184e-14,
+    "charge_residual": 1.998718687365577e-11,
+    "moment_residual": 1.999467258428922e-11,
+    "chemical_macro_reaction_residual": 2.90896196020185e-11
+  },
+  "elapsed_seconds": 3556.0701846670054,
+  "process_peak_RSS_bytes": 7706148864,
+  "basis_peak_bytes": 1900313672,
+  "worst_mean_example": {
+    "i": 13,
+    "j": 0,
+    "sample": 0,
+    "logrho": -34.538776394910684,
+    "logT": 7.323247166851012,
+    "mean_relative_error": [
+      0.019599504119523787,
+      0.019451890850625302
+    ]
+  },
+  "worst_derivative_example": {
+    "i": 4,
+    "j": 61,
+    "sample": 2,
+    "logrho": -39.00358229081235,
+    "logT": 8.554781243065772,
+    "derivative_absolute_error": [
+      [
+        0.01326930931372261,
+        1.1674198750981184
+      ],
+      [
+        0.013060833179905917,
+        1.132217155347298
+      ]
+    ],
+    "derivative_budget": [
+      [
+        0.008585440299660341,
+        0.001
+      ],
+      [
+        0.008606638951462896,
+        0.0031464435480067455
+      ]
+    ]
+  }
+}

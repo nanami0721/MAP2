@@ -76,20 +76,28 @@ def main():
     for L in range(0,complete+1):
         stride=2**(complete-L);ids=np.arange(0,N,stride);x=xfine[ids];y=yfine[ids]
         f=F[:,ids][:,:,ids];d=D[:,ids][:,:,ids,:];m=mixed[:,ids][:,:,ids]
-        for kind in ('bilinear','bicubic_hermite_C1'):
+        local_mixed=np.empty_like(m)
+        for mean in (0,1):local_mixed[mean]=(gradient_grid(d[mean,:,:,0],y,1)+gradient_grid(d[mean,:,:,1],x,0))/2
+        local_training={(float(xx).hex(),float(yy).hex()) for xx in x for yy in y}
+        local_held=[r for key,r in cache.items() if key not in local_training and x0<=r['point'][0]<=x1 and y0<=r['point'][1]<=y1]
+        for kind,mixed_method,jet,probes,computed_states in [
+            ('bilinear','none',m,local_held,len(x)*len(y)),
+            ('bicubic_hermite_C1','fine_auxiliary_FD',m,held,N*N),
+            ('bicubic_hermite_C1','self_grid_FD',local_mixed,local_held,len(x)*len(y))]:
             maxM=np.zeros(2);maxD=np.zeros((2,2));maxRatio=np.zeros((2,2));failM=failD=0
-            for r in held:
-                value,der=evaluate(x,y,f,d,m,r['point'],kind);me=abs(np.expm1(value-r['logkappa']));de=abs(der-r['log_derivatives'])
+            for r in probes:
+                value,der=evaluate(x,y,f,d,jet,r['point'],kind);me=abs(np.expm1(value-r['logkappa']));de=abs(der-r['log_derivatives'])
                 ratio=de/(.01*np.maximum(np.abs(r['log_derivatives']),.1));maxM=np.maximum(maxM,me);maxD=np.maximum(maxD,de);maxRatio=np.maximum(maxRatio,ratio)
                 failM+=bool(np.max(me)>1e-3);failD+=bool(np.max(ratio)>1)
-            report.append(dict(interpolant=kind,axis_nodes=len(x),vertices=len(x)*len(y),cells=(len(x)-1)*(len(y)-1),
+            report.append(dict(interpolant=kind,mixed_method=mixed_method,axis_nodes=len(x),vertices=len(x)*len(y),cells=(len(x)-1)*(len(y)-1),
+                source_training_state_count=computed_states,distinct_nominal_training_T_count=N if mixed_method=='fine_auxiliary_FD' else len(y),
                 stored_shared_log_jets_bytes=int(len(x)*len(y)*2*8*(1 if kind=='bilinear' else 4)),
-                heldout_points=len(held),maximum_mean_relative_error=maxM.tolist(),maximum_derivative_absolute_error=maxD.tolist(),
+                heldout_points=len(probes),maximum_mean_relative_error=maxM.tolist(),maximum_derivative_absolute_error=maxD.tolist(),
                 maximum_derivative_budget_ratio=maxRatio.tolist(),mean_failed_point_count=failM,derivative_failed_point_count=failD))
     result=dict(status='read_only_interpolant_engineering_comparison_not_production_algorithm_change',
        points_sha256=__import__('hashlib').sha256(blob).hexdigest(),case_sha256=sha256(args.cases),source_training_grid=[N,N],
        mixed_jet_method='symmetrized5point FD of actual Dlnrho vslnT and DlnT vslnrho on separate regular training grid',
-       maximum_mixed_jet_chain_disagreement=mixed_mismatch,heldout_points_exclude_all_regular_training_vertices=True,
+       maximum_mixed_jet_chain_disagreement=mixed_mismatch,heldout_points_exclude_all_mixed_jet_training_vertices=True,
        limitations='Mixed jets are empirical FD estimates, not independently certified second responses; single difficult physical basecell, not global acceptance.',
        comparisons=report)
     args.output.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n');print(json.dumps(result,indent=2))

@@ -10,7 +10,9 @@ continuum coverage above10080K is claimed.
 identity is unchanged by numerical generator revisions. `continuum-v1/2/3-
 freeze.json` retain generator history: v1 bad-continuation smoke discovery,
 v2 frozen-default initialization retry, v3 consistent Hminus threshold-shifted
-frequency knots from independent parent review. v3 is the current64×96 run.
+frequency knots from independent parent review. v3 is the completed64×96 coarse candidate; its complete22512point numerical qualification failed (5306/5628physical
+cells), with all raw interpolation/derivative evidence retained. It is not
+accepted production data.
 Each freeze binds all source/generator identities, exact EOS SHA and log axes.
 
 `microstate-mapping-proposed.json` records the exact189 H/He bound microstate

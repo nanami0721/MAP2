@@ -1,0 +1,88 @@
+{
+  "status": "directional_pilot_cost_estimate_not_qualification",
+  "table_sha256": "45fc30f54b5b83aa055787fb397c04d83c56e6336ae96dd292870a31012f26b3",
+  "raw_points_sha256": "8f2d0134a465c32895c535c1d9fa58e5bcb7ccd160af8ae6f66c35122b1cfb76",
+  "model_identity": {
+    "abundance_sha256": "b0e8de4a6551560987ba8bf1e4208f8c6724f8b4274986f6f6d00bf48c5a5150",
+    "atomic_sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d",
+    "continuum_model_sha256": "2dfdb68541368d2f571cad0bf7201b5d843546e497aba4c1bb9b6b4f8cc44706",
+    "energy_zero": "H2-ground_other-neutral-ground",
+    "eos_table_sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+  },
+  "mean_order": [
+    "planck",
+    "rosseland"
+  ],
+  "axis_order": [
+    "lnrho",
+    "lnT"
+  ],
+  "direct_points": 3058,
+  "leaf_side_probes": 5283,
+  "maximum_mean_relative_error": [
+    5.723164908091882e-05,
+    5.613491378925662e-05
+  ],
+  "mean_failed_probe_count": [
+    0,
+    0
+  ],
+  "maximum_derivative_absolute_error": [
+    [
+      0.0025065319044715872,
+      0.12054907367463841
+    ],
+    [
+      0.0024639788918582317,
+      0.1180907828655422
+    ]
+  ],
+  "maximum_derivative_budget_ratio": [
+    [
+      0.32632764597558384,
+      82.77943521179724
+    ],
+    [
+      0.31937669964850773,
+      78.2623608866522
+    ]
+  ],
+  "derivative_failed_probe_count": [
+    [
+      0,
+      4396
+    ],
+    [
+      0,
+      4384
+    ]
+  ],
+  "observed_axis_curvature_abs_max": [
+    [
+      0.15642907922515614,
+      191.73253993455822
+    ],
+    [
+      0.15377685528722976,
+      187.8206535011989
+    ]
+  ],
+  "estimated_max_axis_step_for_1D_secant_budget": [
+    [
+      0.09820461005536196,
+      1.5011338969176752e-05
+    ],
+    [
+      0.10033969454328015,
+      1.5955003263095786e-05
+    ]
+  ],
+  "heuristic_uniform_subdivisions_per_axis": [
+    6,
+    1336
+  ],
+  "heuristic_isotropic_level": 11,
+  "heuristic_full_isotropic_leaf_count": 4194304,
+  "heuristic_directional_tensor_leaf_count": 8016,
+  "estimate_conditions": "Observed diagonal curvature only; crossing zero uses absolute1e-3 budget; h<=2*budget/curvature for1Dsecant endpoints. Mixed curvature/seams still require actual tests."
+}

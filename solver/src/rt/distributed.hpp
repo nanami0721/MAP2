@@ -224,7 +224,7 @@ struct Results {
   std::vector<Id> face_ids, face_anchors;
   std::vector<int> face_normals;
   std::vector<double> face_positions;
-  double face_seconds = 0;
+  double face_seconds = 0, center_sweep_seconds = 0;
   Kokkos::View<double ****, Kokkos::LayoutRight> F;
   std::vector<double> residual_I, residual_rhs;
   std::vector<std::vector<Id>> seam_ids;
@@ -1375,6 +1375,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
            sign(qorder[end]) == sign(qorder[begin]))
       ++end;
     std::vector<int> qs(qorder.begin() + begin, qorder.begin() + end);
+    Kokkos::Timer center_batch_timer;
     BatchSolver batch(g, m, boundary, result, qs, a.direction, cache);
     batch.physical();
     auto handles = batch.wave_handles.front();
@@ -1425,6 +1426,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
       result.wait_seconds +=
           batch.plans[q]->exchange->wait_seconds - batch.initial_wait[q];
     }
+    result.center_sweep_seconds += center_batch_timer.seconds();
     if (face_plan)
       for (size_t q = 0; q < batch.plans.size(); ++q)
         face_plan->accumulate(qs[q], batch.solvers[q]->values, a, result);

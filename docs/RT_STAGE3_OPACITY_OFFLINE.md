@@ -1,7 +1,8 @@
 # Stage 3 offline continuum candidate
 
 Status: parent source/model frozen2026-11-18; formal64×96 generation v3
-is in progress. Numerical table qualification and acceptance remain pending. All changes are confined to
+is complete; full numerical qualification failed and the failure evidence
+is retained. No broad production table is accepted. All changes are confined to
 opacity tools/data and this opacity-specific document.
 
 ## Physical model and source handling
@@ -295,3 +296,42 @@ alone does not limit Accelerate. Basis-array bytes and process peak RSS are
 reported separately; the batched narrow qualification used1.69GB of basis
 arrays but reached6.23GB process RSS. Earlier scientific generation timings
 are not claimed to be single-BLAS-thread quiet performance measurements.
+
+
+## Coarse table and bounded adaptive evidence
+
+The first formal64×96 tensor candidate completed in2572s with5628physical
+valid cells out of5985. Its SHA is
+4172a7c1f38dd93194bf71ed0837be07edab5d1955db5466fad357a7cdf0a1b4.
+Node and three-interior-state journals are preserved. Full four-sample mean/
+derivative qualification completed22512points in3556s. Every direct-reference
+check passed, but5306of5628physicalcells failed at least one table mean or
+derivative test;322passed. Mean maxima are1.960%/1.945%, and maximum T-
+derivative budget ratios1167/760. The process reached7.706GBRSS versus
+1.900GBbasis arrays. All reference/equilibrium residuals and hashes are in
+`coarse-logbilinear-failure-summary-v1.json`. Numerical failures are never
+changed to physical masks. This candidate is not accepted production data.
+
+The parent accepted the direct-derivative accelerator after35cross-check
+states (32physically qualified), including near-zero and Hminus/ionization
+transitions. Maximum difference from retained finite h/h2 means is1.414e-6
+in log derivatives, spectral2/4derivative change1.371e-6, response h/2change
+3.18e-9 and KKT active residual2.89e-12. A bounded density-batch implementation
+matches scalar derivatives to3.55e-15. Full qualification retains per-point
+KKT h/2 and spectral2/4checks (8if needed), parent holdouts and the old direct
+finite-difference tool. It changes no physical model or interpolation budget.
+
+The C0 quadtree representation passed shared-vertex/tie/balance/flat-layout
+controls and a deliberately non-affine hanging-node test: direct versus
+constrained hanging log values differ by.0125, while complete seams agree
+within1.78e-15. The parent independently checked both flat HDF fixtures.
+The actual Pmax pilot stopped at256leaves after793s because the next mesh
+would exceed its256unique-T budget. It used162uniqueT/220basis builds and
+3058source states, peakRSS4.69GB. Density derivatives pass; temperature
+budget ratios remain82.78/78.26. The physical pilot therefore stays unqualified.
+
+See `RT_STAGE3_OPACITY_INTERPOLATION_RESOURCES.md` for a read-only comparison
+of directional bilinear costs and shared C1 Hermite diagnostics from existing
+source data, and `RT_STAGE3_OPACITY_KD_PROPOSAL.md` for the conditional C0
+constraint-graph design. Neither document authorizes a changed production
+algorithm; the original log-bilinear plan remains in force pending user action.

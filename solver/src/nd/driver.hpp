@@ -5,6 +5,7 @@
 #include "nd/radiation.hpp"
 #include <iomanip>
 #include <iostream>
+#include <sys/resource.h>
 namespace map {
 struct RunOptions {
   std::string input, dir, restart, binary;
@@ -151,6 +152,7 @@ inline void run(const RunOptions &request) {
       start = MPI_Wtime();
       compute = output_seconds = 0;
       halo.seconds = shared.seconds = 0;
+      if(radiation)radiation->reset_performance();
     }
     double dt = std::min(thermal_only?INFINITY:m.c.cfl / stats.lambda, m.c.end - r.time);
     if(m.c.radiation_fixed_dt>0)dt=std::min(dt,m.c.radiation_fixed_dt);
@@ -332,7 +334,7 @@ inline void run(const RunOptions &request) {
       if(radiation&&failed)radiation->finalize_attempt(r.step,retry,false);
       if (!failed) {
         double actual_energy_change=0;
-        if(radiation) {
+        if(radiation&&scalar_radiation_trace) {
           for(auto &pack:m.packs) {
             auto p=pack.d;auto grid=m.g;double change=0;
             Kokkos::parallel_reduce("actual_candidate_minus_accepted_energy",p.count*grid.cells(),
@@ -495,6 +497,14 @@ inline void run(const RunOptions &request) {
        {"boundary_seconds", halo.seconds + shared.seconds},
        {"packs", m.c.packs}},
       m.size);
+  Json radiation_performance=radiation?gather(radiation->performance_record(),m.size):Json(nullptr);
+  struct rusage usage{};
+  getrusage(RUSAGE_SELF,&usage);
+  long long peak_bytes=usage.ru_maxrss;
+#ifndef __APPLE__
+  peak_bytes*=1024;
+#endif
+  Json peak_memory=gather({{"rank",m.rank},{"peak_process_memory_bytes",peak_bytes}},m.size);
   if (m.rank == 0) {
     write_json(
         fs::path(o.dir) / "run_summary.json",
@@ -524,6 +534,8 @@ inline void run(const RunOptions &request) {
          {"loop_seconds", times[0]},
          {"compute_seconds", times[1]},
          {"io_seconds", times[2]},
+         {"radiation_performance_by_rank",radiation_performance},
+         {"peak_process_memory_by_rank",peak_memory},
          {"min_rho", stats.rho},
          {"min_p", stats.p},
          {"initial_divB_Linf", initial.div},
