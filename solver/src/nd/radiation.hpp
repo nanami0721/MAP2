@@ -197,9 +197,18 @@ public:
     bound.source_sensitivity=maxima[0];bound.opacity_sensitivity=maxima[1];bound.intensity_max=maxima[2];
     double hmax=hmax_cgs;
     bound.face_rate=2*bound.intensity_sensitivity()*face_geometric;
-    if(inject&&injection_kind=="RT"&&!geometry->ids.empty())
-      dist::at(medium->chi,*geometry,0)=-1;
-    rhs.transfer=std::make_shared<dist::Results>(dist::solve(*geometry,*medium,angles,*boundary,cache.get()));
+    if(inject&&injection_kind=="RT"&&!geometry->ids.empty()) {
+      Kokkos::parallel_for("inject_ranklocal_RT_invalid_chi",1,KOKKOS_LAMBDA(int) {
+        chi(addresses(0,0),addresses(0,1),addresses(0,2))=-1;
+      });
+      Kokkos::fence();
+    }
+    try {
+      rhs.transfer=std::make_shared<dist::Results>(dist::solve(*geometry,*medium,angles,*boundary,cache.get()));
+    } catch(const std::exception &error) {
+      transport_failure(error.what(),rhs);
+      throw;
+    }
     auto J=rhs.transfer->J,Qabs=rhs.transfer->Qabs,Qface=rhs.transfer->Qface,Qrad=rhs.transfer->Qrad;
     double dt=INFINITY;
     double safety=mesh.c.radiation_safety;
@@ -246,6 +255,44 @@ public:
     rhs.boundary_flux=budgets[2];rhs.absolute_boundary_flux=budgets[3];
     if(mesh.c.radiation_audit&&stage>=0)write_audit(rhs);
     return rhs;
+  }
+  void transport_failure(const std::string &error,const RadiationRhs &rhs) {
+    auto addresses=rt_addresses;auto T=medium->temperature,chi=medium->chi;
+    auto incoming=boundary->incoming;int nang=angles.size(),first=INT_MAX;
+    Kokkos::parallel_reduce("RT_failure_first_invalid_medium",int(nodes.extent(0)),
+      KOKKOS_LAMBDA(int i,int &value) {
+        int p=addresses(i,0),b=addresses(i,1),n=addresses(i,2);
+        double t=T(p,b,n),c=chi(p,b,n);
+        bool bad=!Kokkos::isfinite(t)||t<=0||!Kokkos::isfinite(c)||c<0;
+        for(int q=0;q<nang;++q)bad=bad||!Kokkos::isfinite(incoming(q,p,b,n))||incoming(q,p,b,n)<0;
+        if(bad&&i<value)value=i;
+      },Kokkos::Min<int>(first));
+    int rank=first==INT_MAX?INT_MAX:mesh.rank;
+    MPI_Allreduce(MPI_IN_PLACE,&rank,1,MPI_INT,MPI_MIN,geometry->comm);
+    bool located=rank!=INT_MAX;if(!located)rank=0;
+    std::string text;
+    if(mesh.rank==rank) {
+      Json record={{"phase","RT_transport"},{"rank",rank},{"state_version",rhs.state_version},
+        {"attempt",rhs.attempt},{"stage",rhs.stage},{"error",error},{"invalid_medium_located",located}};
+      if(located) {
+        auto a=geometry->address.at(first);
+        auto r=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),Kokkos::subview(material,first))();
+        auto cv=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),Kokkos::subview(chi,a[0],a[1],a[2]));
+        auto number=[](double v){return std::isfinite(v)?Json(v):Json(nullptr);};
+        record["global_node"]=geometry->ids.at(first);record["rho_cgs"]=number(r.rho_cgs);
+        record["internal_energy_cgs"]=number(r.internal_energy_cgs);record["T_K"]=number(r.T);
+        record["chi_cm_inverse"]=number(cv());
+      }
+      text=record.dump();
+    }
+    int size=text.size();MPI_Bcast(&size,1,MPI_INT,rank,geometry->comm);text.resize(size);
+    MPI_Bcast(text.data(),size,MPI_CHAR,rank,geometry->comm);
+    std::string write_error;
+    if(mesh.rank==0)try {
+      write_json(fs::path(run_directory)/("radiation_transport_failure_step_"+std::to_string(rhs.state_version)+
+        "_attempt_"+std::to_string(rhs.attempt)+"_stage_"+std::to_string(rhs.stage)+".json"),Json::parse(text));
+    }catch(const std::exception &e){write_error=e.what();}
+    rt::distributed::coordinated(geometry->comm,write_error);
   }
   void material_failures(int invalid,const std::string &phase,const RadiationRhs &rhs) {
     int any=invalid!=0;MPI_Allreduce(MPI_IN_PLACE,&any,1,MPI_INT,MPI_MAX,geometry->comm);
