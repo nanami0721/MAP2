@@ -1,91 +1,88 @@
-# Continuum opacity source inventory — data review gate
+# Stage 3 continuum sources — frozen physical model
 
-2026-11-18. Proposed models, not yet frozen. No formal opacity table generated.
-All bulk downloads are in ignored build/rt-stage3-opacity-sources; source
-identity and compact model data will be retained in solver/data/opacity after
-approval. Required processes have not been removed. Existing abundance,
-energy zero and microstate equilibrium are unchanged.
+Parent source/model review accepted these rules on2026-11-18. The former
+n1–10/Bell-table proposal is superseded by this n1–40/John1988 inventory.
+Exact hashes and rules are frozen in `solver/data/opacity/` manifests before
+formal generation. Table numerical qualification and parent acceptance follow
+separately; source/model approval does not confer interpolation accuracy.
 
-## Acquired sources and exact roles
-
-| Process/data | Source and version | Units/support | License/status |
+| Component | Frozen source/model | Units and domain | Usage terms |
 |---|---|---|---|
-| Absorber populations, ne | Existing frozen solar nonideal microphysics v3; generate_free_energy.frozen_model; Model.solve `_n`, `ne` | number density cm^-3; production EOS valid-cell mask | Existing repository provenance; reusing exact model, not a new Saha approximation |
-| HI level bf | NORAD `h1/h1.px.1-10.txt`, downloaded 2026-11-18 | photon energy Ry, cross section Mb=1e-18 cm^2; n,l-resolved 1–10 | Official site CC BY-NC 4.0; SHA256 ba70e4998649309ef0e8aa4d86d1621e8088518a91428d61958735e2874a1e2b |
-| HeI level bf | Nahar2010 New Astronomy15,417–426, NORAD `he1/he1.px.ls.txt` plus `he1.en.ls.txt`, downloaded 2026-11-18 | energy Ry, cross section Mb; 99 LS states to n10/l7; resolved resonance grids | Official site CC BY-NC4.0; cross sections SHA256 8ee47074a6ad2af98ae7e21d4c7464f8b2c89d286c2f2c0163d8fef243ebd552; energies 79ed8b8f9f2cdf0c455d35fefa1f41cc564222d67eb211e3256d2dfc8fc0b3ec |
-| HeII bf | Hydrogenic scaling of HI nl cross sections: photon energy x4 and cross section /4, with actual EOS HeII threshold alignment stated | Requires matched n,l populations/degeneracy convention, and a tail prescription through EOS n40 | Proposed, independent verification required |
-| H/He ion ff | van Hoof et al.2014 MNRAS444,420, thermally averaged `gauntff.dat` | gff dimensionless; gamma^2=Z^2 Ry/(kT), u=hnu/(kT); exact axes read from downloaded header | Data/interpolation programs BSD-style on official site; generator separately GPLv3 and will not be imported |
-| H-minus bf candidate | McLaughlin et al.2017 J.Phys.B50,114001; Korg archived data path `McLaughlin2017Hminusbf.dat`/h5; Korg SHA6eae59ac03a595d94317b4ca32fb97415bee97a0 | sigma cm^2 excluding stimulated emission; threshold .754204eV; threshold matched power 3/2 below tabulated low edge | Korg BSD-3-Clause implementation; upstream data redistribution terms and actual table still need verification |
-| H-minus ff candidate | Bell&Berrington1987 J.Phys.B20,801, DOI10.1088/0022-3700/20/4/019; numeric table in same frozen Korg absorption_H.jl | coefficient K in 1e-26 cm^4/dyne, multiply n_HI_ground*ne*kT; theta=5040/T; lambda1823–151890Angstrom; T1400–10080K | Korg BSD-3-Clause implementation; upstream table citation retained; coverage restriction unresolved |
+| Populations and ne | Existing `generate_free_energy.frozen_model(solar-nonideal-microphysics-v3.json)` and actual `Model.solve['_n']`, `ne` | cm^-3; unchanged EOS abundance, energy zero and applicability mask | Existing frozen repository source provenance |
+| HI bf | Nahar2021 Atoms9,73; NORAD extracted `h1.px.1-40.extracted.txt`; all820 nl blocks | Source Ry/Mb; n1–40; shell sum(2l+1)/n² | NORAD CC BY-NC4.0, retained notice |
+| HeI bf | Nahar2010 NewAstronomy15,417; NORAD99LS cross sections and energy labels | Ry/Mb; exact frozen NIST config/term/J recovered and matched by symmetry/n/l | NORAD CC BY-NC4.0 |
+| HeII bf | Hydrogenic Z2 scaling of complete HI n1–40 | Energy×4, cross section/4; translate to frozen EOS isolated threshold | Derived NORAD restrictions retained |
+| HeI high-n bf | EOS n6–40 shell, effective charge Zeff²=bindingEOS*n²/Ry, sigma_H(E/Zeff²)/Zeff² | Actual frozen shell populations unchanged; n6–10 LS-shape comparisons retained | Derived NORAD restrictions retained |
+| H/He ion ff | vanHoof2014 MNRAS444,420 `gauntff.dat`; RybickiLightman5.18b thermal cgs factor | gff log10gamma²[-6,10],log10u[-16,13],.2dex; magic20140210,81×146 | Actual zlib-style notice retained; no GPL generator |
+| Hminus bf | McLaughlin2017 JPB50,114001 raw numeric source acquired through frozen Korg archive | Source eV/Mb; threshold.754204eV; matched power3/2 between threshold and first knot | Actual upstream research-data redistribution terms not assumed from Korg BSD3; raw not redistributed here |
+| Hminus ff | Original John1988 A&A193,189–192, Eq6 and Tables3a/b, direct numerical transcription | Net coefficient cm4/dyne per HI ground atom and electron pressure;1400≤T≤10080K,lambda≥.1823um; branch.3645um | Published equation/coefficients cited; original PDF not redistributed |
 
-Exact URLs: https://norad.astronomy.osu.edu/h1/h1.px.1-10.txt ,
+Source URLs: https://norad.astronomy.osu.edu/h1/px.h1.1-800.user.zip ,
 https://norad.astronomy.osu.edu/he1/he1.px.ls.txt ,
 https://norad.astronomy.osu.edu/he1/he1.en.ls.txt ,
 https://data.nublado.org/gauntff/gauntff.dat .
-The NORAD official license snapshot SHA256 is
-ba94f2310f90e89a85445195d67cb83607c0edcaa6e383b37fb5af36b5a7ca3f.
-Its noncommercial term must remain attached to redistributed input/derived data.
+Hminus acquisition archive: Korg commit6eae59ac03a595d94317b4ca32fb97415bee97a0;
+Korg's implementation license is BSD-3-Clause, not MIT. Its implementation
+is not imported. Exact source-file hashes appear in the frozen source ledger.
 
-## Physics rules to freeze
+HI high-n extraction used a decoded prefix of the1.58GB upstream ZIP. All820
+n1–40 blocks are complete. Whole upstream ZIP CRC was not verified. A second
+independent HTTP Range download matched the decoded prefix bytes; retain
+`H1_PREFIX_EXTRACTION.json` and its hash. This qualified extraction history
+must not be represented as whole-archive integrity verification.
 
-For each microstate use actual EOS number density, not total neutral density
-with a ground-state cross section. Sum fine-structure levels into LS terms
-only after matching spin/orbital/parity/energy. HI/HeII shell populations use
-statistical nl allocation only where EOS itself represents a shell; avoid
-counting an nl table as already degeneracy weighted. HeI NIST low states must
-map to the corresponding NORAD LS term. The current EOS loses configuration/
-term labels in Model.states, so a provenance-backed matching file must recover
-them from frozen NIST data rather than nearest-energy guesses alone.
+## Frozen numerical/physical rules
 
-A proposed high-n prescription is hydrogenic/effective-charge bf with its
-specified bound-free Gaunt factor, rather than discarding EOS n11–40 or
-unmatched HeI states. Its source/equations and quantitative contribution need
-review before use. Exact threshold alignment between calculated NORAD and
-NIST/production EOS also requires a declared choice: translating frequency
-threshold preserves the EOS energy convention but changes tabulated resonance
-positions; leave that measurable approximation explicit.
+- Bound-free alpha=n_microstate*sigma*(1-exp(-hnu/kT)); ion ff includes the
+  same factor once. j=alpha*Bnu. Hminus bf uses the actual nonideal Hminus
+  population, never ideal Saha reconstruction.
+- John ff is already net absorption; multiply actual HI ground population and
+  ne*kT, without a second stimulated factor. UV lambda<.1823um uses a fixed
+  p2 C0 continuation. Total κP and κR must both pass the zero/constant/p1–4
+  sensitivity envelope<=1e-3 at corners and tested interior states. Failure
+  excludes physical cells. This is model sensitivity, not a strict atomic
+  error bound. The rejected C1 tangent proposal has negative low-T slopes.
+- NORAD curves are linearly interpolated on their actual resolved resonance
+  grids. Thresholds translate to frozen EOS isolated energies, translating
+  resonance positions too. No new continuum lowering or pseudo-continuum.
+- vanHoof gff uses four-point tensor cubic Lagrange in log10 axis coordinates,
+  on g itself; full boundary stencils shift within the tabulated domain.
+  Nonpositive/nonfinite results or out-of-domain inputs fail. Initial
+  bilinear-vs-cubic g differences reached3.875e-3; six mean comparisons differ
+  by at most3.010e-5. The cubic candidate is now used.
+- Spectral integration uses every shifted source knot/edge as a quadrature
+  interval. Gauss2/4 convergence<=1e-4; failures require spectral refinement,
+  not removal of physically valid cells. Frequency x=hnu/kT is1e-8–100;
+  independent cutoff1e-10–150 comparisons differ by at most3.31e-9 in the
+  retained six-state pilot. The complete source high-energy limit is at
+  least135.9104eV, while x150,T10080 reaches130.2941eV. No production
+  high-energy extrapolation is needed or permitted. Development power-tail
+  variants -2/-3/-3.5/-4 have zero effect within this covered integration.
+- Production equilibrium residual guards are max(element,charge)<=1e-10 and
+  chemical macro-reaction<=1e-9, matching frozen EOS domain_controls, plus
+  moment<=1e-10. Actual residuals and initialization/iteration counts are saved.
 
-Net LTE bf alpha=n_level*sigma*(1-exp(-hnu/kT)); j=alpha*Bnu. Ion ff uses the
-same stimulated-emission factor exactly once. Bell&Berrington ff's tabulated
-net absorption convention must be checked before applying another factor.
-Ground-state H density for H-minus ff is the actual EOS ground population,
-not n_HI/partition unless those are demonstrably identical.
+## Frozen target envelope and independent gates
 
-## Unresolved domain issues before table generation
+Target rho1e-18–1e-4g/cm3,T1500–10080K, intersected with existing EOS valid
+cells and the actual UV-model/source mask. No blanket T≤6000 rectangle is
+substituted for demonstrably valid hotter cells. T>10080 is explicitly outside
+this real-continuum delivery. Analytic opacity tests cannot stand in for real
+solar-atmosphere coverage.
 
-1. Bell&Berrington/John H-minus ff fit does not cover the full production EOS
-   temperature range or all frequencies. Setting its contribution to zero
-   outside that support is an omission, not a validity mask for a full
-   monochromatic Planck/Rosseland integral. Need reviewed analytic extension,
-   broader data, or a quantified tail bound and a narrowed explicit domain.
-2. NORAD level/frequency coverage must be parsed; high-n EOS tail, HeI term
-   matching and high-frequency/low-frequency extrapolation cannot be silent.
-3. Strong HeI autoionizing resonances demand frequency-grid union/adaptive
-   integration. A smooth uniform log grid alone does not establish 1e-4
-   spectral convergence. Freeze independent high-resolution integral checks.
-4. H-minus bf original table and upstream attribution/license still required;
-   published John1988 analytic bf is an alternate to review, not a silent swap.
-5. van Hoof file axes, license hash and charge-domain coverage must be frozen
-   from actual download. No unreviewed constant Gaunt factor substitute.
+First formal grid64×96 is approved, followed by nonuniform tensor refinement
+from actual off-grid mean/derivative failures. Positive log-bilinear κP/κR
+must each meet relative error<=1e-3. For D=dlnκ/dlnrho or dlnκ/dlnT, the
+frozen derivative condition is abs(Dtable-Ddirect)<=.01*max(abs(Ddirect),.1).
+Thus near-zero derivatives have absolute budget1e-3. Fixed-seed center/
+interior and finite-difference step-convergence receipts are retained. Pure
+interpolation/derivative failure triggers refinement and is never hidden by
+a validity mask. Both means arise from the same six-component spectrum.
 
-Online validity is EOS/data-intersection at the cell level, no extrapolation.
-A narrowed continuum model cannot be labeled full 1500–1e7K until the missing
-source supports or contribution bounds are accepted. All mask exclusions and
-omitted line/metal/molecular/scattering physics are separately reported.
-
-Acquired van Hoof file: magic20140210; 81 log10(gamma^2) nodes -6…10,
-146 log10(u) nodes -16…13, step.2dex. SHA256
-07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7;
-license SHA256 68a5ea05577479ebae97b9a2c388b305a159dc408fe80c77382b45a9c4579b34.
-The actual data notice is a permissive zlib-style three-clause notice (site
-calls it BSD-style); it explicitly permits commercial use and redistribution,
-requires retained notice and marked alterations. No GPL generator imported.
-
-The intended physical model is population-consistent LTE continuum: actual
-nonideal EOS populations multiply isolated-atom cross sections and net LTE
-absorption/emission obey Kirchhoff. It does not implement nonideal threshold
-broadening, dissolution pseudo-continuum or occupation-shifted cross sections.
-Threshold alignment uses the frozen EOS isolated energies; no new nonideal
-threshold displacement may be introduced without a separate specification.
-H-minus bf always uses the actual EOS H-minus population, never ideal Saha
-n_H*ne reconstruction.
+The model omits bound-bound lines, metal bf/ff, molecular opacity and
+scattering. Nonideal populations multiply isolated cross sections; no claim
+of full solar opacity, dissolved-level pseudo-continuum or full1e7K coverage.
+Bulk raw data and pilot/failure histories remain ignored in build; compact
+source hashes, notices, exact mapping and table qualification identity are
+retained with delivered data. See `RT_STAGE3_OPACITY_OFFLINE.md` for methods
+and evidence, including exact-spectrum basis reuse and its memory/time cost.

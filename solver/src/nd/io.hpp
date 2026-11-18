@@ -184,6 +184,17 @@ inline Json config_record(const Mesh &m) {
                           ? (m.g.magnetic ? "hlle_mhd" : "hllc_ideal")
                           : c.riemann},
           {"time_integrator", "ssprk2"}};
+  // These initial conditions also define radiation-off control runs.
+  // Other problem records remain byte-compatible with older schemas.
+  if(c.problem=="radiation_wave" || c.problem=="radiation_shock" ||
+     c.problem=="radiation_thermal")result["problem_initialization"]={
+    {"format","map.radiation_initialization.v1"},{"ideal_mu",c.radiation_mu},
+    {"density",c.radiation_density},{"temperature",c.radiation_temperature},
+    {"wave_mode",c.radiation_wave_mode},{"phase",c.radiation_phase},
+    {"right_density",c.radiation_right_density},{"right_temperature",c.radiation_right_temperature},
+    {"right_velocity_x",c.radiation_right_velocity_x},
+    {"wave_velocity_coefficient",{c.radiation_wave_velocity_real,c.radiation_wave_velocity_imag}},
+    {"wave_temperature_coefficient",{c.radiation_wave_temperature_real,c.radiation_wave_temperature_imag}}};
   if(c.radiation)result["radiation"]={
     {"model","static_gray_lte_absorption_v1"},{"mode",c.radiation_mode},
     {"opacity_model",c.opacity_model},{"opacity_mean",c.opacity_mean},
@@ -194,7 +205,18 @@ inline Json config_record(const Mesh &m) {
     {"quadrature",c.radiation_quadrature},{"polar",c.radiation_polar},
     {"tau_switch",.1},{"safety",c.radiation_safety},{"fixed_dt",c.radiation_fixed_dt},
     {"initial_temperature",c.radiation_temperature},{"wave_mode",c.radiation_wave_mode},
-    {"phase",c.radiation_phase}};
+    {"phase",c.radiation_phase},{"initial_density",c.radiation_density},
+    {"right_density",c.radiation_right_density},{"right_temperature",c.radiation_right_temperature},
+    {"right_velocity_x",c.radiation_right_velocity_x},
+    {"wave_velocity_coefficient",{c.radiation_wave_velocity_real,c.radiation_wave_velocity_imag}},
+    {"wave_temperature_coefficient",{c.radiation_wave_temperature_real,c.radiation_wave_temperature_imag}}};
+  if(c.radiation&&c.opacity_model=="continuum_table") {
+    result["radiation"]["opacity_table_sha256"]=c.opacity_table_sha256;
+    result["radiation"]["opacity_model_sha256"]=c.opacity_model_sha256;
+    result["radiation"]["opacity_qualification"]=c.opacity_qualification;
+    result["radiation"]["opacity_acceptance_sha256"]=c.opacity_acceptance_sha256;
+    result["radiation"]["opacity_acceptance_report_sha256"]=c.opacity_acceptance_report_sha256;
+  }
   return result;
 }
 struct Clock {
@@ -354,6 +376,7 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
                    {"kind", checkpoint ? "checkpoint" : "snapshot"},
                    {"config", config_record(m)},
                    {"eos_table_locator",m.c.eos_table.empty()?Json(nullptr):Json(m.c.eos_table)},
+                   {"opacity_table_locator",m.c.opacity_table.empty()?Json(nullptr):Json(m.c.opacity_table)},
                    {"fields", fields(m.g.magnetic)},
                    {"source_sha256", MAP_SOURCE_HASH},
                    {"dependency_sha256", MAP_DEPENDENCY_HASH},
@@ -479,6 +502,10 @@ inline Clock restore(Mesh &m, const std::string &path) {
   if (j.at("fields") != fields(m.g.magnetic))
     throw std::runtime_error("checkpoint field schema mismatch");
   Json old = j.at("config"), now = config_record(m);
+  if(now.contains("problem_initialization") &&
+     (!old.contains("problem_initialization") ||
+       old.at("problem_initialization")!=now.at("problem_initialization")))
+    throw std::runtime_error("checkpoint problem initialization identity mismatch");
   if (j.at("schema_version") == 3) {
     if (m.c.eos != "ideal_gas" ||
         old.value("eos", std::string("ideal_gas")) != "ideal_gas")

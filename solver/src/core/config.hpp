@@ -50,13 +50,18 @@ struct Config {
           "141cc1a327f048d8f3bc6ef03aa7baa20cb67c52b3de20f0f442bb65b0016c52",
       eos_abundance_sha256 = "none", eos_energy_zero = "neutral-H-ground";
   double unit_density = 1, unit_length = 1, unit_velocity = 1;
-  bool radiation = false, radiation_audit = false;
+  bool radiation = false, radiation_audit = false, radiation_audit_intensity=true, opacity_qualification=false;
+  std::string opacity_table,opacity_table_sha256,opacity_model_sha256,
+              opacity_acceptance,opacity_acceptance_sha256,opacity_acceptance_report_sha256;
   std::string radiation_mode="thermal_only", opacity_model="constant", opacity_mean="planck",
               radiation_boundary="material", radiation_quadrature="LSE_S4";
   double opacity_kappa=1, opacity_rho_ref=1, opacity_T_ref=1,
          opacity_rho_power=0, opacity_T_power=0, radiation_mu=0,
          radiation_boundary_temperature=6000, radiation_safety=.1,
          radiation_fixed_dt=0, radiation_temperature=6000, radiation_phase=0;
+  double radiation_density=1,radiation_right_density=.9,radiation_right_temperature=5500,
+         radiation_right_velocity_x=-.02,radiation_wave_velocity_real=1,radiation_wave_velocity_imag=0,
+         radiation_wave_temperature_real=2./3,radiation_wave_temperature_imag=0;
   int radiation_polar=4, radiation_batch=4, radiation_wave_mode=1;
   std::string bcz = "periodic";
   std::string physics = "euler", wave_direction = "x", ct = "uct_hll";
@@ -152,7 +157,7 @@ inline Config read_config(const std::string &path) {
        "opacity_kappa", "opacity_rho_ref", "opacity_T_ref", "opacity_rho_power",
        "opacity_T_power", "radiation_mu", "radiation_boundary", "radiation_boundary_temperature",
        "radiation_quadrature", "radiation_polar", "radiation_batch", "radiation_safety",
-       "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase", "radiation_audit"})
+       "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase", "radiation_audit", "opacity_table", "opacity_table_sha256", "opacity_model_sha256", "opacity_acceptance", "opacity_acceptance_sha256", "opacity_qualification", "radiation_density", "radiation_right_density", "radiation_right_temperature", "radiation_right_velocity_x", "radiation_wave_velocity_real", "radiation_wave_velocity_imag", "radiation_wave_temperature_real", "radiation_wave_temperature_imag"})
     keys.insert(key);
   while (std::getline(f, line)) {
     line = trim(line.substr(0, line.find('#')));
@@ -267,10 +272,27 @@ inline Config read_config(const std::string &path) {
     throw std::runtime_error("unknown radiation model");
   c.radiation = radiation == "gray_lte";
   auto radiation_audit=str("radiation_audit","none");
-  if(radiation_audit!="none"&&radiation_audit!="stages")throw std::runtime_error("unknown radiation audit mode");
-  c.radiation_audit=radiation_audit=="stages";
+  if(radiation_audit!="none"&&radiation_audit!="stages"&&radiation_audit!="moments")throw std::runtime_error("unknown radiation audit mode");
+  c.radiation_audit=radiation_audit!="none";
+  c.radiation_audit_intensity=radiation_audit!="moments";
   c.radiation_mode = str("radiation_mode", "thermal_only");
   c.opacity_model = str("opacity_model", "constant");
+  c.opacity_table=str("opacity_table","");c.opacity_table_sha256=str("opacity_table_sha256","");
+  c.opacity_model_sha256=str("opacity_model_sha256","");
+  c.opacity_acceptance=str("opacity_acceptance","");
+  c.opacity_acceptance_sha256=str("opacity_acceptance_sha256","");
+  int qualification=integer("opacity_qualification",0);
+  if(qualification!=0&&qualification!=1)throw std::runtime_error("opacity_qualification requires 0 or 1");
+  c.opacity_qualification=qualification;
+  for(auto *locator:{&c.opacity_table,&c.opacity_acceptance})
+    if(!locator->empty()&&std::filesystem::path(*locator).is_relative())
+      *locator=(std::filesystem::absolute(path).parent_path()/ *locator).lexically_normal().string();
+  if(c.radiation&&c.opacity_model=="continuum_table") {
+    auto hash=[](const std::string &s){return s.size()==64&&s.find_first_not_of("0123456789abcdef")==std::string::npos;};
+    if(c.eos!="solar_free_energy_table"||c.opacity_table.empty()||!hash(c.opacity_table_sha256)||
+       !hash(c.opacity_model_sha256)||(!c.opacity_qualification&&(c.opacity_acceptance.empty()||!hash(c.opacity_acceptance_sha256))))
+      throw std::runtime_error("continuum opacity requires consistent solar EOS, pinned table/model and accepted ledger (or explicit qualification flag)");
+  }
   c.opacity_mean = str("opacity_mean", "planck");
   c.opacity_kappa = number("opacity_kappa", 1);
   c.opacity_rho_ref = number("opacity_rho_ref", 1);
@@ -288,8 +310,18 @@ inline Config read_config(const std::string &path) {
   c.radiation_fixed_dt = number("radiation_fixed_dt", 0);
   c.radiation_temperature = number("radiation_temperature", 6000);
   c.radiation_phase = number("radiation_phase", 0);
+  c.radiation_density=number("radiation_density",1);
+  c.radiation_right_density=number("radiation_right_density",.9);
+  c.radiation_right_temperature=number("radiation_right_temperature",5500);
+  c.radiation_right_velocity_x=number("radiation_right_velocity_x",-.02);
+  c.radiation_wave_velocity_real=number("radiation_wave_velocity_real",1);
+  c.radiation_wave_velocity_imag=number("radiation_wave_velocity_imag",0);
+  c.radiation_wave_temperature_real=number("radiation_wave_temperature_real",2./3);
+  c.radiation_wave_temperature_imag=number("radiation_wave_temperature_imag",0);
+  if(c.radiation_density<=0||c.radiation_right_density<=0||c.radiation_right_temperature<=0)
+    throw std::runtime_error("radiation problem density/temperature must be positive");
   if (c.radiation && ((c.radiation_mode != "thermal_only" && c.radiation_mode != "coupled") ||
-      (c.opacity_model != "constant" && c.opacity_model != "power_law") ||
+      (c.opacity_model != "constant" && c.opacity_model != "power_law" && c.opacity_model != "continuum_table") ||
       (c.opacity_mean != "planck" && c.opacity_mean != "rosseland") ||
       c.opacity_kappa < 0 || (c.opacity_model == "power_law" && c.opacity_kappa == 0) ||
       c.opacity_rho_ref <= 0 || c.opacity_T_ref <= 0 ||
@@ -316,13 +348,16 @@ inline Config read_config(const std::string &path) {
       c.steps < -1 || c.xmax <= c.xmin || c.ymax <= c.ymin || c.gamma <= 1 ||
       c.end <= 0 || c.a <= 0 || c.sigma <= 0)
     throw std::runtime_error("invalid grid/EOS/time configuration");
+  if(c.problem=="radiation_wave"&&c.wave_direction=="diagonal"&&
+     (nd::D<2||c.nx!=c.ny||c.dx()!=c.dy()))
+    throw std::runtime_error("radiation diagonal wave requires a square x/y box and equal x/y cell counts");
   for (auto bc : {c.bcx, c.bcy, c.bcz})
     if (bc != "periodic" && bc != "outflow" && bc != "reflecting")
       throw std::runtime_error("unknown boundary");
   if (c.physics == "ideal_mhd") {
     if (c.bcx == "reflecting" || c.bcy == "reflecting" || c.bcz == "reflecting")
       throw std::runtime_error("MHD reflecting boundary not implemented");
-    if (c.problem != "radiation_thermal" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
+    if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
         c.problem != "brio_wu" && c.problem != "orszag_tang" &&
         c.problem != "field_loop" && c.problem != "mhd_khi" &&
         c.problem != "mhd_entropy" && c.problem != "mhd_abc" &&
@@ -341,7 +376,7 @@ inline Config read_config(const std::string &path) {
     if (c.wave_direction != "x" && c.wave_direction != "y" &&
         c.wave_direction != "z" && c.wave_direction != "diagonal")
       throw std::runtime_error("unknown wave direction");
-  } else if (c.problem != "radiation_thermal" && c.problem != "uniform" && c.problem != "smooth_advection" &&
+  } else if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "uniform" && c.problem != "smooth_advection" &&
              c.problem != "sod" && c.problem != "sod_y" &&
              c.problem != "khi_periodic_smooth_v1" &&
              c.problem != "diagnostic_field" &&

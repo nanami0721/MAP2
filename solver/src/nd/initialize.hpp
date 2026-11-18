@@ -21,9 +21,45 @@ inline Q initial(const double *pos, const Config &c, double time = 0,
     if (m)
       q[QB + a] = mag[a];
   }
-  if (c.problem == "radiation_thermal") {
+  if(c.problem=="radiation_wave"||c.problem=="radiation_shock") {
+    if(eos.kind==0&&!(c.radiation_mu>0))throw std::runtime_error("physical ideal radiation initialization requires explicit mu");
+    auto pressure=[&](double rho,double T) {
+      if(eos.kind==0)return rho*GeneralEos::kb*T/(c.radiation_mu*GeneralEos::mh*c.unit_velocity*c.unit_velocity);
+      auto value=eos.from_rho_T(rho,T);return value.status==GeneralStatus::ok?value.p:NAN;
+    };
+    if(c.problem=="radiation_shock") {
+      bool left=x<.5*(c.xmin+c.xmax);
+      q[0]=left?c.radiation_density:c.radiation_right_density;
+      q[EN]=pressure(q[0],left?c.radiation_temperature:c.radiation_right_temperature);
+      for(int a=0;a<V;++a) {
+        q[1+a]=a==0?(left?c.velocity_x:c.radiation_right_velocity_x):0;
+        q[QB+a]=m&&a==1?c.magnetic_y:0;
+      }
+    } else {
+      if(c.wave_direction!="x"&&c.wave_direction!="diagonal")throw std::runtime_error("radiation_wave supports x or diagonal direction");
+      bool diagonal=c.wave_direction=="diagonal";
+      double phase=2*pi*(x-c.xmin)/(c.xmax-c.xmin)+c.radiation_phase;
+      if(diagonal)phase+=2*pi*(y-c.ymin)/(c.ymax-c.ymin);
+      double cosine=std::cos(phase),sine=std::sin(phase),basep=pressure(c.radiation_density,c.radiation_temperature);
+      double cs2=eos.kind==0?eos.gamma*basep/c.radiation_density:eos.from_rho_T(c.radiation_density,c.radiation_temperature).cs2;
+      double magnetic=m?c.magnetic_y:0;
+      double speed=std::sqrt(cs2+magnetic*magnetic/c.radiation_density);
+      double velocity=c.amp*speed*(c.radiation_wave_velocity_real*cosine-c.radiation_wave_velocity_imag*sine);
+      double T=c.radiation_temperature*(1+c.amp*(c.radiation_wave_temperature_real*cosine-c.radiation_wave_temperature_imag*sine));
+      q[0]=c.radiation_density*(1+c.amp*cosine);q[EN]=pressure(q[0],T);
+      for(int a=0;a<V;++a){q[1+a]=0;q[QB+a]=0;}
+      if(diagonal) {
+        q[1]=q[2]=velocity/std::sqrt(2.);
+        if(m){q[QB]=-magnetic*(1+c.amp*cosine)/std::sqrt(2.);q[QB+1]=-q[QB];}
+      }else {
+        q[1]=velocity;
+        if(m&&V>=2)q[QB+1]=magnetic*(1+c.amp*cosine);
+      }
+    }
+  } else if (c.problem == "radiation_thermal") {
     if (!c.radiation)
       throw std::runtime_error("radiation_thermal requires radiation=gray_lte");
+    q[0]=c.radiation_density;
     double phase = 2*pi*c.radiation_wave_mode*(x-c.xmin)/(c.xmax-c.xmin)+c.radiation_phase;
     double temperature = c.radiation_temperature*(1+c.amp*std::cos(phase));
     if (eos.kind == 0)

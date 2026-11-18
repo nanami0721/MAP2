@@ -1,0 +1,165 @@
+{
+  "status": "complete_selected_cache_verified",
+  "tool_sha256": "8470aa63e0a8dad35916c313454de75f392cce07ffb60ada80a07f2f25667e1f",
+  "sources": [
+    {
+      "file": "h1.px.1-40.extracted.txt",
+      "url": "https://norad.astronomy.osu.edu/h1/px.h1.1-800.user.zip",
+      "sha256": "b8bf667b54ada12e72c3a3fecf94b3d49ed5b933743aa5db0ee293a81775973c",
+      "http": {
+        "url": "https://norad.astronomy.osu.edu/h1/px.h1.1-800.user.zip",
+        "final_url": "https://norad.astronomy.osu.edu/h1/px.h1.1-800.user.zip",
+        "http_status": 206,
+        "application_bytes_read": 8000001,
+        "application_read_limit": 8000001,
+        "content_range": "bytes 0-8000000/1584834695",
+        "content_length": "8000001",
+        "Range_ignored": false
+      },
+      "extraction": {
+        "compressed_member": "px.h1.1-800.user",
+        "method": "raw DEFLATE verified prefix; all820 complete nl blocks",
+        "prefix_bytes": 8000001,
+        "prefix_sha256": "04369dc804104087cff69608ef500660258786c768dbd0d0f3c5a7c7e5c2dd94",
+        "decoded_prefix_bytes": 44203573,
+        "subset_bytes": 30389629,
+        "subset_sha256": "b8bf667b54ada12e72c3a3fecf94b3d49ed5b933743aa5db0ee293a81775973c",
+        "records": 820,
+        "archive_crc_verified": false,
+        "deflate_stream_complete": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "he1.px.ls.txt",
+      "url": "https://norad.astronomy.osu.edu/he1/he1.px.ls.txt",
+      "sha256": "8ee47074a6ad2af98ae7e21d4c7464f8b2c89d286c2f2c0163d8fef243ebd552",
+      "http": {
+        "url": "https://norad.astronomy.osu.edu/he1/he1.px.ls.txt",
+        "final_url": "https://norad.astronomy.osu.edu/he1/he1.px.ls.txt",
+        "http_status": 200,
+        "application_bytes_read": 7723106,
+        "application_read_limit": 7723107,
+        "content_range": null,
+        "content_length": "7723106",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "he1.en.ls.txt",
+      "url": "https://norad.astronomy.osu.edu/he1/he1.en.ls.txt",
+      "sha256": "79ed8b8f9f2cdf0c455d35fefa1f41cc564222d67eb211e3256d2dfc8fc0b3ec",
+      "http": {
+        "url": "https://norad.astronomy.osu.edu/he1/he1.en.ls.txt",
+        "final_url": "https://norad.astronomy.osu.edu/he1/he1.en.ls.txt",
+        "http_status": 200,
+        "application_bytes_read": 13954,
+        "application_read_limit": 13955,
+        "content_range": null,
+        "content_length": "13954",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "gauntff.dat",
+      "url": "https://data.nublado.org/gauntff/gauntff.dat",
+      "sha256": "07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7",
+      "http": {
+        "url": "https://data.nublado.org/gauntff/gauntff.dat",
+        "final_url": "https://data.nublado.org/gauntff/gauntff.dat",
+        "http_status": 200,
+        "application_bytes_read": 333105,
+        "application_read_limit": 333106,
+        "content_range": null,
+        "content_length": "333105",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "McLaughlin2017Hminusbf.dat",
+      "url": "https://raw.githubusercontent.com/ajwheeler/Korg.jl/6eae59ac03a595d94317b4ca32fb97415bee97a0/data/McLaughlin2017Hminusbf.dat",
+      "sha256": "ae9e87c5be653e617355f94fd3468cfc09a97cd0adca819417c48360e48586ac",
+      "http": {
+        "url": "https://raw.githubusercontent.com/ajwheeler/Korg.jl/6eae59ac03a595d94317b4ca32fb97415bee97a0/data/McLaughlin2017Hminusbf.dat",
+        "final_url": "https://raw.githubusercontent.com/ajwheeler/Korg.jl/6eae59ac03a595d94317b4ca32fb97415bee97a0/data/McLaughlin2017Hminusbf.dat",
+        "http_status": 200,
+        "application_bytes_read": 1903022,
+        "application_read_limit": 1903023,
+        "content_range": null,
+        "content_length": "1903022",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "John1988.pdf",
+      "url": "https://articles.adsabs.harvard.edu/pdf/1988A%26A...193..189J",
+      "sha256": "0690edd97eebfa79fd6390a5385422ab9fdff555b7a51b35ae547409d37875ce",
+      "http": {
+        "url": "https://articles.adsabs.harvard.edu/pdf/1988A%26A...193..189J",
+        "final_url": "https://articles.adsabs.harvard.edu/pdf/1988A%26A...193..189J",
+        "http_status": 200,
+        "application_bytes_read": 92926,
+        "application_read_limit": 92927,
+        "content_range": null,
+        "content_length": "92926",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "Korg-LICENSE",
+      "url": "https://raw.githubusercontent.com/ajwheeler/Korg.jl/6eae59ac03a595d94317b4ca32fb97415bee97a0/LICENSE",
+      "sha256": "dccdd7f727d55b9a42e42ed7c98e58a24bae3aacc276f55d4fc72ff855d3dae2",
+      "http": {
+        "url": "https://raw.githubusercontent.com/ajwheeler/Korg.jl/6eae59ac03a595d94317b4ca32fb97415bee97a0/LICENSE",
+        "final_url": "https://raw.githubusercontent.com/ajwheeler/Korg.jl/6eae59ac03a595d94317b4ca32fb97415bee97a0/LICENSE",
+        "http_status": 200,
+        "application_bytes_read": 1520,
+        "application_read_limit": 1521,
+        "content_range": null,
+        "content_length": "1520",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "gauntff-license.txt",
+      "url": "https://data.nublado.org/gauntff/license.txt",
+      "sha256": "68a5ea05577479ebae97b9a2c388b305a159dc408fe80c77382b45a9c4579b34",
+      "http": {
+        "url": "https://data.nublado.org/gauntff/license.txt",
+        "final_url": "https://data.nublado.org/gauntff/license.txt",
+        "http_status": 200,
+        "application_bytes_read": 984,
+        "application_read_limit": 1048576,
+        "content_range": null,
+        "content_length": "984",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "file": "norad-index.html",
+      "url": "https://norad.astronomy.osu.edu/",
+      "sha256": "ba94f2310f90e89a85445195d67cb83607c0edcaa6e383b37fb5af36b5a7ca3f",
+      "http": {
+        "url": "https://norad.astronomy.osu.edu/",
+        "final_url": "https://norad.astronomy.osu.edu/",
+        "http_status": 200,
+        "application_bytes_read": 156086,
+        "application_read_limit": 156087,
+        "content_range": null,
+        "content_length": "156086",
+        "Range_ignored": false
+      },
+      "status": "downloaded_verified"
+    }
+  ],
+  "research_data_terms": "NORAD CC BY-NC4.0; original/Korg notices retained in cache; do not infer upstream Hminus terms from Korg BSD3",
+  "Hminus_archive_history": "Frozen Korg.dat already removed one out-of-monotonic-order source line; no additional changes by this fetcher",
+  "raw_acquisition_receipt_sha256": "685c244b59fae95a93d674cf39c67f133661996be70ab364b4a93282c548e76b"
+}

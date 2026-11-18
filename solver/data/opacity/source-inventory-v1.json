@@ -1,0 +1,43 @@
+{
+  "status": "parent_source_model_frozen_2026-11-18",
+  "sources": {
+    "h1.px.1-40.extracted.txt": {
+      "sha256": "b8bf667b54ada12e72c3a3fecf94b3d49ed5b933743aa5db0ee293a81775973c"
+    },
+    "he1.px.ls.txt": {
+      "sha256": "8ee47074a6ad2af98ae7e21d4c7464f8b2c89d286c2f2c0163d8fef243ebd552"
+    },
+    "he1.en.ls.txt": {
+      "sha256": "79ed8b8f9f2cdf0c455d35fefa1f41cc564222d67eb211e3256d2dfc8fc0b3ec"
+    },
+    "gauntff.dat": {
+      "sha256": "07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7"
+    },
+    "McLaughlin2017Hminusbf.dat": {
+      "sha256": "ae9e87c5be653e617355f94fd3468cfc09a97cd0adca819417c48360e48586ac"
+    },
+    "John1988.pdf": {
+      "sha256": "0690edd97eebfa79fd6390a5385422ab9fdff555b7a51b35ae547409d37875ce"
+    }
+  },
+  "licences": {
+    "NORAD": "CC BY-NC 4.0; retain attribution and noncommercial restriction",
+    "gauntff": "van Hoof2014 zlib-style notice; retained in VAN_HOOF_LICENSE.txt",
+    "Hminus_bf": "Research-data upstream redistribution terms not presumed from Korg BSD-3-Clause; raw source not redistributed in repository; acquisition/source citation retained",
+    "John1988": "Published numerical Eq6/Table3 coefficients transcribed; citation retained; PDF not redistributed here"
+  },
+  "URLs": {
+    "HI": "https://norad.astronomy.osu.edu/h1/px.h1.1-800.user.zip",
+    "HeI_cross_sections": "https://norad.astronomy.osu.edu/he1/he1.px.ls.txt",
+    "HeI_energy": "https://norad.astronomy.osu.edu/he1/he1.en.ls.txt",
+    "Gaunt": "https://data.nublado.org/gauntff/gauntff.dat",
+    "Hminus": "Korg commit6eae59ac03a595d94317b4ca32fb97415bee97a0; McLaughlin2017Hminusbf.dat",
+    "John1988": "https://ui.adsabs.harvard.edu/abs/1988A%26A...193..189J"
+  },
+  "extraction_receipt_sha256": "39095fb3a3ae6387c964c54514a5e13a9e8e989958bded0306b2196e8c21994b",
+  "license_notice_sha256": {
+    "NORAD_snapshot": "ba94f2310f90e89a85445195d67cb83607c0edcaa6e383b37fb5af36b5a7ca3f",
+    "vanHoof": "68a5ea05577479ebae97b9a2c388b305a159dc408fe80c77382b45a9c4579b34",
+    "Korg_BSD3": "dccdd7f727d55b9a42e42ed7c98e58a24bae3aacc276f55d4fc72ff855d3dae2"
+  }
+}

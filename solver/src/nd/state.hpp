@@ -3,6 +3,7 @@
 #include "eos/general.hpp"
 #include "eos/load_table.hpp"
 #include "eos/load_free_energy.hpp"
+#include "rt/load_opacity.hpp"
 #include <array>
 #include <mpi.h>
 #include <vector>
@@ -432,6 +433,7 @@ struct Mesh {
   Grid g;
   LoadedSolarTable table_owner;
   LoadedFreeEnergyTable potential_owner;
+  rt::LoadedOpacity opacity_owner;
   int rank, size;
   std::vector<Block> all;
   std::vector<Pack> packs;
@@ -461,6 +463,18 @@ struct Mesh {
       c.eos_atomic_sha256 = potential_owner.atomic;
       c.eos_abundance_sha256 = potential_owner.abundance;
       c.eos_energy_zero = potential_owner.energy_zero;
+    }
+    if(c.radiation&&c.opacity_model=="continuum_table") {
+      std::string error;
+      try {
+        rt::OpacityIdentity identity{c.eos_table_sha256,c.eos_atomic_sha256,c.eos_abundance_sha256,
+                                     c.eos_energy_zero,c.opacity_model_sha256};
+        opacity_owner=rt::load_opacity_table(c.opacity_table,c.opacity_table_sha256,identity,
+          c.opacity_qualification,c.opacity_acceptance,c.opacity_acceptance_sha256);
+        c.opacity_acceptance_report_sha256=opacity_owner.acceptance_report_sha256;
+      }catch(const std::exception &e){error=e.what();}
+      int bad=!error.empty();MPI_Allreduce(MPI_IN_PLACE,&bad,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+      if(bad)throw std::runtime_error(error.empty()?"opacity table initialization failed on another rank":error);
     }
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);

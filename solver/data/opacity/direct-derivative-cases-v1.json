@@ -1,0 +1,193 @@
+{
+  "status": "parent_authorized_development_derivative_crosscheck",
+  "seed": 2026111801,
+  "density_domain": [
+    1e-18,
+    0.0001
+  ],
+  "temperature_domain": [
+    1500,
+    10080
+  ],
+  "finite_log_step": 0.0001,
+  "response_log_steps": [
+    2e-05,
+    1e-05
+  ],
+  "spectral_orders": [
+    2,
+    4
+  ],
+  "states": [
+    {
+      "rho": 1e-08,
+      "T": 1501.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 1e-05,
+      "T": 1501.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 1e-06,
+      "T": 2000.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 9e-05,
+      "T": 4000.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 1e-14,
+      "T": 6000.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 1e-10,
+      "T": 8000.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 1e-07,
+      "T": 6000.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 1e-09,
+      "T": 9500.0,
+      "kind": "targeted_cold_nearzero_or_ion_Hminus_transition"
+    },
+    {
+      "rho": 1.0193316838362138e-08,
+      "T": 3052.3976440047163,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 8.873137515511685e-05,
+      "T": 8458.356726673686,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 5.848568797741135e-08,
+      "T": 3405.1811970869726,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.0155675686446007e-14,
+      "T": 2552.5617143152544,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.2710437956463289e-11,
+      "T": 5854.540082843583,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 3.815330917809004e-09,
+      "T": 2002.0333048441562,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 2.198381581215023e-16,
+      "T": 1881.6509509579694,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 6.4434034481848385e-06,
+      "T": 9083.211792466978,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 2.252704319609602e-09,
+      "T": 5020.937505869274,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 2.8125298699300794e-08,
+      "T": 5646.828174298944,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.0294450728277055e-13,
+      "T": 3998.630169716436,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 7.54446657989069e-05,
+      "T": 5681.763538160914,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.0089070422065531e-05,
+      "T": 5639.225849078991,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.4683045479984076e-11,
+      "T": 6130.090019518428,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 3.3386658893859465e-06,
+      "T": 2073.181778520027,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.4683599800853063e-07,
+      "T": 5043.189278222452,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 5.3513270696439207e-14,
+      "T": 1685.7273969232317,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 8.499328593122408e-09,
+      "T": 9685.599348300986,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 3.3449398260845877e-14,
+      "T": 5812.6037277708165,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 6.986424573454688e-15,
+      "T": 3447.8157031388387,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 7.902843558299708e-08,
+      "T": 8680.180762750699,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 7.249037710691876e-16,
+      "T": 3380.457810240305,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.0876993795730104e-11,
+      "T": 6446.5992750530395,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.0967944331194297e-16,
+      "T": 8258.59865973098,
+      "kind": "fixed_seed_broad_EOS_valid"
+    },
+    {
+      "rho": 1.0000000000000014e-18,
+      "T": 4838.684419714926,
+      "kind": "pilot_parabolic_P_max_nearzero_T_derivative"
+    },
+    {
+      "rho": 3.5938136638046265e-15,
+      "T": 6277.046063586022,
+      "kind": "pilot_parabolic_P_max_nearzero_T_derivative"
+    }
+  ]
+}

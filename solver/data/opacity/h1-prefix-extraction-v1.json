@@ -1,0 +1,17 @@
+{
+  "url": "https://norad.astronomy.osu.edu/h1/px.h1.1-800.user.zip",
+  "archive_total_bytes": 1584834695,
+  "archive_prefix_bytes": 17694720,
+  "archive_prefix_sha256": "913e2961a00795e05daca3255c8e24ca60f47dabac53483526cb93f037a31d69",
+  "compressed_member": "px.h1.1-800.user",
+  "method": "raw DEFLATE prefix decode; retain complete n<=40 records; each principal shell checked l=0..n-1 and point counts",
+  "archive_crc_verified": false,
+  "subset_file": "h1.px.1-40.extracted.txt",
+  "subset_bytes": 30389629,
+  "subset_sha256": "b8bf667b54ada12e72c3a3fecf94b3d49ed5b933743aa5db0ee293a81775973c",
+  "records": 820,
+  "independent_redownload_prefix_bytes": 8000001,
+  "independent_redownload_sha256": "04369dc804104087cff69608ef500660258786c768dbd0d0f3c5a7c7e5c2dd94",
+  "independent_subset_byte_comparison": "identical",
+  "minimum_reproducible_range": "bytes=0-8000000"
+}

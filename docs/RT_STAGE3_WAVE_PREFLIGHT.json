@@ -1,0 +1,1404 @@
+{
+  "status": "preflight_estimate_not_formal_run",
+  "mean_identity": "direct v3pilot means and exact fixedrho derivatives at1e-7/6000; refresh with final acceptedtable",
+  "EOS_sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace",
+  "background_temperature_K": 6000.0,
+  "domain_length_cm": 10000000.0,
+  "initial_amplitude": 0.0001,
+  "initialization": "real part of frozen continuum radiation-damped rightgoing eigenmode; density coefficient1, By/density coefficient1 for fastmode",
+  "strip_contract": "D2 planewave hasNy4,hy=hx; Ly=4L/N changesonlyunexcitedperiodictransverseextent, notphysicalkx/rho/T; supplement oblique2D separately",
+  "cases": [
+    {
+      "physics": "euler",
+      "opacity": "constant",
+      "N": 32,
+      "shape": [
+        32
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": 0.0,
+      "period_seconds": 8.528139643344549,
+      "endpoint_seconds": 2.132034910836137,
+      "radiation_Q_over_B_symbol": -1.2566368741840427e-09,
+      "temperature_relaxation_rate": -0.9501731474262536,
+      "eigenvalues": [
+        [
+          -0.09106940088255211,
+          0.6281971201066116
+        ],
+        [
+          -0.09106940088255208,
+          -0.6281971201066117
+        ],
+        [
+          -0.7680343456611497,
+          -2.7858529118405274e-32
+        ]
+      ],
+      "density_amplitude_ratio": 0.8235235420392748,
+      "density_phase_rad": -1.3393381909560027,
+      "continuum_mode_eigenvalue": [
+        -0.0910694008828567,
+        -0.6281971201074859
+      ],
+      "continuum_mode_amplitude_ratio": 0.8235235420383807,
+      "continuum_mode_phase_rad": -1.3393381909558817,
+      "initial_velocity_coefficient": [
+        0.8526491742495419,
+        -0.12360809525660049
+      ],
+      "initial_temperature_coefficient": [
+        0.1862194218924336,
+        -0.3513144678369965
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.240015108837885,
+      "dt_response_estimate_seconds": 0.05253612528964543,
+      "dt_hydro_upper_seconds": 0.07995130915635514,
+      "estimated_accepted_steps": 41,
+      "amplitude_floor_clearance": 370882031705.8909
+    },
+    {
+      "physics": "euler",
+      "opacity": "constant",
+      "N": 64,
+      "shape": [
+        64
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": 0.0,
+      "period_seconds": 8.528139643344549,
+      "endpoint_seconds": 2.132034910836137,
+      "radiation_Q_over_B_symbol": -1.2566368742864758e-09,
+      "temperature_relaxation_rate": -0.9501731475037056,
+      "eigenvalues": [
+        [
+          -0.09106940087970722,
+          0.6281971200984489
+        ],
+        [
+          -0.09106940087970722,
+          -0.6281971200984489
+        ],
+        [
+          -0.7680343457442914,
+          1.833875514472152e-32
+        ]
+      ],
+      "density_amplitude_ratio": 0.8235235420476312,
+      "density_phase_rad": -1.339338190957131,
+      "continuum_mode_eigenvalue": [
+        -0.0910694008828567,
+        -0.6281971201074859
+      ],
+      "continuum_mode_amplitude_ratio": 0.8235235420383807,
+      "continuum_mode_phase_rad": -1.3393381909558817,
+      "initial_velocity_coefficient": [
+        0.8526491742495419,
+        -0.12360809525660049
+      ],
+      "initial_temperature_coefficient": [
+        0.1862194218924336,
+        -0.3513144678369965
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.2400151087987177,
+      "dt_response_estimate_seconds": 0.052579016412592404,
+      "dt_hydro_upper_seconds": 0.03997565457817757,
+      "estimated_accepted_steps": 54,
+      "amplitude_floor_clearance": 370882031709.6543
+    },
+    {
+      "physics": "euler",
+      "opacity": "constant",
+      "N": 128,
+      "shape": [
+        128
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": 0.0,
+      "period_seconds": 8.528139643344549,
+      "endpoint_seconds": 2.132034910836137,
+      "radiation_Q_over_B_symbol": -1.256636874208361e-09,
+      "temperature_relaxation_rate": -0.9501731474446412,
+      "eigenvalues": [
+        [
+          -0.09106940088187648,
+          0.6281971201046735
+        ],
+        [
+          -0.09106940088187643,
+          -0.6281971201046734
+        ],
+        [
+          -0.7680343456808882,
+          4.7056591960064196e-32
+        ]
+      ],
+      "density_amplitude_ratio": 0.8235235420412593,
+      "density_phase_rad": -1.3393381909562705,
+      "continuum_mode_eigenvalue": [
+        -0.0910694008828567,
+        -0.6281971201074859
+      ],
+      "continuum_mode_amplitude_ratio": 0.8235235420383807,
+      "continuum_mode_phase_rad": -1.3393381909558817,
+      "initial_velocity_coefficient": [
+        0.8526491742495419,
+        -0.12360809525660049
+      ],
+      "initial_temperature_coefficient": [
+        0.1862194218924336,
+        -0.3513144678369965
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.240015108828587,
+      "dt_response_estimate_seconds": 0.052600489211538315,
+      "dt_hydro_upper_seconds": 0.019987827289088784,
+      "estimated_accepted_steps": 108,
+      "amplitude_floor_clearance": 370882031706.78467
+    },
+    {
+      "physics": "euler",
+      "opacity": "power_law",
+      "N": 32,
+      "shape": [
+        32
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": -3.0,
+      "period_seconds": 8.528139643344549,
+      "endpoint_seconds": 2.132034910836137,
+      "radiation_Q_over_B_symbol": -1.2566368741840427e-09,
+      "temperature_relaxation_rate": -0.9501731474262536,
+      "eigenvalues": [
+        [
+          -0.09106940088255211,
+          0.6281971201066116
+        ],
+        [
+          -0.09106940088255208,
+          -0.6281971201066117
+        ],
+        [
+          -0.7680343456611497,
+          -2.7858529118405274e-32
+        ]
+      ],
+      "density_amplitude_ratio": 0.8235235420392748,
+      "density_phase_rad": -1.3393381909560027,
+      "continuum_mode_eigenvalue": [
+        -0.0910694008828567,
+        -0.6281971201074859
+      ],
+      "continuum_mode_amplitude_ratio": 0.8235235420383807,
+      "continuum_mode_phase_rad": -1.3393381909558817,
+      "initial_velocity_coefficient": [
+        0.8526491742495419,
+        -0.12360809525660049
+      ],
+      "initial_temperature_coefficient": [
+        0.1862194218924336,
+        -0.3513144678369965
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.240015108837885,
+      "dt_response_estimate_seconds": 0.0299996650497908,
+      "dt_hydro_upper_seconds": 0.07995130915635514,
+      "estimated_accepted_steps": 72,
+      "amplitude_floor_clearance": 370882031705.8909
+    },
+    {
+      "physics": "euler",
+      "opacity": "power_law",
+      "N": 64,
+      "shape": [
+        64
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": -3.0,
+      "period_seconds": 8.528139643344549,
+      "endpoint_seconds": 2.132034910836137,
+      "radiation_Q_over_B_symbol": -1.2566368742864758e-09,
+      "temperature_relaxation_rate": -0.9501731475037056,
+      "eigenvalues": [
+        [
+          -0.09106940087970722,
+          0.6281971200984489
+        ],
+        [
+          -0.09106940087970722,
+          -0.6281971200984489
+        ],
+        [
+          -0.7680343457442914,
+          1.833875514472152e-32
+        ]
+      ],
+      "density_amplitude_ratio": 0.8235235420476312,
+      "density_phase_rad": -1.339338190957131,
+      "continuum_mode_eigenvalue": [
+        -0.0910694008828567,
+        -0.6281971201074859
+      ],
+      "continuum_mode_amplitude_ratio": 0.8235235420383807,
+      "continuum_mode_phase_rad": -1.3393381909558817,
+      "initial_velocity_coefficient": [
+        0.8526491742495419,
+        -0.12360809525660049
+      ],
+      "initial_temperature_coefficient": [
+        0.1862194218924336,
+        -0.3513144678369965
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.2400151087987177,
+      "dt_response_estimate_seconds": 0.030034642446247328,
+      "dt_hydro_upper_seconds": 0.03997565457817757,
+      "estimated_accepted_steps": 72,
+      "amplitude_floor_clearance": 370882031709.6543
+    },
+    {
+      "physics": "euler",
+      "opacity": "power_law",
+      "N": 128,
+      "shape": [
+        128
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": -3.0,
+      "period_seconds": 8.528139643344549,
+      "endpoint_seconds": 2.132034910836137,
+      "radiation_Q_over_B_symbol": -1.256636874208361e-09,
+      "temperature_relaxation_rate": -0.9501731474446412,
+      "eigenvalues": [
+        [
+          -0.09106940088187648,
+          0.6281971201046735
+        ],
+        [
+          -0.09106940088187643,
+          -0.6281971201046734
+        ],
+        [
+          -0.7680343456808882,
+          4.7056591960064196e-32
+        ]
+      ],
+      "density_amplitude_ratio": 0.8235235420412593,
+      "density_phase_rad": -1.3393381909562705,
+      "continuum_mode_eigenvalue": [
+        -0.0910694008828567,
+        -0.6281971201074859
+      ],
+      "continuum_mode_amplitude_ratio": 0.8235235420383807,
+      "continuum_mode_phase_rad": -1.3393381909558817,
+      "initial_velocity_coefficient": [
+        0.8526491742495419,
+        -0.12360809525660049
+      ],
+      "initial_temperature_coefficient": [
+        0.1862194218924336,
+        -0.3513144678369965
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.240015108828587,
+      "dt_response_estimate_seconds": 0.030052162299188397,
+      "dt_hydro_upper_seconds": 0.019987827289088784,
+      "estimated_accepted_steps": 108,
+      "amplitude_floor_clearance": 370882031706.78467
+    },
+    {
+      "physics": "euler",
+      "opacity": "continuum_planck",
+      "N": 32,
+      "shape": [
+        32
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.2688767180732102,
+      "aT": 10.8566781438,
+      "period_seconds": 12.463630487076335,
+      "endpoint_seconds": 3.1159076217690838,
+      "radiation_Q_over_B_symbol": -3.3429074402216697e-07,
+      "temperature_relaxation_rate": -0.48722211628442175,
+      "eigenvalues": [
+        [
+          -0.061501261424138365,
+          0.453383116880679
+        ],
+        [
+          -0.061501261424138344,
+          -0.4533831168806792
+        ],
+        [
+          -0.3642195934361452,
+          -1.0884669376277962e-17
+        ]
+      ],
+      "density_amplitude_ratio": 0.8256104779506782,
+      "density_phase_rad": -1.4126999897866157,
+      "continuum_mode_eigenvalue": [
+        -0.06150125880241844,
+        -0.4533831448933495
+      ],
+      "continuum_mode_amplitude_ratio": 0.8256104382952009,
+      "continuum_mode_phase_rad": -1.4126999967548246,
+      "initial_velocity_coefficient": [
+        0.8993527503577401,
+        -0.12199687367608077
+      ],
+      "initial_temperature_coefficient": [
+        0.2878530565232593,
+        -0.3544897968449189
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.1884838159106894,
+      "dt_response_estimate_seconds": 0.015613452226103325,
+      "dt_hydro_upper_seconds": 0.11684653581634065,
+      "estimated_accepted_steps": 202,
+      "amplitude_floor_clearance": 371821904085.1852
+    },
+    {
+      "physics": "euler",
+      "opacity": "continuum_planck",
+      "N": 64,
+      "shape": [
+        64
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.2688767180732102,
+      "aT": 10.8566781438,
+      "period_seconds": 12.463630487076335,
+      "endpoint_seconds": 3.1159076217690838,
+      "radiation_Q_over_B_symbol": -3.3429277837816144e-07,
+      "temperature_relaxation_rate": -0.4872250813178563,
+      "eigenvalues": [
+        [
+          -0.06150130157368178,
+          0.4533826878671132
+        ],
+        [
+          -0.06150130157368168,
+          -0.4533826878671131
+        ],
+        [
+          -0.36422247817049297,
+          -3.0189533966999027e-17
+        ]
+      ],
+      "density_amplitude_ratio": 0.8256110852737574,
+      "density_phase_rad": -1.4126998830687976,
+      "continuum_mode_eigenvalue": [
+        -0.06150125880241844,
+        -0.4533831448933495
+      ],
+      "continuum_mode_amplitude_ratio": 0.8256104382952009,
+      "continuum_mode_phase_rad": -1.4126999967548246,
+      "initial_velocity_coefficient": [
+        0.8993527503577401,
+        -0.12199687367608077
+      ],
+      "initial_temperature_coefficient": [
+        0.2878530565232593,
+        -0.3544897968449189
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.1884866106051315,
+      "dt_response_estimate_seconds": 0.019835313669735895,
+      "dt_hydro_upper_seconds": 0.058423267908170325,
+      "estimated_accepted_steps": 159,
+      "amplitude_floor_clearance": 371822177599.18445
+    },
+    {
+      "physics": "euler",
+      "opacity": "continuum_planck",
+      "N": 128,
+      "shape": [
+        128
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.2688767180732102,
+      "aT": 10.8566781438,
+      "period_seconds": 12.463630487076335,
+      "endpoint_seconds": 3.1159076217690838,
+      "radiation_Q_over_B_symbol": -3.3429128720410166e-07,
+      "temperature_relaxation_rate": -0.48722290796129725,
+      "eigenvalues": [
+        [
+          -0.06150127214463458,
+          0.45338300233201195
+        ],
+        [
+          -0.061501272144634314,
+          -0.45338300233201145
+        ],
+        [
+          -0.3642203636720287,
+          -3.2767078452587866e-20
+        ]
+      ],
+      "density_amplitude_ratio": 0.8256106401088157,
+      "density_phase_rad": -1.4126999612924207,
+      "continuum_mode_eigenvalue": [
+        -0.06150125880241844,
+        -0.4533831448933495
+      ],
+      "continuum_mode_amplitude_ratio": 0.8256104382952009,
+      "continuum_mode_phase_rad": -1.4126999967548246,
+      "initial_velocity_coefficient": [
+        0.8993527503577401,
+        -0.12199687367608077
+      ],
+      "initial_temperature_coefficient": [
+        0.2878530565232593,
+        -0.3544897968449189
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.188484562117722,
+      "dt_response_estimate_seconds": 0.022978542133448496,
+      "dt_hydro_upper_seconds": 0.029211633954085162,
+      "estimated_accepted_steps": 137,
+      "amplitude_floor_clearance": 371821977114.7179
+    },
+    {
+      "physics": "euler",
+      "opacity": "continuum_rosseland",
+      "N": 32,
+      "shape": [
+        32
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.20121940815978132,
+      "aT": 9.44236744148,
+      "period_seconds": 12.463630487076335,
+      "endpoint_seconds": 3.1159076217690838,
+      "radiation_Q_over_B_symbol": -2.513460342369545e-07,
+      "temperature_relaxation_rate": -0.3663318500751107,
+      "eigenvalues": [
+        [
+          -0.05612166241533295,
+          0.4716664105335484
+        ],
+        [
+          -0.05612166241533268,
+          -0.47166641053354824
+        ],
+        [
+          -0.25408852524444564,
+          -4.235594922573365e-17
+        ]
+      ],
+      "density_amplitude_ratio": 0.8395662733220662,
+      "density_phase_rad": -1.4696690003240884,
+      "continuum_mode_eigenvalue": [
+        -0.056121654460225975,
+        -0.4716664260702676
+      ],
+      "continuum_mode_amplitude_ratio": 0.8395662488900066,
+      "continuum_mode_phase_rad": -1.469669011924931,
+      "initial_velocity_coefficient": [
+        0.9356203518273383,
+        -0.11132563012527469
+      ],
+      "initial_temperature_coefficient": [
+        0.39938395986833575,
+        -0.33652690631052445
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 1.986644988077658,
+      "dt_response_estimate_seconds": 0.025965535231909653,
+      "dt_hydro_upper_seconds": 0.11684653581634065,
+      "estimated_accepted_steps": 122,
+      "amplitude_floor_clearance": 378107035568.6094
+    },
+    {
+      "physics": "euler",
+      "opacity": "continuum_rosseland",
+      "N": 64,
+      "shape": [
+        64
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.20121940815978132,
+      "aT": 9.44236744148,
+      "period_seconds": 12.463630487076335,
+      "endpoint_seconds": 3.1159076217690838,
+      "radiation_Q_over_B_symbol": -2.5134687903360475e-07,
+      "temperature_relaxation_rate": -0.3663330813494404,
+      "eigenvalues": [
+        [
+          -0.056121757961239804,
+          0.4716662239266477
+        ],
+        [
+          -0.056121757961239915,
+          -0.4716662239266476
+        ],
+        [
+          -0.254089565426961,
+          5.123877578110267e-18
+        ]
+      ],
+      "density_amplitude_ratio": 0.8395665667678521,
+      "density_phase_rad": -1.4696688609900994,
+      "continuum_mode_eigenvalue": [
+        -0.056121654460225975,
+        -0.4716664260702676
+      ],
+      "continuum_mode_amplitude_ratio": 0.8395662488900066,
+      "continuum_mode_phase_rad": -1.469669011924931,
+      "initial_velocity_coefficient": [
+        0.9356203518273383,
+        -0.11132563012527469
+      ],
+      "initial_temperature_coefficient": [
+        0.39938395986833575,
+        -0.33652690631052445
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 1.9866477679625725,
+      "dt_response_estimate_seconds": 0.03156962200620736,
+      "dt_hydro_upper_seconds": 0.058423267908170325,
+      "estimated_accepted_steps": 100,
+      "amplitude_floor_clearance": 378107167724.8426
+    },
+    {
+      "physics": "euler",
+      "opacity": "continuum_rosseland",
+      "N": 128,
+      "shape": [
+        128
+      ],
+      "domain_cm": [
+        10000000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.20121940815978132,
+      "aT": 9.44236744148,
+      "period_seconds": 12.463630487076335,
+      "endpoint_seconds": 3.1159076217690838,
+      "radiation_Q_over_B_symbol": -2.5134624905337936e-07,
+      "temperature_relaxation_rate": -0.36633216316578104,
+      "eigenvalues": [
+        [
+          -0.05612168671099965,
+          0.4716663630828215
+        ],
+        [
+          -0.056121686710999985,
+          -0.47166636308282184
+        ],
+        [
+          -0.2540887897437815,
+          3.950701585456588e-17
+        ]
+      ],
+      "density_amplitude_ratio": 0.8395663479400362,
+      "density_phase_rad": -1.4696689648939527,
+      "continuum_mode_eigenvalue": [
+        -0.056121654460225975,
+        -0.4716664260702676
+      ],
+      "continuum_mode_amplitude_ratio": 0.8395662488900066,
+      "continuum_mode_phase_rad": -1.469669011924931,
+      "initial_velocity_coefficient": [
+        0.9356203518273383,
+        -0.11132563012527469
+      ],
+      "initial_temperature_coefficient": [
+        0.39938395986833575,
+        -0.33652690631052445
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 1.986645694952784,
+      "dt_response_estimate_seconds": 0.035422716433519144,
+      "dt_hydro_upper_seconds": 0.029211633954085162,
+      "estimated_accepted_steps": 108,
+      "amplitude_floor_clearance": 378107069173.55554
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "constant",
+      "N": 32,
+      "shape": [
+        32,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        1250000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": 0.0,
+      "period_seconds": 8.406733350411105,
+      "endpoint_seconds": 2.1016833376027764,
+      "radiation_Q_over_B_symbol": -1.2566257085945423e-09,
+      "temperature_relaxation_rate": -0.9501647048574126,
+      "eigenvalues": [
+        [
+          -0.08942269409127179,
+          0.64238785724849
+        ],
+        [
+          -0.08942269409127174,
+          -0.6423878572484898
+        ],
+        [
+          -0.7713193166748693,
+          1.9776008261222742e-20
+        ],
+        [
+          1.8316290027342632e-36,
+          2.4704685046344716e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8286655300895044,
+      "density_phase_rad": -1.3500939221618196,
+      "continuum_mode_eigenvalue": [
+        -0.08942241142555066,
+        -0.6423869820675854
+      ],
+      "continuum_mode_amplitude_ratio": 0.8286664209490132,
+      "continuum_mode_phase_rad": -1.3500940165043778,
+      "initial_velocity_coefficient": [
+        0.8594965454618507,
+        -0.11964478710286656
+      ],
+      "initial_temperature_coefficient": [
+        0.194003897978793,
+        -0.35275300597104575
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.9981135748282592,
+      "dt_response_estimate_seconds": 0.05245054497010176,
+      "dt_hydro_upper_seconds": 0.03940656258005206,
+      "estimated_accepted_steps": 54,
+      "amplitude_floor_clearance": 373197777252.5867
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "constant",
+      "N": 64,
+      "shape": [
+        64,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        625000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": 0.0,
+      "period_seconds": 8.406733350411105,
+      "endpoint_seconds": 2.1016833376027764,
+      "radiation_Q_over_B_symbol": -1.2566312913069239e-09,
+      "temperature_relaxation_rate": -0.9501689260795521,
+      "eigenvalues": [
+        [
+          -0.08942255276130573,
+          0.6423874196622316
+        ],
+        [
+          -0.08942255276130562,
+          -0.6423874196622315
+        ],
+        [
+          -0.771323820556941,
+          1.9776131404512997e-20
+        ],
+        [
+          6.132938661092082e-18,
+          2.470479479990946e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8286659755138839,
+      "density_phase_rad": -1.3500939693324958,
+      "continuum_mode_eigenvalue": [
+        -0.08942241142555066,
+        -0.6423869820675854
+      ],
+      "continuum_mode_amplitude_ratio": 0.8286664209490132,
+      "continuum_mode_phase_rad": -1.3500940165043778,
+      "initial_velocity_coefficient": [
+        0.8594965454618507,
+        -0.11964478710286656
+      ],
+      "initial_temperature_coefficient": [
+        0.194003897978793,
+        -0.35275300597104575
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.9981108437639654,
+      "dt_response_estimate_seconds": 0.05253612144492399,
+      "dt_hydro_upper_seconds": 0.01970328129002603,
+      "estimated_accepted_steps": 108,
+      "amplitude_floor_clearance": 373197977853.8936
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "constant",
+      "N": 128,
+      "shape": [
+        128,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        312500.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": 0.0,
+      "period_seconds": 8.406733350411105,
+      "endpoint_seconds": 2.1016833376027764,
+      "radiation_Q_over_B_symbol": -1.2566340826821743e-09,
+      "temperature_relaxation_rate": -0.9501710367050333,
+      "eigenvalues": [
+        [
+          -0.08942248209512899,
+          0.6423872008689824
+        ],
+        [
+          -0.08942248209512907,
+          -0.6423872008689823
+        ],
+        [
+          -0.7713260725147751,
+          -1.184098431831583e-19
+        ],
+        [
+          -6.767380591549882e-18,
+          2.4704849677066526e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.828666198227025,
+      "density_phase_rad": -1.3500939929179583,
+      "continuum_mode_eigenvalue": [
+        -0.08942241142555066,
+        -0.6423869820675854
+      ],
+      "continuum_mode_amplitude_ratio": 0.8286664209490132,
+      "continuum_mode_phase_rad": -1.3500940165043778,
+      "initial_velocity_coefficient": [
+        0.8594965454618507,
+        -0.11964478710286656
+      ],
+      "initial_temperature_coefficient": [
+        0.194003897978793,
+        -0.35275300597104575
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.998109478208639,
+      "dt_response_estimate_seconds": 0.0525790154502349,
+      "dt_hydro_upper_seconds": 0.009851640645013015,
+      "estimated_accepted_steps": 216,
+      "amplitude_floor_clearance": 373198078154.9756
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "power_law",
+      "N": 32,
+      "shape": [
+        32,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        1250000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": -3.0,
+      "period_seconds": 8.406733350411105,
+      "endpoint_seconds": 2.1016833376027764,
+      "radiation_Q_over_B_symbol": -1.2566257085945423e-09,
+      "temperature_relaxation_rate": -0.9501647048574126,
+      "eigenvalues": [
+        [
+          -0.08942269409127179,
+          0.64238785724849
+        ],
+        [
+          -0.08942269409127174,
+          -0.6423878572484898
+        ],
+        [
+          -0.7713193166748693,
+          1.9776008261222742e-20
+        ],
+        [
+          1.8316290027342632e-36,
+          2.4704685046344716e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8286655300895044,
+      "density_phase_rad": -1.3500939221618196,
+      "continuum_mode_eigenvalue": [
+        -0.08942241142555066,
+        -0.6423869820675854
+      ],
+      "continuum_mode_amplitude_ratio": 0.8286664209490132,
+      "continuum_mode_phase_rad": -1.3500940165043778,
+      "initial_velocity_coefficient": [
+        0.8594965454618507,
+        -0.11964478710286656
+      ],
+      "initial_temperature_coefficient": [
+        0.194003897978793,
+        -0.35275300597104575
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.9981135748282592,
+      "dt_response_estimate_seconds": 0.02992994972394565,
+      "dt_hydro_upper_seconds": 0.03940656258005206,
+      "estimated_accepted_steps": 71,
+      "amplitude_floor_clearance": 373197777252.5867
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "power_law",
+      "N": 64,
+      "shape": [
+        64,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        625000.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": -3.0,
+      "period_seconds": 8.406733350411105,
+      "endpoint_seconds": 2.1016833376027764,
+      "radiation_Q_over_B_symbol": -1.2566312913069239e-09,
+      "temperature_relaxation_rate": -0.9501689260795521,
+      "eigenvalues": [
+        [
+          -0.08942255276130573,
+          0.6423874196622316
+        ],
+        [
+          -0.08942255276130562,
+          -0.6423874196622315
+        ],
+        [
+          -0.771323820556941,
+          1.9776131404512997e-20
+        ],
+        [
+          6.132938661092082e-18,
+          2.470479479990946e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8286659755138839,
+      "density_phase_rad": -1.3500939693324958,
+      "continuum_mode_eigenvalue": [
+        -0.08942241142555066,
+        -0.6423869820675854
+      ],
+      "continuum_mode_amplitude_ratio": 0.8286664209490132,
+      "continuum_mode_phase_rad": -1.3500940165043778,
+      "initial_velocity_coefficient": [
+        0.8594965454618507,
+        -0.11964478710286656
+      ],
+      "initial_temperature_coefficient": [
+        0.194003897978793,
+        -0.35275300597104575
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.9981108437639654,
+      "dt_response_estimate_seconds": 0.029999662855108786,
+      "dt_hydro_upper_seconds": 0.01970328129002603,
+      "estimated_accepted_steps": 108,
+      "amplitude_floor_clearance": 373197977853.8936
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "power_law",
+      "N": 128,
+      "shape": [
+        128,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        312500.0
+      ],
+      "rho_cgs": 1e-10,
+      "T_K": 6000.0,
+      "kappa_cgs": 1.0,
+      "aT": -3.0,
+      "period_seconds": 8.406733350411105,
+      "endpoint_seconds": 2.1016833376027764,
+      "radiation_Q_over_B_symbol": -1.2566340826821743e-09,
+      "temperature_relaxation_rate": -0.9501710367050333,
+      "eigenvalues": [
+        [
+          -0.08942248209512899,
+          0.6423872008689824
+        ],
+        [
+          -0.08942248209512907,
+          -0.6423872008689823
+        ],
+        [
+          -0.7713260725147751,
+          -1.184098431831583e-19
+        ],
+        [
+          -6.767380591549882e-18,
+          2.4704849677066526e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.828666198227025,
+      "density_phase_rad": -1.3500939929179583,
+      "continuum_mode_eigenvalue": [
+        -0.08942241142555066,
+        -0.6423869820675854
+      ],
+      "continuum_mode_amplitude_ratio": 0.8286664209490132,
+      "continuum_mode_phase_rad": -1.3500940165043778,
+      "initial_velocity_coefficient": [
+        0.8594965454618507,
+        -0.11964478710286656
+      ],
+      "initial_temperature_coefficient": [
+        0.194003897978793,
+        -0.35275300597104575
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.998109478208639,
+      "dt_response_estimate_seconds": 0.030034641896617226,
+      "dt_hydro_upper_seconds": 0.009851640645013015,
+      "estimated_accepted_steps": 216,
+      "amplitude_floor_clearance": 373198078154.9756
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "continuum_planck",
+      "N": 32,
+      "shape": [
+        32,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        1250000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.2688767180732102,
+      "aT": 10.8566781438,
+      "period_seconds": 12.093564628560303,
+      "endpoint_seconds": 3.023391157140076,
+      "radiation_Q_over_B_symbol": -3.335250169736624e-07,
+      "temperature_relaxation_rate": -0.48610608432798835,
+      "eigenvalues": [
+        [
+          -0.058415469875378934,
+          0.4726254568324121
+        ],
+        [
+          -0.058415469875378934,
+          -0.4726254568324119
+        ],
+        [
+          -0.3692751445772302,
+          -3.663243138635331e-19
+        ],
+        [
+          2.497710715002611e-17,
+          5.169027241960456e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8378417016509462,
+      "density_phase_rad": -1.4285229128856511,
+      "continuum_mode_eigenvalue": [
+        -0.058435021055302405,
+        -0.47247461325512286
+      ],
+      "continuum_mode_amplitude_ratio": 0.8380546834412431,
+      "continuum_mode_phase_rad": -1.4284755676887158,
+      "initial_velocity_coefficient": [
+        0.9093957907346419,
+        -0.1124728412666856
+      ],
+      "initial_temperature_coefficient": [
+        0.3021704559750593,
+        -0.35099913566542285
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.897141122516966,
+      "dt_response_estimate_seconds": 0.010896704176709853,
+      "dt_hydro_upper_seconds": 0.05668858419637642,
+      "estimated_accepted_steps": 281,
+      "amplitude_floor_clearance": 377330357535.06635
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "continuum_planck",
+      "N": 64,
+      "shape": [
+        64,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        625000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.2688767180732102,
+      "aT": 10.8566781438,
+      "period_seconds": 12.093564628560303,
+      "endpoint_seconds": 3.023391157140076,
+      "radiation_Q_over_B_symbol": -3.33908630871197e-07,
+      "temperature_relaxation_rate": -0.4866651939603524,
+      "eigenvalues": [
+        [
+          -0.0584253313523847,
+          0.4725498485193471
+        ],
+        [
+          -0.05842533135238474,
+          -0.4725498485193471
+        ],
+        [
+          -0.36981453125558267,
+          1.2986650192084558e-20
+        ],
+        [
+          -3.841702296703865e-19,
+          5.174972555162885e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8379484562031599,
+      "density_phase_rad": -1.4284991753775702,
+      "continuum_mode_eigenvalue": [
+        -0.058435021055302405,
+        -0.47247461325512286
+      ],
+      "continuum_mode_amplitude_ratio": 0.8380546834412431,
+      "continuum_mode_phase_rad": -1.4284755676887158,
+      "initial_velocity_coefficient": [
+        0.9093957907346419,
+        -0.1124728412666856
+      ],
+      "initial_temperature_coefficient": [
+        0.3021704559750593,
+        -0.35099913566542285
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.8974155460310773,
+      "dt_response_estimate_seconds": 0.0155488056175899,
+      "dt_hydro_upper_seconds": 0.02834429209818821,
+      "estimated_accepted_steps": 197,
+      "amplitude_floor_clearance": 377378435511.2234
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "continuum_planck",
+      "N": 128,
+      "shape": [
+        128,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        312500.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.2688767180732102,
+      "aT": 10.8566781438,
+      "period_seconds": 12.093564628560303,
+      "endpoint_seconds": 3.023391157140076,
+      "radiation_Q_over_B_symbol": -3.3409882009156084e-07,
+      "temperature_relaxation_rate": -0.48694239096953434,
+      "eigenvalues": [
+        [
+          -0.05843017205778356,
+          0.472512382251843
+        ],
+        [
+          -0.0584301720577836,
+          -0.472512382251843
+        ],
+        [
+          -0.3700820468539669,
+          -3.6634218972344076e-19
+        ],
+        [
+          2.4977107150026107e-17,
+          5.177920139935109e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8380013561498217,
+      "density_phase_rad": -1.4284874174522209,
+      "continuum_mode_eigenvalue": [
+        -0.058435021055302405,
+        -0.47247461325512286
+      ],
+      "continuum_mode_amplitude_ratio": 0.8380546834412431,
+      "continuum_mode_phase_rad": -1.4284755676887158,
+      "initial_velocity_coefficient": [
+        0.9093957907346419,
+        -0.1124728412666856
+      ],
+      "initial_temperature_coefficient": [
+        0.3021704559750593,
+        -0.35099913566542285
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.897550305629943,
+      "dt_response_estimate_seconds": 0.019812688569327087,
+      "dt_hydro_upper_seconds": 0.014172146049094106,
+      "estimated_accepted_steps": 216,
+      "amplitude_floor_clearance": 377402259529.2308
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "continuum_rosseland",
+      "N": 32,
+      "shape": [
+        32,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        1250000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.20121940815978132,
+      "aT": 9.44236744148,
+      "period_seconds": 12.093564628560303,
+      "endpoint_seconds": 3.023391157140076,
+      "radiation_Q_over_B_symbol": -2.50908434966448e-07,
+      "temperature_relaxation_rate": -0.3656940578344541,
+      "eigenvalues": [
+        [
+          -0.05290845624147711,
+          0.48952144983292284
+        ],
+        [
+          -0.052908456241477095,
+          -0.4895214498329228
+        ],
+        [
+          -0.2598771453514999,
+          -1.0568020144004075e-20
+        ],
+        [
+          -6.436361902341721e-18,
+          3.888621451390712e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8519120862396847,
+      "density_phase_rad": -1.4798158766195375,
+      "continuum_mode_eigenvalue": [
+        -0.052956496162567646,
+        -0.489432152217244
+      ],
+      "continuum_mode_amplitude_ratio": 0.8520515901122802,
+      "continuum_mode_phase_rad": -1.4797448410336511,
+      "initial_velocity_coefficient": [
+        0.9420348238609458,
+        -0.10192804724576796
+      ],
+      "initial_temperature_coefficient": [
+        0.40973564979809307,
+        -0.32950810574285533
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.759406398299071,
+      "dt_response_estimate_seconds": 0.019101173011924218,
+      "dt_hydro_upper_seconds": 0.05668858419637642,
+      "estimated_accepted_steps": 160,
+      "amplitude_floor_clearance": 383667095414.1466
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "continuum_rosseland",
+      "N": 64,
+      "shape": [
+        64,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        625000.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.20121940815978132,
+      "aT": 9.44236744148,
+      "period_seconds": 12.093564628560303,
+      "endpoint_seconds": 3.023391157140076,
+      "radiation_Q_over_B_symbol": -2.5112729230439936e-07,
+      "temperature_relaxation_rate": -0.3660130380553182,
+      "eigenvalues": [
+        [
+          -0.05293251211783512,
+          -0.4894767870975897
+        ],
+        [
+          -0.05293251211783512,
+          0.4894767870975896
+        ],
+        [
+          -0.2601480138196479,
+          -1.0518321235330848e-20
+        ],
+        [
+          5.762553445055791e-19,
+          3.8920133395082423e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.851981881442935,
+      "density_phase_rad": -1.4797803320895457,
+      "continuum_mode_eigenvalue": [
+        -0.052956496162567646,
+        -0.489432152217244
+      ],
+      "continuum_mode_amplitude_ratio": 0.8520515901122802,
+      "continuum_mode_phase_rad": -1.4797448410336511,
+      "initial_velocity_coefficient": [
+        0.9420348238609458,
+        -0.10192804724576796
+      ],
+      "initial_temperature_coefficient": [
+        0.40973564979809307,
+        -0.32950810574285533
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.7599547463019394,
+      "dt_response_estimate_seconds": 0.025902445711947848,
+      "dt_hydro_upper_seconds": 0.02834429209818821,
+      "estimated_accepted_steps": 118,
+      "amplitude_floor_clearance": 383698528379.2816
+    },
+    {
+      "physics": "ideal_mhd",
+      "opacity": "continuum_rosseland",
+      "N": 128,
+      "shape": [
+        128,
+        4
+      ],
+      "domain_cm": [
+        10000000.0,
+        312500.0
+      ],
+      "rho_cgs": 1e-07,
+      "T_K": 6000.0,
+      "kappa_cgs": 0.20121940815978132,
+      "aT": 9.44236744148,
+      "period_seconds": 12.093564628560303,
+      "endpoint_seconds": 3.023391157140076,
+      "radiation_Q_over_B_symbol": -2.512362550936991e-07,
+      "temperature_relaxation_rate": -0.3661718491553807,
+      "eigenvalues": [
+        [
+          -0.05294446965287103,
+          -0.48945454704614616
+        ],
+        [
+          -0.052944469652871,
+          0.48945454704614616
+        ],
+        [
+          -0.26028290984963864,
+          -1.0493540667255033e-20
+        ],
+        [
+          3.841702296703855e-19,
+          3.8937020632848306e-19
+        ]
+      ],
+      "density_amplitude_ratio": 0.8520166202791797,
+      "density_phase_rad": -1.479762644191001,
+      "continuum_mode_eigenvalue": [
+        -0.052956496162567646,
+        -0.489432152217244
+      ],
+      "continuum_mode_amplitude_ratio": 0.8520515901122802,
+      "continuum_mode_phase_rad": -1.4797448410336511,
+      "initial_velocity_coefficient": [
+        0.9420348238609458,
+        -0.10192804724576796
+      ],
+      "initial_temperature_coefficient": [
+        0.40973564979809307,
+        -0.32950810574285533
+      ],
+      "expected_adiabatic_phase": -1.5707963267948966,
+      "matrix_eigenvector_condition": 2.7602274626768675,
+      "dt_response_estimate_seconds": 0.031548784074551625,
+      "dt_hydro_upper_seconds": 0.014172146049094106,
+      "estimated_accepted_steps": 216,
+      "amplitude_floor_clearance": 383714173360.2783
+    }
+  ]
+}

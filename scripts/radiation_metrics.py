@@ -26,7 +26,7 @@ def stage_fields(path):
             ids=f['global_node_ids'][:].astype(int)
             if np.any(ids<0) or np.any(ids>=len(seen)) or len(np.unique(ids))!=len(ids):raise ValueError('invalid RHS node IDs')
             seen[ids]+=1
-            for name in scalar+['F','I']:
+            for name in scalar+['F']+(['I'] if meta['output_intensity'] else []):
                 value=f[name][:]
                 if not np.isfinite(value).all():raise ValueError('nonfinite RHS field '+name)
                 angular=name=='I'
@@ -34,7 +34,7 @@ def stage_fields(path):
                 if name not in fields:fields[name]=np.empty(shape)
                 if angular:fields[name][:,ids]=value
                 else:fields[name][ids]=value
-            faces={key:f[key][:] for key in ['face_id','face_anchor_global_id','face_normal','face_owner_rank','face_position_cm','Fface','Iface']}
+            faces={key:f[key][:] for key in ['face_id','face_anchor_global_id','face_normal','face_owner_rank','face_position_cm','Fface']+(['Iface'] if meta['output_intensity'] else [])}
             if not np.isin(faces['face_anchor_global_id'],ids).all() or np.any(faces['face_owner_rank']!=shard['rank']):raise ValueError('RHS face owner mismatch')
             face_records.append(faces)
             for key in ['angles','weights']:
@@ -44,15 +44,17 @@ def stage_fields(path):
     if np.any(seen!=1):raise ValueError('RHS ownership missing/duplicate')
     fields['faces']={key:np.concatenate([record[key] for record in face_records],axis=1 if key=='Iface' else 0) for key in face_records[0]}
     d=meta['config']['ndim'];c=dict(ndim=d,shape=meta['shape'][:d],periodic_axes=meta['periodic_axes'][:d],lower_cm=meta['lower_cm'][:d],upper_cm=meta['upper_cm'][:d])
-    s=dict(augmented_shape=meta['augmented_shape'],output_intensity=True)
+    s=dict(augmented_shape=meta['augmented_shape'],output_intensity=meta['output_intensity'])
     checks=validate_faces(c,s,fields)
     if not all(checks.values()):raise ValueError('RHS shared-face reconstruction failed '+str(checks))
     B=5.670374419e-5/np.pi*fields['T']**4
     scale=max(float(np.max(abs(B))),1e-300)
     if not np.allclose(B,fields['B'],rtol=1e-12,atol=scale*1e-13):raise ValueError('RHS Planck source mismatch')
-    J=fields['weights']@fields['I']/(4*np.pi)
-    F=np.einsum('a,ad,an->nd',fields['weights'],fields['angles'],fields['I'])
-    if not np.allclose(J,fields['J'],rtol=1e-12,atol=scale*1e-13) or not np.allclose(F,fields['F'],rtol=1e-12,atol=scale*1e-12):raise ValueError('RHS intensity moments mismatch')
+    J=fields['J']
+    if 'I' in fields:
+        J=fields['weights']@fields['I']/(4*np.pi)
+        F=np.einsum('a,ad,an->nd',fields['weights'],fields['angles'],fields['I'])
+        if not np.allclose(J,fields['J'],rtol=1e-12,atol=scale*1e-13) or not np.allclose(F,fields['F'],rtol=1e-12,atol=scale*1e-12):raise ValueError('RHS intensity moments mismatch')
     q=4*np.pi*fields['chi']*(J-B);qscale=max(float(np.max(abs(q))),scale*max(float(np.max(fields['chi'])),1e-300))
     if not np.allclose(q,fields['Qabs'],rtol=1e-11,atol=qscale*1e-12):raise ValueError('RHS absorption heating mismatch')
     h=[(c['upper_cm'][i]-c['lower_cm'][i])/c['shape'][i] for i in range(d)];vol=math.prod(h)

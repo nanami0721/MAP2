@@ -1,0 +1,40 @@
+{
+  "status": "parent_authorized_prototype_only",
+  "approval": "parent2026-11-19 small C0/quadtree prototype <=10kleaves; not new production freeze",
+  "seed": 2026111801,
+  "logrho": [
+    -41.44653167389282,
+    -40.93484609767192
+  ],
+  "logT": [
+    8.476326839332758,
+    8.49638039885418
+  ],
+  "identity": {
+    "abundance_sha256": "b0e8de4a6551560987ba8bf1e4208f8c6724f8b4274986f6f6d00bf48c5a5150",
+    "atomic_sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d",
+    "continuum_model_sha256": "2dfdb68541368d2f571cad0bf7201b5d843546e497aba4c1bb9b6b4f8cc44706",
+    "energy_zero": "H2-ground_other-neutral-ground",
+    "eos_table_sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+  },
+  "source_sha256": {
+    "h1.px.1-40.extracted.txt": "b8bf667b54ada12e72c3a3fecf94b3d49ed5b933743aa5db0ee293a81775973c",
+    "he1.px.ls.txt": "8ee47074a6ad2af98ae7e21d4c7464f8b2c89d286c2f2c0163d8fef243ebd552",
+    "he1.en.ls.txt": "79ed8b8f9f2cdf0c455d35fefa1f41cc564222d67eb211e3256d2dfc8fc0b3ec",
+    "gauntff.dat": "07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7",
+    "McLaughlin2017Hminusbf.dat": "ae9e87c5be653e617355f94fd3468cfc09a97cd0adca819417c48360e48586ac",
+    "John1988.pdf": "0690edd97eebfa79fd6390a5385422ab9fdff555b7a51b35ae547409d37875ce"
+  },
+  "domain_description": "one original base cell around low-density opacity maximum; physical prototype only; no target-envelope narrowing for final delivery",
+  "limits": {
+    "max_leaves": 10000,
+    "max_depth": 12,
+    "max_unique_T_basis": 256,
+    "max_wall_seconds": 900,
+    "max_iterations": 10
+  },
+  "mean_relative_budget": 0.001,
+  "derivative_budget": "abs(Dtable-Ddirect)<=.01*max(abs(Ddirect),.1)",
+  "seam_log_continuity_budget": 5e-14,
+  "source_freeze_sha256": "85e7e2dd176a684166ffceb0d1241f4f407a006a0e97899679ae9161c7daff73"
+}

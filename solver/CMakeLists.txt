@@ -144,3 +144,7 @@ target_link_libraries(rt_face_test PRIVATE Kokkos::kokkos MPI::MPI_CXX)
 add_executable(rt_opacity_test tests/rt/opacity_test.cpp)
 target_include_directories(rt_opacity_test PRIVATE src)
 target_link_libraries(rt_opacity_test PRIVATE Kokkos::kokkos)
+
+add_executable(rt_opacity_file_test tests/rt/opacity_file_test.cpp)
+target_include_directories(rt_opacity_file_test PRIVATE src third_party ${HDF5_INCLUDE_DIRS})
+target_link_libraries(rt_opacity_file_test PRIVATE Kokkos::kokkos ${HDF5_LIBRARIES})

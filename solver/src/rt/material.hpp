@@ -15,10 +15,19 @@ struct MaterialAdapter {
   Opacity opacity;
   // Required explicitly for ideal gas physical tests. Dimensionless in m_H.
   double ideal_mean_molecular_weight = 0;
+  KOKKOS_INLINE_FUNCTION MaterialResult finish_opacity(MaterialResult r) const {
+    r.opacity=opacity.query(r.rho_cgs,r.T);
+    if(r.opacity.status!=OpacityStatus::ok) {r.status=MaterialStatus::opacity_failure;return r;}
+    r.logchi_energy_sensitivity=Kokkos::abs(r.opacity.dlogk_dlogT)/(r.T*r.C);
+    if(!Kokkos::isfinite(r.logchi_energy_sensitivity))r.status=MaterialStatus::illegal_state;
+    return r;
+  }
   KOKKOS_INLINE_FUNCTION MaterialResult from_internal(double rho_solver,
-                                                     double internal_density_solver) const {
+                                                     double internal_density_solver,bool query_opacity=true) const {
     MaterialResult r;
     auto units = eos.units();
+    r.rho_cgs=rho_solver*units.density;
+    r.internal_energy_cgs=internal_density_solver*units.pressure();
     if (!Kokkos::isfinite(rho_solver) || !Kokkos::isfinite(internal_density_solver) ||
         !(rho_solver > 0) || !(internal_density_solver > 0)) {
       r.status = MaterialStatus::illegal_state;
@@ -52,21 +61,15 @@ struct MaterialAdapter {
       r.status = MaterialStatus::eos_failure;
       return r;
     }
-    r.opacity = opacity.query(r.rho_cgs, r.T);
-    if (r.opacity.status != OpacityStatus::ok) {
-      r.status = MaterialStatus::opacity_failure;
-      return r;
-    }
     constexpr double sigma = 5.670374419e-5, pi = 3.14159265358979323846;
     r.B = sigma / pi * r.T*r.T*r.T*r.T;
     r.C = r.rho_cgs * r.cv_cgs;
     r.source_energy_sensitivity = 4*r.B/(r.T*r.C);
-    r.logchi_energy_sensitivity = Kokkos::abs(r.opacity.dlogk_dlogT)/(r.T*r.C);
     if (!Kokkos::isfinite(r.B) || !Kokkos::isfinite(r.C) ||
         !Kokkos::isfinite(r.source_energy_sensitivity) ||
         !Kokkos::isfinite(r.logchi_energy_sensitivity))
       r.status = MaterialStatus::illegal_state;
-    return r;
+    return query_opacity?finish_opacity(r):r;
   }
   // Caller supplies cell-centered B in solver magnetic units, including CT
   // face-to-center averaging. This interface never substitutes face B^2.

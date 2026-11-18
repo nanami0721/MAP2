@@ -1,0 +1,29 @@
+{
+  "status": "proposed_pending_parent_source_model_freeze",
+  "sources": {
+    "h1.px.1-40.extracted.txt": {
+      "sha256": "b8bf667b54ada12e72c3a3fecf94b3d49ed5b933743aa5db0ee293a81775973c"
+    },
+    "he1.px.ls.txt": {
+      "sha256": "8ee47074a6ad2af98ae7e21d4c7464f8b2c89d286c2f2c0163d8fef243ebd552"
+    },
+    "he1.en.ls.txt": {
+      "sha256": "79ed8b8f9f2cdf0c455d35fefa1f41cc564222d67eb211e3256d2dfc8fc0b3ec"
+    },
+    "gauntff.dat": {
+      "sha256": "07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7"
+    },
+    "McLaughlin2017Hminusbf.dat": {
+      "sha256": "ae9e87c5be653e617355f94fd3468cfc09a97cd0adca819417c48360e48586ac"
+    },
+    "John1988.pdf": {
+      "sha256": "0690edd97eebfa79fd6390a5385422ab9fdff555b7a51b35ae547409d37875ce"
+    }
+  },
+  "licences": {
+    "NORAD": "CC BY-NC 4.0; retain attribution and noncommercial restriction",
+    "gauntff": "van Hoof2014 zlib-style notice; retained in VAN_HOOF_LICENSE.txt",
+    "Hminus_bf": "McLaughlin2017 upstream redistribution terms pending parent review; no raw data redistributed here",
+    "John1988": "Published numerical Eq6/Table3 coefficients transcribed; citation retained; PDF not redistributed here"
+  }
+}

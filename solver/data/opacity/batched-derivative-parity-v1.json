@@ -1,0 +1,454 @@
+{
+  "status": "batched_scalar_parity",
+  "batch_seconds": 0.21292545799951768,
+  "scalar_seconds": 0.8085347089945571,
+  "rows": [
+    {
+      "rho": 1e-14,
+      "T": 6000,
+      "batch": {
+        "means": {
+          "planck": 0.015614415995676423,
+          "rosseland": 0.0009599863027260769
+        },
+        "log_derivatives": [
+          [
+            0.4411074927683444,
+            11.063070842825901
+          ],
+          [
+            0.45588977345957304,
+            11.44993789396185
+          ]
+        ],
+        "response_h_halving_change": [
+          [
+            1.5654599838654804e-10,
+            1.2714984620743053e-09
+          ],
+          [
+            1.1896195140082e-10,
+            2.561595380257131e-10
+          ]
+        ],
+        "KKT": {
+          "rho:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9999903799734969,
+            "relative_constraint_residual": 4.246603069191224e-15,
+            "KKT_active_residual": 8.881784197001252e-16,
+            "composition_response_norm": 0.27293673692668785
+          },
+          "T:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9999903799734969,
+            "relative_constraint_residual": 4.973799150320701e-14,
+            "KKT_active_residual": 2.842170943040401e-14,
+            "composition_response_norm": 7.587922889439041
+          },
+          "rho:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9999903799734969,
+            "relative_constraint_residual": 4.246603069191224e-15,
+            "KKT_active_residual": 8.881784197001252e-16,
+            "composition_response_norm": 0.2729367368234233
+          },
+          "T:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9999903799734969,
+            "relative_constraint_residual": 5.417888360170764e-14,
+            "KKT_active_residual": 2.842170943040401e-14,
+            "composition_response_norm": 7.587922890614703
+          }
+        },
+        "UV_envelope": {
+          "planck": 6.89990477357764e-09,
+          "rosseland": 2.5534470563304954e-08
+        },
+        "equilibrium_residuals": {
+          "element_residual": 1.274260879604022e-14,
+          "charge_residual": 4.747045653039721e-15,
+          "moment_residual": 5.662137425588298e-15,
+          "chemical_macro_reaction_residual": 6.778577699151356e-12
+        },
+        "equilibrium_initialization": "default",
+        "equilibrium_iterations": 6
+      },
+      "scalar": {
+        "planck": 0.015614415995676423,
+        "rosseland": 0.0009599863027260769,
+        "log_derivatives": [
+          [
+            0.4411074927683446,
+            11.063070842825901
+          ],
+          [
+            0.45588977345957304,
+            11.44993789396185
+          ]
+        ],
+        "response_h": 1e-05,
+        "KKT": {
+          "rho": {
+            "weighted_Hessian_min_eigenvalue": 0.9999903799734969,
+            "relative_constraint_residual": 4.246603069191224e-15,
+            "KKT_active_residual": 8.881784197001252e-16,
+            "composition_response_norm": 0.2729367368234233
+          },
+          "T": {
+            "weighted_Hessian_min_eigenvalue": 0.9999903799734969,
+            "relative_constraint_residual": 5.417888360170764e-14,
+            "KKT_active_residual": 2.842170943040401e-14,
+            "composition_response_norm": 7.587922890614703
+          }
+        }
+      },
+      "mean_relative_difference": {
+        "planck": 0.0,
+        "rosseland": 0.0
+      },
+      "derivative_absolute_difference": [
+        [
+          2.220446049250313e-16,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "rho": 1e-10,
+      "T": 6000,
+      "batch": {
+        "means": {
+          "planck": 0.04559149489909852,
+          "rosseland": 0.009615763295165388
+        },
+        "log_derivatives": [
+          [
+            0.07031153184623491,
+            21.52992766927228
+          ],
+          [
+            0.3577092431458118,
+            14.998098883306307
+          ]
+        ],
+        "response_h_halving_change": [
+          [
+            7.64430740929356e-11,
+            6.617497660954541e-10
+          ],
+          [
+            2.520832431684994e-10,
+            1.4490133537492511e-09
+          ]
+        ],
+        "KKT": {
+          "rho:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9988901351320688,
+            "relative_constraint_residual": 3.642919299551295e-17,
+            "KKT_active_residual": 4.218847493575595e-15,
+            "composition_response_norm": 0.007741497743540879
+          },
+          "T:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9988901351320688,
+            "relative_constraint_residual": 2.657949419116796e-15,
+            "KKT_active_residual": 1.0524914273446484e-13,
+            "composition_response_norm": 0.2153465065358445
+          },
+          "rho:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9988901351320688,
+            "relative_constraint_residual": 3.5561831257524545e-17,
+            "KKT_active_residual": 4.440892098500626e-15,
+            "composition_response_norm": 0.007741497742871014
+          },
+          "T:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9988901351320688,
+            "relative_constraint_residual": 1.3641397323499135e-15,
+            "KKT_active_residual": 1.0302869668521453e-13,
+            "composition_response_norm": 0.21534650657037419
+          }
+        },
+        "UV_envelope": {
+          "planck": 9.748952575675246e-07,
+          "rosseland": 1.2208360924995312e-05
+        },
+        "equilibrium_residuals": {
+          "element_residual": 7.979622256056703e-15,
+          "charge_residual": 5.862436632943596e-15,
+          "moment_residual": 7.105427357601002e-15,
+          "chemical_macro_reaction_residual": 6.94910795573378e-12
+        },
+        "equilibrium_initialization": "default",
+        "equilibrium_iterations": 5
+      },
+      "scalar": {
+        "planck": 0.045591494899098514,
+        "rosseland": 0.009615763295165388,
+        "log_derivatives": [
+          [
+            0.07031153184623493,
+            21.529927669272283
+          ],
+          [
+            0.3577092431458118,
+            14.998098883306307
+          ]
+        ],
+        "response_h": 1e-05,
+        "KKT": {
+          "rho": {
+            "weighted_Hessian_min_eigenvalue": 0.9988901351320688,
+            "relative_constraint_residual": 3.5561831257524545e-17,
+            "KKT_active_residual": 4.440892098500626e-15,
+            "composition_response_norm": 0.007741497742871014
+          },
+          "T": {
+            "weighted_Hessian_min_eigenvalue": 0.9988901351320688,
+            "relative_constraint_residual": 1.3641397323499135e-15,
+            "KKT_active_residual": 1.0302869668521453e-13,
+            "composition_response_norm": 0.21534650657037419
+          }
+        }
+      },
+      "mean_relative_difference": {
+        "planck": 2.220446049250313e-16,
+        "rosseland": 0.0
+      },
+      "derivative_absolute_difference": [
+        [
+          1.3877787807814457e-17,
+          3.552713678800501e-15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "rho": 1e-07,
+      "T": 6000,
+      "batch": {
+        "means": {
+          "planck": 0.26887671807320845,
+          "rosseland": 0.20121940815978132
+        },
+        "log_derivatives": [
+          [
+            0.49590331893407386,
+            10.856678143748104
+          ],
+          [
+            0.5312617777113168,
+            9.44236744130848
+          ]
+        ],
+        "response_h_halving_change": [
+          [
+            3.362695122355319e-10,
+            5.96056537460754e-11
+          ],
+          [
+            4.017045585058554e-10,
+            1.6937740099365328e-10
+          ]
+        ],
+        "KKT": {
+          "rho:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9992034022800037,
+            "relative_constraint_residual": 1.2209023920677781e-17,
+            "KKT_active_residual": 2.0872192862952943e-14,
+            "composition_response_norm": 0.0002613941746612479
+          },
+          "T:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9992034022800037,
+            "relative_constraint_residual": 8.979193118284395e-16,
+            "KKT_active_residual": 2.788880237858393e-13,
+            "composition_response_norm": 0.005914656200914656
+          },
+          "rho:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9992034022800037,
+            "relative_constraint_residual": 5.836550022636428e-18,
+            "KKT_active_residual": 2.3314683517128287e-14,
+            "composition_response_norm": 0.00026139417483367805
+          },
+          "T:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9992034022800037,
+            "relative_constraint_residual": 1.0827323585637814e-15,
+            "KKT_active_residual": 2.9176661087149114e-13,
+            "composition_response_norm": 0.005914656202167918
+          }
+        },
+        "UV_envelope": {
+          "planck": 6.322380452526414e-06,
+          "rosseland": 0.0003073739615328395
+        },
+        "equilibrium_residuals": {
+          "element_residual": 7.247047018502676e-15,
+          "charge_residual": 5.589463943239601e-15,
+          "moment_residual": 5.329070518200751e-15,
+          "chemical_macro_reaction_residual": 4.547473508864641e-12
+        },
+        "equilibrium_initialization": "default",
+        "equilibrium_iterations": 6
+      },
+      "scalar": {
+        "planck": 0.26887671807320845,
+        "rosseland": 0.20121940815978132,
+        "log_derivatives": [
+          [
+            0.49590331893407386,
+            10.856678143748104
+          ],
+          [
+            0.5312617777113168,
+            9.44236744130848
+          ]
+        ],
+        "response_h": 1e-05,
+        "KKT": {
+          "rho": {
+            "weighted_Hessian_min_eigenvalue": 0.9992034022800037,
+            "relative_constraint_residual": 5.836550022636428e-18,
+            "KKT_active_residual": 2.3314683517128287e-14,
+            "composition_response_norm": 0.00026139417483367805
+          },
+          "T": {
+            "weighted_Hessian_min_eigenvalue": 0.9992034022800037,
+            "relative_constraint_residual": 1.0827323585637814e-15,
+            "KKT_active_residual": 2.9176661087149114e-13,
+            "composition_response_norm": 0.005914656202167918
+          }
+        }
+      },
+      "mean_relative_difference": {
+        "planck": 0.0,
+        "rosseland": 0.0
+      },
+      "derivative_absolute_difference": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "rho": 9e-05,
+      "T": 6000,
+      "batch": {
+        "means": {
+          "planck": 18.8067014664179,
+          "rosseland": 14.688609654998874
+        },
+        "log_derivatives": [
+          [
+            0.4812888690900038,
+            4.726163702531071
+          ],
+          [
+            0.4814208941668433,
+            4.163809241375723
+          ]
+        ],
+        "response_h_halving_change": [
+          [
+            2.472863580571527e-10,
+            1.0312302123338668e-09
+          ],
+          [
+            2.8675267715883024e-10,
+            1.2801022464259404e-09
+          ]
+        ],
+        "KKT": {
+          "rho:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9924476808087327,
+            "relative_constraint_residual": 1.5406075052075612e-16,
+            "KKT_active_residual": 3.941291737419306e-14,
+            "composition_response_norm": 0.12398891815604526
+          },
+          "T:2e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9924476808087327,
+            "relative_constraint_residual": 1.5765880185333216e-15,
+            "KKT_active_residual": 2.5224267119483557e-13,
+            "composition_response_norm": 1.0315786081994212
+          },
+          "rho:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9924476808087327,
+            "relative_constraint_residual": 2.6511745762214636e-16,
+            "KKT_active_residual": 4.796163466380676e-14,
+            "composition_response_norm": 0.1239889181704628
+          },
+          "T:1e-05": {
+            "weighted_Hessian_min_eigenvalue": 0.9924476808087327,
+            "relative_constraint_residual": 6.882034042131828e-16,
+            "KKT_active_residual": 2.398081733190338e-13,
+            "composition_response_norm": 1.0315786078966522
+          }
+        },
+        "UV_envelope": {
+          "planck": 7.398003998582394e-06,
+          "rosseland": 0.00038889646193381207
+        },
+        "equilibrium_residuals": {
+          "element_residual": 8.076924789165862e-15,
+          "charge_residual": 4.4530315092475594e-15,
+          "moment_residual": 8.881784197001252e-16,
+          "chemical_macro_reaction_residual": 6.508571459562518e-12
+        },
+        "equilibrium_initialization": "default",
+        "equilibrium_iterations": 7
+      },
+      "scalar": {
+        "planck": 18.806701466417902,
+        "rosseland": 14.688609654998874,
+        "log_derivatives": [
+          [
+            0.4812888690900037,
+            4.726163702531069
+          ],
+          [
+            0.4814208941668433,
+            4.163809241375723
+          ]
+        ],
+        "response_h": 1e-05,
+        "KKT": {
+          "rho": {
+            "weighted_Hessian_min_eigenvalue": 0.9924476808087327,
+            "relative_constraint_residual": 2.6511745762214636e-16,
+            "KKT_active_residual": 4.796163466380676e-14,
+            "composition_response_norm": 0.1239889181704628
+          },
+          "T": {
+            "weighted_Hessian_min_eigenvalue": 0.9924476808087327,
+            "relative_constraint_residual": 6.882034042131828e-16,
+            "KKT_active_residual": 2.398081733190338e-13,
+            "composition_response_norm": 1.0315786078966522
+          }
+        }
+      },
+      "mean_relative_difference": {
+        "planck": 2.220446049250313e-16,
+        "rosseland": 0.0
+      },
+      "derivative_absolute_difference": [
+        [
+          1.1102230246251565e-16,
+          1.7763568394002505e-15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "derivative_helper_sha256": "490d461aaf92ee9ed387251417d6edd7731bf56f6d7f25b137725da877e51dd4",
+  "batched_helper_sha256": "a344a84b9cb70a9e8a9bbbb0858d39293fd6b306772dd1751a7532a4e1188c04",
+  "raw_receipt_sha256": "57ac54b66d3d1fa552c36ea11bfa5d9728aa5fc03d74ef3dc5bec9abd3923522"
+}

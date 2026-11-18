@@ -1,0 +1,58 @@
+{
+  "population_model": "solar_nonideal_free_energy_frozen_microstates_v3",
+  "microphysics_bundle": "solar-nonideal-microphysics-v3.json",
+  "temperature_K": [
+    1500,
+    10080
+  ],
+  "density_g_cm3": [
+    1e-18,
+    0.0001
+  ],
+  "continuum_components": [
+    "HI_bf",
+    "HeI_bf",
+    "HeII_bf",
+    "ion_ff",
+    "Hminus_bf",
+    "Hminus_ff"
+  ],
+  "bf_stimulated_emission": "actual microstate n*sigma*(1-exp(-hnu/kT))",
+  "ion_ff": "RybickiLightman5.18b cgs; actual H+/He+/He++ densities; vanHoof2014 gff cubic four-point Lagrange(log10gamma²,log10u); full shifted boundary stencil; positivity checked; stimulated factor once",
+  "Hminus_ff": "John1988 Eq6 Tables3a/b NET n_Hground*ne*kT coefficient; no second stimulated factor",
+  "Hminus_ff_UV": "C0 p2 below lambda.1823um; model eligible only if total P/R UV0/constant/p1..4 envelope<=1e-3",
+  "Hminus_bf": "McLaughlin2017 actual EOS Hminus; threshold .754204 source translated to frozen affinity; power3/2 low-edge",
+  "HI_bf": "NORAD Nahar2021 all820nl n1..40; shell sum(2l+1)/n²; shell threshold translated to frozen EOS",
+  "HeII_bf": "hydrogenic Z2 scaling sigma_H(E/4)/4 then frozen EOS threshold translation",
+  "HeI_low": "exact frozen NIST en,g row restores config/term/J; NORAD LS symmetry/n/l match; frozen EOS threshold translation",
+  "HeI_tail": "n6..40 hydrogenic effectivecharge Z_eff²=bindingEOS*n²/Ry; actual frozen shell populations unchanged",
+  "spectral": "source-knot union and thresholds; Gauss2/4 refinement; x=hnu/kT1e-8..100; cutoff1e-10..150 sensitivity; no energy above complete source range permitted",
+  "threshold_model": "isolated cross sections, frozen isolated thresholds; no new continuum lowering/pseudocontinuum",
+  "interpolation": "positive logbilinear lnρ,lnT; same interpolant first logderivatives",
+  "omitted": [
+    "bound-bound lines",
+    "metal bound-free/free-free",
+    "molecular absorption",
+    "scattering"
+  ],
+  "qualification": "quadrature<=1e-4,offgrid means<=1e-3,significant derivatives<=1%; nearzero budget must be frozen",
+  "quadrature_cutoff_relative_budget": 0.0001,
+  "derivative_budget": "abs(Dtable-Ddirect)<=.01*max(abs(Ddirect),.1); both logρ/logT, both means",
+  "equilibrium_residual_budget": {
+    "element_charge": 1e-10,
+    "chemical_macro_reaction": 1e-09,
+    "moment": 1e-10,
+    "source": "frozen EOS nonideal_thermodynamics.domain_controls; extra moment guard"
+  },
+  "target_envelope": {
+    "rho_g_cm3": [
+      1e-18,
+      0.0001
+    ],
+    "temperature_K": [
+      1500,
+      10080
+    ]
+  },
+  "no_high_energy_extrapolation": true
+}

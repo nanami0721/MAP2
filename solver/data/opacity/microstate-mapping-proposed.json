@@ -1,0 +1,2977 @@
+[
+  {
+    "index": 0,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "H n=1",
+    "threshold_eV": 13.598434599702,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      1
+    ],
+    "g": 2.0,
+    "excitation_eV": 0.0
+  },
+  {
+    "index": 1,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "H n=2",
+    "threshold_eV": 3.399628449462,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      2
+    ],
+    "g": 2.0,
+    "excitation_eV": 10.19880615024
+  },
+  {
+    "index": 2,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "H n=2",
+    "threshold_eV": 3.3996240745538397,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      2
+    ],
+    "g": 2.0,
+    "excitation_eV": 10.19881052514816
+  },
+  {
+    "index": 3,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=2",
+    "threshold_eV": 3.3996086499255007,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      2
+    ],
+    "g": 8.0,
+    "excitation_eV": 10.198825949776499
+  },
+  {
+    "index": 4,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=3",
+    "threshold_eV": 1.5109371777446672,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      3
+    ],
+    "g": 18.0,
+    "excitation_eV": 12.087497421957332
+  },
+  {
+    "index": 5,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=4",
+    "threshold_eV": 0.8499021624813743,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      4
+    ],
+    "g": 32.0,
+    "excitation_eV": 12.748532437220625
+  },
+  {
+    "index": 6,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=5",
+    "threshold_eV": 0.5439373839880801,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      5
+    ],
+    "g": 50.0,
+    "excitation_eV": 13.05449721571392
+  },
+  {
+    "index": 7,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=6",
+    "threshold_eV": 0.37773429443616635,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      6
+    ],
+    "g": 72.0,
+    "excitation_eV": 13.220700305265833
+  },
+  {
+    "index": 8,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=7",
+    "threshold_eV": 0.2775190734633064,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      7
+    ],
+    "g": 98.0,
+    "excitation_eV": 13.320915526238693
+  },
+  {
+    "index": 9,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=8",
+    "threshold_eV": 0.21247554062034446,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      8
+    ],
+    "g": 128.0,
+    "excitation_eV": 13.385959059081655
+  },
+  {
+    "index": 10,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=9",
+    "threshold_eV": 0.16788190863829655,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      9
+    ],
+    "g": 162.0,
+    "excitation_eV": 13.430552691063703
+  },
+  {
+    "index": 11,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=10",
+    "threshold_eV": 0.13598434599702003,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      10
+    ],
+    "g": 200.0,
+    "excitation_eV": 13.46245025370498
+  },
+  {
+    "index": 12,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=11",
+    "threshold_eV": 0.1123837570223305,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      11
+    ],
+    "g": 242.0,
+    "excitation_eV": 13.486050842679669
+  },
+  {
+    "index": 13,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=12",
+    "threshold_eV": 0.09443357360904159,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      12
+    ],
+    "g": 288.0,
+    "excitation_eV": 13.504001026092958
+  },
+  {
+    "index": 14,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=13",
+    "threshold_eV": 0.08046411005740772,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      13
+    ],
+    "g": 338.0,
+    "excitation_eV": 13.517970489644592
+  },
+  {
+    "index": 15,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=14",
+    "threshold_eV": 0.06937976836582571,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      14
+    ],
+    "g": 392.0,
+    "excitation_eV": 13.529054831336174
+  },
+  {
+    "index": 16,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=15",
+    "threshold_eV": 0.06043748710978747,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      15
+    ],
+    "g": 450.0,
+    "excitation_eV": 13.537997112592212
+  },
+  {
+    "index": 17,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=16",
+    "threshold_eV": 0.05311888515508656,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      16
+    ],
+    "g": 512.0,
+    "excitation_eV": 13.545315714546913
+  },
+  {
+    "index": 18,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=17",
+    "threshold_eV": 0.047053406919383534,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      17
+    ],
+    "g": 578.0,
+    "excitation_eV": 13.551381192782616
+  },
+  {
+    "index": 19,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=18",
+    "threshold_eV": 0.04197047715957325,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      18
+    ],
+    "g": 648.0,
+    "excitation_eV": 13.556464122542426
+  },
+  {
+    "index": 20,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=19",
+    "threshold_eV": 0.03766879390499156,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      19
+    ],
+    "g": 722.0,
+    "excitation_eV": 13.560765805797008
+  },
+  {
+    "index": 21,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=20",
+    "threshold_eV": 0.03399608649925412,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      20
+    ],
+    "g": 800.0,
+    "excitation_eV": 13.564438513202745
+  },
+  {
+    "index": 22,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=21",
+    "threshold_eV": 0.03083545260703424,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      21
+    ],
+    "g": 882.0,
+    "excitation_eV": 13.567599147094965
+  },
+  {
+    "index": 23,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=22",
+    "threshold_eV": 0.02809593925558218,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      22
+    ],
+    "g": 968.0,
+    "excitation_eV": 13.570338660446417
+  },
+  {
+    "index": 24,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=23",
+    "threshold_eV": 0.025705925519284634,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      23
+    ],
+    "g": 1058.0,
+    "excitation_eV": 13.572728674182715
+  },
+  {
+    "index": 25,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=24",
+    "threshold_eV": 0.023608393402261285,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      24
+    ],
+    "g": 1152.0,
+    "excitation_eV": 13.574826206299738
+  },
+  {
+    "index": 26,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=25",
+    "threshold_eV": 0.021757495359523205,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      25
+    ],
+    "g": 1250.0,
+    "excitation_eV": 13.576677104342476
+  },
+  {
+    "index": 27,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=26",
+    "threshold_eV": 0.020116027514351487,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      26
+    ],
+    "g": 1352.0,
+    "excitation_eV": 13.578318572187648
+  },
+  {
+    "index": 28,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=27",
+    "threshold_eV": 0.018653545404255567,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      27
+    ],
+    "g": 1458.0,
+    "excitation_eV": 13.579781054297744
+  },
+  {
+    "index": 29,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=28",
+    "threshold_eV": 0.017344942091456872,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      28
+    ],
+    "g": 1568.0,
+    "excitation_eV": 13.581089657610542
+  },
+  {
+    "index": 30,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=29",
+    "threshold_eV": 0.01616936337657826,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      29
+    ],
+    "g": 1682.0,
+    "excitation_eV": 13.582265236325421
+  },
+  {
+    "index": 31,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=30",
+    "threshold_eV": 0.015109371777446867,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      30
+    ],
+    "g": 1800.0,
+    "excitation_eV": 13.583325227924552
+  },
+  {
+    "index": 32,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=31",
+    "threshold_eV": 0.014150296149534114,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      31
+    ],
+    "g": 1922.0,
+    "excitation_eV": 13.584284303552465
+  },
+  {
+    "index": 33,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=32",
+    "threshold_eV": 0.01327972128877164,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      32
+    ],
+    "g": 2048.0,
+    "excitation_eV": 13.585154878413228
+  },
+  {
+    "index": 34,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=33",
+    "threshold_eV": 0.012487084113592672,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      33
+    ],
+    "g": 2178.0,
+    "excitation_eV": 13.585947515588407
+  },
+  {
+    "index": 35,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=34",
+    "threshold_eV": 0.01176335172984544,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      34
+    ],
+    "g": 2312.0,
+    "excitation_eV": 13.586671247972154
+  },
+  {
+    "index": 36,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=35",
+    "threshold_eV": 0.011100762938532682,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      35
+    ],
+    "g": 2450.0,
+    "excitation_eV": 13.587333836763467
+  },
+  {
+    "index": 37,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=36",
+    "threshold_eV": 0.010492619289893312,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      36
+    ],
+    "g": 2592.0,
+    "excitation_eV": 13.587941980412106
+  },
+  {
+    "index": 38,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=37",
+    "threshold_eV": 0.009933115120308145,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      37
+    ],
+    "g": 2738.0,
+    "excitation_eV": 13.588501484581691
+  },
+  {
+    "index": 39,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=38",
+    "threshold_eV": 0.00941719847624789,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      38
+    ],
+    "g": 2888.0,
+    "excitation_eV": 13.589017401225751
+  },
+  {
+    "index": 40,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=39",
+    "threshold_eV": 0.008940456673045105,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      39
+    ],
+    "g": 3042.0,
+    "excitation_eV": 13.589494143028954
+  },
+  {
+    "index": 41,
+    "symbol": "H",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "H n=40",
+    "threshold_eV": 0.008499021624814418,
+    "scale": 1.0,
+    "source_label": [
+      "Hshell",
+      40
+    ],
+    "g": 3200.0,
+    "excitation_eV": 13.589935578077185
+  },
+  {
+    "index": 43,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s2 1S J=0",
+    "threshold_eV": 24.587389011,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "g": 1.0,
+    "excitation_eV": 0.0
+  },
+  {
+    "index": 44,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.2s 3S J=1",
+    "threshold_eV": 4.767774486,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      0,
+      0,
+      1
+    ],
+    "g": 3.0,
+    "excitation_eV": 19.819614525
+  },
+  {
+    "index": 45,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.2s 1S J=0",
+    "threshold_eV": 3.971614188,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      0,
+      0,
+      2
+    ],
+    "g": 1.0,
+    "excitation_eV": 20.615774823
+  },
+  {
+    "index": 46,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.2p 3P* J=2",
+    "threshold_eV": 3.6233021219199983,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      1
+    ],
+    "g": 5.0,
+    "excitation_eV": 20.96408688908
+  },
+  {
+    "index": 47,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.2p 3P* J=1",
+    "threshold_eV": 3.6232926463599995,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      1
+    ],
+    "g": 3.0,
+    "excitation_eV": 20.96409636464
+  },
+  {
+    "index": 48,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.2p 3P* J=0",
+    "threshold_eV": 3.623170160489998,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      1
+    ],
+    "g": 1.0,
+    "excitation_eV": 20.96421885051
+  },
+  {
+    "index": 49,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.2p 1P* J=1",
+    "threshold_eV": 3.3693662997999994,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "g": 3.0,
+    "excitation_eV": 21.2180227112
+  },
+  {
+    "index": 50,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3s 3S J=1",
+    "threshold_eV": 1.8689225920000005,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      0,
+      0,
+      2
+    ],
+    "g": 3.0,
+    "excitation_eV": 22.718466419
+  },
+  {
+    "index": 51,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3s 1S J=0",
+    "threshold_eV": 1.6670716520000006,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      0,
+      0,
+      3
+    ],
+    "g": 1.0,
+    "excitation_eV": 22.920317359
+  },
+  {
+    "index": 52,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3p 3P* J=2",
+    "threshold_eV": 1.5803158652900002,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      2
+    ],
+    "g": 5.0,
+    "excitation_eV": 23.00707314571
+  },
+  {
+    "index": 53,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3p 3P* J=1",
+    "threshold_eV": 1.5803131390999994,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      2
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.0070758719
+  },
+  {
+    "index": 54,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3p 3P* J=0",
+    "threshold_eV": 1.5802795775000007,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      2
+    ],
+    "g": 1.0,
+    "excitation_eV": 23.0071094335
+  },
+  {
+    "index": 55,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3d 3D J=3",
+    "threshold_eV": 1.5137383024599984,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      1
+    ],
+    "g": 7.0,
+    "excitation_eV": 23.07365070854
+  },
+  {
+    "index": 56,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3d 3D J=2",
+    "threshold_eV": 1.5137379911899984,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      1
+    ],
+    "g": 5.0,
+    "excitation_eV": 23.07365101981
+  },
+  {
+    "index": 57,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3d 3D J=1",
+    "threshold_eV": 1.513732511329998,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      1
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.07365649967
+  },
+  {
+    "index": 58,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3d 1D J=2",
+    "threshold_eV": 1.5133142132300001,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      2,
+      0,
+      1
+    ],
+    "g": 5.0,
+    "excitation_eV": 23.07407479777
+  },
+  {
+    "index": 59,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.3p 1P* J=1",
+    "threshold_eV": 1.5003704813999974,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.0870185296
+  },
+  {
+    "index": 60,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4s 3S J=1",
+    "threshold_eV": 0.9934302979999998,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      0,
+      0,
+      3
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.593958713
+  },
+  {
+    "index": 61,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4s 1S J=0",
+    "threshold_eV": 0.9138184209999984,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      0,
+      0,
+      4
+    ],
+    "g": 1.0,
+    "excitation_eV": 23.67357059
+  },
+  {
+    "index": 62,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4p 3P* J=2",
+    "threshold_eV": 0.8794977830999997,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      3
+    ],
+    "g": 5.0,
+    "excitation_eV": 23.7078912279
+  },
+  {
+    "index": 63,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4p 3P* J=1",
+    "threshold_eV": 0.8794966676999998,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      3
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.7078923433
+  },
+  {
+    "index": 64,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4p 3P* J=0",
+    "threshold_eV": 0.8794829888999978,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      3
+    ],
+    "g": 1.0,
+    "excitation_eV": 23.7079060221
+  },
+  {
+    "index": 65,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4d 3D J=3",
+    "threshold_eV": 0.8512988208999985,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      2
+    ],
+    "g": 7.0,
+    "excitation_eV": 23.7360901901
+  },
+  {
+    "index": 66,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4d 3D J=2",
+    "threshold_eV": 0.8512986720299978,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      2
+    ],
+    "g": 5.0,
+    "excitation_eV": 23.73609033897
+  },
+  {
+    "index": 67,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4d 3D J=1",
+    "threshold_eV": 0.8512963759299979,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      2
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.73609263507
+  },
+  {
+    "index": 68,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4d 1D J=2",
+    "threshold_eV": 0.8510539756399993,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      2,
+      0,
+      2
+    ],
+    "g": 5.0,
+    "excitation_eV": 23.73633503536
+  },
+  {
+    "index": 69,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4f 3F* J=3",
+    "threshold_eV": 0.8503822040319982,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      1
+    ],
+    "g": 7.0,
+    "excitation_eV": 23.737006806968
+  },
+  {
+    "index": 70,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4f 3F* J=4",
+    "threshold_eV": 0.850381318817,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      1
+    ],
+    "g": 9.0,
+    "excitation_eV": 23.737007692183
+  },
+  {
+    "index": 71,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4f 3F* J=2",
+    "threshold_eV": 0.8503802502749984,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      1
+    ],
+    "g": 5.0,
+    "excitation_eV": 23.737008760725
+  },
+  {
+    "index": 72,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4f 1F* J=3",
+    "threshold_eV": 0.850379288909,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      3,
+      1,
+      1
+    ],
+    "g": 7.0,
+    "excitation_eV": 23.737009722091
+  },
+  {
+    "index": 73,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.4p 1P* J=1",
+    "threshold_eV": 0.8453189421999987,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      1,
+      1,
+      3
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.7420700688
+  },
+  {
+    "index": 74,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5s 3S J=1",
+    "threshold_eV": 0.6154175928000001,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      0,
+      0,
+      4
+    ],
+    "g": 3.0,
+    "excitation_eV": 23.9719714182
+  },
+  {
+    "index": 75,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5s 1S J=0",
+    "threshold_eV": 0.5761740211999999,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      0,
+      0,
+      5
+    ],
+    "g": 1.0,
+    "excitation_eV": 24.0112149898
+  },
+  {
+    "index": 76,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5p 3P* J=2",
+    "threshold_eV": 0.5591639469999983,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      4
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.028225064
+  },
+  {
+    "index": 77,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5p 3P* J=1",
+    "threshold_eV": 0.5591633865999981,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      4
+    ],
+    "g": 3.0,
+    "excitation_eV": 24.0282256244
+  },
+  {
+    "index": 78,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5p 3P* J=0",
+    "threshold_eV": 0.5591565120999995,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      4
+    ],
+    "g": 1.0,
+    "excitation_eV": 24.0282324989
+  },
+  {
+    "index": 79,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5d 3D J=3",
+    "threshold_eV": 0.5447267689119997,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      3
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.042662242088
+  },
+  {
+    "index": 80,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5d 3D J=2",
+    "threshold_eV": 0.5447266894740004,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      3
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.042662321526
+  },
+  {
+    "index": 81,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5d 3D J=1",
+    "threshold_eV": 0.5447255168339993,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      3
+    ],
+    "g": 3.0,
+    "excitation_eV": 24.042663494166
+  },
+  {
+    "index": 82,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5d 1D J=2",
+    "threshold_eV": 0.544585598874999,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      2,
+      0,
+      3
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.042803412125
+  },
+  {
+    "index": 83,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5f 3F* J=3",
+    "threshold_eV": 0.5442349268329991,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      2
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.043154084167
+  },
+  {
+    "index": 84,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5f 3F* J=4",
+    "threshold_eV": 0.5442345451650006,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      2
+    ],
+    "g": 9.0,
+    "excitation_eV": 24.043154465835
+  },
+  {
+    "index": 85,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5f 3F* J=2",
+    "threshold_eV": 0.5442339983510003,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      2
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.043155012649
+  },
+  {
+    "index": 86,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5f 1F* J=3",
+    "threshold_eV": 0.5442333625579998,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      3,
+      1,
+      2
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.043155648442
+  },
+  {
+    "index": 87,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5g 3G J=4",
+    "threshold_eV": 0.5441733458181979,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      4,
+      0,
+      1
+    ],
+    "g": 9.0,
+    "excitation_eV": 24.0432156651818
+  },
+  {
+    "index": 88,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5g 3G J=5",
+    "threshold_eV": 0.5441730023174998,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      4,
+      0,
+      1
+    ],
+    "g": 11.0,
+    "excitation_eV": 24.0432160086825
+  },
+  {
+    "index": 89,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5g 3G J=3",
+    "threshold_eV": 0.5441726900158983,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      4,
+      0,
+      1
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.0432163209841
+  },
+  {
+    "index": 90,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5g 1G J=4",
+    "threshold_eV": 0.5441724798675978,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      4,
+      0,
+      1
+    ],
+    "g": 9.0,
+    "excitation_eV": 24.0432165311324
+  },
+  {
+    "index": 91,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.5p 1P* J=1",
+    "threshold_eV": 0.5415886044700002,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "g": 3.0,
+    "excitation_eV": 24.04580040653
+  },
+  {
+    "index": 92,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6s 3S J=1",
+    "threshold_eV": 0.41839078779999994,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      0,
+      0,
+      5
+    ],
+    "g": 3.0,
+    "excitation_eV": 24.1689982232
+  },
+  {
+    "index": 93,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6s 1S J=0",
+    "threshold_eV": 0.3962287357999976,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      0,
+      0,
+      6
+    ],
+    "g": 1.0,
+    "excitation_eV": 24.1911602752
+  },
+  {
+    "index": 94,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6p 3P* J=2",
+    "threshold_eV": 0.38657355648999925,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      5
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.20081545451
+  },
+  {
+    "index": 95,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6p 3P* J=1",
+    "threshold_eV": 0.3865732360199985,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      5
+    ],
+    "g": 3.0,
+    "excitation_eV": 24.20081577498
+  },
+  {
+    "index": 96,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6p 3P* J=0",
+    "threshold_eV": 0.38656930295999814,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      1,
+      1,
+      5
+    ],
+    "g": 1.0,
+    "excitation_eV": 24.20081970804
+  },
+  {
+    "index": 97,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6d 3D J=3",
+    "threshold_eV": 0.37822590055699834,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      4
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.209163110443
+  },
+  {
+    "index": 98,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6d 3D J=2",
+    "threshold_eV": 0.3782258536709975,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      4
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.209163157329
+  },
+  {
+    "index": 99,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6d 3D J=1",
+    "threshold_eV": 0.3782251759549986,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      2,
+      0,
+      4
+    ],
+    "g": 3.0,
+    "excitation_eV": 24.209163835045
+  },
+  {
+    "index": 100,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6d 1D J=2",
+    "threshold_eV": 0.37813921704499975,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      2,
+      0,
+      4
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.209249793955
+  },
+  {
+    "index": 101,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6f 3F* J=3",
+    "threshold_eV": 0.37793418347099816,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      3
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.209454827529
+  },
+  {
+    "index": 102,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6f 3F* J=4",
+    "threshold_eV": 0.37793398452039995,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      3
+    ],
+    "g": 9.0,
+    "excitation_eV": 24.2094550264796
+  },
+  {
+    "index": 103,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6f 3F* J=2",
+    "threshold_eV": 0.37793366817199825,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      3,
+      1,
+      3
+    ],
+    "g": 5.0,
+    "excitation_eV": 24.209455342828
+  },
+  {
+    "index": 104,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6f 1F* J=3",
+    "threshold_eV": 0.37793324521719995,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      3,
+      1,
+      3
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.2094557657828
+  },
+  {
+    "index": 105,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6g 3G J=4",
+    "threshold_eV": 0.37789712886259963,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      4,
+      0,
+      2
+    ],
+    "g": 9.0,
+    "excitation_eV": 24.2094918821374
+  },
+  {
+    "index": 106,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6g 3G J=5",
+    "threshold_eV": 0.3778969302579007,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      4,
+      0,
+      2
+    ],
+    "g": 11.0,
+    "excitation_eV": 24.2094920807421
+  },
+  {
+    "index": 107,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6g 3G J=3",
+    "threshold_eV": 0.3778967495459007,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      4,
+      0,
+      2
+    ],
+    "g": 7.0,
+    "excitation_eV": 24.2094922614541
+  },
+  {
+    "index": 108,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6g 1G J=4",
+    "threshold_eV": 0.3778966277226985,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      4,
+      0,
+      2
+    ],
+    "g": 9.0,
+    "excitation_eV": 24.2094923832773
+  },
+  {
+    "index": 109,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6h 3H* J=5",
+    "threshold_eV": 0.37788845386180014,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      5,
+      1,
+      1
+    ],
+    "g": 11.0,
+    "excitation_eV": 24.2095005571382
+  },
+  {
+    "index": 110,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6h 3H* J=6",
+    "threshold_eV": 0.37788832440064013,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      5,
+      1,
+      1
+    ],
+    "g": 13.0,
+    "excitation_eV": 24.20950068659936
+  },
+  {
+    "index": 111,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6h 3H* J=4",
+    "threshold_eV": 0.37788820689310043,
+    "scale": 1.0,
+    "source_label": [
+      3,
+      5,
+      1,
+      1
+    ],
+    "g": 9.0,
+    "excitation_eV": 24.2095008041069
+  },
+  {
+    "index": 112,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "nist_low",
+    "label": "1s.6h 1H* J=5",
+    "threshold_eV": 0.37788811921199894,
+    "scale": 1.0,
+    "source_label": [
+      1,
+      5,
+      1,
+      1
+    ],
+    "g": 11.0,
+    "excitation_eV": 24.209500891788
+  },
+  {
+    "index": 113,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=6 Zeff\u00b2=0.999862962959274",
+    "threshold_eV": 0.3778841288630943,
+    "scale": 0.9998629629592738,
+    "source_label": [
+      "Hshell",
+      6
+    ],
+    "g": 144.0,
+    "excitation_eV": 24.209504882136905
+  },
+  {
+    "index": 114,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=7 Zeff\u00b2=0.99986296295927",
+    "threshold_eV": 0.2776291558994153,
+    "scale": 0.9998629629592704,
+    "source_label": [
+      "Hshell",
+      7
+    ],
+    "g": 196.0,
+    "excitation_eV": 24.309759855100584
+  },
+  {
+    "index": 115,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=8 Zeff\u00b2=0.99986296295928",
+    "threshold_eV": 0.21255982248549188,
+    "scale": 0.99986296295928,
+    "source_label": [
+      "Hshell",
+      8
+    ],
+    "g": 256.0,
+    "excitation_eV": 24.374829188514507
+  },
+  {
+    "index": 116,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=9 Zeff\u00b2=0.999862962959281",
+    "threshold_eV": 0.16794850171693199,
+    "scale": 0.9998629629592808,
+    "source_label": [
+      "Hshell",
+      9
+    ],
+    "g": 324.0,
+    "excitation_eV": 24.419440509283067
+  },
+  {
+    "index": 117,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=10 Zeff\u00b2=0.99986296295928",
+    "threshold_eV": 0.1360382863907148,
+    "scale": 0.99986296295928,
+    "source_label": [
+      "Hshell",
+      10
+    ],
+    "g": 400.0,
+    "excitation_eV": 24.451350724609284
+  },
+  {
+    "index": 118,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=11 Zeff\u00b2=0.999862962959279",
+    "threshold_eV": 0.11242833586009482,
+    "scale": 0.9998629629592795,
+    "source_label": [
+      "Hshell",
+      11
+    ],
+    "g": 484.0,
+    "excitation_eV": 24.474960675139904
+  },
+  {
+    "index": 119,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=12 Zeff\u00b2=0.999862962959293",
+    "threshold_eV": 0.09447103221577535,
+    "scale": 0.9998629629592926,
+    "source_label": [
+      "Hshell",
+      12
+    ],
+    "g": 576.0,
+    "excitation_eV": 24.492917978784224
+  },
+  {
+    "index": 120,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=13 Zeff\u00b2=0.999862962959287",
+    "threshold_eV": 0.08049602745012763,
+    "scale": 0.9998629629592866,
+    "source_label": [
+      "Hshell",
+      13
+    ],
+    "g": 676.0,
+    "excitation_eV": 24.50689298354987
+  },
+  {
+    "index": 121,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=14 Zeff\u00b2=0.999862962959283",
+    "threshold_eV": 0.06940728897485471,
+    "scale": 0.9998629629592831,
+    "source_label": [
+      "Hshell",
+      14
+    ],
+    "g": 784.0,
+    "excitation_eV": 24.517981722025144
+  },
+  {
+    "index": 122,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=15 Zeff\u00b2=0.9998629629593",
+    "threshold_eV": 0.06046146061809665,
+    "scale": 0.9998629629592996,
+    "source_label": [
+      "Hshell",
+      15
+    ],
+    "g": 900.0,
+    "excitation_eV": 24.526927550381902
+  },
+  {
+    "index": 123,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=16 Zeff\u00b2=0.999862962959263",
+    "threshold_eV": 0.05313995562137208,
+    "scale": 0.9998629629592634,
+    "source_label": [
+      "Hshell",
+      16
+    ],
+    "g": 1024.0,
+    "excitation_eV": 24.534249055378627
+  },
+  {
+    "index": 124,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=17 Zeff\u00b2=0.999862962959251",
+    "threshold_eV": 0.04707207141547087,
+    "scale": 0.9998629629592508,
+    "source_label": [
+      "Hshell",
+      17
+    ],
+    "g": 1156.0,
+    "excitation_eV": 24.540316939584528
+  },
+  {
+    "index": 125,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=18 Zeff\u00b2=0.999862962959302",
+    "threshold_eV": 0.041987125429233885,
+    "scale": 0.999862962959302,
+    "source_label": [
+      "Hshell",
+      18
+    ],
+    "g": 1296.0,
+    "excitation_eV": 24.545401885570765
+  },
+  {
+    "index": 126,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=19 Zeff\u00b2=0.999862962959296",
+    "threshold_eV": 0.03768373584230389,
+    "scale": 0.9998629629592964,
+    "source_label": [
+      "Hshell",
+      19
+    ],
+    "g": 1444.0,
+    "excitation_eV": 24.549705275157695
+  },
+  {
+    "index": 127,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=20 Zeff\u00b2=0.99986296295928",
+    "threshold_eV": 0.0340095715976787,
+    "scale": 0.99986296295928,
+    "source_label": [
+      "Hshell",
+      20
+    ],
+    "g": 1600.0,
+    "excitation_eV": 24.55337943940232
+  },
+  {
+    "index": 128,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=21 Zeff\u00b2=0.999862962959283",
+    "threshold_eV": 0.030847683988824315,
+    "scale": 0.9998629629592831,
+    "source_label": [
+      "Hshell",
+      21
+    ],
+    "g": 1764.0,
+    "excitation_eV": 24.556541327011175
+  },
+  {
+    "index": 129,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=22 Zeff\u00b2=0.999862962959216",
+    "threshold_eV": 0.02810708396502193,
+    "scale": 0.9998629629592163,
+    "source_label": [
+      "Hshell",
+      22
+    ],
+    "g": 1936.0,
+    "excitation_eV": 24.559281927034977
+  },
+  {
+    "index": 130,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=23 Zeff\u00b2=0.999862962959226",
+    "threshold_eV": 0.02571612219106001,
+    "scale": 0.9998629629592259,
+    "source_label": [
+      "Hshell",
+      23
+    ],
+    "g": 2116.0,
+    "excitation_eV": 24.56167288880894
+  },
+  {
+    "index": 131,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=24 Zeff\u00b2=0.99986296295933",
+    "threshold_eV": 0.023617758053944726,
+    "scale": 0.9998629629593302,
+    "source_label": [
+      "Hshell",
+      24
+    ],
+    "g": 2304.0,
+    "excitation_eV": 24.563771252946054
+  },
+  {
+    "index": 132,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=25 Zeff\u00b2=0.999862962959208",
+    "threshold_eV": 0.021766125822512805,
+    "scale": 0.9998629629592082,
+    "source_label": [
+      "Hshell",
+      25
+    ],
+    "g": 2500.0,
+    "excitation_eV": 24.565622885177486
+  },
+  {
+    "index": 133,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=26 Zeff\u00b2=0.999862962959242",
+    "threshold_eV": 0.02012400686253102,
+    "scale": 0.9998629629592424,
+    "source_label": [
+      "Hshell",
+      26
+    ],
+    "g": 2704.0,
+    "excitation_eV": 24.567265004137468
+  },
+  {
+    "index": 134,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=27 Zeff\u00b2=0.999862962959302",
+    "threshold_eV": 0.01866094463521506,
+    "scale": 0.999862962959302,
+    "source_label": [
+      "Hshell",
+      27
+    ],
+    "g": 2916.0,
+    "excitation_eV": 24.568728066364784
+  },
+  {
+    "index": 135,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=28 Zeff\u00b2=0.999862962959334",
+    "threshold_eV": 0.017351822243714565,
+    "scale": 0.9998629629593343,
+    "source_label": [
+      "Hshell",
+      28
+    ],
+    "g": 3136.0,
+    "excitation_eV": 24.570037188756285
+  },
+  {
+    "index": 136,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=29 Zeff\u00b2=0.999862962959188",
+    "threshold_eV": 0.01617577721649255,
+    "scale": 0.9998629629591884,
+    "source_label": [
+      "Hshell",
+      29
+    ],
+    "g": 3364.0,
+    "excitation_eV": 24.571213233783507
+  },
+  {
+    "index": 137,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=30 Zeff\u00b2=0.999862962959358",
+    "threshold_eV": 0.015115365154525051,
+    "scale": 0.9998629629593584,
+    "source_label": [
+      "Hshell",
+      30
+    ],
+    "g": 3600.0,
+    "excitation_eV": 24.572273645845474
+  },
+  {
+    "index": 138,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=31 Zeff\u00b2=0.9998629629593",
+    "threshold_eV": 0.014155909093727104,
+    "scale": 0.9998629629592996,
+    "source_label": [
+      "Hshell",
+      31
+    ],
+    "g": 3844.0,
+    "excitation_eV": 24.573233101906272
+  },
+  {
+    "index": 139,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=32 Zeff\u00b2=0.99986296295933",
+    "threshold_eV": 0.013284988905343909,
+    "scale": 0.9998629629593302,
+    "source_label": [
+      "Hshell",
+      32
+    ],
+    "g": 4096.0,
+    "excitation_eV": 24.574104022094655
+  },
+  {
+    "index": 140,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=33 Zeff\u00b2=0.999862962959248",
+    "threshold_eV": 0.012492037317787918,
+    "scale": 0.9998629629592479,
+    "source_label": [
+      "Hshell",
+      33
+    ],
+    "g": 4356.0,
+    "excitation_eV": 24.57489697368221
+  },
+  {
+    "index": 141,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=34 Zeff\u00b2=0.999862962959251",
+    "threshold_eV": 0.011768017853867718,
+    "scale": 0.9998629629592508,
+    "source_label": [
+      "Hshell",
+      34
+    ],
+    "g": 4624.0,
+    "excitation_eV": 24.57562099314613
+  },
+  {
+    "index": 142,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=35 Zeff\u00b2=0.999862962959117",
+    "threshold_eV": 0.011105166235974906,
+    "scale": 0.9998629629591168,
+    "source_label": [
+      "Hshell",
+      35
+    ],
+    "g": 4900.0,
+    "excitation_eV": 24.576283844764024
+  },
+  {
+    "index": 143,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=36 Zeff\u00b2=0.999862962959217",
+    "threshold_eV": 0.010496781357307583,
+    "scale": 0.9998629629592174,
+    "source_label": [
+      "Hshell",
+      36
+    ],
+    "g": 5184.0,
+    "excitation_eV": 24.57689222964269
+  },
+  {
+    "index": 144,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=37 Zeff\u00b2=0.999862962959366",
+    "threshold_eV": 0.009937055251331373,
+    "scale": 0.9998629629593659,
+    "source_label": [
+      "Hshell",
+      37
+    ],
+    "g": 5476.0,
+    "excitation_eV": 24.577451955748668
+  },
+  {
+    "index": 145,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=38 Zeff\u00b2=0.999862962959391",
+    "threshold_eV": 0.00942093396057686,
+    "scale": 0.9998629629593907,
+    "source_label": [
+      "Hshell",
+      38
+    ],
+    "g": 5776.0,
+    "excitation_eV": 24.577968077039422
+  },
+  {
+    "index": 146,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=39 Zeff\u00b2=0.999862962959375",
+    "threshold_eV": 0.00894400305001497,
+    "scale": 0.9998629629593748,
+    "source_label": [
+      "Hshell",
+      39
+    ],
+    "g": 6084.0,
+    "excitation_eV": 24.578445007949984
+  },
+  {
+    "index": 147,
+    "symbol": "He",
+    "stage": 0,
+    "kind": "rydberg",
+    "label": "HeI shell n=40 Zeff\u00b2=0.99986296295928",
+    "threshold_eV": 0.008502392899419675,
+    "scale": 0.99986296295928,
+    "source_label": [
+      "Hshell",
+      40
+    ],
+    "g": 6400.0,
+    "excitation_eV": 24.57888661810058
+  },
+  {
+    "index": 148,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "nist_low",
+    "label": "HeII n=1",
+    "threshold_eV": 54.4177655282,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      1
+    ],
+    "g": 2.0,
+    "excitation_eV": 0.0
+  },
+  {
+    "index": 149,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "nist_low",
+    "label": "HeII n=2",
+    "threshold_eV": 13.6047346282,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      2
+    ],
+    "g": 2.0,
+    "excitation_eV": 40.8130309
+  },
+  {
+    "index": 150,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "nist_low",
+    "label": "HeII n=2",
+    "threshold_eV": 13.604676557399998,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      2
+    ],
+    "g": 2.0,
+    "excitation_eV": 40.8130889708
+  },
+  {
+    "index": 151,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=2",
+    "threshold_eV": 13.604441382049998,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      2
+    ],
+    "g": 8.0,
+    "excitation_eV": 40.81332414615
+  },
+  {
+    "index": 152,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=3",
+    "threshold_eV": 6.046418392022225,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      3
+    ],
+    "g": 18.0,
+    "excitation_eV": 48.371347136177775
+  },
+  {
+    "index": 153,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=4",
+    "threshold_eV": 3.4011103455124996,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      4
+    ],
+    "g": 32.0,
+    "excitation_eV": 51.0166551826875
+  },
+  {
+    "index": 154,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=5",
+    "threshold_eV": 2.1767106211280023,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      5
+    ],
+    "g": 50.0,
+    "excitation_eV": 52.241054907072
+  },
+  {
+    "index": 155,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=6",
+    "threshold_eV": 1.5116045980055546,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      6
+    ],
+    "g": 72.0,
+    "excitation_eV": 52.906160930194446
+  },
+  {
+    "index": 156,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=7",
+    "threshold_eV": 1.110566643432655,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      7
+    ],
+    "g": 98.0,
+    "excitation_eV": 53.307198884767345
+  },
+  {
+    "index": 157,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=8",
+    "threshold_eV": 0.8502775863781267,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      8
+    ],
+    "g": 128.0,
+    "excitation_eV": 53.567487941821874
+  },
+  {
+    "index": 158,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=9",
+    "threshold_eV": 0.6718242657802449,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      9
+    ],
+    "g": 162.0,
+    "excitation_eV": 53.745941262419755
+  },
+  {
+    "index": 159,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=10",
+    "threshold_eV": 0.5441776552819988,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      10
+    ],
+    "g": 200.0,
+    "excitation_eV": 53.873587872918
+  },
+  {
+    "index": 160,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=11",
+    "threshold_eV": 0.4497335994066134,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      11
+    ],
+    "g": 242.0,
+    "excitation_eV": 53.96803192879339
+  },
+  {
+    "index": 161,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=12",
+    "threshold_eV": 0.3779011495013904,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      12
+    ],
+    "g": 288.0,
+    "excitation_eV": 54.03986437869861
+  },
+  {
+    "index": 162,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=13",
+    "threshold_eV": 0.32199861259289975,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      13
+    ],
+    "g": 338.0,
+    "excitation_eV": 54.0957669156071
+  },
+  {
+    "index": 163,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=14",
+    "threshold_eV": 0.27764166085816555,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      14
+    ],
+    "g": 392.0,
+    "excitation_eV": 54.140123867341835
+  },
+  {
+    "index": 164,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=15",
+    "threshold_eV": 0.24185673568089072,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      15
+    ],
+    "g": 450.0,
+    "excitation_eV": 54.17590879251911
+  },
+  {
+    "index": 165,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=16",
+    "threshold_eV": 0.21256939659453167,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      16
+    ],
+    "g": 512.0,
+    "excitation_eV": 54.20519613160547
+  },
+  {
+    "index": 166,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=17",
+    "threshold_eV": 0.1882967665335613,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      17
+    ],
+    "g": 578.0,
+    "excitation_eV": 54.22946876166644
+  },
+  {
+    "index": 167,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=18",
+    "threshold_eV": 0.16795606644506478,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      18
+    ],
+    "g": 648.0,
+    "excitation_eV": 54.249809461754936
+  },
+  {
+    "index": 168,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=19",
+    "threshold_eV": 0.1507417327650984,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      19
+    ],
+    "g": 722.0,
+    "excitation_eV": 54.2670237954349
+  },
+  {
+    "index": 169,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=20",
+    "threshold_eV": 0.1360444138204997,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      20
+    ],
+    "g": 800.0,
+    "excitation_eV": 54.2817211143795
+  },
+  {
+    "index": 170,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=21",
+    "threshold_eV": 0.12339629371474103,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      21
+    ],
+    "g": 882.0,
+    "excitation_eV": 54.29436923448526
+  },
+  {
+    "index": 171,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=22",
+    "threshold_eV": 0.11243339985165335,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      22
+    ],
+    "g": 968.0,
+    "excitation_eV": 54.30533212834835
+  },
+  {
+    "index": 172,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=23",
+    "threshold_eV": 0.10286912198147746,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      23
+    ],
+    "g": 1058.0,
+    "excitation_eV": 54.31489640621852
+  },
+  {
+    "index": 173,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=24",
+    "threshold_eV": 0.09447528737534583,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      24
+    ],
+    "g": 1152.0,
+    "excitation_eV": 54.323290240824655
+  },
+  {
+    "index": 174,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=25",
+    "threshold_eV": 0.08706842484512123,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      25
+    ],
+    "g": 1250.0,
+    "excitation_eV": 54.33069710335488
+  },
+  {
+    "index": 175,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=26",
+    "threshold_eV": 0.08049965314822316,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      26
+    ],
+    "g": 1352.0,
+    "excitation_eV": 54.33726587505178
+  },
+  {
+    "index": 176,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=27",
+    "threshold_eV": 0.07464714064224864,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      27
+    ],
+    "g": 1458.0,
+    "excitation_eV": 54.34311838755775
+  },
+  {
+    "index": 177,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=28",
+    "threshold_eV": 0.06941041521454139,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      28
+    ],
+    "g": 1568.0,
+    "excitation_eV": 54.34835511298546
+  },
+  {
+    "index": 178,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=29",
+    "threshold_eV": 0.0647060232202108,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      29
+    ],
+    "g": 1682.0,
+    "excitation_eV": 54.35305950497979
+  },
+  {
+    "index": 179,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=30",
+    "threshold_eV": 0.06046418392022446,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      30
+    ],
+    "g": 1800.0,
+    "excitation_eV": 54.357301344279776
+  },
+  {
+    "index": 180,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=31",
+    "threshold_eV": 0.05662618681394349,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      31
+    ],
+    "g": 1922.0,
+    "excitation_eV": 54.36113934138606
+  },
+  {
+    "index": 181,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=32",
+    "threshold_eV": 0.053142349148629364,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      32
+    ],
+    "g": 2048.0,
+    "excitation_eV": 54.36462317905137
+  },
+  {
+    "index": 182,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=33",
+    "threshold_eV": 0.049970399934068155,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      33
+    ],
+    "g": 2178.0,
+    "excitation_eV": 54.36779512826593
+  },
+  {
+    "index": 183,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=34",
+    "threshold_eV": 0.047074191633392104,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      34
+    ],
+    "g": 2312.0,
+    "excitation_eV": 54.37069133656661
+  },
+  {
+    "index": 184,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=35",
+    "threshold_eV": 0.04442266573730791,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      35
+    ],
+    "g": 2450.0,
+    "excitation_eV": 54.37334286246269
+  },
+  {
+    "index": 185,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=36",
+    "threshold_eV": 0.04198901661126797,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      36
+    ],
+    "g": 2592.0,
+    "excitation_eV": 54.37577651158873
+  },
+  {
+    "index": 186,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=37",
+    "threshold_eV": 0.039750011342732705,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      37
+    ],
+    "g": 2738.0,
+    "excitation_eV": 54.37801551685727
+  },
+  {
+    "index": 187,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=38",
+    "threshold_eV": 0.037685433191271045,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      38
+    ],
+    "g": 2888.0,
+    "excitation_eV": 54.38008009500873
+  },
+  {
+    "index": 188,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=39",
+    "threshold_eV": 0.035777623621434884,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      39
+    ],
+    "g": 3042.0,
+    "excitation_eV": 54.381987904578565
+  },
+  {
+    "index": 189,
+    "symbol": "He",
+    "stage": 1,
+    "kind": "rydberg",
+    "label": "HeII n=40",
+    "threshold_eV": 0.03401110345512848,
+    "scale": 4.0,
+    "source_label": [
+      "Hshell",
+      40
+    ],
+    "g": 3200.0,
+    "excitation_eV": 54.38375442474487
+  }
+]

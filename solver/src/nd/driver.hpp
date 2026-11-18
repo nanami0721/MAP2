@@ -89,7 +89,15 @@ inline void run(const RunOptions &request) {
   long long startstep = r.step, lastsample = -1;
   std::array<double, NU> budget{};
   std::ofstream radiation_steps;
-  if(radiation && m.rank==0)radiation_steps.open(o.dir+"/radiation_steps.jsonl");
+  bool scalar_radiation_trace=!o.benchmark_quiet;
+  if(radiation) {
+    int bad=0;
+    if(m.rank==0&&scalar_radiation_trace) {
+      radiation_steps.open(o.dir+"/radiation_steps.jsonl");bad=!radiation_steps;
+    }
+    MPI_Allreduce(MPI_IN_PLACE,&bad,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+    if(bad)throw std::runtime_error("fatal coordinated radiation ledger open failure");
+  }
   std::ofstream csv;
   if (m.rank == 0 && !o.benchmark_quiet) {
     csv.open(o.dir + "/diagnostics_online.csv");
@@ -204,6 +212,16 @@ inline void run(const RunOptions &request) {
         }
         if(!thermal_only)shared.fill(stage);
         auto flux = thermal_only?std::array<double,NU>{}:physical_flux(m);
+        if(radiation) {
+          radiation_stages.back()["fluid_boundary_flux_solver"]=flux[EN];
+          try {radiation->write_fluid_audit(stage,r.step,retry,thermal_only);}
+          catch(const std::exception &error) {
+            failed=true;
+            if(m.rank==0)write_json(fs::path(o.dir)/("radiation_fluid_output_failure_step_"+std::to_string(r.step)+
+               "_attempt_"+std::to_string(retry)+".json"),{{"stage",stage},{"attempt",retry},{"error",error.what()}});
+            break;
+          }
+        }
         for (int v = 0; v < NU; ++v)
           attempt_budget[v] += .5 * dt * flux[v];
         if(!thermal_only)for (auto &p : m.packs)
@@ -311,7 +329,7 @@ inline void run(const RunOptions &request) {
       reconstruction += counts[0];
       for (int k = 0; k < 4; ++k)
         fallback_causes[k] += counts[1 + k];
-      if(radiation)radiation->finalize_attempt(r.step,retry,!failed);
+      if(radiation&&failed)radiation->finalize_attempt(r.step,retry,false);
       if (!failed) {
         double actual_energy_change=0;
         if(radiation) {
@@ -326,10 +344,8 @@ inline void run(const RunOptions &request) {
           }
           MPI_Allreduce(MPI_IN_PLACE,&actual_energy_change,1,MPI_DOUBLE,MPI_SUM,MPI_COMM_WORLD);
         }
-        m.commit();
-        for (int v = 0; v < NU; ++v)
-          budget[v] += attempt_budget[v];
-        if(radiation && m.rank==0) {
+        int ledger_failure=0;
+        if(radiation && scalar_radiation_trace && m.rank==0) {
           double scale=m.g.eos.units().pressure()*std::pow(m.c.unit_length,D);
           radiation_steps<<Json({{"step",r.step+1},{"time_start",r.time},{"time_end",r.time+dt},
             {"dt_solver",dt},{"dt_seconds",dt*m.g.eos.units().time()},
@@ -339,8 +355,20 @@ inline void run(const RunOptions &request) {
             {"source_integral_cgs",attempt_radiation[0]},
             {"boundary_integral_cgs",attempt_radiation[2]},
             {"stages",radiation_stages}}).dump()<<'\n';
-          radiation_steps.flush();
+          if(const char *fail=std::getenv("MAP_RADIATION_FAIL_STEP_LOG"))
+            if(r.step==std::atoll(fail))radiation_steps.setstate(std::ios::badbit);
+          radiation_steps.flush();ledger_failure=!radiation_steps;
         }
+        if(radiation&&scalar_radiation_trace) {
+          MPI_Allreduce(MPI_IN_PLACE,&ledger_failure,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+          if(ledger_failure) {
+            radiation->finalize_attempt(r.step,retry,false);
+            throw std::runtime_error("fatal coordinated radiation step ledger write/flush failure; accepted state not committed");
+          }
+        }
+        if(radiation)radiation->finalize_attempt(r.step,retry,true);
+        m.commit();
+        for (int v = 0; v < NU; ++v)budget[v] += attempt_budget[v];
         stats = check;
         radiation_source_budget+=attempt_radiation[0];
         radiation_absolute_source_budget+=attempt_radiation[1];
@@ -486,6 +514,7 @@ inline void run(const RunOptions &request) {
          {"config", config_record(m)},
          {"eos_table_locator",
           m.c.eos_table.empty() ? Json(nullptr) : Json(m.c.eos_table)},
+         {"opacity_table_locator",m.c.opacity_table.empty()?Json(nullptr):Json(m.c.opacity_table)},
          {"fields", fields(m.g.magnetic)},
          {"nstep", r.step},
          {"time", r.time},
@@ -506,6 +535,7 @@ inline void run(const RunOptions &request) {
          {"boundary_flux_budget", budget},
          {"radiation_source_budget_solver",radiation_source_solver},
          {"radiation_cumulative_budget",r.radiation_budget},
+         {"radiation_scalar_trace",scalar_radiation_trace?"accepted_steps":"off_benchmark_quiet"},
          {"divB_normalized", normalized_div(stats, m.g)},
          {"integral_names", integral_names(m.g.magnetic)},
          {"initial_integrals",
