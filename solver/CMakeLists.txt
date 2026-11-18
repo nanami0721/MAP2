@@ -136,3 +136,7 @@ target_link_libraries(rt_test PRIVATE Kokkos::kokkos)
 add_executable(rt_distributed_test tests/rt/distributed_test.cpp)
 target_include_directories(rt_distributed_test PRIVATE src)
 target_link_libraries(rt_distributed_test PRIVATE Kokkos::kokkos MPI::MPI_CXX)
+
+add_executable(rt_face_test tests/rt/face_test.cpp)
+target_include_directories(rt_face_test PRIVATE src)
+target_link_libraries(rt_face_test PRIVATE Kokkos::kokkos MPI::MPI_CXX)

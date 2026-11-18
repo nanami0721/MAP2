@@ -77,6 +77,7 @@ def load(run):
     count = int(np.prod(n))
     a = s["quadrature"]["count"]
     fields = {}
+    face_records = []
     seen = np.zeros(count, dtype=int)
     if len(s["shards"]) != s["ranks"]:
         raise ValueError("shard count mismatch")
@@ -210,6 +211,18 @@ def load(run):
             for name in f:
                 if not np.isfinite(f[name][:]).all():
                     raise ValueError("nonfinite " + name)
+            if c.get("shared_face_heating", False):
+                if not s.get("shared_face_heating", False) or not shard.get("shared_face_heating", False):
+                    raise ValueError("missing shared-face feature identity")
+                face_records.append({name: f[name][:] for name in [
+                    "face_id", "face_anchor_global_id", "face_normal", "face_owner_rank",
+                    "face_position_cm", "Fface"] + (["Iface"] if s["output_intensity"] else [])})
+                if len(face_records[-1]["face_id"]) != shard["owned_faces"]:
+                    raise ValueError("owned face count mismatch")
+                if not np.isin(face_records[-1]["face_anchor_global_id"], ids).all():
+                    raise ValueError("face anchor not owned by shard")
+                if np.any(face_records[-1]["face_owner_rank"] != rank):
+                    raise ValueError("face owner mismatch")
             for name in [
                 "T",
                 "chi",
@@ -220,7 +233,8 @@ def load(run):
                 "F",
                 "coordinates_cm",
                 "boundary",
-            ] + (["I"] if s["output_intensity"] else []):
+            ] + (["Qface", "mixing_w", "Qrad", "material_center_valid"]
+                 if c.get("shared_face_heating", False) else []) + (["I"] if s["output_intensity"] else []):
                 value = f[name][:]
                 angular = name in ["I", "boundary"]
                 expected_shape = (
@@ -271,6 +285,9 @@ def load(run):
             fields["weights"] = weights
     if np.any(seen != 1):
         raise ValueError("global ownership missing or duplicate")
+    if c.get("shared_face_heating", False):
+        fields["faces"] = {key: np.concatenate([r[key] for r in face_records],
+                            axis=1 if key == "Iface" else 0) for key in face_records[0]}
     return c, s, fields
 
 
@@ -286,6 +303,9 @@ def validate(run):
     weights = f["weights"]
     directions = f["angles"]
     checks = {}
+    if c.get("shared_face_heating", False):
+        from validate_faces import validate_faces
+        checks.update(validate_faces(c, s, f))
     if (
         np.any(f["T"] <= 0)
         or np.any(chi < 0)

@@ -143,6 +143,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
   options.packs_per_rank = c.value("packs_per_rank", 4);
   options.angle_batch_size = c.value("angle_batch_size", 4);
   options.output_intensity = c.value("output_intensity", true);
+  options.shared_face_heating = c.value("shared_face_heating", false);
   options.periodic_max_matvec = c.value("periodic_max_matvec", 1000);
   options.periodic_relative_tolerance =
       c.value("periodic_relative_tolerance", 1e-10);
@@ -359,6 +360,33 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
              {"Qabs", &Q},
              {"Qdiv", &Qd}})
       write(f.id, item.first, {count}, item.second->data());
+    if (options.shared_face_heating) {
+      std::vector<double> qface(count), wrad(count), qrad(count), valid(count);
+      for (size_t i = 0; i < count; ++i) {
+        qface[i] = dist::get(result.Qface, g, i);
+        wrad[i] = dist::get(result.mixing_w, g, i);
+        qrad[i] = dist::get(result.Qrad, g, i);
+        valid[i] = dist::material_center(g, g.coord(g.ids[i]));
+      }
+      write(f.id, "Qface", {count}, qface.data());
+      write(f.id, "mixing_w", {count}, wrad.data());
+      write(f.id, "Qrad", {count}, qrad.data());
+      write(f.id, "material_center_valid", {count}, valid.data());
+      write_ids(f.id, "face_id", result.face_ids);
+      write_ids(f.id, "face_anchor_global_id", result.face_anchors);
+      std::vector<long long> normals(result.face_normals.begin(), result.face_normals.end());
+      std::vector<long long> face_owners(normals.size(), g.rank);
+      write_ids(f.id, "face_normal", normals);
+      write_ids(f.id, "face_owner_rank", face_owners);
+      hsize_t nf = result.face_ids.size();
+      write(f.id, "face_position_cm", {nf, 3}, result.face_positions.data());
+      auto hf = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.Fface);
+      write(f.id, "Fface", {nf}, hf.data());
+      if (options.output_intensity) {
+        auto hi = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.Iface);
+        write(f.id, "Iface", {(hsize_t)angles.size(), nf}, hi.data());
+      }
+    }
     write(f.id, "F", {count, 3}, F.data());
     if (options.output_intensity)
       write(f.id, "I", {(hsize_t)angles.size(), count}, I.data());
@@ -401,6 +429,8 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
         {"file", filename},
         {"sha256", map::hash_file((dir / filename).string())},
         {"owned_nodes", count},
+        {"shared_face_heating", options.shared_face_heating},
+        {"owned_faces", result.face_ids.size()},
         {"owned_blocks", g.local_blocks},
         {"periodic_residual_I", result.residual_I},
         {"periodic_residual_rhs", result.residual_rhs},
@@ -411,6 +441,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
          {{"initialization", initialization + result.initialization_seconds},
           {"medium_exchange", result.medium_exchange_seconds},
           {"sweep_inclusive", result.sweep_seconds},
+          {"faces_inclusive", result.face_seconds},
           {"sweep_kernel_exclusive", result.kernel_seconds},
           {"transport_inclusive", result.transport_seconds},
           {"closure", result.closure_seconds},
@@ -475,6 +506,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           {"packs_per_rank", options.packs_per_rank},
           {"angle_batch_size", options.angle_batch_size},
           {"output_intensity", options.output_intensity},
+          {"shared_face_heating", options.shared_face_heating},
           {"periodic_relative_tolerance", options.periodic_relative_tolerance},
           {"periodic_max_matvec", options.periodic_max_matvec},
           {"precision", "IEEE float64"},

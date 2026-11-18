@@ -12,7 +12,7 @@ namespace map::rt::distributed {
 using Id = long long;
 struct Options {
   int packs_per_rank = 4, angle_batch_size = 4, periodic_max_matvec = 1000;
-  bool output_intensity = true;
+  bool output_intensity = true, shared_face_heating = false;
   double periodic_relative_tolerance = 1e-10;
 };
 inline void checkmpi(int error, MPI_Comm communicator) {
@@ -115,7 +115,7 @@ struct Geometry {
       for (double value :
            {double(options.packs_per_rank), double(options.angle_batch_size),
             double(options.periodic_max_matvec),
-            double(options.output_intensity),
+            double(options.output_intensity), double(options.shared_face_heating),
             options.periodic_relative_tolerance})
         metadata = mix(metadata, value);
       consistent(comm, metadata, "RT geometry/options");
@@ -218,7 +218,13 @@ struct Boundary {
 };
 struct Results {
   Rays intensity;
-  Field J, Qabs, Qdiv;
+  Field J, Qabs, Qdiv, Qface, mixing_w, Qrad;
+  Kokkos::View<double *> Fface;
+  Kokkos::View<double **, Kokkos::LayoutRight> Iface;
+  std::vector<Id> face_ids, face_anchors;
+  std::vector<int> face_normals;
+  std::vector<double> face_positions;
+  double face_seconds = 0;
   Kokkos::View<double ****, Kokkos::LayoutRight> F;
   std::vector<double> residual_I, residual_rhs;
   std::vector<std::vector<Id>> seam_ids;
@@ -241,6 +247,9 @@ struct Results {
         J("rt_J", g.options.packs_per_rank, g.slots, g.capacity),
         Qabs("rt_Qabs", g.options.packs_per_rank, g.slots, g.capacity),
         Qdiv("rt_Qdiv", g.options.packs_per_rank, g.slots, g.capacity),
+        Qface("rt_Qface", g.options.packs_per_rank, g.slots, g.capacity),
+        mixing_w("rt_mixing_w", g.options.packs_per_rank, g.slots, g.capacity),
+        Qrad("rt_Qrad", g.options.packs_per_rank, g.slots, g.capacity),
         F("rt_F", g.options.packs_per_rank, g.slots, g.capacity, 3),
         residual_I(angles), residual_rhs(angles), seam_ids(angles),
         seam_fluctuations(angles), seam_constants(angles),
@@ -824,8 +833,10 @@ struct BatchDevice {
 };
 // Geometry and quadrature remain fixed; medium/boundary may change between
 // solves.
+struct FacePlan;
 struct PlanCache {
   const Geometry *geometry;
+  std::shared_ptr<FacePlan> faces;
   std::map<int, std::shared_ptr<CommunicationPlan>> plans;
   explicit PlanCache(const Geometry &g) : geometry(&g) {}
 };
@@ -1245,6 +1256,9 @@ struct BatchSolver {
     return;
   }
 };
+} // namespace map::rt::distributed
+#include "face_transport.hpp"
+namespace map::rt::distributed {
 inline Results solve(const Geometry &g, Medium &m, const Angles &a,
                      const Boundary &boundary, PlanCache *cache = nullptr) {
   Kokkos::Timer timer;
@@ -1326,6 +1340,17 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
   coordinated(g.comm, error);
   consistent(g.comm, cachehash, "RT cache usage");
   Results result(g, a.size());
+  std::shared_ptr<FacePlan> face_plan;
+  if (g.options.shared_face_heating) {
+    if (cache && cache->faces)
+      face_plan = cache->faces;
+    else {
+      face_plan = std::make_shared<FacePlan>(g, a);
+      if (cache)
+        cache->faces = face_plan;
+    }
+    face_plan->initialize(m, a, result);
+  }
   auto hn =
       Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), a.direction);
   auto hw = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), a.weight);
@@ -1400,6 +1425,9 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
       result.wait_seconds +=
           batch.plans[q]->exchange->wait_seconds - batch.initial_wait[q];
     }
+    if (face_plan)
+      for (size_t q = 0; q < batch.plans.size(); ++q)
+        face_plan->accumulate(qs[q], batch.solvers[q]->values, a, result);
     begin = end;
   }
   result.sweep_seconds = timer.seconds();
@@ -1495,6 +1523,10 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
         });
     Kokkos::fence();
   }
+  if (face_plan)
+    face_plan->finish(m, result);
+  bool validate_faces = g.options.shared_face_heating;
+  auto qface_final = result.Qface, qrad_final = result.Qrad;
   int terminal_invalid = 0;
   Kokkos::parallel_reduce(
       "rt_validate_final_moments", int(g.ids.size()),
@@ -1503,6 +1535,9 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
         if (!Kokkos::isfinite(J(p, b, node)) ||
             !Kokkos::isfinite(Qabs(p, b, node)) ||
             !Kokkos::isfinite(Qdiv(p, b, node)))
+          ++bad;
+        if (validate_faces && (!Kokkos::isfinite(qface_final(p, b, node)) ||
+                               !Kokkos::isfinite(qrad_final(p, b, node))))
           ++bad;
         for (int d = 0; d < 3; ++d)
           if (!Kokkos::isfinite(F(p, b, node, d)))
