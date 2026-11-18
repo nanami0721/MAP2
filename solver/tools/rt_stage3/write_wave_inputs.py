@@ -18,6 +18,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--plan', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--group', default='coupled_plane_waves')
     p.add_argument('--eos-table', type=Path, required=True)
     p.add_argument('--opacity-table', type=Path, required=True)
     p.add_argument('--opacity-model-sha256', required=True)
@@ -30,7 +31,7 @@ def main():
     if a.out.exists() and any(a.out.iterdir()):
         p.error('output must be absent or empty; existing evidence is preserved')
     group = next(g for g in json.loads(a.plan.read_text())['groups']
-                 if g['id'] == 'coupled_plane_waves')
+                 if g['id'] == a.group)
     subgroup_sha = hashlib.sha256(json.dumps(group, sort_keys=True,
                               separators=(',', ':')).encode()).hexdigest()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -43,7 +44,7 @@ def main():
         values = dict(ndim=D, ncomp=V, physics=c['physics'], problem='radiation_wave',
                       eos=c['EOS'], gamma=5/3, cfl=.3, packs_per_rank=c['packs'],
                       unit_density=c['unit_density'], unit_length=c['unit_length'],
-                      unit_velocity=c['unit_velocity'], wave_direction='x',
+                      unit_velocity=c['unit_velocity'], wave_direction=c.get('wave_direction','x'),
                       perturb_amplitude=c['density_amplitude'],
                       radiation='gray_lte' if c['radiation'] else 'off',
                       radiation_mode='coupled', radiation_density=c['rho_solver'],

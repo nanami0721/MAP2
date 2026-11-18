@@ -484,7 +484,7 @@ public:
     dist::coordinated(geometry->comm,error);
     MPI_Barrier(geometry->comm);
   }
-  void write_fluid_audit(int stage,long long version,int attempt,bool thermal_only) {
+  void write_fluid_audit(int stage,long long version,int attempt,bool thermal_only,bool safety_retry) {
     if(!mesh.c.radiation_audit)return;
     WallAccumulator io_wall(audit_seconds);
     fs::path directory=fs::path(run_directory)/"radiation_audit"/
@@ -499,7 +499,8 @@ public:
       dataset(file,"block_ids",{ids.size()},H5T_STD_I32LE,H5T_NATIVE_INT,ids.data());
       Json meta={{"format","map.radiation.fluid.rhs.audit.v1"},{"state_version",version},
         {"attempt",attempt},{"stage",stage},{"config",config_record(mesh)},{"build",build_record()},
-        {"rank",mesh.rank},{"hydro_rhs_zero",thermal_only}};
+        {"rank",mesh.rank},{"hydro_rhs_zero",thermal_only},
+        {"fluid_reconstruction_mode",thermal_only?"not_applicable_thermal":safety_retry?"first_order_safety_retry":"mc_plm"}};
       auto text=meta.dump();dataset(file,"metadata",{text.size()},H5T_STD_U8LE,H5T_NATIVE_UCHAR,text.data());
       for(int field=0;field<1+(mesh.g.magnetic?D:0);++field) {
         auto values=pack_field(mesh,field,stage);
@@ -539,7 +540,9 @@ public:
     if(mesh.rank==0)try {
       if(output_failure("fluid_manifest",version,attempt,stage))throw std::runtime_error("injected fluid manifest publication failure");
       write_json(directory/"fluid_manifest.json",{{"format","map.radiation.fluid.rhs.audit.v1"},
-       {"status","success"},{"state_version",version},{"attempt",attempt},{"stage",stage},{"shards",shards}});
+       {"status","success"},{"state_version",version},{"attempt",attempt},{"stage",stage},
+       {"fluid_reconstruction_mode",thermal_only?"not_applicable_thermal":safety_retry?"first_order_safety_retry":"mc_plm"},
+       {"shards",shards}});
     }catch(const std::exception &e){error=e.what();}
     rt::distributed::coordinated(geometry->comm,error);
   }

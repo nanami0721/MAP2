@@ -2,6 +2,7 @@
 import hashlib,json,pathlib
 import h5py
 import numpy as np
+from radiation_arithmetic import qabs_identity_consistent
 
 EOS_TABLE_OVERRIDE=None
 EOS_DEFAULTS={'eos':'ideal_gas','unit_density':1,'unit_length':1,'unit_velocity':1,'eos_table_sha256':'none','eos_atomic_sha256':'none','eos_abundance_sha256':'none','eos_energy_zero':'ideal-gas-thermal-zero'}
@@ -124,7 +125,7 @@ def assemble(manifest):
         Bsource=5.670374419e-5/np.pi*T**4
         hmax=max(dx[:d])*c['unit_length'];x=(chi*hmax/.1)**2
         qscale=max(float(np.max(abs(Qabs))),float(np.max(abs(Qface))),1e-300)
-        if not np.allclose(Qabs,4*np.pi*chi*(J-Bsource),rtol=1e-11,atol=qscale*1e-12):raise ValueError('radiation Qabs diagnostic mismatch')
+        if not qabs_identity_consistent(Qabs,chi,J,Bsource,qscale):raise ValueError('radiation Qabs diagnostic mismatch')
         if not np.allclose(w,np.exp(-x),rtol=1e-12,atol=1e-300):raise ValueError('radiation mixing diagnostic mismatch')
         expected=np.exp(-x)*Qabs+(-np.expm1(-x))*Qface;expected[chi==0]=0
         if not np.allclose(Qrad,expected,rtol=1e-12,atol=qscale*1e-12):raise ValueError('radiation mixed diagnostic mismatch')

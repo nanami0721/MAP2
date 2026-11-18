@@ -99,6 +99,8 @@ def audit_radiation(run):
         allowance=0.;absfluid=0.;fluid_cgs=0.;gas=row['gas_delta_cgs']
         if book['fluid']:
             a,b=book['fluid'];dt=row['dt_solver'];scale=a['energy_unit']
+            if 'fluid_reconstruction_mode' in row and any(s['reconstruction_mode']!=row['fluid_reconstruction_mode'] for s in [a,b]):
+                raise ValueError('accepted ledger fluid reconstruction mode mismatch')
             fluid_cgs=.5*dt*(a['boundary']+b['boundary'])*scale
             absfluid=.5*dt*(a['absolute_boundary']+b['absolute_boundary'])*scale
             if abs(fluid_cgs-row['fluid_boundary_integral_solver']*scale)>1e-12*max(absfluid,1.):

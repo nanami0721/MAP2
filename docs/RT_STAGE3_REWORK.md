@@ -46,3 +46,44 @@ that artificial scale. Retained build/rt-stage3-controls/inject-stage2-RT-mpi2.
 Added explicit MAP_RADIATION_FAIL_STEP (default0); negative attempt selection
 means persistent failure within that selected step. Production evolution is
 unaffected; qualification injection semantics are now precise.
+
+## 2026-11-19: accepted Qabs identity arithmetic
+
+The original normal validator compares recomputed sigma*T**4 with a C++ source
+formed from T*T*T*T. The analytic Euler wave ladder retained four false failures
+in `build/rt-stage3-waves-development/analytic-ladder-validation.json`; for
+constant N64 the raw event_0000/0001 maximum Qabs reconstruction discrepancy is
+9.58825e-15, only1.469 emission-scale eps, but2.49e-12 relative to weak net
+heating. Parent independently checked all10 raw ladder fields in
+QABS_IDENTITY_ARITHMETIC_REVIEW.json and approved a bounded arithmetic term.
+The accepted-Qabs identity now retains its existing1e-11 relative and
+1e-12 net-heating-scale terms, adding only per-cell8eps*(4pi*chi*B).
+The permanent arithmetic fixture exercises weak net heating and corruptions
+above the explicit envelope. No transport, heating, wave, or energy-budget
+physical tolerance changed. Original failed evidence is retained.
+
+## 2026-11-19: pure radiation timestep retries and fluid reconstruction
+
+Original development shock `build/rt-stage3-flow-development/shock-rad` completed
+189steps with157rejections, all stage2 response-timestep violations. The old
+`retry>0` switch also selected first-order fluid reconstruction/flux/CT on
+157successful steps. This confounded a timestep adjustment with a fluid safety
+fallback; original fields and failed attempts are retained.
+
+Parent approved typed global rejection classification. MPI maximum classifies
+any EOS/RT/illegal-state/fluid failure above a pure stage2 timestep limit. Only
+that globally pure bound rejection halves dt while retaining MC-PLM; all other
+failures and control_retry keep the prior safety fallback. Once required, the
+safety flag persists throughout the current step. Scalar ledgers and fluid
+root/shard manifests identify actual reconstruction. Summary counters and wall
+timers separate accepted safety steps, pure-bound rejection, and other rejection.
+
+Identical input development `shock-rad-preserve-MC` completes180steps with139
+pure bound rejections and zero safety steps. Actual raw-state/RK/source/boundary
+validation passes, maximum strict source-scaled defect1.5362e-12. New measured
+rejected-attempt time fraction is0.40875; no retrospective exact time fraction
+is claimed for the original run, which lacked per-attempt timers. The largest
+new rejected dt exceeds its recomputed bound by only9.1781e-5 relative.
+No timestep-growth limiter, relaxed threshold, or source/global-energy
+correction was introduced. Final qualification still requires the frozen
+source/data/input/binary snapshot and independent parent checks.

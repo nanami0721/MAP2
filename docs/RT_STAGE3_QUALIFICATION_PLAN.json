@@ -1554,15 +1554,15 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -1573,7 +1573,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-constant-cooled_flow",
@@ -1604,15 +1615,15 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -1623,7 +1634,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-constant-controlled_shock",
@@ -1646,7 +1668,7 @@
           "mu": 0.6,
           "pressure_solver": 0.8249785262830828,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0,
           "amplitude": 0,
           "boundary": "outflow",
@@ -1654,14 +1676,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -1685,7 +1707,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-power_law-heated_flow",
@@ -1716,15 +1749,15 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -1735,7 +1768,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-power_law-cooled_flow",
@@ -1766,15 +1810,15 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -1785,7 +1829,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-power_law-controlled_shock",
@@ -1808,7 +1863,7 @@
           "mu": 0.6,
           "pressure_solver": 0.8249785262830828,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0,
           "amplitude": 0,
           "boundary": "outflow",
@@ -1816,14 +1871,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -1847,7 +1902,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-continuum_table_planck-heated_flow",
@@ -1878,15 +1944,15 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -1897,7 +1963,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-continuum_table_planck-cooled_flow",
@@ -1928,15 +2005,15 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -1947,7 +2024,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-continuum_table_planck-controlled_shock",
@@ -1970,7 +2058,7 @@
           "mu": 0.6,
           "pressure_solver": 0.396499836759324,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0,
           "amplitude": 0,
           "boundary": "outflow",
@@ -1978,14 +2066,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -2009,7 +2097,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-continuum_table_rosseland-heated_flow",
@@ -2040,15 +2139,15 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -2059,7 +2158,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-continuum_table_rosseland-cooled_flow",
@@ -2090,15 +2200,15 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16
@@ -2109,7 +2219,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-euler-none-continuum_table_rosseland-controlled_shock",
@@ -2132,7 +2253,7 @@
           "mu": 0.6,
           "pressure_solver": 0.396499836759324,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0,
           "amplitude": 0,
           "boundary": "outflow",
@@ -2140,14 +2261,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -2171,7 +2292,18 @@
             [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 physical profile; x outflow.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-constant-heated_flow",
@@ -2179,11 +2311,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2204,29 +2336,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-constant-cooled_flow",
@@ -2234,11 +2377,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2259,29 +2402,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-constant-controlled_shock",
@@ -2289,11 +2443,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2306,7 +2460,7 @@
           "mu": 0.6,
           "pressure_solver": 0.8249785262830828,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -2314,14 +2468,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -2342,17 +2496,28 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-power_law-heated_flow",
@@ -2360,11 +2525,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2385,29 +2550,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-power_law-cooled_flow",
@@ -2415,11 +2591,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2440,29 +2616,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-power_law-controlled_shock",
@@ -2470,11 +2657,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2487,7 +2674,7 @@
           "mu": 0.6,
           "pressure_solver": 0.8249785262830828,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -2495,14 +2682,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -2523,17 +2710,28 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-continuum_table_planck-heated_flow",
@@ -2541,11 +2739,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2566,29 +2764,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-continuum_table_planck-cooled_flow",
@@ -2596,11 +2805,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2621,29 +2830,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-continuum_table_planck-controlled_shock",
@@ -2651,11 +2871,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2668,7 +2888,7 @@
           "mu": 0.6,
           "pressure_solver": 0.396499836759324,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -2676,14 +2896,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -2704,17 +2924,28 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-continuum_table_rosseland-heated_flow",
@@ -2722,11 +2953,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2747,29 +2978,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-continuum_table_rosseland-cooled_flow",
@@ -2777,11 +3019,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2802,29 +3044,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_hll-continuum_table_rosseland-controlled_shock",
@@ -2832,11 +3085,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_hll",
@@ -2849,7 +3102,7 @@
           "mu": 0.6,
           "pressure_solver": 0.396499836759324,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -2857,14 +3110,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -2885,17 +3138,28 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-constant-heated_flow",
@@ -2903,11 +3167,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -2928,29 +3192,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-constant-cooled_flow",
@@ -2958,11 +3233,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -2983,29 +3258,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-constant-controlled_shock",
@@ -3013,11 +3299,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3030,7 +3316,7 @@
           "mu": 0.6,
           "pressure_solver": 0.8249785262830828,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -3038,14 +3324,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -3066,17 +3352,28 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-power_law-heated_flow",
@@ -3084,11 +3381,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3109,29 +3406,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-power_law-cooled_flow",
@@ -3139,11 +3447,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3164,29 +3472,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-power_law-controlled_shock",
@@ -3194,11 +3513,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3211,7 +3530,7 @@
           "mu": 0.6,
           "pressure_solver": 0.8249785262830828,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -3219,14 +3538,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -3247,17 +3566,28 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-continuum_table_planck-heated_flow",
@@ -3265,11 +3595,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3290,29 +3620,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-continuum_table_planck-cooled_flow",
@@ -3320,11 +3661,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3345,29 +3686,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-continuum_table_planck-controlled_shock",
@@ -3375,11 +3727,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3392,7 +3744,7 @@
           "mu": 0.6,
           "pressure_solver": 0.396499836759324,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -3400,14 +3752,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -3428,17 +3780,28 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-continuum_table_rosseland-heated_flow",
@@ -3446,11 +3809,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3471,29 +3834,40 @@
           "bath_K": 8000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-continuum_table_rosseland-cooled_flow",
@@ -3501,11 +3875,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3526,29 +3900,40 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 0.1,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent semidiscrete source/hydro reference and spatially/time-refined profile; signs of radiative heat/cool and full energybook",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
             "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
           },
-          "initialization": "radiation_thermal uniformrho/T with vx=.3; thermal_only=false",
+          "initialization": "radiation_flow",
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
-              64
+              4
             ]
-          ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
         },
         {
           "id": "flow-ideal_mhd-uct_contact-continuum_table_rosseland-controlled_shock",
@@ -3556,11 +3941,11 @@
           "ncomp": 3,
           "shape": [
             32,
-            32
+            4
           ],
           "block_shape": [
             8,
-            8
+            2
           ],
           "physics": "ideal_mhd",
           "ct": "uct_contact",
@@ -3573,7 +3958,7 @@
           "mu": 0.6,
           "pressure_solver": 0.396499836759324,
           "T_uniform_K": 6000,
-          "velocity_x": 0.3,
+          "velocity_x": 0.02,
           "magnetic_y": 0.2,
           "amplitude": 0,
           "boundary": "outflow",
@@ -3581,14 +3966,14 @@
           "bath_K": 4000,
           "physical_endpoint_seconds": 6.0,
           "fixed_dt_seconds": 0,
-          "audit": "full everyRHS N16; moments+ownerFface N32/64",
-          "reference": "independent N256/time-refined finite-volume reference plus source-aware controlvolume mass/momentum/energy books and measured shock location",
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N256 plus independent raw fixed-control-volume mass/momentum/energy/source audit and measured compressive pressure-front location",
           "gates": {
             "algebraic_energy": 1e-10,
             "divB_normalized": 1e-12,
             "shock_profiles": "conserved-profileL1 errors decrease N16/32/64; no invented smooth order or mandatory1e-3 shock threshold",
             "shock_position": "compare actual front and N256reference; report error/h and convergence",
-            "RH_with_source": "finite-volume moving-controlvolume flux/state change/source balance; report refinement of residual"
+            "RH_with_source": "Fixed x/L=[1/4,3/4] control volume; actual state change + outward dt/2-weighted stage fluid flux - energy Qrad source. No moving-face or steady-RH claim."
           },
           "initialization": "radiation_shock",
           "left_state": {
@@ -3609,20 +3994,983 @@
           "spatial_shapes": [
             [
               16,
-              16
+              4
             ],
             [
               32,
-              32
+              4
             ],
             [
               64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; transverse periodic, x outflow. This is a one-dimensional physical profile with two-dimensional CT execution.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "radiation_wave_mode": 0,
+          "phase": 0
+        },
+        {
+          "id": "flow-euler-none-constant-advected_profile",
+          "ndim": 1,
+          "ncomp": 1,
+          "shape": [
+            32
+          ],
+          "block_shape": [
+            8
+          ],
+          "physics": "euler",
+          "ct": null,
+          "opacity": "constant",
+          "family": "advected_profile",
+          "EOS": "ideal_gas",
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.8249785262830828,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16
+            ],
+            [
+              32
+            ],
+            [
               64
             ]
-          ]
+          ],
+          "geometry_contract": "D1 periodic domain.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-euler-none-power_law-advected_profile",
+          "ndim": 1,
+          "ncomp": 1,
+          "shape": [
+            32
+          ],
+          "block_shape": [
+            8
+          ],
+          "physics": "euler",
+          "ct": null,
+          "opacity": "power_law",
+          "family": "advected_profile",
+          "EOS": "ideal_gas",
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.8249785262830828,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16
+            ],
+            [
+              32
+            ],
+            [
+              64
+            ]
+          ],
+          "geometry_contract": "D1 periodic domain.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-euler-none-continuum_table_planck-advected_profile",
+          "ndim": 1,
+          "ncomp": 1,
+          "shape": [
+            32
+          ],
+          "block_shape": [
+            8
+          ],
+          "physics": "euler",
+          "ct": null,
+          "opacity": "continuum_table_planck",
+          "family": "advected_profile",
+          "EOS": "solar_free_energy_table",
+          "unit_density": 1e-07,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.396499836759324,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16
+            ],
+            [
+              32
+            ],
+            [
+              64
+            ]
+          ],
+          "geometry_contract": "D1 periodic domain.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-euler-none-continuum_table_rosseland-advected_profile",
+          "ndim": 1,
+          "ncomp": 1,
+          "shape": [
+            32
+          ],
+          "block_shape": [
+            8
+          ],
+          "physics": "euler",
+          "ct": null,
+          "opacity": "continuum_table_rosseland",
+          "family": "advected_profile",
+          "EOS": "solar_free_energy_table",
+          "unit_density": 1e-07,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.396499836759324,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16
+            ],
+            [
+              32
+            ],
+            [
+              64
+            ]
+          ],
+          "geometry_contract": "D1 periodic domain.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_hll-constant-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "opacity": "constant",
+          "family": "advected_profile",
+          "EOS": "ideal_gas",
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.8249785262830828,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_hll-power_law-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "opacity": "power_law",
+          "family": "advected_profile",
+          "EOS": "ideal_gas",
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.8249785262830828,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_hll-continuum_table_planck-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "opacity": "continuum_table_planck",
+          "family": "advected_profile",
+          "EOS": "solar_free_energy_table",
+          "unit_density": 1e-07,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.396499836759324,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_hll-continuum_table_rosseland-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "opacity": "continuum_table_rosseland",
+          "family": "advected_profile",
+          "EOS": "solar_free_energy_table",
+          "unit_density": 1e-07,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.396499836759324,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_contact-constant-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "opacity": "constant",
+          "family": "advected_profile",
+          "EOS": "ideal_gas",
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.8249785262830828,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_contact-power_law-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "opacity": "power_law",
+          "family": "advected_profile",
+          "EOS": "ideal_gas",
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.8249785262830828,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": -3.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_contact-continuum_table_planck-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "opacity": "continuum_table_planck",
+          "family": "advected_profile",
+          "EOS": "solar_free_energy_table",
+          "unit_density": 1e-07,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.396499836759324,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
+        },
+        {
+          "id": "flow-ideal_mhd-uct_contact-continuum_table_rosseland-advected_profile",
+          "ndim": 2,
+          "ncomp": 3,
+          "shape": [
+            32,
+            4
+          ],
+          "block_shape": [
+            8,
+            2
+          ],
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "opacity": "continuum_table_rosseland",
+          "family": "advected_profile",
+          "EOS": "solar_free_energy_table",
+          "unit_density": 1e-07,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "mu": 0.6,
+          "pressure_solver": 0.396499836759324,
+          "T_uniform_K": 6000,
+          "velocity_x": 0.3,
+          "magnetic_y": 0.2,
+          "amplitude": 0.02,
+          "boundary": "periodic",
+          "radiation_boundary": "material",
+          "bath_K": 6000,
+          "physical_endpoint_seconds": 3.0,
+          "fixed_dt_seconds": 0,
+          "audit": "full intensity every RHS N16; moments and owned Fface every RHS N32/N64 and references",
+          "reference": "same production algorithm refined numerical reference N128 plus independent raw RK, boundary-fluid-flux, radiation-source and actual accepted energy audit",
+          "gates": {
+            "algebraic_energy": 1e-10,
+            "divB_normalized": 1e-12,
+            "heating_sign": "heated flow gains material energy after fluid boundary accounted; cooled flow loses",
+            "spatial_profiles": "L1errors decrease N16/32/64; report actual magnitudes and time refinement"
+          },
+          "initialization": "radiation_flow",
+          "spatial_shapes": [
+            [
+              16,
+              4
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              64,
+              4
+            ]
+          ],
+          "geometry_contract": "D2 planar strip: hx=hy, Nx=N Ny=4, Ly=4Lx/N; both active axes periodic.",
+          "opacity_parameters": {
+            "kappa_ref": 1.0,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000.0,
+            "rho_power": 0.0,
+            "T_power": 0.0
+          },
+          "radiation_off_control": true,
+          "temperature_profile": "T=6000*(1+.02*cos(2*pi*x/L)); uniformrho; vx=.3; By=.2 for MHD; meanT/rho/velocity identical in off control",
+          "advection_displacement": {
+            "physical_cm": 900000.0,
+            "fraction_L": 0.09,
+            "cells_at_N64": 5.76,
+            "interpretation": "material advection plus compressible pressure response; not a passive-scalar exact shift"
+          },
+          "temperature_initial_range_K": [
+            5880,
+            6120
+          ],
+          "preflight": "docs/RT_STAGE3_ADVECTION_PREFLIGHT.json: conservative initial-range actual-EOS/coarse-opacity response bound; N64 estimated108..541steps3s bycase; repeat final accepted table and report actual dt/T/rho extrema",
+          "radiation_wave_mode": 1,
+          "phase": 0
         }
       ],
-      "notes": "All initial states/endpoints now explicit; radiation_wave andradiation_shock initializers implement exactrows. Adaptive response/CFL timestep for physicalwave/flow/shock; separate fixed-timestep partition family. Quarterperiod waveendpoint uses listed adiabatic speed; independentreference includesradiative phase/damping."
+      "notes": "All initial states/endpoints now explicit; radiation_wave andradiation_shock initializers implement exactrows. Adaptive response/CFL timestep for physicalwave/flow/shock; separate fixed-timestep partition family. Quarterperiod waveendpoint uses listed adiabatic speed; independentreference includesradiative phase/damping.",
+      "status": "proposed_for_parent_freeze",
+      "common_numerics": {
+        "gamma": 1.6666666666666667,
+        "mu_ideal": 0.6,
+        "cfl": 0.3,
+        "reconstruction": "mc_plm",
+        "integrator": "ssprk2",
+        "precision": "fp64",
+        "riemann": {
+          "ideal_euler": "hllc_ideal",
+          "solar_euler": "hllc_general",
+          "ideal_mhd": "hlle_mhd",
+          "solar_mhd": "hlld_general"
+        },
+        "packs": 2,
+        "ranks": 1,
+        "angle_batch": 3,
+        "quadrature": "LSE_S4"
+      },
+      "on_off_controls": "Every expanded shape has radiation-on and radiation-off input with identical initial material state. radiation_flow permits this without changing radiation_thermal legacy requirement.",
+      "reference_contract": {
+        "flow_spatial_reference_N": 128,
+        "shock_spatial_reference_N": 256,
+        "time_reference": "each finest reference repeat with maximum accepted dt halved; report actual maxdt and difference; all event endpoints identical",
+        "shock_budget": "Fixed control volume x/L=[1/4,3/4], all transverse cells. Endpoints align with cell faces for everyN16/32/64/256. No moving surfaces and no swept-volume term. Sum actual accepted conserved cell-average changes plus dt/2-weighted outward stored numerical fluxes at left/right fixed faces; subtract the same-stage integrated Qrad in energy only. Transverse periodic face contributions cancel and are checked.",
+        "shock_source_physics": "weak initial pressure/density discontinuity with opposing velocities, transverse field only for MHD; no imposed steady radiative-shock structure",
+        "temperature_preflight": "initial max6000K, opposing velocities0.02unit_velocity=0.2km/s, compression-speed scale well below thermal sound speed; run all endpoints without clipping EOS/opacity failures; report actual extrema.",
+        "implementation": "Refined numerical references use the same production C++ finite-volume MC-PLM/SSPRK2 and CT algorithms; independent Python validation reconstructs the stored numerical fluxes, radiation RHS, actual state changes, and control-volume budgets. No independent nonlinear shock solver is claimed.",
+        "restriction": "Use conservative arithmetic averaging of fine cell averages into coarse x cells; D2 strips first average unexcited y to the planar x profile. All refinement ratios are integers; no point interpolation.",
+        "L1_normalization": "For each rho/momentum/E profile: mean|U_N-restrict(U_ref)| divided by mean|U_ref-mean(U_ref)|. If reference variation<=1e-12 times its fixed initial characteristic scale, mark uniform and report absolute L1 plus error/characteristic instead; uniform off controls require preservation within12eps characteristic, not artificial monotonic relative error.",
+        "time_error_budget": "At each finest numerical reference, repeat with max_dt capped at half the measured baseline maximum accepted dt. Difference after restriction must be <=0.25 of the N64-vs-reference spatial error for each nonuniform conserved profile; otherwise reduce reference dt further and retain all failed reference attempts.",
+        "source_energy": "All nonweak flows and shocks retain original1e-10 absolute source+physical-fluid-boundary energy gate; weak-wave arithmetic branch is not applicable.",
+        "shock_front": "Right-going compressive pressure front: maximum negative centered pressure gradient over x/L in[1/2,3/4]; report its actual grid position and compare against the same definition in refined numerical reference, plus full profiles so contact/rarefaction cannot be hidden by one position metric.",
+        "characteristic_scales": "Define rho*=initial left rho; p*=EOS(rho*,Tleft); E*=rho*e(left)+rho*|vleft|^2/2+|Bleft|^2/2; c*=sqrt(cs(left)^2+|Bleft|^2/rho*). Conserved scales: rho* for density, rho*c* for each momentum component, E* for total energy, |Bleft| for each magnetic component when nonzero. All in solver units, fixed across resolution and on/off controls; identically zero magnetic components use absolute error and are not divided by zero."
+      },
+      "short_uniform_control": "heated/cooled uniform flow endpoint .1s retained as short source/advection control only: displacement atN64 .0192cell; it does not qualify measurable advection"
     },
     {
       "id": "coupled_plane_waves",
@@ -9213,6 +10561,942 @@
         "opacity_calls",
         "RT_RHS_calls"
       ]
+    },
+    {
+      "id": "oblique_medium_coupling",
+      "status": "proposed_for_parent_freeze",
+      "cases": [
+        {
+          "id": "oblique-ideal_mhd-uct_hll-constant-N16-rad",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "radiation": true,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            16,
+            16
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "full_intensity",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.8352446047764616,
+            "density_phase_rad": -1.4631968828532498,
+            "estimated_steps": 40,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_hll-constant-N32-rad",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "radiation": true,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            32,
+            32
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.8352451275330285,
+            "density_phase_rad": -1.4631966514752615,
+            "estimated_steps": 60,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_hll-constant-N64-rad",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "radiation": true,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            64,
+            64
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.8352453866854959,
+            "density_phase_rad": -1.4631965367716095,
+            "estimated_steps": 100,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_hll-constant-N16-off",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "radiation": false,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            16,
+            16
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "full_intensity",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.7186426275038834,
+            "density_phase_rad": -1.5278780904215246,
+            "estimated_steps": 40,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_hll-constant-N32-off",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "radiation": false,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            32,
+            32
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.7186426275038834,
+            "density_phase_rad": -1.5278780904215246,
+            "estimated_steps": 60,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_hll-constant-N64-off",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_hll",
+          "radiation": false,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            64,
+            64
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.7186426275038834,
+            "density_phase_rad": -1.5278780904215246,
+            "estimated_steps": 100,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_contact-constant-N16-rad",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "radiation": true,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            16,
+            16
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "full_intensity",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.8352446047764616,
+            "density_phase_rad": -1.4631968828532498,
+            "estimated_steps": 40,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_contact-constant-N32-rad",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "radiation": true,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            32,
+            32
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.8352451275330285,
+            "density_phase_rad": -1.4631966514752615,
+            "estimated_steps": 60,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_contact-constant-N64-rad",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "radiation": true,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            64,
+            64
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.8352453866854959,
+            "density_phase_rad": -1.4631965367716095,
+            "estimated_steps": 100,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_contact-constant-N16-off",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "radiation": false,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            16,
+            16
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "full_intensity",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.7186426275038834,
+            "density_phase_rad": -1.5278780904215246,
+            "estimated_steps": 40,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_contact-constant-N32-off",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "radiation": false,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            32,
+            32
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.7186426275038834,
+            "density_phase_rad": -1.5278780904215246,
+            "estimated_steps": 60,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        },
+        {
+          "id": "oblique-ideal_mhd-uct_contact-constant-N64-off",
+          "ndim": 2,
+          "ncomp": 3,
+          "physics": "ideal_mhd",
+          "ct": "uct_contact",
+          "radiation": false,
+          "EOS": "ideal_gas",
+          "opacity": "constant",
+          "shape": [
+            64,
+            64
+          ],
+          "block_shape": [
+            8,
+            8
+          ],
+          "unit_density": 1e-10,
+          "unit_length": 10000000.0,
+          "unit_velocity": 1000000.0,
+          "domain_cm": [
+            10000000.0,
+            10000000.0
+          ],
+          "rho_solver": 1,
+          "T_K": 6000,
+          "background_velocity": [
+            0,
+            0,
+            0
+          ],
+          "background_B_solver": [
+            0,
+            0.2,
+            0
+          ],
+          "density_amplitude": 0.0001,
+          "phase": 0,
+          "initialization": "phase2pi(x+y)/L; v=vk(1,1)/sqrt2; B=.2(1+amp cosphase)*(-1,1)/sqrt2; square Nx=Ny and dx=dy required",
+          "initial_velocity_coefficient": [
+            0.9314997732956322,
+            -0.11461028290431244
+          ],
+          "initial_temperature_coefficient": [
+            0.41720851904397593,
+            -0.3662175430386201
+          ],
+          "physical_endpoint_seconds": 1.4861145399256994,
+          "fixed_dt_seconds": 0,
+          "quadrature": "LSE_S4",
+          "opacity_parameters": {
+            "kappa_ref": 1,
+            "rho_ref_cgs": 1e-10,
+            "T_ref_K": 6000,
+            "rho_power": 0,
+            "T_power": 0
+          },
+          "reference": "independent full two-dimensional multilinear SC/shared-face Fourier symbol and linear fast-mode matrix; same continuum discrete-angle eigenmode initialization in on/off controls",
+          "audit": "moments_faces",
+          "ranks": 1,
+          "packs": 2,
+          "batch": 3,
+          "preflight": {
+            "density_amplitude_ratio": 0.7186426275038834,
+            "density_phase_rad": -1.5278780904215246,
+            "estimated_steps": 100,
+            "estimate_status": "resource estimate before normal-run measurement"
+          },
+          "gates": {
+            "finest_amplitude_relative_error": 0.01,
+            "finest_phase_absolute_error_rad": 0.01,
+            "algebraic_energy_scaled": 1e-10,
+            "divB_normalized": 1e-12,
+            "spatial_error": "amplitude and phase errors decreaseN16/32/64 against actual discrete SC/shared-face linear reference; finest relative amplitude<=.01 and absolute phase<=.01rad"
+          },
+          "wave_direction": "diagonal"
+        }
+      ],
+      "role": "Full square diagonal coupling supplement atN16/32/64 for bothCT with pairedoffcontrols, independent multidimensional SC/shared-face Fourier reference; primary72plane-wave cases retain allopacity/EOS matrix.",
+      "source_numerics": "Same gamma5/3,mu.6,CFL.3,MC-PLM/SSPRK2,FP64 and HLLE-MHD as the constant plane-wave cases; transverse input magnetic_y=.2 parameter denotes the total transverse field magnitude under the diagonal initializer.",
+      "discrete_initialization": "Prescribed continuous phase=2pi(x+y)/L, rho=rho0(1+a cosphase), v=a*cfast*(ReVcos-ImVsin)*(1,1,0)/sqrt2, T=T0*(1+a*(ReTheta cos-ImTheta sin)); conserved cells use4pointGauss volume averages. B=.2(1+a cosphase)*(-1,1,0)/sqrt2 uses4pointGauss transverse area averages on each staggered face. Square dx=dy and identical quadrature make two face differences cancel to roundoff; k=(2pi/L,2pi/L,0), B0 dot k=0.",
+      "metrics": "Actual density Fourier coefficient2 mean((rho/rho0-1)exp[-2pi i(x+y)/L])/a. Main MHD matrix reference multiplied by exact cell-average sinc(pi/N)^2; retain point-reference amplitude/phase errors. Independently check initial Gauss projection and separately report magnetic face-to-cell cos/sinc mapping error. Raw U/EMF curl, RK, divB and energy books unchanged.",
+      "resource_preflight": "12normalruns, fourN16/fourN32/fourN64 includingoff. Initial physical endpoint1.48611454s; conservative target40/60/100steps atN16/32/64, measured dt and counts reported. Estimated radiative audit evidence<2GiB total; serialized runs, measure actual peakRSS. No large3Dcase.",
+      "field_representation_note": "docs/RT_STAGE3_WAVE_FIELD_REPRESENTATION.md"
     }
   ]
 }

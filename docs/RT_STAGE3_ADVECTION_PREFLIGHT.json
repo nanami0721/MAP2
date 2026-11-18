@@ -1,0 +1,726 @@
+{
+  "status": "proposal_initial_range_preflight",
+  "source_table": "development coarse only; repeat final accepted table",
+  "cases": [
+    {
+      "opacity": "constant",
+      "D": 1,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.0232538865146834,
+      "initial_dt_bound_seconds": 0.049425334440979594,
+      "steps_3s_estimate": 61,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 1,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.0199586363655144,
+      "initial_dt_bound_seconds": 0.04950596423099471,
+      "steps_3s_estimate": 61,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 1,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.0183108631637436,
+      "initial_dt_bound_seconds": 0.027831271285896773,
+      "steps_3s_estimate": 108,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 1,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.017486939583855,
+      "initial_dt_bound_seconds": 0.013915635642948386,
+      "steps_3s_estimate": 216,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 1,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.0170749685557596,
+      "initial_dt_bound_seconds": 0.006957817821474193,
+      "steps_3s_estimate": 432,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 2,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.0298455694167825,
+      "initial_dt_bound_seconds": 0.04926483152545054,
+      "steps_3s_estimate": 61,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 2,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.0232544782993536,
+      "initial_dt_bound_seconds": 0.027831271285896773,
+      "steps_3s_estimate": 108,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 2,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.019958784191012,
+      "initial_dt_bound_seconds": 0.013915635642948386,
+      "steps_3s_estimate": 216,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 2,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.018310900105033,
+      "initial_dt_bound_seconds": 0.006957817821474193,
+      "steps_3s_estimate": 432,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "constant",
+      "D": 2,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        1.0,
+        1.0
+      ],
+      "initial_max_chi_cm_inverse": 1e-10,
+      "initial_response_majorant_bound": 2.0174869488172913,
+      "initial_dt_bound_seconds": 0.0034789089107370966,
+      "steps_3s_estimate": 863,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 1,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.518531305088674,
+      "initial_dt_bound_seconds": 0.018120763382784358,
+      "steps_3s_estimate": 166,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 1,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.503194145554457,
+      "initial_dt_bound_seconds": 0.01817126515167217,
+      "steps_3s_estimate": 166,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 1,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.495525385569911,
+      "initial_dt_bound_seconds": 0.0181966223398001,
+      "steps_3s_estimate": 165,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 1,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.491690960905753,
+      "initial_dt_bound_seconds": 0.013915635642948386,
+      "steps_3s_estimate": 216,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 1,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.489773737453511,
+      "initial_dt_bound_seconds": 0.006957817821474193,
+      "steps_3s_estimate": 432,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 2,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.549207048412318,
+      "initial_dt_bound_seconds": 0.018020592695060997,
+      "steps_3s_estimate": 167,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 2,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.518532020713103,
+      "initial_dt_bound_seconds": 0.018120761032945503,
+      "steps_3s_estimate": 166,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 2,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.503194323586338,
+      "initial_dt_bound_seconds": 0.013915635642948386,
+      "steps_3s_estimate": 216,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 2,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.4955254299686045,
+      "initial_dt_bound_seconds": 0.006957817821474193,
+      "steps_3s_estimate": 432,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "power_law",
+      "D": 2,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.9423223345470445,
+        1.062482469039261
+      ],
+      "initial_max_chi_cm_inverse": 1.062482469039261e-10,
+      "initial_response_majorant_bound": 5.491690971991767,
+      "initial_dt_bound_seconds": 0.0034789089107370966,
+      "steps_3s_estimate": 863,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 1,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 26.527648257605613,
+      "initial_dt_bound_seconds": 0.003769651912936892,
+      "steps_3s_estimate": 796,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 1,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 17.96077495051973,
+      "initial_dt_bound_seconds": 0.005567688492032818,
+      "steps_3s_estimate": 539,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 1,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 13.475483067152984,
+      "initial_dt_bound_seconds": 0.007420884245979567,
+      "steps_3s_estimate": 405,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 1,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 11.20593804458723,
+      "initial_dt_bound_seconds": 0.008923840164215676,
+      "steps_3s_estimate": 337,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 1,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 10.067463556464011,
+      "initial_dt_bound_seconds": 0.00895934148812869,
+      "steps_3s_estimate": 335,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 2,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 44.190701564205625,
+      "initial_dt_bound_seconds": 0.0022629194934755186,
+      "steps_3s_estimate": 1326,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 2,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 27.008519826492925,
+      "initial_dt_bound_seconds": 0.003702535371890651,
+      "steps_3s_estimate": 811,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 2,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 18.026878383275523,
+      "initial_dt_bound_seconds": 0.005547272127423638,
+      "steps_3s_estimate": 541,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 2,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 13.485091760220305,
+      "initial_dt_bound_seconds": 0.007415596554929658,
+      "steps_3s_estimate": 405,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_planck",
+      "D": 2,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.2185543736302755,
+        0.3368514103310417
+      ],
+      "initial_max_chi_cm_inverse": 3.368514103310417e-08,
+      "initial_response_majorant_bound": 11.207472913693717,
+      "initial_dt_bound_seconds": 0.004479670744064345,
+      "steps_3s_estimate": 670,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 1,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 13.661916097030087,
+      "initial_dt_bound_seconds": 0.007319617489214315,
+      "steps_3s_estimate": 410,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 1,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 9.694048548824068,
+      "initial_dt_bound_seconds": 0.010315607508704963,
+      "steps_3s_estimate": 291,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 1,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 7.660661702652311,
+      "initial_dt_bound_seconds": 0.013053702654090251,
+      "steps_3s_estimate": 230,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 1,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 6.637243278831697,
+      "initial_dt_bound_seconds": 0.0150664961037261,
+      "steps_3s_estimate": 200,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 1,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 6.124565979541565,
+      "initial_dt_bound_seconds": 0.00895934148812869,
+      "steps_3s_estimate": 335,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 2,
+      "N": 16,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 21.735022243721456,
+      "initial_dt_bound_seconds": 0.0046008694575358335,
+      "steps_3s_estimate": 653,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 2,
+      "N": 32,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 13.782071962872145,
+      "initial_dt_bound_seconds": 0.007255803065706841,
+      "steps_3s_estimate": 414,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 2,
+      "N": 64,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 9.711168831388182,
+      "initial_dt_bound_seconds": 0.010297421632376801,
+      "steps_3s_estimate": 292,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 2,
+      "N": 128,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 7.66331071051161,
+      "initial_dt_bound_seconds": 0.00895934148812869,
+      "steps_3s_estimate": 335,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    },
+    {
+      "opacity": "continuum_table_rosseland",
+      "D": 2,
+      "N": 256,
+      "initial_T_range_K": [
+        5880,
+        6120
+      ],
+      "initial_kappa_range": [
+        0.16768395809255793,
+        0.24410900612846126
+      ],
+      "initial_max_chi_cm_inverse": 2.4410900612846126e-08,
+      "initial_response_majorant_bound": 6.637701489515483,
+      "initial_dt_bound_seconds": 0.004479670744064345,
+      "steps_3s_estimate": 670,
+      "qualification": "conservative initial-range estimate, not bound on subsequent nonlinear states"
+    }
+  ]
+}

@@ -187,7 +187,7 @@ inline Json config_record(const Mesh &m) {
   // These initial conditions also define radiation-off control runs.
   // Other problem records remain byte-compatible with older schemas.
   if(c.problem=="radiation_wave" || c.problem=="radiation_shock" ||
-     c.problem=="radiation_thermal")result["problem_initialization"]={
+     c.problem=="radiation_thermal" || c.problem=="radiation_flow")result["problem_initialization"]={
     {"format","map.radiation_initialization.v1"},{"ideal_mu",c.radiation_mu},
     {"density",c.radiation_density},{"temperature",c.radiation_temperature},
     {"wave_mode",c.radiation_wave_mode},{"phase",c.radiation_phase},

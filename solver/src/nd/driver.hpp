@@ -82,11 +82,12 @@ inline void run(const RunOptions &request) {
     }
   }
   Kokkos::View<long long *> flags("flux_flags", 6);
-  long long reconstruction = 0;
+  long long reconstruction = 0, pure_radiation_timestep_rejections=0,
+            other_step_rejections=0, accepted_fluid_safety_steps=0;
   std::array<long long, 4> fallback_causes{};
   bool injected = false;
   double initial_seconds = MPI_Wtime() - launch, start = MPI_Wtime(),
-         compute = 0, output_seconds = 0;
+         compute = 0, output_seconds = 0, accepted_attempt_seconds=0, rejected_attempt_seconds=0;
   long long startstep = r.step, lastsample = -1;
   std::array<double, NU> budget{};
   std::ofstream radiation_steps;
@@ -150,7 +151,7 @@ inline void run(const RunOptions &request) {
       Kokkos::fence();
       MPI_Barrier(MPI_COMM_WORLD);
       start = MPI_Wtime();
-      compute = output_seconds = 0;
+      compute = output_seconds = accepted_attempt_seconds = rejected_attempt_seconds = 0;
       halo.seconds = shared.seconds = 0;
       if(radiation)radiation->reset_performance();
     }
@@ -163,13 +164,15 @@ inline void run(const RunOptions &request) {
     int retry = o.control_retry && r.step == 0 ? 1 : 0;
     if (retry)
       dt *= .5;
+    bool fluid_safety_retry=retry>0;
     std::string before;
     if (o.inject_rank >= 0 || (radiation && audit_radiation_rollback))
       before = accepted_hash(m);
     double begun = MPI_Wtime();
     for (;;) {
+      double attempt_begun=MPI_Wtime();
       Kokkos::deep_copy(flags, 0LL);
-      bool failed = false;
+      bool failed = false, timestep_only_rejection=false;
       Stats check;
       std::array<double, NU> attempt_budget{};
       double attempt_radiation[4]{};
@@ -178,19 +181,28 @@ inline void run(const RunOptions &request) {
         RadiationRhs radiation_rhs;
         if(radiation) {
           std::string radiation_error;
+          bool local_timestep_only=false;
           try {
             radiation_rhs=radiation->evaluate(stage,r.step,retry,stage);
             if(stage==0)dt=std::min(dt,radiation_rhs.timestep);
-            else if(dt>radiation_rhs.timestep*(1+1e-12))
+            else if(dt>radiation_rhs.timestep*(1+1e-12)) {
               radiation_error="radiation_stage2_timestep_violation";
+              local_timestep_only=true;
+            }
           } catch(const std::exception &error) {radiation_error=error.what();}
-          int bad_radiation=!radiation_error.empty();
-          MPI_Allreduce(MPI_IN_PLACE,&bad_radiation,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
-          if(bad_radiation) {
-            failed=true;
+          // Class 2 dominates class 1 across all ranks: only a globally pure
+          // stage-2 bound rejection can preserve the high-order fluid path.
+          int radiation_failure_class=radiation_error.empty()?0:
+            local_timestep_only?1:2;
+          MPI_Allreduce(MPI_IN_PLACE,&radiation_failure_class,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+          if(radiation_failure_class) {
+            failed=true;timestep_only_rejection=radiation_failure_class==1;
             if(m.rank==0)write_json(fs::path(o.dir)/("radiation_failure_step_"+std::to_string(r.step)+
               "_attempt_"+std::to_string(retry)+".json"),{{"stage",stage},{"attempt",retry},
-              {"dt",dt},{"error",radiation_error.empty()?"failure_on_other_rank":radiation_error},
+              {"global_rejection_class",timestep_only_rejection?"pure_radiation_stage2_timestep":"requires_safety_retry"},
+              {"fluid_safety_retry_before_rejection",fluid_safety_retry},
+              {"dt",dt},{"recomputed_timestep_limit_solver",std::isfinite(radiation_rhs.timestep)?Json(radiation_rhs.timestep):Json(nullptr)},
+              {"error",radiation_error.empty()?"failure_on_other_rank":radiation_error},
               {"injection_rank",std::getenv("MAP_RADIATION_FAIL_RANK")?std::getenv("MAP_RADIATION_FAIL_RANK"):"none"},
               {"injection_kind",std::getenv("MAP_RADIATION_FAIL_KIND")?std::getenv("MAP_RADIATION_FAIL_KIND"):"none"}});
             break;
@@ -206,17 +218,17 @@ inline void run(const RunOptions &request) {
           attempt_radiation[3]+=weight*radiation_rhs.absolute_boundary_flux;
         }
         if(!thermal_only)for (auto &p : m.packs) {
-          reconstruct(p.d, stage, m.g, retry > 0);
-          face_flux(p.d, stage, m.g, retry > 0, flags,
+          reconstruct(p.d, stage, m.g, fluid_safety_retry);
+          face_flux(p.d, stage, m.g, fluid_safety_retry, flags,
                     o.inject_reconstruction && r.step == 0 && stage == 0 &&
                         m.rank == 0);
-          edges(p.d, stage, m.g, retry > 0, flags);
+          edges(p.d, stage, m.g, fluid_safety_retry, flags);
         }
         if(!thermal_only)shared.fill(stage);
         auto flux = thermal_only?std::array<double,NU>{}:physical_flux(m);
         if(radiation) {
           radiation_stages.back()["fluid_boundary_flux_solver"]=flux[EN];
-          try {radiation->write_fluid_audit(stage,r.step,retry,thermal_only);}
+          try {radiation->write_fluid_audit(stage,r.step,retry,thermal_only,fluid_safety_retry);}
           catch(const std::exception &error) {
             failed=true;
             if(m.rank==0)write_json(fs::path(o.dir)/("radiation_fluid_output_failure_step_"+std::to_string(r.step)+
@@ -352,6 +364,7 @@ inline void run(const RunOptions &request) {
           radiation_steps<<Json({{"step",r.step+1},{"time_start",r.time},{"time_end",r.time+dt},
             {"dt_solver",dt},{"dt_seconds",dt*m.g.eos.units().time()},
             {"requested_fixed_dt",m.c.radiation_fixed_dt},{"attempt",retry},
+            {"fluid_reconstruction_mode",thermal_only?"not_applicable_thermal":fluid_safety_retry?"first_order_safety_retry":"mc_plm"},
             {"gas_delta_cgs",actual_energy_change*scale},
             {"fluid_boundary_integral_solver",attempt_budget[EN]},
             {"source_integral_cgs",attempt_radiation[0]},
@@ -370,6 +383,8 @@ inline void run(const RunOptions &request) {
         }
         if(radiation)radiation->finalize_attempt(r.step,retry,true);
         m.commit();
+        accepted_attempt_seconds+=MPI_Wtime()-attempt_begun;
+        if(!thermal_only&&fluid_safety_retry)++accepted_fluid_safety_steps;
         for (int v = 0; v < NU; ++v)budget[v] += attempt_budget[v];
         stats = check;
         radiation_source_budget+=attempt_radiation[0];
@@ -401,6 +416,9 @@ inline void run(const RunOptions &request) {
         if (changed)
           throw std::runtime_error("accepted state changed on rejection");
       }
+      rejected_attempt_seconds+=MPI_Wtime()-attempt_begun;
+      if(timestep_only_rejection)++pure_radiation_timestep_rejections;
+      else {++other_step_rejections;fluid_safety_retry=true;}
       ++r.rejected;
       if (retry >= 8)
         throw std::runtime_error(
@@ -450,8 +468,8 @@ inline void run(const RunOptions &request) {
     throw std::runtime_error("invalid endpoint");
   if (lastsample != r.step)
     record();
-  double times[3] = {elapsed, compute, output_seconds};
-  MPI_Allreduce(MPI_IN_PLACE, times, 3, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+  double times[5] = {elapsed, compute, output_seconds,accepted_attempt_seconds,rejected_attempt_seconds};
+  MPI_Allreduce(MPI_IN_PLACE, times, 5, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
   std::vector<double> residual(m.g.magnetic ? NU : NE);
   for (size_t v = 0; v < residual.size(); ++v)
     residual[v] = stats.sum[v] - initial.sum[v] + budget[v];
@@ -533,6 +551,8 @@ inline void run(const RunOptions &request) {
          {"initialization_seconds", initial_seconds},
          {"loop_seconds", times[0]},
          {"compute_seconds", times[1]},
+         {"accepted_attempt_seconds",times[3]},{"rejected_attempt_seconds",times[4]},
+         {"rejected_attempt_time_fraction",(times[3]+times[4])>0?times[4]/(times[3]+times[4]):0.},
          {"io_seconds", times[2]},
          {"radiation_performance_by_rank",radiation_performance},
          {"peak_process_memory_by_rank",peak_memory},
@@ -558,6 +578,9 @@ inline void run(const RunOptions &request) {
                               stats.sum + (m.g.magnetic ? NU + V + 1 : NE))},
          {"conservation_residual", residual},
          {"rejected_attempts", r.rejected},
+         {"pure_radiation_timestep_rejections",pure_radiation_timestep_rejections},
+         {"other_step_rejections",other_step_rejections},
+         {"accepted_fluid_safety_steps",accepted_fluid_safety_steps},
          {"retry_count", r.retries},
          {"reconstruction_fallback_count", reconstruction},
          {"eos_riemann_fallback_counts",

@@ -5,6 +5,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT/'scripts'))
 from radiation_fluid_metrics import np, weak_wave_allowance
+from radiation_arithmetic import qabs_identity_consistent
 
 
 def states(count=8, q=1e-4, initial=1.):
@@ -34,3 +35,13 @@ rejected(states(count=65536,q=.001), 'explicit arithmetic bounds')
 bad = end.copy();bad[0] += 1e-5
 rejected((a,b,bad), 'SSPRK2 update')
 print('weak-wave arithmetic applicability and raw-update guards passed')
+
+# Net heating is much smaller than emission: reconstructing B can perturb the
+# subtraction by a few emission ulps. Damage exceeding that explicit envelope
+# must still fail, including exact equilibrium.
+B=np.array([2.3e10,2.3e10]);chi=np.array([1e-10,1e-10]);J=B+np.array([1e5,0.])
+expected=4*np.pi*chi*(J-B);qscale=max(abs(expected))
+arithmetic=8*np.finfo(float).eps*4*np.pi*chi*B
+assert qabs_identity_consistent(expected+.5*arithmetic,chi,J,B,qscale)
+assert not qabs_identity_consistent(expected+4*arithmetic,chi,J,B,qscale)
+print('weak-net-heating Qabs arithmetic and corruption checks passed')

@@ -348,6 +348,8 @@ inline Config read_config(const std::string &path) {
       c.steps < -1 || c.xmax <= c.xmin || c.ymax <= c.ymin || c.gamma <= 1 ||
       c.end <= 0 || c.a <= 0 || c.sigma <= 0)
     throw std::runtime_error("invalid grid/EOS/time configuration");
+  if(c.problem=="radiation_wave"&&c.physics=="ideal_mhd"&&nd::V<2)
+    throw std::runtime_error("radiation MHD fast-wave initializer requires at least two vector components");
   if(c.problem=="radiation_wave"&&c.wave_direction=="diagonal"&&
      (nd::D<2||c.nx!=c.ny||c.dx()!=c.dy()))
     throw std::runtime_error("radiation diagonal wave requires a square x/y box and equal x/y cell counts");
@@ -357,7 +359,7 @@ inline Config read_config(const std::string &path) {
   if (c.physics == "ideal_mhd") {
     if (c.bcx == "reflecting" || c.bcy == "reflecting" || c.bcz == "reflecting")
       throw std::runtime_error("MHD reflecting boundary not implemented");
-    if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
+    if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
         c.problem != "brio_wu" && c.problem != "orszag_tang" &&
         c.problem != "field_loop" && c.problem != "mhd_khi" &&
         c.problem != "mhd_entropy" && c.problem != "mhd_abc" &&
@@ -376,7 +378,7 @@ inline Config read_config(const std::string &path) {
     if (c.wave_direction != "x" && c.wave_direction != "y" &&
         c.wave_direction != "z" && c.wave_direction != "diagonal")
       throw std::runtime_error("unknown wave direction");
-  } else if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "uniform" && c.problem != "smooth_advection" &&
+  } else if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "uniform" && c.problem != "smooth_advection" &&
              c.problem != "sod" && c.problem != "sod_y" &&
              c.problem != "khi_periodic_smooth_v1" &&
              c.problem != "diagnostic_field" &&

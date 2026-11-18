@@ -56,9 +56,11 @@ inline Q initial(const double *pos, const Config &c, double time = 0,
         if(m&&V>=2)q[QB+1]=magnetic*(1+c.amp*cosine);
       }
     }
-  } else if (c.problem == "radiation_thermal") {
-    if (!c.radiation)
+  } else if (c.problem == "radiation_thermal" || c.problem == "radiation_flow") {
+    if (c.problem == "radiation_thermal" && !c.radiation)
       throw std::runtime_error("radiation_thermal requires radiation=gray_lte");
+    if(eos.kind==0&&!(c.radiation_mu>0))
+      throw std::runtime_error("physical ideal radiation initialization requires explicit mu");
     q[0]=c.radiation_density;
     double phase = 2*pi*c.radiation_wave_mode*(x-c.xmin)/(c.xmax-c.xmin)+c.radiation_phase;
     double temperature = c.radiation_temperature*(1+c.amp*std::cos(phase));

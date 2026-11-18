@@ -40,6 +40,8 @@ def read_stage_energy(folder, rt_fields, meta):
             fm = json.loads(bytes(f['metadata'][:]))
             if fm['config'] != c:
                 raise ValueError('fluid energy config identity mismatch')
+            if fm.get('fluid_reconstruction_mode') != manifest.get('fluid_reconstruction_mode'):
+                raise ValueError('fluid reconstruction mode differs across manifest/shard')
             for i, bid in enumerate(f['block_ids'][:]):
                 sl = block_slice(bid, shape, block)
                 energy[sl] = f['U'][i, EN]; coverage[sl] += 1
@@ -48,7 +50,9 @@ def read_stage_energy(folder, rt_fields, meta):
                 for d in range(D):
                     size = block.copy(); size[d] += 1
                     full = shape.copy(); full[d] += 1
-                    target = flux.setdefault(d, np.full(tuple(full[::-1]), np.nan))
+                    if d not in flux:
+                        flux[d] = np.full(tuple(full[::-1]), np.nan)
+                    target = flux[d]
                     fs = block_slice(bid, shape, block, size)
                     value = f['fluid_flux_'+'xyz'[d]][i, EN]
                     old = target[fs]; common = np.isfinite(old)
@@ -80,7 +84,8 @@ def read_stage_energy(folder, rt_fields, meta):
     heatunit = pressure*c['unit_velocity']/c['unit_length']
     return dict(E=energy, R=rhs, Q=q[cut]/heatunit, volume=volume,
                 boundary=boundary, absolute_boundary=absolute_boundary,
-                energy_unit=pressure*c['unit_length']**D, config=c)
+                energy_unit=pressure*c['unit_length']**D, config=c,
+                reconstruction_mode=manifest.get('fluid_reconstruction_mode'))
 
 
 def read_endpoint_energy(run, reference, time):
