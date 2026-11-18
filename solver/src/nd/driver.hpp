@@ -168,6 +168,23 @@ inline void run(const RunOptions &request) {
     std::string before;
     if (o.inject_rank >= 0 || (radiation && audit_radiation_rollback))
       before = accepted_hash(m);
+    auto write_rollback_proof = [&](const std::string &prefix) {
+      std::string after = accepted_hash(m);
+      int changed = before != after;
+      MPI_Allreduce(MPI_IN_PLACE, &changed, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+      auto proof = gather({{"rank", m.rank}, {"before_sha256", before},
+                           {"after_sha256", after}, {"changed_global", changed},
+                           {"fields", fields(m.g.magnetic)},
+                           {"accepted_step",r.step},{"accepted_time",r.time},
+                           {"radiation_cumulative_budget",r.radiation_budget}},m.size);
+      std::string error;
+      if(m.rank==0)try {
+        write_json(fs::path(o.dir)/(prefix+"_step_"+std::to_string(r.step)+
+                   "_attempt_"+std::to_string(retry)+".json"),proof);
+      }catch(const std::exception &e){error=e.what();}
+      rt::distributed::coordinated(MPI_COMM_WORLD,error);
+      if(changed)throw std::runtime_error("accepted state changed on rejection");
+    };
     double begun = MPI_Wtime();
     for (;;) {
       double attempt_begun=MPI_Wtime();
@@ -378,6 +395,8 @@ inline void run(const RunOptions &request) {
           MPI_Allreduce(MPI_IN_PLACE,&ledger_failure,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
           if(ledger_failure) {
             radiation->finalize_attempt(r.step,retry,false);
+            if(o.inject_rank>=0||audit_radiation_rollback)
+              write_rollback_proof("fatal_ledger_rollback");
             throw std::runtime_error("fatal coordinated radiation step ledger write/flush failure; accepted state not committed");
           }
         }
@@ -397,25 +416,8 @@ inline void run(const RunOptions &request) {
           {"absolute_boundary_cgs",radiation_absolute_boundary_budget}};
         break;
       }
-      if (o.inject_rank >= 0 || (radiation && audit_radiation_rollback)) {
-        auto after = accepted_hash(m);
-        int changed = before != after;
-        MPI_Allreduce(MPI_IN_PLACE, &changed, 1, MPI_INT, MPI_MAX,
-                      MPI_COMM_WORLD);
-        auto proof = gather({{"rank", m.rank},
-                             {"before_sha256", before},
-                             {"after_sha256", after},
-                             {"changed_global", changed},
-                             {"fields", fields(m.g.magnetic)}},
-                            m.size);
-        if (m.rank == 0)
-          write_json(fs::path(o.dir) /
-                         ("rollback_step_" + std::to_string(r.step) +
-                          "_attempt_" + std::to_string(retry) + ".json"),
-                     proof);
-        if (changed)
-          throw std::runtime_error("accepted state changed on rejection");
-      }
+      if (o.inject_rank >= 0 || (radiation && audit_radiation_rollback))
+        write_rollback_proof("rollback");
       rejected_attempt_seconds+=MPI_Wtime()-attempt_begun;
       if(timestep_only_rejection)++pure_radiation_timestep_rejections;
       else {++other_step_rejections;fluid_safety_retry=true;}

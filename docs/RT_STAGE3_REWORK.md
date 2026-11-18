@@ -141,3 +141,35 @@ T/energy inconsistency. Shard hashes in the copied fixture are intentionally
 refreshed so this tests numerical freshness rather than only file integrity.
 The opacity table remains explicitly unqualified development data; passing
 these coupling checks does not grant production-data acceptance.
+
+## 2026-11-19: failure-fixture observability and fatal-ledger proof
+
+The development failure matrix deliberately checks actual rejection and endpoint
+fields, not merely that an injection environment flag was set. Its original
+Solar EOS exhaustion fixture at6000K did not exhaust stage0 iterations:6000K is
+an EOS node, so the inverse can correctly return an exact endpoint without any
+Newton iteration even with max_iterations=0. Retained `matrix-r0` therefore
+fails its comparison with the explicit half-step safety control. The revised
+EOS-exhaustion-only fixture uses6001K, an interior state, and a matching6001K
+control; both stages now produce a genuine nonconverged record, exactly one
+safety retry, four unchanged accepted-field rank hashes and matching endpoints.
+No EOS algorithm, physical default problem, or numerical tolerance was changed.
+
+The initial matrix also omitted the optional MAP_RT_AUDIT_ROLLBACK flag for some
+radiation-only injections and used an incorrect literal for the accepted-
+manifest publication error. The runner now enables rollback auditing explicitly,
+requires actual retry counts and rank proofs, records its own hash, and verifies
+source/binary/build receipts. Original receipts and the corrected fatal-output
+single-case rerun are retained. These were harness issues, not waived solver
+failures.
+
+With auditing enabled, a fatal scalar-ledger failure now records accepted U/B
+before/after hashes plus accepted step/time and cumulative source books before
+throwing. A shared coordinated proof writer serves both this fatal path and
+ordinary rejected attempts. MPI4 including two empty ranks proves all four
+hashes unchanged, step/time/books stillzero, rejected attempt status, and no
+successful summary or final event in `fatal-ledger-with-hash-proof`. A transient
+RT rejection through the same writer still passes normal raw validation and
+has an exactly equal endpoint to the old explicit half-step control. This adds
+failure evidence and coordinated diagnostic publication; healthy stepping and
+physical operators are unchanged.
