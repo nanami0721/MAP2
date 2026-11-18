@@ -226,6 +226,12 @@ public:
     phase_started=MPI_Wtime();
     try {
       rhs.transfer=std::make_shared<dist::Results>(dist::solve(*geometry,*medium,angles,*boundary,cache.get()));
+    } catch(const dist::PeriodicFailure &error) {
+      transport_failure(error.what(),rhs,{{"residual_history_columns",{"operator_calls","kind_0warm_1Arnoldi_2true_3final","residual_over_I","residual_over_rhs"}},
+        {"residual_history",error.history},{"matvecs",error.matvecs},
+        {"rhs_scales",error.rhs_scales},{"I_scales",error.I_scales},
+        {"relative_tolerance",geometry->options.periodic_relative_tolerance},{"max_matvec",geometry->options.periodic_max_matvec}});
+      throw;
     } catch(const std::exception &error) {
       transport_failure(error.what(),rhs);
       throw;
@@ -303,7 +309,7 @@ public:
         {"medium_exchange_seconds",medium_exchange_seconds}}},
       {"timing_semantics","rank-local wall seconds; transport diagnostics are inclusive and overlap; do not sum inclusive breakdown. RHS total includes its own raw audit, but fluid audit and attempt publication are outside RHS."}};
   }
-  void transport_failure(const std::string &error,const RadiationRhs &rhs) {
+  void transport_failure(const std::string &error,const RadiationRhs &rhs,const Json &periodic=Json(nullptr)) {
     auto addresses=rt_addresses;auto T=medium->temperature,chi=medium->chi;
     auto incoming=boundary->incoming;int nang=angles.size(),first=INT_MAX;
     Kokkos::parallel_reduce("RT_failure_first_invalid_medium",int(nodes.extent(0)),
@@ -320,7 +326,8 @@ public:
     std::string text;
     if(mesh.rank==rank) {
       Json record={{"phase","RT_transport"},{"rank",rank},{"state_version",rhs.state_version},
-        {"attempt",rhs.attempt},{"stage",rhs.stage},{"error",error},{"invalid_medium_located",located}};
+        {"attempt",rhs.attempt},{"stage",rhs.stage},{"error",error},{"invalid_medium_located",located},
+        {"periodic_closure",periodic}};
       if(located) {
         auto a=geometry->address.at(first);
         auto r=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),Kokkos::subview(material,first))();
@@ -340,6 +347,45 @@ public:
         "_attempt_"+std::to_string(rhs.attempt)+"_stage_"+std::to_string(rhs.stage)+".json"),Json::parse(text));
     }catch(const std::exception &e){write_error=e.what();}
     rt::distributed::coordinated(geometry->comm,write_error);
+    write_failed_medium(rhs);
+  }
+  void write_failed_medium(const RadiationRhs &rhs) {
+    fs::path directory=fs::path(run_directory)/("radiation_failed_medium_step_"+std::to_string(rhs.state_version)+
+      "_attempt_"+std::to_string(rhs.attempt)+"_stage_"+std::to_string(rhs.stage));
+    std::string error;
+    if(mesh.rank==0)try {fs::create_directories(directory);}catch(const std::exception&e){error=e.what();}
+    rt::distributed::coordinated(geometry->comm,error);
+    Json shard;
+    try {
+      Json meta={{"format","map.radiation.failed_medium.v1"},{"state_version",rhs.state_version},
+        {"attempt",rhs.attempt},{"stage",rhs.stage},{"rank",mesh.rank},{"config",config_record(mesh)},
+        {"build",build_record()},{"shape",geometry->shape},{"augmented_shape",geometry->n},
+        {"block_shape",geometry->block_shape},{"lower_cm",geometry->lower},{"upper_cm",geometry->upper},
+        {"periodic_axes",geometry->periodic}};
+      std::string filename="rank_"+std::to_string(mesh.rank)+".h5";
+      hid_t file=H5Fcreate((directory/filename).c_str(),H5F_ACC_EXCL,H5P_DEFAULT,H5P_DEFAULT);
+      if(file<0)throw std::runtime_error("cannot preserve failed radiation medium");
+      auto text=meta.dump();dataset(file,"metadata",{text.size()},H5T_STD_U8LE,H5T_NATIVE_UCHAR,text.data());
+      size_t count=geometry->ids.size();
+      dataset(file,"global_node_ids",{count},H5T_STD_I64LE,H5T_NATIVE_LLONG,geometry->ids.data());
+      auto hm=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),material);
+      std::vector<double> rho(count),internal(count);
+      for(size_t i=0;i<count;++i){rho[i]=hm(i).rho_cgs;internal[i]=hm(i).internal_energy_cgs;}
+      dataset(file,"rho",{count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,rho.data());
+      dataset(file,"internal_energy_cgs",{count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,internal.data());
+      for(auto item:std::vector<std::pair<const char*,rt::distributed::Field>>{{"T",medium->temperature},{"chi",medium->chi}}) {
+        auto h=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),item.second);std::vector<double> values(count);
+        for(size_t i=0;i<count;++i){auto a=geometry->address[i];values[i]=h(a[0],a[1],a[2]);}
+        dataset(file,item.first,{count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,values.data());
+      }
+      check(H5Fclose(file));shard={{"rank",mesh.rank},{"file",filename},{"sha256",digest(directory/filename)}};
+    }catch(const std::exception&e){error=e.what();}
+    rt::distributed::coordinated(geometry->comm,error);auto shards=gather(shard,mesh.size);error.clear();
+    if(mesh.rank==0)try {
+      write_json(directory/"manifest.json",{{"format","map.radiation.failed_medium.v1"},{"status","failure_evidence_only"},
+        {"state_version",rhs.state_version},{"attempt",rhs.attempt},{"stage",rhs.stage},{"shards",shards}});
+    }catch(const std::exception&e){error=e.what();}
+    rt::distributed::coordinated(geometry->comm,error);
   }
   void material_failures(int invalid,const std::string &phase,const RadiationRhs &rhs) {
     int any=invalid!=0;MPI_Allreduce(MPI_IN_PLACE,&any,1,MPI_INT,MPI_MAX,geometry->comm);

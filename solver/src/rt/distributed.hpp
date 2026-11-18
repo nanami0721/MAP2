@@ -226,7 +226,7 @@ struct Results {
   std::vector<double> face_positions;
   double face_seconds = 0, center_sweep_seconds = 0;
   Kokkos::View<double ****, Kokkos::LayoutRight> F;
-  std::vector<double> residual_I, residual_rhs;
+  std::vector<double> residual_I, residual_rhs, periodic_rhs_scales, periodic_I_scales;
   std::vector<std::vector<Id>> seam_ids;
   std::vector<std::vector<double>> seam_fluctuations;
   std::vector<double> seam_constants;
@@ -251,13 +251,20 @@ struct Results {
         mixing_w("rt_mixing_w", g.options.packs_per_rank, g.slots, g.capacity),
         Qrad("rt_Qrad", g.options.packs_per_rank, g.slots, g.capacity),
         F("rt_F", g.options.packs_per_rank, g.slots, g.capacity, 3),
-        residual_I(angles), residual_rhs(angles), seam_ids(angles),
+        residual_I(angles), residual_rhs(angles), periodic_rhs_scales(angles), periodic_I_scales(angles), seam_ids(angles),
         seam_fluctuations(angles), seam_constants(angles),
         residual_history(angles), direction_sweeps(angles), matvecs(angles) {
     working_intensity_bytes = intensity.size() * sizeof(double);
     Kokkos::deep_copy(J, 0);
     Kokkos::deep_copy(F, 0);
   }
+};
+struct PeriodicFailure : std::runtime_error {
+  std::vector<std::vector<std::array<double,4>>> history;
+  std::vector<int> matvecs;
+  std::vector<double> rhs_scales,I_scales;
+  PeriodicFailure(const std::string &message,const Results &r):std::runtime_error(message),
+    history(r.residual_history),matvecs(r.matvecs),rhs_scales(r.periodic_rhs_scales),I_scales(r.periodic_I_scales){}
 };
 inline void timed_reduce(const void *send, void *receive, int count,
                          MPI_Datatype datatype, MPI_Op operation,
@@ -1038,9 +1045,10 @@ struct BatchSolver {
       for (int q = 0; q < count; ++q) {
         if (active[q]) {
           if (solvers[q]->calls >= g.options.periodic_max_matvec)
-            throw std::runtime_error("periodic_maxiter direction=" +
-                                     std::to_string(angles[q]));
+            throw PeriodicFailure("periodic_maxiter direction=" +
+                                     std::to_string(angles[q]),result);
           ++solvers[q]->calls;
+          result.matvecs[angles[q]]=solvers[q]->calls;
         }
         sum[q] = std::accumulate(v[q].begin(), v[q].end(), 0.);
       }
@@ -1088,6 +1096,7 @@ struct BatchSolver {
       rhs_scale[q] = solvers[q]->maximum(b[q]);
       if (rhs_scale[q] == 0)
         rhs_scale[q] = solvers[q]->bscale;
+      result.periodic_rhs_scales[angles[q]]=rhs_scale[q];
     }
     double tolerance = g.options.periodic_relative_tolerance;
     struct Krylov {
@@ -1118,6 +1127,7 @@ struct BatchSolver {
                maxr / rhs_scale[q]});
           xscale[q] =
               std::max(s.maximum(x[q]) + std::abs(constant[q]), s.bscale);
+          result.periodic_I_scales[angles[q]]=xscale[q];
           if (maxr <= tolerance * xscale[q] &&
               maxr <= tolerance * rhs_scale[q]) {
             done[q] = true;
@@ -1126,7 +1136,7 @@ struct BatchSolver {
           }
           double beta = std::sqrt(s.dot(r, r));
           if (!std::isfinite(beta) || beta == 0)
-            throw std::runtime_error("periodic_numerical_breakdown");
+            throw PeriodicFailure("periodic_numerical_breakdown",result);
           for (double &t : r)
             t /= beta;
           states[q].v.push_back(std::move(r));
@@ -1173,7 +1183,7 @@ struct BatchSolver {
             }
             double norm = std::hypot(k.h[j][j], k.h[j + 1][j]);
             if (norm == 0)
-              throw std::runtime_error("periodic_singular_krylov");
+              throw PeriodicFailure("periodic_singular_krylov",result);
             k.cs[j] = k.h[j][j] / norm;
             k.sn[j] = k.h[j + 1][j] / norm;
             k.h[j][j] = norm;
@@ -1248,8 +1258,8 @@ struct BatchSolver {
             !std::isfinite(rhs_scale[q]) || rhs_scale[q] <= 0 ||
             norm > tolerance * scale || norm > tolerance * rhs_scale[q] ||
             s.maximum(direct) > tolerance * scale)
-          throw std::runtime_error("periodic_final_residual direction=" +
-                                   std::to_string(angles[q]));
+          throw PeriodicFailure("periodic_final_residual direction=" +
+                                   std::to_string(angles[q]),result);
         result.matvecs[angles[q]] = s.calls;
       }
     result.closure_seconds += timer.seconds();
