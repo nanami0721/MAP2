@@ -226,7 +226,8 @@ struct Results {
   std::vector<double> face_positions;
   double face_seconds = 0, center_sweep_seconds = 0;
   Kokkos::View<double ****, Kokkos::LayoutRight> F;
-  std::vector<double> residual_I, residual_rhs, periodic_rhs_scales, periodic_I_scales;
+  std::vector<double> residual_I, residual_rhs, periodic_rhs_scales, periodic_I_scales, periodic_mean_losses;
+  std::string periodic_preconditioner="none";
   std::vector<std::vector<Id>> seam_ids;
   std::vector<std::vector<double>> seam_fluctuations;
   std::vector<double> seam_constants;
@@ -251,7 +252,7 @@ struct Results {
         mixing_w("rt_mixing_w", g.options.packs_per_rank, g.slots, g.capacity),
         Qrad("rt_Qrad", g.options.packs_per_rank, g.slots, g.capacity),
         F("rt_F", g.options.packs_per_rank, g.slots, g.capacity, 3),
-        residual_I(angles), residual_rhs(angles), periodic_rhs_scales(angles), periodic_I_scales(angles), seam_ids(angles),
+        residual_I(angles), residual_rhs(angles), periodic_rhs_scales(angles), periodic_I_scales(angles), periodic_mean_losses(angles), seam_ids(angles),
         seam_fluctuations(angles), seam_constants(angles),
         residual_history(angles), direction_sweeps(angles), matvecs(angles) {
     working_intensity_bytes = intensity.size() * sizeof(double);
@@ -262,9 +263,11 @@ struct Results {
 struct PeriodicFailure : std::runtime_error {
   std::vector<std::vector<std::array<double,4>>> history;
   std::vector<int> matvecs;
-  std::vector<double> rhs_scales,I_scales;
+  std::vector<double> rhs_scales,I_scales,mean_losses;
+  std::string preconditioner;
   PeriodicFailure(const std::string &message,const Results &r):std::runtime_error(message),
-    history(r.residual_history),matvecs(r.matvecs),rhs_scales(r.periodic_rhs_scales),I_scales(r.periodic_I_scales){}
+    history(r.residual_history),matvecs(r.matvecs),rhs_scales(r.periodic_rhs_scales),I_scales(r.periodic_I_scales),
+    mean_losses(r.periodic_mean_losses),preconditioner(r.periodic_preconditioner){}
 };
 inline void timed_reduce(const void *send, void *receive, int count,
                          MPI_Datatype datatype, MPI_Op operation,
@@ -1031,6 +1034,17 @@ struct BatchSolver {
         global[q] = periodic[q] ? global[q] / totals[q] : 0.;
       return global;
     };
+    // Right precondition only the nearly-null constant mode. The loss sweep
+    // computes A*1 without subtracting nearly equal intensities. All true
+    // residuals below still evaluate the original physical operator.
+    auto mean_loss=means(loss);
+    result.periodic_preconditioner="constant_mode_right_mean_loss_v1";
+    for(int q=0;q<count;++q)if(periodic[q]) {
+      result.periodic_mean_losses[angles[q]]=mean_loss[q];
+      if(!std::isfinite(mean_loss[q])||mean_loss[q]<=0)
+        throw PeriodicFailure("periodic_invalid_constant_preconditioner_loss direction="+
+          std::to_string(angles[q]),result);
+    }
     auto recenter = [&]() {
       auto mean = means(x);
       for (int q = 0; q < count; ++q) {
@@ -1063,11 +1077,10 @@ struct BatchSolver {
       auto mapped = extract();
       auto output = v;
       for (int q = 0; q < count; ++q)
-        for (size_t i = 0; i < v[q].size(); ++i)
-          output[q][i] =
-              shifted[q][i] - mapped[q][i] +
-              (global[q] / totals[q] + (solution ? constant[q] : 0.)) *
-                  loss[q][i];
+        if(periodic[q]&&active[q])for (size_t i = 0; i < v[q].size(); ++i)
+          output[q][i] = shifted[q][i] - mapped[q][i] +
+              (solution ? (global[q]/totals[q]+constant[q])*loss[q][i]
+                        : (global[q]/totals[q])*(loss[q][i]/mean_loss[q]));
       return output;
     };
     for (int warm = 0; warm < 8; ++warm) {
@@ -1217,7 +1230,10 @@ struct BatchSolver {
             timed_reduce(&localmean, &globalmean, 1, MPI_DOUBLE, MPI_SUM, g,
                          result);
             globalmean /= totals[q];
-            constant[q] += y[j] * globalmean;
+            constant[q] += (y[j] * globalmean)/mean_loss[q];
+            if(!std::isfinite(constant[q]))
+              throw PeriodicFailure("periodic_nonfinite_preconditioned_constant direction="+
+                std::to_string(angles[q]),result);
             for (size_t i = 0; i < x[q].size(); ++i)
               x[q][i] += y[j] * (k.v[j][i] - globalmean);
           }

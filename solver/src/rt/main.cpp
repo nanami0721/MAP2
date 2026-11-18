@@ -416,6 +416,8 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
              (seam_fluctuation.size() + result.seam_constants.size()) *
                  sizeof(double)},
         {"input_boundary_bytes", boundary.incoming.size() * sizeof(double)},
+        {"periodic_preconditioner",result.periodic_preconditioner},
+        {"periodic_mean_losses",result.periodic_mean_losses},
         {"periodic_residual_history", result.residual_history},
         {"residual_history_columns",
          {"operator_calls",

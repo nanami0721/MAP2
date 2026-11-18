@@ -230,6 +230,7 @@ public:
       transport_failure(error.what(),rhs,{{"residual_history_columns",{"operator_calls","kind_0warm_1Arnoldi_2true_3final","residual_over_I","residual_over_rhs"}},
         {"residual_history",error.history},{"matvecs",error.matvecs},
         {"rhs_scales",error.rhs_scales},{"I_scales",error.I_scales},
+        {"preconditioner",error.preconditioner},{"mean_losses",error.mean_losses},
         {"relative_tolerance",geometry->options.periodic_relative_tolerance},{"max_matvec",geometry->options.periodic_max_matvec}});
       throw;
     } catch(const std::exception &error) {
@@ -452,6 +453,11 @@ public:
         {"config",config_record(mesh)},{"shape",geometry->shape},{"augmented_shape",geometry->n},
         {"block_shape",geometry->block_shape},{"lower_cm",geometry->lower},{"upper_cm",geometry->upper},
         {"periodic_axes",geometry->periodic},{"rank",mesh.rank},
+        {"periodic_preconditioner",rhs.transfer->periodic_preconditioner},
+        {"periodic_mean_losses",rhs.transfer->periodic_mean_losses},
+        {"periodic_matvecs",rhs.transfer->matvecs},{"periodic_residual_I",rhs.transfer->residual_I},
+        {"periodic_residual_rhs",rhs.transfer->residual_rhs},
+        {"periodic_residual_history",rhs.transfer->residual_history},
         {"output_intensity",mesh.c.radiation_audit_intensity},
         {"output_mode",mesh.c.radiation_audit_intensity?"full_intensity":"moments_faces"},
         {"material_boundary","convex rho and recovered internal-energy density from same-stage fluid ghosts"}};
