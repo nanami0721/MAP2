@@ -1,5 +1,7 @@
 #include "rt/distributed.hpp"
 #include <iostream>
+#include <sstream>
+#include <iomanip>
 
 using namespace map::rt;
 using namespace map::rt::distributed;
@@ -77,7 +79,15 @@ static void geometry_test(bool periodic, bool translated = false) {
               at_node += (axis + 1) * g.coordinate(axis, v[axis]);
             value += link.weight * at_node;
           }
-          require(std::abs(value - exact) < 2e-14, "face affine interpolation failed");
+          double affine_scale = std::max(1., std::abs(exact));
+          if (!(std::abs(value - exact) <= 8*std::numeric_limits<double>::epsilon()*affine_scale)) {
+            std::ostringstream message;
+            message << std::setprecision(17) << "face affine interpolation failed value="
+                    << value << " exact=" << exact << " error=" << value-exact
+                    << " anchor=" << id << " normal=" << d << " angle=" << q
+                    << " translated=" << translated;
+            throw std::runtime_error(message.str());
+          }
         }
       }
     }

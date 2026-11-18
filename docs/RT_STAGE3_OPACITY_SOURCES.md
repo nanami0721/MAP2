@@ -80,3 +80,12 @@ license SHA256 68a5ea05577479ebae97b9a2c388b305a159dc408fe80c77382b45a9c4579b34.
 The actual data notice is a permissive zlib-style three-clause notice (site
 calls it BSD-style); it explicitly permits commercial use and redistribution,
 requires retained notice and marked alterations. No GPL generator imported.
+
+The intended physical model is population-consistent LTE continuum: actual
+nonideal EOS populations multiply isolated-atom cross sections and net LTE
+absorption/emission obey Kirchhoff. It does not implement nonideal threshold
+broadening, dissolution pseudo-continuum or occupation-shifted cross sections.
+Threshold alignment uses the frozen EOS isolated energies; no new nonideal
+threshold displacement may be introduced without a separate specification.
+H-minus bf always uses the actual EOS H-minus population, never ideal Saha
+n_H*ne reconstruction.

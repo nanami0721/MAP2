@@ -1,4 +1,4 @@
-#include "rt/opacity.hpp"
+#include "rt/material.hpp"
 #include <iostream>
 #include <stdexcept>
 using namespace map::rt;
@@ -48,7 +48,28 @@ int main(int argc, char **argv) {
     Kokkos::deep_copy(mask,0);
     require(table.query(std::exp(-17.),std::exp(8.3)).status==OpacityStatus::invalid_cell,
             "masked table cell accepted");
-    std::cout << "opacity analytic/interpolant/status tests passed\n";
+    MaterialAdapter adapter;
+    adapter.eos.gamma=5./3.;
+    adapter.eos.unit_density=1e-10; adapter.eos.unit_length=1e8;
+    adapter.eos.unit_velocity=1e6; adapter.ideal_mean_molecular_weight=.6;
+    double cv=map::GeneralEos::kb/(.6*map::GeneralEos::mh*(2./3.));
+    double rho=2, thermal=rho*cv*6000/1e12;
+    double momentum[3]={2,4,0}, field[3]={3,0,0};
+    auto material=adapter.from_conservative(rho,thermal+5+4.5,momentum,field,3,true);
+    require(material.status==MaterialStatus::ok && std::abs(material.T/6000-1)<1e-14,
+            "conservative material energy/unit conversion failed");
+    adapter.ideal_mean_molecular_weight=0;
+    require(adapter.from_internal(rho,thermal).status==MaterialStatus::missing_ideal_mu,
+            "ideal material accepted without explicit molecular weight");
+    RadiationResponseBound bound;
+    bound.source_sensitivity=material.source_energy_sensitivity;
+    bound.intensity_max=material.B; bound.face_rate=100;
+    double dt=bound.timestep_cgs(material,material.B,0,0,0,1);
+    require(std::isfinite(dt) && dt>0,"equilibrium relaxation timestep was infinite");
+    material.opacity.chi=0;
+    require(std::isinf(bound.timestep_cgs(material,material.B,0,0,0,1)),
+            "inert vacuum timestep not unbounded");
+    std::cout << "opacity/material/response-bound tests passed\n";
   } catch(const std::exception &e) {std::cerr<<e.what()<<'\n';status=1;}
   Kokkos::finalize();
   return status;

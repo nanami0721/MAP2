@@ -48,6 +48,10 @@ struct Opacity {
       r.dlogk_dlogrho = rho_power;
       r.dlogk_dlogT = T_power;
     } else if (kind == OpacityKind::continuum_table) {
+      if (mean != OpacityMean::planck && mean != OpacityMean::rosseland) {
+        r.status = OpacityStatus::invalid;
+        return r;
+      }
       int nr = logrho.extent_int(0), nt = logT.extent_int(0);
       if (nr < 2 || nt < 2 || logkappa.extent_int(0) != 2 ||
           logkappa.extent_int(1) != nr || logkappa.extent_int(2) != nt ||
@@ -98,6 +102,10 @@ struct Opacity {
       r.dlogk_dlogT = ((1-u)*(c-a)+u*(d-b))/hy;
     } else {
       r.status = OpacityStatus::unavailable;
+      return r;
+    }
+    if (kind != OpacityKind::constant && !(r.kappa > 0)) {
+      r.status = OpacityStatus::invalid; // exponent underflow is never vacuum
       return r;
     }
     r.chi = rho * r.kappa;
