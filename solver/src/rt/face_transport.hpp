@@ -1,132 +1,163 @@
 #pragma once
 #include "face_geometry.hpp"
 namespace map::rt::distributed {
-struct FaceKernel {
-  int upstream[4]{}, target[2]{}, count = 0, targets = 0, incoming = -1;
-  double weight[4]{}, target_weight[2]{}, distance = 0;
+struct FaceTemplate {
+  int upstream[4][3]{},target[2][3]{},count=0,targets=0,incoming=0;
+  double weight[4]{},target_weight[2]{},distance=0;
+};
+struct FaceGrid {
+  int n[3]{};
+  bool periodic[3]{};
+  KOKKOS_INLINE_FUNCTION Id offset(Id anchor,const int *delta) const {
+    int v[3]={int(anchor%n[0]),int(anchor/n[0]%n[1]),int(anchor/(Id(n[0])*n[1]))};
+    for(int d=0;d<3;++d) {
+      v[d]+=delta[d];
+      if(periodic[d])v[d]=(v[d]%n[d]+n[d])%n[d];
+      else if(v[d]<0||v[d]>=n[d])return -1;
+    }
+    return (Id(v[2])*n[1]+v[1])*n[0]+v[0];
+  }
 };
 struct FacePlan {
   const Geometry &g;
-  std::vector<Id> anchors, halo_ids, divergence_halo_ids;
+  static constexpr int category_count=216; // six position classes per axis
+  FaceGrid grid;
+  std::vector<Id> anchors,halo_ids,divergence_halo_ids;
   std::vector<int> normals;
   std::vector<double> positions;
-  std::map<Id, int> combined_index;
-  std::unique_ptr<Exchange> stencil_exchange, divergence_exchange;
-  Kokkos::View<FaceKernel **, Kokkos::LayoutRight> kernels;
-  Kokkos::View<double *> source, chi, intensity;
-  Kokkos::View<int *> normal_indices;
+  std::map<Id,int> combined_index;
+  std::unique_ptr<Exchange> stencil_exchange,divergence_exchange;
+  Kokkos::View<FaceTemplate **,Kokkos::LayoutRight> kernels;
+  Kokkos::View<Id *> anchor_ids;
+  Kokkos::View<int *> normal_indices,face_categories,global_lookup;
+  Kokkos::View<double *> source,chi,intensity;
   Kokkos::View<int *[3]> addresses;
-  Kokkos::View<int **, Kokkos::LayoutRight> face_at_node, minus_node;
-  long long initial_messages = 0;
-  double initial_wait = 0;
-  explicit FacePlan(const Geometry &geom, const Angles &a) : g(geom) {
-    for (size_t i = 0; i < g.ids.size(); ++i)
-      combined_index[g.ids[i]] = i;
-    for (int d = 0; d < dimensions; ++d)
-      for (Id id : g.ids)
-        if (face_anchor(g, id, d)) {
-          auto f = make_face_geometry(g, id, d, {1., 1., 1.});
-          anchors.push_back(id);
-          normals.push_back(d);
-          positions.insert(positions.end(), f.position.begin(), f.position.end());
-        }
-    auto n = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), a.direction);
-    std::vector<std::vector<FaceGeometry>> geometry(a.size());
+  Kokkos::View<int **,Kokkos::LayoutRight> face_at_node,minus_node;
+  long long initial_messages=0;
+  double initial_wait=0;
+  int category(const std::array<int,3> &v) const {
+    int code=0,multiplier=1;
+    for(int d=0;d<3;++d) {
+      int c=0;
+      if(d<dimensions) {
+        if(g.periodic[d])c=3;
+        else if(v[d]==0)c=0;
+        else if(v[d]==g.n[d]-1)c=5;
+        else if(g.shape[d]==1)c=1;
+        else if(v[d]==1)c=2;
+        else if(v[d]==g.n[d]-2)c=4;
+        else c=3;
+      }
+      code+=c*multiplier;multiplier*=6;
+    }
+    return code;
+  }
+  std::array<int,3> relative(Id target,Id anchor) const {
+    auto u=g.coord(target),v=g.coord(anchor);
+    std::array<int,3> offset{};
+    for(int d=0;d<3;++d) {
+      offset[d]=u[d]-v[d];
+      if(g.periodic[d]) {
+        if(offset[d]>g.n[d]/2)offset[d]-=g.n[d];
+        if(offset[d]<-g.n[d]/2)offset[d]+=g.n[d];
+      }
+    }
+    return offset;
+  }
+  explicit FacePlan(const Geometry &geom,const Angles &a):g(geom) {
+    for(int d=0;d<3;++d){grid.n[d]=g.n[d];grid.periodic[d]=g.periodic[d];}
+    std::vector<Id> representatives(dimensions*category_count,-1);
+    std::vector<int> categories;
+    for(size_t i=0;i<g.ids.size();++i)combined_index[g.ids[i]]=i;
+    for(int d=0;d<dimensions;++d)for(Id id:g.ids)if(face_anchor(g,id,d)) {
+      auto f=make_face_geometry(g,id,d,{1.,1.,1.});
+      int c=category(g.coord(id));
+      representatives[d*category_count+c]=id;
+      anchors.push_back(id);normals.push_back(d);categories.push_back(c);
+      positions.insert(positions.end(),f.position.begin(),f.position.end());
+    }
+    // Representatives are geometry metadata, not rank-dependent interpolation
+    // choices. Share the first existing global anchor for each category.
+    MPI_Allreduce(MPI_IN_PLACE,representatives.data(),representatives.size(),MPI_LONG_LONG,MPI_MAX,g.comm);
+    auto n=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),a.direction);
+    kernels=decltype(kernels)("rt_face_geometry_templates",a.size(),dimensions*category_count);
+    auto hk=Kokkos::create_mirror_view(kernels);
+    std::vector<std::set<std::array<int,3>>> needed_offsets(category_count);
+    for(int q=0;q<a.size();++q)for(int d=0;d<dimensions;++d)for(int c=0;c<category_count;++c) {
+      Id id=representatives[d*category_count+c];
+      if(id<0)continue;
+      auto f=make_face_geometry(g,id,d,{n(q,0),n(q,1),n(q,2)});
+      auto &k=hk(q,d*category_count+c);
+      k.count=f.upstream.count;k.targets=f.target_count;k.distance=f.upstream.ds;k.incoming=f.incoming;
+      for(int j=0;j<k.count;++j) {
+        auto offset=relative(f.upstream.links[j].id,id);
+        needed_offsets[c].insert(offset);
+        for(int e=0;e<3;++e)k.upstream[j][e]=offset[e];
+        k.weight[j]=f.upstream.links[j].weight;
+      }
+      for(int j=0;j<k.targets;++j) {
+        auto offset=relative(f.target[j].id,id);
+        needed_offsets[c].insert(offset);
+        for(int e=0;e<3;++e)k.target[j][e]=offset[e];
+        k.target_weight[j]=f.target[j].weight;
+      }
+    }
+    Kokkos::deep_copy(kernels,hk);
     std::set<Id> need;
-    for (int q = 0; q < a.size(); ++q)
-      for (size_t i = 0; i < anchors.size(); ++i) {
-        auto f = make_face_geometry(g, anchors[i], normals[i],
-                                   {n(q, 0), n(q, 1), n(q, 2)});
-        for (int k = 0; k < f.upstream.count; ++k)
-          need.insert(f.upstream.links[k].id);
-        for (int k = 0; k < f.target_count; ++k)
-          need.insert(f.target[k].id);
-        geometry[q].push_back(f);
-      }
-    stencil_exchange = std::make_unique<Exchange>(g, need);
-    for (const auto &rank : stencil_exchange->receive)
-      for (Id id : rank) {
-        combined_index[id] = g.ids.size() + halo_ids.size();
-        halo_ids.push_back(id);
-      }
-    normal_indices = Kokkos::View<int *>("rt_face_normals", normals.size());
-    auto hn = Kokkos::create_mirror_view(normal_indices);
-    for (size_t i = 0; i < normals.size(); ++i)
-      hn(i) = normals[i];
-    Kokkos::deep_copy(normal_indices, hn);
-    int combined = g.ids.size() + halo_ids.size();
-    source = Kokkos::View<double *>("rt_face_source", combined);
-    chi = Kokkos::View<double *>("rt_face_chi", combined);
-    intensity = Kokkos::View<double *>("rt_face_center_intensity", combined);
-    kernels = decltype(kernels)("rt_face_stencils", a.size(), anchors.size());
-    auto hk = Kokkos::create_mirror_view(kernels);
-    for (int q = 0; q < a.size(); ++q)
-      for (size_t i = 0; i < anchors.size(); ++i) {
-        const auto &f = geometry[q][i];
-        auto &k = hk(q, i);
-        k.count = f.upstream.count;
-        k.targets = f.target_count;
-        k.distance = f.upstream.ds;
-        if (f.incoming)
-          k.incoming = combined_index.at(f.target[0].id);
-        for (int j = 0; j < k.count; ++j) {
-          k.upstream[j] = combined_index.at(f.upstream.links[j].id);
-          k.weight[j] = f.upstream.links[j].weight;
-        }
-        for (int j = 0; j < k.targets; ++j) {
-          k.target[j] = combined_index.at(f.target[j].id);
-          k.target_weight[j] = f.target[j].weight;
-        }
-      }
-    Kokkos::deep_copy(kernels, hk);
-    addresses = decltype(addresses)("rt_face_owned_addresses", g.ids.size());
-    auto ha = Kokkos::create_mirror_view(addresses);
-    for (size_t i = 0; i < g.ids.size(); ++i)
-      for (int d = 0; d < 3; ++d)
-        ha(i, d) = g.address[i][d];
-    Kokkos::deep_copy(addresses, ha);
-    face_at_node = decltype(face_at_node)("rt_face_at_anchor", g.ids.size(), dimensions);
-    auto hf = Kokkos::create_mirror_view(face_at_node);
-    for (size_t i = 0; i < g.ids.size(); ++i)
-      for (int d = 0; d < dimensions; ++d)
-        hf(i, d) = -1;
-    for (size_t f = 0; f < anchors.size(); ++f)
-      hf(g.local_index.at(anchors[f]), normals[f]) = f;
-    Kokkos::deep_copy(face_at_node, hf);
+    for(Id id:g.ids)for(const auto &offset:needed_offsets[category(g.coord(id))]) {
+      Id target=grid.offset(id,offset.data());
+      if(target<0)throw std::runtime_error("face template crosses nonperiodic domain");
+      if(g.owner(target)!=g.rank)need.insert(target);
+    }
+    stencil_exchange=std::make_unique<Exchange>(g,need);
+    for(const auto &rank:stencil_exchange->receive)for(Id id:rank) {
+      combined_index[id]=g.ids.size()+halo_ids.size();halo_ids.push_back(id);
+    }
+    global_lookup=Kokkos::View<int *>("rt_face_global_id_index",Id(g.n[0])*g.n[1]*g.n[2]);
+    auto hl=Kokkos::create_mirror_view(global_lookup);
+    for(size_t i=0;i<hl.extent(0);++i)hl(i)=-1;
+    for(const auto &entry:combined_index)hl(entry.first)=entry.second;
+    Kokkos::deep_copy(global_lookup,hl);
+    normal_indices=Kokkos::View<int *>("rt_face_normals",normals.size());
+    face_categories=Kokkos::View<int *>("rt_face_categories",categories.size());
+    anchor_ids=Kokkos::View<Id *>("rt_face_anchors",anchors.size());
+    auto hn=Kokkos::create_mirror_view(normal_indices),hc=Kokkos::create_mirror_view(face_categories);
+    auto hi=Kokkos::create_mirror_view(anchor_ids);
+    for(size_t i=0;i<normals.size();++i){hn(i)=normals[i];hc(i)=categories[i];hi(i)=anchors[i];}
+    Kokkos::deep_copy(normal_indices,hn);Kokkos::deep_copy(face_categories,hc);Kokkos::deep_copy(anchor_ids,hi);
+    int combined=g.ids.size()+halo_ids.size();
+    source=Kokkos::View<double *>("rt_face_source",combined);
+    chi=Kokkos::View<double *>("rt_face_chi",combined);
+    intensity=Kokkos::View<double *>("rt_face_center_intensity",combined);
+    addresses=decltype(addresses)("rt_face_owned_addresses",g.ids.size());
+    auto ha=Kokkos::create_mirror_view(addresses);
+    for(size_t i=0;i<g.ids.size();++i)for(int d=0;d<3;++d)ha(i,d)=g.address[i][d];
+    Kokkos::deep_copy(addresses,ha);
+    face_at_node=decltype(face_at_node)("rt_face_at_anchor",g.ids.size(),dimensions);
+    auto hf=Kokkos::create_mirror_view(face_at_node);
+    for(size_t i=0;i<g.ids.size();++i)for(int d=0;d<dimensions;++d)hf(i,d)=-1;
+    for(size_t f=0;f<anchors.size();++f)hf(g.local_index.at(anchors[f]),normals[f])=f;
+    Kokkos::deep_copy(face_at_node,hf);
     need.clear();
-    for (Id id : g.ids) {
-      auto v = g.coord(id);
-      if (!material_center(g, v))
-        continue;
-      for (int d = 0; d < dimensions; ++d) {
-        auto u = v;
-        u[d] = (u[d] - 1 + g.n[d]) % g.n[d];
-        need.insert(g.index(u));
+    for(Id id:g.ids) {
+      auto v=g.coord(id);if(!material_center(g,v))continue;
+      for(int d=0;d<dimensions;++d){auto u=v;u[d]=(u[d]-1+g.n[d])%g.n[d];need.insert(g.index(u));}
+    }
+    divergence_exchange=std::make_unique<Exchange>(g,need);
+    std::map<Id,int> halo_index;
+    for(const auto &rank:divergence_exchange->receive)for(Id id:rank){halo_index[id]=divergence_halo_ids.size();divergence_halo_ids.push_back(id);}
+    minus_node=decltype(minus_node)("rt_face_minus_anchor",g.ids.size(),dimensions);
+    auto hm=Kokkos::create_mirror_view(minus_node);
+    for(size_t i=0;i<g.ids.size();++i) {
+      auto v=g.coord(g.ids[i]);
+      for(int d=0;d<dimensions;++d) {
+        hm(i,d)=0;if(!material_center(g,v))continue;
+        auto u=v;u[d]=(u[d]-1+g.n[d])%g.n[d];Id id=g.index(u);
+        auto local=g.local_index.find(id);
+        hm(i,d)=local!=g.local_index.end()?local->second:-1-halo_index.at(id);
       }
     }
-    divergence_exchange = std::make_unique<Exchange>(g, need);
-    std::map<Id, int> halo_index;
-    for (const auto &rank : divergence_exchange->receive)
-      for (Id id : rank) {
-        halo_index[id] = divergence_halo_ids.size();
-        divergence_halo_ids.push_back(id);
-      }
-    minus_node = decltype(minus_node)("rt_face_minus_anchor", g.ids.size(), dimensions);
-    auto hm = Kokkos::create_mirror_view(minus_node);
-    for (size_t i = 0; i < g.ids.size(); ++i) {
-      auto v = g.coord(g.ids[i]);
-      for (int d = 0; d < dimensions; ++d) {
-        hm(i, d) = 0;
-        if (!material_center(g, v))
-          continue;
-        auto u = v;
-        u[d] = (u[d] - 1 + g.n[d]) % g.n[d];
-        Id id = g.index(u);
-        auto local = g.local_index.find(id);
-        hm(i, d) = local != g.local_index.end() ? local->second : -1-halo_index.at(id);
-      }
-    }
-    Kokkos::deep_copy(minus_node, hm);
+    Kokkos::deep_copy(minus_node,hm);
   }
   void fill_combined(Kokkos::View<double *> own, Kokkos::View<double *> combined,
                      int epoch) {
@@ -180,6 +211,10 @@ struct FacePlan {
     Kokkos::Timer timer;
     fill_combined(centers, intensity, q + 2);
     auto kernels = this->kernels;
+    auto categories=face_categories;
+    auto anchor_ids=this->anchor_ids;
+    auto lookup=global_lookup;
+    auto grid=this->grid;
     auto I = intensity, B = source, c = chi, F = r.Fface;
     auto Iface = r.Iface;
     auto normals_view = normal_indices;
@@ -187,20 +222,27 @@ struct FacePlan {
     auto directions = a.direction;
     bool keep = g.options.output_intensity;
     Kokkos::parallel_for("rt_face_formal", int(anchors.size()), KOKKOS_LAMBDA(int f) {
-      auto k = kernels(q, f);
+      auto k = kernels(q,normals_view(f)*category_count+categories(f));
+      Id anchor=anchor_ids(f);
       double value = 0;
-      if (k.incoming >= 0)
-        value = I(k.incoming);
+      if (k.incoming) {
+        Id id=grid.offset(anchor,k.target[0]);
+        value=id>=0&&lookup(id)>=0?I(lookup(id)):NAN;
+      }
       else {
         double iu = 0, bu = 0, cu = 0, bf = 0, cf = 0;
         for (int j = 0; j < k.count; ++j) {
-          iu += k.weight[j] * I(k.upstream[j]);
-          bu += k.weight[j] * B(k.upstream[j]);
-          cu += k.weight[j] * c(k.upstream[j]);
+          Id id=grid.offset(anchor,k.upstream[j]);
+          int at=id>=0?lookup(id):-1;
+          iu += k.weight[j] * (at>=0?I(at):NAN);
+          bu += k.weight[j] * (at>=0?B(at):NAN);
+          cu += k.weight[j] * (at>=0?c(at):NAN);
         }
         for (int j = 0; j < k.targets; ++j) {
-          bf += k.target_weight[j] * B(k.target[j]);
-          cf += k.target_weight[j] * c(k.target[j]);
+          Id id=grid.offset(anchor,k.target[j]);
+          int at=id>=0?lookup(id):-1;
+          bf += k.target_weight[j] * (at>=0?B(at):NAN);
+          cf += k.target_weight[j] * (at>=0?c(at):NAN);
         }
         value = face_formal_solution(iu, bu, cu, bf, cf, k.distance);
       }
