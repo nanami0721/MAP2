@@ -1,5 +1,6 @@
 #pragma once
 #include "nd/state.hpp"
+#include "nd/io.hpp"
 #include "rt/distributed.hpp"
 #include "rt/material.hpp"
 #include <memory>
@@ -17,6 +18,7 @@ struct RadiationRhs {
 };
 class RadiationDriver {
   Mesh &mesh;
+  std::string run_directory;
   std::unique_ptr<rt::distributed::Geometry> geometry;
   std::unique_ptr<rt::distributed::PlanCache> cache;
   std::unique_ptr<rt::distributed::Medium> medium;
@@ -27,11 +29,11 @@ class RadiationDriver {
   Kokkos::View<rt::MaterialResult *> material;
   Kokkos::View<int *[3]> rt_addresses;
 public:
-  explicit RadiationDriver(Mesh &m) : mesh(m) {
+  explicit RadiationDriver(Mesh &m,const std::string &directory) : mesh(m),run_directory(directory) {
     namespace dist=rt::distributed;
     dist::Options options;
     options.shared_face_heating=true;
-    options.output_intensity=false;
+    options.output_intensity=m.c.radiation_audit;
     options.packs_per_rank=m.c.packs;
     options.angle_batch_size=m.c.radiation_batch;
     std::vector<int> shape, blocks;
@@ -90,6 +92,15 @@ public:
     auto material=this->material;
     auto packs=mesh.device;
     auto adapter=this->adapter;
+    bool inject=false;
+    if(const char *rank=std::getenv("MAP_RADIATION_FAIL_RANK")) {
+      int selected_stage=std::getenv("MAP_RADIATION_FAIL_STAGE")?std::atoi(std::getenv("MAP_RADIATION_FAIL_STAGE")):0;
+      int selected_attempt=std::getenv("MAP_RADIATION_FAIL_ATTEMPT")?std::atoi(std::getenv("MAP_RADIATION_FAIL_ATTEMPT")):0;
+      inject=mesh.rank==std::atoi(rank)&&stage==selected_stage&&attempt==selected_attempt;
+    }
+    std::string injection_kind=std::getenv("MAP_RADIATION_FAIL_KIND")?std::getenv("MAP_RADIATION_FAIL_KIND"):"opacity";
+    if(inject&&injection_kind=="opacity")adapter.opacity.kind=rt::OpacityKind::continuum_table;
+    bool inject_eos=inject&&injection_kind=="EOS";
     auto addresses=rt_addresses;
     auto T=medium->temperature,chi=medium->chi;
     auto incoming=boundary->incoming;
@@ -129,7 +140,7 @@ public:
           }
           rho+=weight*r;thermal+=weight*e;
         }
-        auto value=adapter.from_internal(rho,thermal);
+        auto value=adapter.from_internal(rho,inject_eos?-1:thermal);
         material(i)=value;
         if(value.status!=rt::MaterialStatus::ok)++bad;
         int p=addresses(i,0),b=addresses(i,1),n=addresses(i,2);
@@ -165,6 +176,8 @@ public:
       geometric+=wd/geometry->dx[d];hmax=std::max(hmax,geometry->dx[d]);
     }
     bound.face_rate=2*bound.intensity_sensitivity()*geometric;
+    if(inject&&injection_kind=="RT"&&!geometry->ids.empty())
+      dist::at(medium->chi,*geometry,0)=-1;
     rhs.transfer=std::make_shared<dist::Results>(dist::solve(*geometry,*medium,angles,*boundary,cache.get()));
     auto J=rhs.transfer->J,Qabs=rhs.transfer->Qabs,Qface=rhs.transfer->Qface,Qrad=rhs.transfer->Qrad;
     double dt=INFINITY;
@@ -199,7 +212,99 @@ public:
     MPI_Allreduce(MPI_IN_PLACE,budgets,4,MPI_DOUBLE,MPI_SUM,geometry->comm);
     rhs.volume_source=budgets[0];rhs.absolute_source=budgets[1];
     rhs.boundary_flux=budgets[2];rhs.absolute_boundary_flux=budgets[3];
+    if(mesh.c.radiation_audit&&stage>=0)write_audit(rhs);
     return rhs;
+  }
+  void write_audit(const RadiationRhs &rhs) {
+    namespace dist=rt::distributed;
+    std::string tag="step_"+std::to_string(rhs.state_version)+"_attempt_"+std::to_string(rhs.attempt);
+    fs::path directory=fs::path(run_directory)/"radiation_audit"/tag/("stage_"+std::to_string(rhs.stage));
+    std::string error;
+    if(mesh.rank==0)try {
+      if(fs::exists(directory))throw std::runtime_error("radiation RHS audit already exists");
+      fs::create_directories(directory);
+    } catch(const std::exception &e){error=e.what();}
+    dist::coordinated(geometry->comm,error);MPI_Barrier(geometry->comm);
+    Json shard;
+    try {
+      Json metadata={{"format","map.radiation.rhs.audit.v1"},{"state_version",rhs.state_version},
+        {"attempt",rhs.attempt},{"stage",rhs.stage},{"build",build_record()},
+        {"config",config_record(mesh)},{"shape",geometry->shape},{"augmented_shape",geometry->n},
+        {"block_shape",geometry->block_shape},{"lower_cm",geometry->lower},{"upper_cm",geometry->upper},
+        {"periodic_axes",geometry->periodic},{"rank",mesh.rank},
+        {"material_boundary","convex rho and recovered internal-energy density from same-stage fluid ghosts"}};
+      std::string filename="rank_"+std::to_string(mesh.rank)+".h5";
+      hid_t file=H5Fcreate((directory/filename).c_str(),H5F_ACC_EXCL,H5P_DEFAULT,H5P_DEFAULT);
+      if(file<0)throw std::runtime_error("cannot create radiation RHS audit shard");
+      auto text=metadata.dump();dataset(file,"metadata",{text.size()},H5T_STD_U8LE,H5T_NATIVE_UCHAR,text.data());
+      size_t count=geometry->ids.size(),nf=rhs.transfer->face_ids.size();
+      dataset(file,"global_node_ids",{count},H5T_STD_I64LE,H5T_NATIVE_LLONG,geometry->ids.data());
+      auto hm=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),material);
+      std::vector<double> rho(count),internal(count),valid(count),coords(count*3);
+      for(size_t i=0;i<count;++i) {
+        rho[i]=hm(i).rho_cgs;internal[i]=hm(i).internal_energy_cgs;auto v=geometry->coord(geometry->ids[i]);
+        valid[i]=dist::material_center(*geometry,v);
+        for(int d=0;d<3;++d)coords[3*i+d]=geometry->coordinate(d,v[d]);
+      }
+      dataset(file,"rho",{count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,rho.data());
+      dataset(file,"internal_energy_cgs",{count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,internal.data());
+      dataset(file,"material_center_valid",{count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,valid.data());
+      dataset(file,"coordinates_cm",{count,3},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,coords.data());
+      for(auto item:std::vector<std::pair<const char*,dist::Field>>{
+         {"T",medium->temperature},{"chi",medium->chi},{"B",medium->source},{"J",rhs.transfer->J},
+         {"Qabs",rhs.transfer->Qabs},{"Qface",rhs.transfer->Qface},{"mixing_w",rhs.transfer->mixing_w},
+         {"Qrad",rhs.transfer->Qrad},{"Qdiv",rhs.transfer->Qdiv}}) {
+        auto host=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),item.second);
+        std::vector<double> values(count);
+        for(size_t i=0;i<count;++i){auto a=geometry->address[i];values[i]=host(a[0],a[1],a[2]);}
+        dataset(file,item.first,{count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,values.data());
+      }
+      auto hi=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),rhs.transfer->intensity);
+      auto hf=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),rhs.transfer->F);
+      std::vector<double> I(angles.size()*count),F(count*3);
+      for(size_t i=0;i<count;++i) {
+        auto a=geometry->address[i];
+        for(int q=0;q<angles.size();++q)I[q*count+i]=hi(q,a[0],a[1],a[2]);
+        for(int d=0;d<3;++d)F[3*i+d]=hf(a[0],a[1],a[2],d);
+      }
+      dataset(file,"I",{hsize_t(angles.size()),count},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,I.data());
+      dataset(file,"F",{count,3},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,F.data());
+      auto &result=*rhs.transfer;
+      dataset(file,"face_id",{nf},H5T_STD_I64LE,H5T_NATIVE_LLONG,result.face_ids.data());
+      dataset(file,"face_anchor_global_id",{nf},H5T_STD_I64LE,H5T_NATIVE_LLONG,result.face_anchors.data());
+      std::vector<int> owners(nf,mesh.rank);
+      dataset(file,"face_normal",{nf},H5T_STD_I32LE,H5T_NATIVE_INT,result.face_normals.data());
+      dataset(file,"face_owner_rank",{nf},H5T_STD_I32LE,H5T_NATIVE_INT,owners.data());
+      dataset(file,"face_position_cm",{nf,3},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,result.face_positions.data());
+      auto faceflux=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),result.Fface);
+      auto faceI=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),result.Iface);
+      dataset(file,"Fface",{nf},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,faceflux.data());
+      dataset(file,"Iface",{hsize_t(angles.size()),nf},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,faceI.data());
+      auto hn=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),angles.direction);
+      auto hw=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),angles.weight);
+      dataset(file,"angles",{hsize_t(angles.size()),3},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,hn.data());
+      dataset(file,"weights",{hsize_t(angles.size())},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,hw.data());
+      check(H5Fclose(file));
+      shard={{"rank",mesh.rank},{"file",filename},{"sha256",digest(directory/filename)}};
+    }catch(const std::exception &e){error=e.what();}
+    dist::coordinated(geometry->comm,error);
+    auto shards=gather(shard,mesh.size);
+    if(mesh.rank==0)write_json(directory/"manifest.json",{{"format","map.radiation.rhs.audit.v1"},
+       {"status","success"},{"state_version",rhs.state_version},{"attempt",rhs.attempt},
+       {"stage",rhs.stage},{"shards",shards}});
+    MPI_Barrier(geometry->comm);
+  }
+  void finalize_attempt(long long version,int attempt,bool accepted) {
+    if(!mesh.c.radiation_audit)return;
+    fs::path directory=fs::path(run_directory)/"radiation_audit"/
+      ("step_"+std::to_string(version)+"_attempt_"+std::to_string(attempt));
+    std::string error;
+    if(mesh.rank==0)try {
+      fs::create_directories(directory);
+      write_json(directory/"attempt_status.json",{{"state_version",version},{"attempt",attempt},
+        {"status",accepted?"accepted":"rejected"}});
+    }catch(const std::exception &e){error=e.what();}
+    rt::distributed::coordinated(geometry->comm,error);
   }
   void refresh_output(long long version) {
     auto rhs=evaluate(0,version,0,-1);

@@ -51,7 +51,7 @@ inline void run(const RunOptions &request) {
     throw std::runtime_error("illegal initial/restored state or divB");
   Stats initial = stats;
   std::unique_ptr<RadiationDriver> radiation;
-  if(m.c.radiation)radiation=std::make_unique<RadiationDriver>(m);
+  if(m.c.radiation)radiation=std::make_unique<RadiationDriver>(m,o.dir);
   bool thermal_only=m.c.radiation && m.c.radiation_mode=="thermal_only";
   double radiation_source_budget=0,radiation_boundary_budget=0,
          radiation_absolute_source_budget=0,radiation_absolute_boundary_budget=0;
@@ -64,6 +64,7 @@ inline void run(const RunOptions &request) {
     } else r.radiation_budget={{"source_cgs",0.},{"absolute_source_cgs",0.},
                               {"boundary_cgs",0.},{"absolute_boundary_cgs",0.}};
   }
+  double initial_radiation_source_budget=radiation_source_budget;
   bool audit_radiation_rollback=std::getenv("MAP_RT_AUDIT_ROLLBACK")!=nullptr;
   if (o.inject_rank >= 0) {
     bool found = false;
@@ -179,7 +180,9 @@ inline void run(const RunOptions &request) {
             failed=true;
             if(m.rank==0)write_json(fs::path(o.dir)/("radiation_failure_step_"+std::to_string(r.step)+
               "_attempt_"+std::to_string(retry)+".json"),{{"stage",stage},{"attempt",retry},
-              {"dt",dt},{"error",radiation_error.empty()?"failure_on_other_rank":radiation_error}});
+              {"dt",dt},{"error",radiation_error.empty()?"failure_on_other_rank":radiation_error},
+              {"injection_rank",std::getenv("MAP_RADIATION_FAIL_RANK")?std::getenv("MAP_RADIATION_FAIL_RANK"):"none"},
+              {"injection_kind",std::getenv("MAP_RADIATION_FAIL_KIND")?std::getenv("MAP_RADIATION_FAIL_KIND"):"none"}});
             break;
           }
           radiation_stages.push_back({{"stage",stage},{"state_version",radiation_rhs.state_version},
@@ -308,7 +311,21 @@ inline void run(const RunOptions &request) {
       reconstruction += counts[0];
       for (int k = 0; k < 4; ++k)
         fallback_causes[k] += counts[1 + k];
+      if(radiation)radiation->finalize_attempt(r.step,retry,!failed);
       if (!failed) {
+        double actual_energy_change=0;
+        if(radiation) {
+          for(auto &pack:m.packs) {
+            auto p=pack.d;auto grid=m.g;double change=0;
+            Kokkos::parallel_reduce("actual_candidate_minus_accepted_energy",p.count*grid.cells(),
+              KOKKOS_LAMBDA(int t,double &sum) {
+                int b=t/grid.cells(),x[3];coord(t%grid.cells(),grid.n,x);
+                sum+=(at(p.u[2],b,EN,x)-at(p.u[0],b,EN,x))*grid.volume();
+              },change);
+            actual_energy_change+=change;
+          }
+          MPI_Allreduce(MPI_IN_PLACE,&actual_energy_change,1,MPI_DOUBLE,MPI_SUM,MPI_COMM_WORLD);
+        }
         m.commit();
         for (int v = 0; v < NU; ++v)
           budget[v] += attempt_budget[v];
@@ -317,7 +334,8 @@ inline void run(const RunOptions &request) {
           radiation_steps<<Json({{"step",r.step+1},{"time_start",r.time},{"time_end",r.time+dt},
             {"dt_solver",dt},{"dt_seconds",dt*m.g.eos.units().time()},
             {"requested_fixed_dt",m.c.radiation_fixed_dt},{"attempt",retry},
-            {"gas_delta_cgs",(check.sum[EN]-stats.sum[EN])*scale},
+            {"gas_delta_cgs",actual_energy_change*scale},
+            {"fluid_boundary_integral_solver",attempt_budget[EN]},
             {"source_integral_cgs",attempt_radiation[0]},
             {"boundary_integral_cgs",attempt_radiation[2]},
             {"stages",radiation_stages}}).dump()<<'\n';
@@ -407,6 +425,9 @@ inline void run(const RunOptions &request) {
   std::vector<double> residual(m.g.magnetic ? NU : NE);
   for (size_t v = 0; v < residual.size(); ++v)
     residual[v] = stats.sum[v] - initial.sum[v] + budget[v];
+  double radiation_source_solver=(radiation_source_budget-initial_radiation_source_budget)/
+    (m.g.eos.units().pressure()*std::pow(m.c.unit_length,D));
+  if(radiation)residual[EN]-=radiation_source_solver;
   size_t resident = 0;
   for (const auto &p : m.packs) {
     for (const auto &a : p.owners)
@@ -449,7 +470,7 @@ inline void run(const RunOptions &request) {
   if (m.rank == 0) {
     write_json(
         fs::path(o.dir) / "run_summary.json",
-        {{"schema_version", 4},
+        {{"schema_version", m.c.radiation?5:4},
          {"build", build_record()},
          {"build_identity_sha256", hash_text(build_record().dump())},
          {"binary_sha256", m.binary_sha256},
@@ -483,6 +504,8 @@ inline void run(const RunOptions &request) {
          {"thermal_condition_definition",
           "(kinetic+magnetic energy density)*abs(dp/d(rho_e)|rho)/p"},
          {"boundary_flux_budget", budget},
+         {"radiation_source_budget_solver",radiation_source_solver},
+         {"radiation_cumulative_budget",r.radiation_budget},
          {"divB_normalized", normalized_div(stats, m.g)},
          {"integral_names", integral_names(m.g.magnetic)},
          {"initial_integrals",

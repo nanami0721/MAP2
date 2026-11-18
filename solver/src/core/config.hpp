@@ -50,7 +50,7 @@ struct Config {
           "141cc1a327f048d8f3bc6ef03aa7baa20cb67c52b3de20f0f442bb65b0016c52",
       eos_abundance_sha256 = "none", eos_energy_zero = "neutral-H-ground";
   double unit_density = 1, unit_length = 1, unit_velocity = 1;
-  bool radiation = false;
+  bool radiation = false, radiation_audit = false;
   std::string radiation_mode="thermal_only", opacity_model="constant", opacity_mean="planck",
               radiation_boundary="material", radiation_quadrature="LSE_S4";
   double opacity_kappa=1, opacity_rho_ref=1, opacity_T_ref=1,
@@ -152,7 +152,7 @@ inline Config read_config(const std::string &path) {
        "opacity_kappa", "opacity_rho_ref", "opacity_T_ref", "opacity_rho_power",
        "opacity_T_power", "radiation_mu", "radiation_boundary", "radiation_boundary_temperature",
        "radiation_quadrature", "radiation_polar", "radiation_batch", "radiation_safety",
-       "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase"})
+       "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase", "radiation_audit"})
     keys.insert(key);
   while (std::getline(f, line)) {
     line = trim(line.substr(0, line.find('#')));
@@ -266,6 +266,9 @@ inline Config read_config(const std::string &path) {
   if (radiation != "off" && radiation != "gray_lte")
     throw std::runtime_error("unknown radiation model");
   c.radiation = radiation == "gray_lte";
+  auto radiation_audit=str("radiation_audit","none");
+  if(radiation_audit!="none"&&radiation_audit!="stages")throw std::runtime_error("unknown radiation audit mode");
+  c.radiation_audit=radiation_audit=="stages";
   c.radiation_mode = str("radiation_mode", "thermal_only");
   c.opacity_model = str("opacity_model", "constant");
   c.opacity_mean = str("opacity_mean", "planck");

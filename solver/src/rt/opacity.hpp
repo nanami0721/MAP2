@@ -109,6 +109,10 @@ struct Opacity {
       return r;
     }
     r.chi = rho * r.kappa;
+    if (r.kappa > 0 && r.chi == 0) {
+      r.status = OpacityStatus::invalid; // product underflow is not physical vacuum
+      return r;
+    }
     if (!Kokkos::isfinite(r.kappa) || !Kokkos::isfinite(r.chi) ||
         !Kokkos::isfinite(r.dlogk_dlogrho) || !Kokkos::isfinite(r.dlogk_dlogT))
       r.status = OpacityStatus::nonfinite;

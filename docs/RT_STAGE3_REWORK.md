@@ -15,3 +15,15 @@ with double precision convex interpolation. Changed this sanity test to an
 explicit 8-epsilon scaled bound. No production algorithm changed for this
 failure, and no formal manufactured/transport/energy tolerance changed. Parent
 independent raw face acceptance is a separate gate and retains its own norms.
+
+## 2026-11-18: periodic thermal audit denominator
+
+First executor thermal audit incorrectly normalized actual gas-energy change
+minus RK source by the absolute value of the *signed spatial total* source.
+Periodic redistribution has near-zero signed total, so this magnified a
+2e-6–2e-5 cgs integral summation roundoff into a false failure. Retained raw
+`build/rt-stage3-thermal-r1/executor-audit.failed-signed-normalization.json`.
+Corrected audit to use the frozen spatial absolute-heating integral accumulated
+with actual accepted dt/2 stage weights. No production change. All12 cases
+then pass, maximum scaled algebraic energy defect2.1413e-12; equilibrium is
+exactly unchanged. Temporal orders remain2.0002–2.0038.

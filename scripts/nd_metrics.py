@@ -21,14 +21,14 @@ def events(run):
     return out
 
 def is_schema3(run):
-    try:return json.loads(events(run)[0].read_text()).get('schema_version') in (3,4)
+    try:return json.loads(events(run)[0].read_text()).get('schema_version') in (3,4,5)
     except (ValueError,FileNotFoundError):return False
 
 def assemble(manifest):
     p=pathlib.Path(manifest);m=json.loads(p.read_text());c=m['config'];d=c['ndim'];v=c['ncomp']
     if (d,v) not in [(1,1),(1,2),(1,3),(2,2),(2,3),(3,3)]:raise ValueError('illegal D/V')
     if m['schema_version']==3 and c.get('eos','ideal_gas')!='ideal_gas':raise ValueError('schema3 is legacy ideal_gas only')
-    if m['schema_version']==4:
+    if m['schema_version'] in (4,5):
         for key in EOS_DEFAULTS:
             if key not in c:raise ValueError('schema4 EOS identity missing '+key)
     for key in ['unit_density','unit_length','unit_velocity']:
@@ -37,8 +37,17 @@ def assemble(manifest):
     nx,ny,nz=c['global_shape'];bx,by,bz=c['block_shape'];nbx,nby,nbz=nx//bx,ny//by,nz//bz
     expected=[dict(name='rho',index=0,centering='Cell')]+[dict(name='m'+'xyz'[a],index=1+a,centering='Cell') for a in range(v)]+[dict(name='E',index=1+v,centering='Cell')]
     if mag:expected += [dict(name='B'+'xyz'[a],index=2+v+a-d,centering='Cell') for a in range(d,v)]+[dict(name='B'+'xyz'[a]+'Face',centering='Face'+'XYZ'[a]) for a in range(d)]
-    if m['schema_version'] not in (3,4) or m['fields']!=expected:raise ValueError('field schema mismatch')
+    if m['schema_version'] not in (3,4,5) or m['fields']!=expected:raise ValueError('field schema mismatch')
     arrays={'U':np.full((nv,nz,ny,nx),np.nan)}
+    if m['schema_version']==5:
+        if 'radiation' not in c or m.get('radiation_diagnostic_state_version')!=m['clock']['nstep']:
+            raise ValueError('missing/stale radiation identity/diagnostic state')
+        encoded=json.dumps(c['radiation'],sort_keys=True,separators=(',',':')).encode()
+        if hashlib.sha256(encoded).hexdigest()!=m.get('radiation_identity_sha256'):
+            raise ValueError('radiation physical identity hash mismatch')
+        if c['radiation']['tau_switch']!=.1:raise ValueError('unapproved radiation mixing switch')
+        arrays['radiation_diagnostics']=np.full((10,nz,ny,nx),np.nan)
+    elif 'radiation' in c:raise ValueError('schema3/4 must have radiation-off semantics')
     if mag:
         for a in range(d):
             n=[nx,ny,nz];n[a]+=1;arrays['B'+'xyz'[a]+'Face']=np.full((1,n[2],n[1],n[0]),np.nan)
@@ -109,6 +118,20 @@ def assemble(manifest):
     if c.get('eos','ideal_gas')=='ideal_gas':norm=divmax*min(dx[:d])/max(1.,bscale)
     else:norm=divmax*min(dx[:d])/bscale if bscale else (0. if divmax==0 else float('inf'))
     if norm>=1e-12:raise ValueError('raw face divB failure')
+    if m['schema_version']==5:
+        r=arrays['radiation_diagnostics'];config=c['radiation'];T,chi,J,Qabs,Qface,w,Qrad=r[:7]
+        if np.any(T<=0) or np.any(chi<0) or np.any(r[8]<=0):raise ValueError('illegal radiation diagnostic material')
+        Bsource=5.670374419e-5/np.pi*T**4
+        hmax=max(dx[:d])*c['unit_length'];x=(chi*hmax/.1)**2
+        qscale=max(float(np.max(abs(Qabs))),float(np.max(abs(Qface))),1e-300)
+        if not np.allclose(Qabs,4*np.pi*chi*(J-Bsource),rtol=1e-11,atol=qscale*1e-12):raise ValueError('radiation Qabs diagnostic mismatch')
+        if not np.allclose(w,np.exp(-x),rtol=1e-12,atol=1e-300):raise ValueError('radiation mixing diagnostic mismatch')
+        expected=np.exp(-x)*Qabs+(-np.expm1(-x))*Qface;expected[chi==0]=0
+        if not np.allclose(Qrad,expected,rtol=1e-12,atol=qscale*1e-12):raise ValueError('radiation mixed diagnostic mismatch')
+        if c['eos']=='ideal_gas':
+            cv=1.380649e-16/(config['ideal_mu']*1.6735575e-24*(c['gamma']-1))
+            actualT=thermal/rho*c['unit_velocity']**2/cv
+            if not np.allclose(T,actualT,rtol=1e-12,atol=1e-10):raise ValueError('radiation T does not match accepted energy')
     return dict(U=u,B=B,p=pressure,div=div,metadata=m,divB_normalized=norm,dx=dx)
 
 def _audit_raw(run,initial_manifest=None):
@@ -137,6 +160,7 @@ def _audit_raw(run,initial_manifest=None):
             raw_source=assemble(checkpoint)['U'];raw_initial=raw_source.reshape(raw.shape[0],-1).sum(axis=1)*volume
         else:raise ValueError('initial raw fields required for independent physical budget')
         raw_residual=sums-raw_initial+boundary[:len(sums)]
+        if 'radiation' in c:raw_residual[1+c['ncomp']]-=s['radiation_source_budget_solver']
         relative_mass_energy=float(np.max(np.abs(raw_residual[indices])/physical_scale))
         if np.max(np.abs(raw_initial[indices]-initial[indices])/physical_scale)>1e-12:raise ValueError('initial raw/online physical integral mismatch')
         if np.max(np.abs(sums[indices]-np.asarray(s['final_integrals'])[indices])/physical_scale)>1e-12:raise ValueError('final raw/online physical integral mismatch')
@@ -160,6 +184,7 @@ def _compare_fields(run,reference,kind='compare'):
     for k in ['ndim','ncomp','global_shape','bounds','physics','ct','gamma','problem','eos','unit_density','unit_length','unit_velocity','eos_table_sha256','eos_atomic_sha256','eos_abundance_sha256','eos_energy_zero']:
         default=EOS_DEFAULTS.get(k,'none')
         if ca.get(k,default)!=cb.get(k,default):raise ValueError('comparison config mismatch '+k)
+    if ca.get('radiation')!=cb.get('radiation'):raise ValueError('comparison radiation config mismatch')
     if abs(a['metadata']['clock']['time']-b['metadata']['clock']['time'])>1e-13:raise ValueError('comparison time mismatch')
     if kind=='backend':
         sa=json.loads((pathlib.Path(run)/'run_summary.json').read_text());sb=json.loads((pathlib.Path(reference)/'run_summary.json').read_text())
@@ -214,6 +239,9 @@ def audit(run,initial_manifest=None):
         for k in ['source_sha256','dependency_sha256','binary_sha256','input_sha256']:
             if m.get(k)!=s.get(k):raise ValueError('event/run execution identity mismatch '+k)
         if m.get('build',{}).get('backend')!=s['backend'] or m.get('build',{}).get('ndim')!=s['ndim'] or m.get('build',{}).get('ncomp')!=s['ncomp']:raise ValueError('compiled runtime identity mismatch')
+    if 'radiation' in s['config']:
+        from radiation_metrics import audit_radiation
+        result['radiation']=audit_radiation(run)
     if initial_manifest is not None or s.get('restart_parent') is not None:
         result['restart_initial']=restart_initial_check(run,initial_manifest)
     return result
