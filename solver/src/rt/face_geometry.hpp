@@ -106,27 +106,20 @@ inline FaceGeometry make_face_geometry(const Geometry &g, Id anchor, int normal,
       continue;
     double plane = 0;
     int candidate = 0;
-    if (g.periodic[d]) {
-      double u = (f.position[d] - g.lower[d]) / g.dx[d] - .5;
-      candidate = nd > 0 ? int(std::ceil(u)) - 1 : int(std::floor(u)) + 1;
+    // Target coordinates are known topologically: normal is a face, all
+    // tangential coordinates are centers. Avoid recovering integer coincidence
+    // from floating division on translated/non-binary meshes.
+    if (d != normal)
+      candidate = v[d] + (nd > 0 ? -1 : 1);
+    else if (lower)
+      candidate = 1; // the only non-tangent case here is outgoing
+    else if (upper)
+      candidate = g.n[d] - 2;
+    else
+      candidate = v[d] + (nd > 0 ? 0 : 1);
+    if (g.periodic[d])
       plane = g.lower[d] + (candidate + .5) * g.dx[d];
-      while (nd > 0 ? plane >= f.position[d] : plane <= f.position[d]) {
-        candidate += nd > 0 ? -1 : 1;
-        plane = g.lower[d] + (candidate + .5) * g.dx[d];
-      }
-    } else {
-      // Strict upstream search deliberately skips any coincident plane.
-      int lo = 0, hi = g.n[d];
-      while (lo < hi) {
-        int mid = (lo + hi) / 2;
-        bool before = nd > 0 ? g.coordinate(d, mid) < f.position[d]
-                             : g.coordinate(d, mid) <= f.position[d];
-        if (before)
-          lo = mid + 1;
-        else
-          hi = mid;
-      }
-      candidate = nd > 0 ? lo - 1 : lo;
+    else {
       if (candidate < 0 || candidate >= g.n[d])
         continue;
       plane = g.coordinate(d, candidate);

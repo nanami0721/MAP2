@@ -7,13 +7,14 @@ struct FaceKernel {
 };
 struct FacePlan {
   const Geometry &g;
-  std::vector<Id> anchors, halo_ids;
+  std::vector<Id> anchors, halo_ids, divergence_halo_ids;
   std::vector<int> normals;
   std::vector<double> positions;
   std::map<Id, int> combined_index;
   std::unique_ptr<Exchange> stencil_exchange, divergence_exchange;
   Kokkos::View<FaceKernel **, Kokkos::LayoutRight> kernels;
   Kokkos::View<double *> source, chi, intensity;
+  Kokkos::View<int *> normal_indices;
   Kokkos::View<int *[3]> addresses;
   Kokkos::View<int **, Kokkos::LayoutRight> face_at_node, minus_node;
   long long initial_messages = 0;
@@ -48,6 +49,11 @@ struct FacePlan {
         combined_index[id] = g.ids.size() + halo_ids.size();
         halo_ids.push_back(id);
       }
+    normal_indices = Kokkos::View<int *>("rt_face_normals", normals.size());
+    auto hn = Kokkos::create_mirror_view(normal_indices);
+    for (size_t i = 0; i < normals.size(); ++i)
+      hn(i) = normals[i];
+    Kokkos::deep_copy(normal_indices, hn);
     int combined = g.ids.size() + halo_ids.size();
     source = Kokkos::View<double *>("rt_face_source", combined);
     chi = Kokkos::View<double *>("rt_face_chi", combined);
@@ -99,17 +105,44 @@ struct FacePlan {
       }
     }
     divergence_exchange = std::make_unique<Exchange>(g, need);
+    std::map<Id, int> halo_index;
+    for (const auto &rank : divergence_exchange->receive)
+      for (Id id : rank) {
+        halo_index[id] = divergence_halo_ids.size();
+        divergence_halo_ids.push_back(id);
+      }
+    minus_node = decltype(minus_node)("rt_face_minus_anchor", g.ids.size(), dimensions);
+    auto hm = Kokkos::create_mirror_view(minus_node);
+    for (size_t i = 0; i < g.ids.size(); ++i) {
+      auto v = g.coord(g.ids[i]);
+      for (int d = 0; d < dimensions; ++d) {
+        hm(i, d) = 0;
+        if (!material_center(g, v))
+          continue;
+        auto u = v;
+        u[d] = (u[d] - 1 + g.n[d]) % g.n[d];
+        Id id = g.index(u);
+        auto local = g.local_index.find(id);
+        hm(i, d) = local != g.local_index.end() ? local->second : -1-halo_index.at(id);
+      }
+    }
+    Kokkos::deep_copy(minus_node, hm);
   }
   void fill_combined(Kokkos::View<double *> own, Kokkos::View<double *> combined,
                      int epoch) {
     stencil_exchange->all_view(own, epoch);
-    auto h = Kokkos::create_mirror_view(combined);
-    auto ho = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), own);
-    for (size_t i = 0; i < g.ids.size(); ++i)
-      h(i) = ho(i);
+    // Owned centers remain in execution memory; MPI stages halo values only.
+    Kokkos::parallel_for("rt_face_copy_owned", int(g.ids.size()),
+                        KOKKOS_LAMBDA(int i) { combined(i) = own(i); });
+    auto halo = Kokkos::View<double *>("rt_face_received_halo", halo_ids.size());
+    auto h = Kokkos::create_mirror_view(halo);
     for (size_t i = 0; i < halo_ids.size(); ++i)
-      h(g.ids.size() + i) = stencil_exchange->halo.at(halo_ids[i]);
-    Kokkos::deep_copy(combined, h);
+      h(i) = stencil_exchange->halo.at(halo_ids[i]);
+    Kokkos::deep_copy(halo, h);
+    int offset = g.ids.size();
+    Kokkos::parallel_for("rt_face_copy_halo", int(halo_ids.size()),
+                        KOKKOS_LAMBDA(int i) { combined(offset + i) = halo(i); });
+    Kokkos::fence();
   }
   void initialize(const Medium &m, const Angles &a, Results &r) {
     Kokkos::Timer timer;
@@ -149,11 +182,7 @@ struct FacePlan {
     auto kernels = this->kernels;
     auto I = intensity, B = source, c = chi, F = r.Fface;
     auto Iface = r.Iface;
-    auto normals_view = Kokkos::View<int *>("rt_face_normals", normals.size());
-    auto hn = Kokkos::create_mirror_view(normals_view);
-    for (size_t i = 0; i < normals.size(); ++i)
-      hn(i) = normals[i];
-    Kokkos::deep_copy(normals_view, hn);
+    auto normals_view = normal_indices;
     auto weights = a.weight;
     auto directions = a.direction;
     bool keep = g.options.output_intensity;
@@ -189,7 +218,8 @@ struct FacePlan {
     auto flux = r.Fface;
     auto Qface = r.Qface, Qrad = r.Qrad, w = r.mixing_w, Qabs = r.Qabs;
     auto addresses = this->addresses;
-    Kokkos::View<double *> minus_flux("rt_minus_face_flux", g.ids.size());
+    Kokkos::View<double *> halo_flux("rt_received_face_flux", divergence_halo_ids.size());
+    auto minus_node = this->minus_node;
     Kokkos::View<int *> valid("rt_face_material_center", g.ids.size());
     auto hv = Kokkos::create_mirror_view(valid);
     for (size_t i = 0; i < g.ids.size(); ++i)
@@ -202,27 +232,17 @@ struct FacePlan {
       });
       Kokkos::fence();
       divergence_exchange->all_view(own, d);
-      auto ho = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), own);
-      auto hm = Kokkos::create_mirror_view(minus_flux);
-      for (size_t i = 0; i < g.ids.size(); ++i) {
-        if (!hv(i)) {
-          hm(i) = 0;
-          continue;
-        }
-        auto u = g.coord(g.ids[i]);
-        u[d] = (u[d] - 1 + g.n[d]) % g.n[d];
-        Id id = g.index(u);
-        auto local = g.local_index.find(id);
-        hm(i) = local != g.local_index.end() ? ho(local->second)
-                                            : divergence_exchange->halo.at(id);
-      }
-      Kokkos::deep_copy(minus_flux, hm);
+      auto hh = Kokkos::create_mirror_view(halo_flux);
+      for (size_t i = 0; i < divergence_halo_ids.size(); ++i)
+        hh(i) = divergence_exchange->halo.at(divergence_halo_ids[i]);
+      Kokkos::deep_copy(halo_flux, hh);
       double h = g.dx[d];
       Kokkos::parallel_for("rt_face_heating_divergence", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
         if (!valid(i))
           return;
         Qface(addresses(i, 0), addresses(i, 1), addresses(i, 2)) -=
-            (own(i) - minus_flux(i)) / h;
+            (own(i) - (minus_node(i, d) >= 0 ? own(minus_node(i, d))
+                                            : halo_flux(-1-minus_node(i, d)))) / h;
       });
       Kokkos::fence();
     }

@@ -7,13 +7,18 @@ static void require(bool condition, const char *message) {
   if (!condition)
     throw std::runtime_error(message);
 }
-static void geometry_test(bool periodic) {
+static void geometry_test(bool periodic, bool translated = false) {
   distributed::Options options;
   std::vector<int> shape(dimensions, 8), block(dimensions, 4);
   std::vector<double> lo(dimensions, 0), hi(dimensions, 1);
   // The shortest tangential distance can be much less than normal half width.
   for (int d = 0; d < dimensions; ++d)
     hi[d] = std::pow(.125, d);
+  if (translated)
+    for (int d = 0; d < dimensions; ++d) {
+      lo[d] = -13.1 + 3.7 * d;
+      hi[d] = lo[d] + .7 * hi[d];
+    }
   distributed::Geometry g(shape, block, lo, hi,
                            std::vector<bool>(dimensions, periodic), options,
                            MPI_COMM_WORLD);
@@ -81,6 +86,63 @@ static void geometry_test(bool periodic) {
   if (dimensions > 1)
     require(count > 0, "aspect-ratio fixture did not select tangential plane");
 }
+static void heating_test() {
+  distributed::Options options;
+  options.shared_face_heating = true;
+  options.angle_batch_size = 3;
+  options.packs_per_rank = 2;
+  std::vector<int> shape(dimensions, 4), block(dimensions, 2);
+  std::vector<double> lo(dimensions, 0), hi(dimensions, 1);
+  distributed::Geometry g(shape, block, lo, hi,
+                         std::vector<bool>(dimensions, true), options,
+                         MPI_COMM_WORLD);
+  auto angles = make_angles();
+  distributed::Medium medium(g);
+  distributed::Boundary boundary(g, angles.size());
+  Kokkos::deep_copy(boundary.incoming, 0);
+  distributed::PlanCache cache(g);
+  const double B0 = 1e10;
+  for (double tau : {.01, .1, 1., 100.}) {
+    for (size_t i = 0; i < g.ids.size(); ++i) {
+      auto v = g.coord(g.ids[i]);
+      double B = B0 * (1 + .01 * (v[0] % 2 ? -1 : 1));
+      at(medium.temperature, g, i) = std::pow(pi * B / sigma_sb, .25);
+      at(medium.chi, g, i) = tau / g.dx[0];
+    }
+    auto r = distributed::solve(g, medium, angles, boundary, &cache);
+    double sums[5]{};
+    for (size_t i = 0; i < g.ids.size(); ++i) {
+      double sign = g.coord(g.ids[i])[0] % 2 ? -1 : 1;
+      double q = get(r.Qrad, g, i);
+      require(q * sign < 0, "Nyquist temperature perturbation did not damp");
+      sums[0] += get(r.Qface, g, i);
+      sums[1] += std::abs(get(r.Qface, g, i));
+      sums[2] += std::abs(get(r.Qdiv, g, i));
+      sums[3] += std::abs(get(r.Qabs, g, i));
+      sums[4] += std::abs(q);
+    }
+    double all[5]{};
+    MPI_Allreduce(sums, all, 5, MPI_DOUBLE, MPI_SUM, g.comm);
+    require(std::abs(all[0]) < std::max(all[1], B0) * 1e-12,
+            "periodic shared faces did not telescope");
+    require(all[1] > 1e-5 * B0, "Nyquist shared-face response vanished");
+    require(all[2] < all[1] * 1e-9, "old center-F Nyquist blind-mode fixture changed");
+    if (tau == 100)
+      require(all[3] > 10 * all[1], "old Qabs thick non-AP fixture changed");
+    auto again = distributed::solve(g, medium, angles, boundary, &cache);
+    for (size_t i = 0; i < g.ids.size(); ++i)
+      require(std::abs(get(r.Qrad, g, i)-get(again.Qrad, g, i)) < B0*1e-12,
+              "face cache repeat changed heating");
+  }
+  // Isolated vacuum cells keep Qface diagnostics but no material exchange.
+  for (size_t i = 0; i < g.ids.size(); ++i)
+    if (g.coord(g.ids[i])[0] == 0)
+      at(medium.chi, g, i) = 0;
+  auto vacuum = distributed::solve(g, medium, angles, boundary, &cache);
+  for (size_t i = 0; i < g.ids.size(); ++i)
+    if (get(medium.chi, g, i) == 0)
+      require(get(vacuum.Qrad, g, i) == 0, "vacuum cell exchanged material energy");
+}
 int main(int argc, char **argv) {
   MPI_Init(&argc, &argv);
   Kokkos::initialize(argc, argv);
@@ -89,6 +151,9 @@ int main(int argc, char **argv) {
   try {
     geometry_test(false);
     geometry_test(true);
+    geometry_test(false, true);
+    geometry_test(true, true);
+    heating_test();
     for (double tau : {0., 1e-12, 1e-6, .01, 1., 10., 1e4}) {
       double constant = face_formal_solution(3, 3, tau, 3, tau, 1);
       require(std::abs(constant - 3) < 1e-14, "formal face equilibrium failed");
