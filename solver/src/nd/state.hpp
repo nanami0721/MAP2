@@ -435,6 +435,8 @@ struct Mesh {
   int rank, size;
   std::vector<Block> all;
   std::vector<Pack> packs;
+  std::vector<Array> radiation_diagnostics;
+  long long radiation_diagnostic_version=-1;
   Kokkos::View<DevicePack *> device;
   explicit Mesh(Config cfg) : c(cfg), g(c) {
     if constexpr (!Kokkos::SpaceAccessibility<Kokkos::HostSpace,

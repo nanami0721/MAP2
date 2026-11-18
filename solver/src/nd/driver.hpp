@@ -2,6 +2,7 @@
 #include "nd/exchange.hpp"
 #include "nd/initialize.hpp"
 #include "nd/io.hpp"
+#include "nd/radiation.hpp"
 #include <iomanip>
 #include <iostream>
 namespace map {
@@ -49,6 +50,21 @@ inline void run(const RunOptions &request) {
   if (!valid(stats, m.g))
     throw std::runtime_error("illegal initial/restored state or divB");
   Stats initial = stats;
+  std::unique_ptr<RadiationDriver> radiation;
+  if(m.c.radiation)radiation=std::make_unique<RadiationDriver>(m);
+  bool thermal_only=m.c.radiation && m.c.radiation_mode=="thermal_only";
+  double radiation_source_budget=0,radiation_boundary_budget=0,
+         radiation_absolute_source_budget=0,radiation_absolute_boundary_budget=0;
+  if(radiation) {
+    if(!r.radiation_budget.is_null()) {
+      radiation_source_budget=r.radiation_budget.at("source_cgs");
+      radiation_absolute_source_budget=r.radiation_budget.at("absolute_source_cgs");
+      radiation_boundary_budget=r.radiation_budget.at("boundary_cgs");
+      radiation_absolute_boundary_budget=r.radiation_budget.at("absolute_boundary_cgs");
+    } else r.radiation_budget={{"source_cgs",0.},{"absolute_source_cgs",0.},
+                              {"boundary_cgs",0.},{"absolute_boundary_cgs",0.}};
+  }
+  bool audit_radiation_rollback=std::getenv("MAP_RT_AUDIT_ROLLBACK")!=nullptr;
   if (o.inject_rank >= 0) {
     bool found = false;
     for (auto b : m.all)
@@ -71,6 +87,8 @@ inline void run(const RunOptions &request) {
          compute = 0, output_seconds = 0;
   long long startstep = r.step, lastsample = -1;
   std::array<double, NU> budget{};
+  std::ofstream radiation_steps;
+  if(radiation && m.rank==0)radiation_steps.open(o.dir+"/radiation_steps.jsonl");
   std::ofstream csv;
   if (m.rank == 0 && !o.benchmark_quiet) {
     csv.open(o.dir + "/diagnostics_online.csv");
@@ -110,8 +128,10 @@ inline void run(const RunOptions &request) {
   if (o.restart.empty() && r.next < int(m.c.outputs.size()) &&
       near(m.c.outputs[r.next], r.time)) {
     int ev = r.next++;
-    if (!o.no_output)
+    if (!o.no_output) {
+      if(radiation)radiation->refresh_output(r.step);
       publish(m, o.dir, ev, r, !o.no_vtk);
+    }
   }
   record();
   while (r.time < m.c.end && !near(r.time, m.c.end) &&
@@ -123,7 +143,8 @@ inline void run(const RunOptions &request) {
       compute = output_seconds = 0;
       halo.seconds = shared.seconds = 0;
     }
-    double dt = std::min(m.c.cfl / stats.lambda, m.c.end - r.time);
+    double dt = std::min(thermal_only?INFINITY:m.c.cfl / stats.lambda, m.c.end - r.time);
+    if(m.c.radiation_fixed_dt>0)dt=std::min(dt,m.c.radiation_fixed_dt);
     if (r.next < int(m.c.outputs.size()))
       dt = std::min(dt, m.c.outputs[r.next] - r.time);
     if (!finite(dt) || dt <= 0)
@@ -132,7 +153,7 @@ inline void run(const RunOptions &request) {
     if (retry)
       dt *= .5;
     std::string before;
-    if (o.inject_rank >= 0)
+    if (o.inject_rank >= 0 || (radiation && audit_radiation_rollback))
       before = accepted_hash(m);
     double begun = MPI_Wtime();
     for (;;) {
@@ -140,20 +161,51 @@ inline void run(const RunOptions &request) {
       bool failed = false;
       Stats check;
       std::array<double, NU> attempt_budget{};
+      double attempt_radiation[4]{};
+      Json radiation_stages=Json::array();
       for (int stage = 0; stage < 2; ++stage) {
-        for (auto &p : m.packs) {
+        RadiationRhs radiation_rhs;
+        if(radiation) {
+          std::string radiation_error;
+          try {
+            radiation_rhs=radiation->evaluate(stage,r.step,retry,stage);
+            if(stage==0)dt=std::min(dt,radiation_rhs.timestep);
+            else if(dt>radiation_rhs.timestep*(1+1e-12))
+              radiation_error="radiation_stage2_timestep_violation";
+          } catch(const std::exception &error) {radiation_error=error.what();}
+          int bad_radiation=!radiation_error.empty();
+          MPI_Allreduce(MPI_IN_PLACE,&bad_radiation,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+          if(bad_radiation) {
+            failed=true;
+            if(m.rank==0)write_json(fs::path(o.dir)/("radiation_failure_step_"+std::to_string(r.step)+
+              "_attempt_"+std::to_string(retry)+".json"),{{"stage",stage},{"attempt",retry},
+              {"dt",dt},{"error",radiation_error.empty()?"failure_on_other_rank":radiation_error}});
+            break;
+          }
+          radiation_stages.push_back({{"stage",stage},{"state_version",radiation_rhs.state_version},
+            {"attempt",retry},{"timestep_limit_solver",std::isfinite(radiation_rhs.timestep)?Json(radiation_rhs.timestep):Json(nullptr)},
+            {"volume_source_cgs",radiation_rhs.volume_source},{"absolute_source_cgs",radiation_rhs.absolute_source},
+            {"boundary_flux_cgs",radiation_rhs.boundary_flux},{"absolute_boundary_flux_cgs",radiation_rhs.absolute_boundary_flux}});
+          double weight=.5*dt*m.g.eos.units().time();
+          attempt_radiation[0]+=weight*radiation_rhs.volume_source;
+          attempt_radiation[1]+=weight*radiation_rhs.absolute_source;
+          attempt_radiation[2]+=weight*radiation_rhs.boundary_flux;
+          attempt_radiation[3]+=weight*radiation_rhs.absolute_boundary_flux;
+        }
+        if(!thermal_only)for (auto &p : m.packs) {
           reconstruct(p.d, stage, m.g, retry > 0);
           face_flux(p.d, stage, m.g, retry > 0, flags,
                     o.inject_reconstruction && r.step == 0 && stage == 0 &&
                         m.rank == 0);
           edges(p.d, stage, m.g, retry > 0, flags);
         }
-        shared.fill(stage);
-        auto flux = physical_flux(m);
+        if(!thermal_only)shared.fill(stage);
+        auto flux = thermal_only?std::array<double,NU>{}:physical_flux(m);
         for (int v = 0; v < NU; ++v)
           attempt_budget[v] += .5 * dt * flux[v];
-        for (auto &p : m.packs)
+        if(!thermal_only)for (auto &p : m.packs)
           update(p.d, stage, m.g, dt);
+        if(radiation)radiation->apply(radiation_rhs,stage,dt,thermal_only);
         bool inject = o.inject_rank >= 0 && stage + 1 == o.mhd_inject_stage &&
                       (!injected || o.inject_persistent);
         if (inject) {
@@ -260,10 +312,29 @@ inline void run(const RunOptions &request) {
         m.commit();
         for (int v = 0; v < NU; ++v)
           budget[v] += attempt_budget[v];
+        if(radiation && m.rank==0) {
+          double scale=m.g.eos.units().pressure()*std::pow(m.c.unit_length,D);
+          radiation_steps<<Json({{"step",r.step+1},{"time_start",r.time},{"time_end",r.time+dt},
+            {"dt_solver",dt},{"dt_seconds",dt*m.g.eos.units().time()},
+            {"requested_fixed_dt",m.c.radiation_fixed_dt},{"attempt",retry},
+            {"gas_delta_cgs",(check.sum[EN]-stats.sum[EN])*scale},
+            {"source_integral_cgs",attempt_radiation[0]},
+            {"boundary_integral_cgs",attempt_radiation[2]},
+            {"stages",radiation_stages}}).dump()<<'\n';
+          radiation_steps.flush();
+        }
         stats = check;
+        radiation_source_budget+=attempt_radiation[0];
+        radiation_absolute_source_budget+=attempt_radiation[1];
+        radiation_boundary_budget+=attempt_radiation[2];
+        radiation_absolute_boundary_budget+=attempt_radiation[3];
+        if(radiation)r.radiation_budget={{"source_cgs",radiation_source_budget},
+          {"absolute_source_cgs",radiation_absolute_source_budget},
+          {"boundary_cgs",radiation_boundary_budget},
+          {"absolute_boundary_cgs",radiation_absolute_boundary_budget}};
         break;
       }
-      if (o.inject_rank >= 0) {
+      if (o.inject_rank >= 0 || (radiation && audit_radiation_rollback)) {
         auto after = accepted_hash(m);
         int changed = before != after;
         MPI_Allreduce(MPI_IN_PLACE, &changed, 1, MPI_INT, MPI_MAX,
@@ -305,16 +376,26 @@ inline void run(const RunOptions &request) {
       record();
     if (event >= 0 && !o.no_output) {
       double t = MPI_Wtime();
+      if(radiation)radiation->refresh_output(r.step);
       publish(m, o.dir, event, r, !o.no_vtk);
       output_seconds += MPI_Wtime() - t;
     }
   }
   if (m.c.steps >= 0 && r.step == m.c.steps && !near(r.time, m.c.end) &&
-      !o.no_output)
+      !o.no_output) {
+    if(radiation)radiation->refresh_output(r.step);
     publish(m, o.dir, -1, r, !o.no_vtk);
+  }
   if (o.profile && r.step - startstep <= 20)
     throw std::runtime_error("profile requires >20 newly accepted steps");
   Kokkos::fence();
+  if(radiation && m.rank==0)write_json(fs::path(o.dir)/"radiation_budget.json",
+    {{"source_cgs",radiation_source_budget},{"boundary_cgs",radiation_boundary_budget},
+     {"absolute_source_cgs",radiation_absolute_source_budget},
+     {"absolute_boundary_cgs",radiation_absolute_boundary_budget},
+     {"physical_defect_cgs",radiation_source_budget+radiation_boundary_budget},
+     {"energy_units",D==1?"erg cm^-2":D==2?"erg cm^-1":"erg"},
+     {"time",r.time},{"accepted_steps",r.step},{"rejected_attempts",r.rejected}});
   double elapsed = MPI_Wtime() - start;
   stats = statistics(m, 0);
   if (!valid(stats, m.g))

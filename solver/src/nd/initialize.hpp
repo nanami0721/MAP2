@@ -21,7 +21,19 @@ inline Q initial(const double *pos, const Config &c, double time = 0,
     if (m)
       q[QB + a] = mag[a];
   }
-  if (c.problem.find("hydrogen_shock") != std::string::npos) {
+  if (c.problem == "radiation_thermal") {
+    if (!c.radiation)
+      throw std::runtime_error("radiation_thermal requires radiation=gray_lte");
+    double phase = 2*pi*c.radiation_wave_mode*(x-c.xmin)/(c.xmax-c.xmin)+c.radiation_phase;
+    double temperature = c.radiation_temperature*(1+c.amp*std::cos(phase));
+    if (eos.kind == 0)
+      q[EN] = q[0]*GeneralEos::kb*temperature/
+              (c.radiation_mu*GeneralEos::mh*c.unit_velocity*c.unit_velocity);
+    else {
+      auto thermo = eos.from_rho_T(q[0], temperature);
+      q[EN] = thermo.status == GeneralStatus::ok ? thermo.p : NAN;
+    }
+  } else if (c.problem.find("hydrogen_shock") != std::string::npos) {
     bool left = x < .5;
     int test = c.problem.back() - '0';
     if (test == 7) {

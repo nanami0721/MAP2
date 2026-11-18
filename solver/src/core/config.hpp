@@ -50,6 +50,14 @@ struct Config {
           "141cc1a327f048d8f3bc6ef03aa7baa20cb67c52b3de20f0f442bb65b0016c52",
       eos_abundance_sha256 = "none", eos_energy_zero = "neutral-H-ground";
   double unit_density = 1, unit_length = 1, unit_velocity = 1;
+  bool radiation = false;
+  std::string radiation_mode="thermal_only", opacity_model="constant", opacity_mean="planck",
+              radiation_boundary="material", radiation_quadrature="LSE_S4";
+  double opacity_kappa=1, opacity_rho_ref=1, opacity_T_ref=1,
+         opacity_rho_power=0, opacity_T_power=0, radiation_mu=0,
+         radiation_boundary_temperature=6000, radiation_safety=.1,
+         radiation_fixed_dt=0, radiation_temperature=6000, radiation_phase=0;
+  int radiation_polar=4, radiation_batch=4, radiation_wave_mode=1;
   std::string bcz = "periodic";
   std::string physics = "euler", wave_direction = "x", ct = "uct_hll";
   double magnetic_x = .1, magnetic_y = 0, magnetic_z = .05, pressure = 1,
@@ -140,6 +148,12 @@ inline Config read_config(const std::string &path) {
                                 "precision",
                                 "packs_per_rank",
                                 "max_steps"};
+  for (const auto *key : {"radiation", "radiation_mode", "opacity_model", "opacity_mean",
+       "opacity_kappa", "opacity_rho_ref", "opacity_T_ref", "opacity_rho_power",
+       "opacity_T_power", "radiation_mu", "radiation_boundary", "radiation_boundary_temperature",
+       "radiation_quadrature", "radiation_polar", "radiation_batch", "radiation_safety",
+       "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase"})
+    keys.insert(key);
   while (std::getline(f, line)) {
     line = trim(line.substr(0, line.find('#')));
     if (line.empty())
@@ -248,6 +262,40 @@ inline Config read_config(const std::string &path) {
        !m.count("unit_velocity")))
     throw std::runtime_error(
         "physical EOS requires explicit density,length,velocity units");
+  auto radiation = str("radiation", "off");
+  if (radiation != "off" && radiation != "gray_lte")
+    throw std::runtime_error("unknown radiation model");
+  c.radiation = radiation == "gray_lte";
+  c.radiation_mode = str("radiation_mode", "thermal_only");
+  c.opacity_model = str("opacity_model", "constant");
+  c.opacity_mean = str("opacity_mean", "planck");
+  c.opacity_kappa = number("opacity_kappa", 1);
+  c.opacity_rho_ref = number("opacity_rho_ref", 1);
+  c.opacity_T_ref = number("opacity_T_ref", 1);
+  c.opacity_rho_power = number("opacity_rho_power", 0);
+  c.opacity_T_power = number("opacity_T_power", 0);
+  c.radiation_mu = number("radiation_mu", 0);
+  c.radiation_boundary = str("radiation_boundary", "material");
+  c.radiation_boundary_temperature = number("radiation_boundary_temperature", 6000);
+  c.radiation_quadrature = str("radiation_quadrature", "LSE_S4");
+  c.radiation_polar = integer("radiation_polar", 4);
+  c.radiation_batch = integer("radiation_batch", 4);
+  c.radiation_wave_mode = integer("radiation_wave_mode", 1);
+  c.radiation_safety = number("radiation_safety", .1);
+  c.radiation_fixed_dt = number("radiation_fixed_dt", 0);
+  c.radiation_temperature = number("radiation_temperature", 6000);
+  c.radiation_phase = number("radiation_phase", 0);
+  if (c.radiation && ((c.radiation_mode != "thermal_only" && c.radiation_mode != "coupled") ||
+      (c.opacity_model != "constant" && c.opacity_model != "power_law") ||
+      (c.opacity_mean != "planck" && c.opacity_mean != "rosseland") ||
+      c.opacity_kappa < 0 || (c.opacity_model == "power_law" && c.opacity_kappa == 0) ||
+      c.opacity_rho_ref <= 0 || c.opacity_T_ref <= 0 ||
+      (c.eos == "ideal_gas" && c.radiation_mu <= 0) || c.radiation_batch < 1 ||
+      c.radiation_safety <= 0 || c.radiation_safety > .1 || c.radiation_fixed_dt < 0 ||
+      c.radiation_temperature <= 0 || c.radiation_wave_mode < 0 ||
+      (c.radiation_boundary != "material" && c.radiation_boundary != "fixed_blackbody" &&
+       c.radiation_boundary != "vacuum") || c.radiation_boundary_temperature <= 0))
+    throw std::runtime_error("invalid radiation/opacity configuration");
   c.gamma = number("gamma", c.gamma);
   c.cfl = number("cfl", c.cfl);
   c.end = number("t_end", 1);
@@ -271,7 +319,7 @@ inline Config read_config(const std::string &path) {
   if (c.physics == "ideal_mhd") {
     if (c.bcx == "reflecting" || c.bcy == "reflecting" || c.bcz == "reflecting")
       throw std::runtime_error("MHD reflecting boundary not implemented");
-    if (c.problem != "mhd_uniform" && c.problem != "alfven" &&
+    if (c.problem != "radiation_thermal" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
         c.problem != "brio_wu" && c.problem != "orszag_tang" &&
         c.problem != "field_loop" && c.problem != "mhd_khi" &&
         c.problem != "mhd_entropy" && c.problem != "mhd_abc" &&
@@ -290,7 +338,7 @@ inline Config read_config(const std::string &path) {
     if (c.wave_direction != "x" && c.wave_direction != "y" &&
         c.wave_direction != "z" && c.wave_direction != "diagonal")
       throw std::runtime_error("unknown wave direction");
-  } else if (c.problem != "uniform" && c.problem != "smooth_advection" &&
+  } else if (c.problem != "radiation_thermal" && c.problem != "uniform" && c.problem != "smooth_advection" &&
              c.problem != "sod" && c.problem != "sod_y" &&
              c.problem != "khi_periodic_smooth_v1" &&
              c.problem != "diagnostic_field" &&

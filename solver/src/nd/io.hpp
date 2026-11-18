@@ -140,7 +140,7 @@ inline std::vector<std::string> integral_names(bool magnetic) {
 }
 inline Json config_record(const Mesh &m) {
   const auto &c = m.c;
-  return {{"ndim", D},
+  Json result = {{"ndim", D},
           {"ncomp", V},
           {"global_shape", {c.nx, c.ny, c.nz}},
           {"bounds", {c.xmin, c.xmax, c.ymin, c.ymax, c.zmin, c.zmax}},
@@ -184,18 +184,32 @@ inline Json config_record(const Mesh &m) {
                           ? (m.g.magnetic ? "hlle_mhd" : "hllc_ideal")
                           : c.riemann},
           {"time_integrator", "ssprk2"}};
+  if(c.radiation)result["radiation"]={
+    {"model","static_gray_lte_absorption_v1"},{"mode",c.radiation_mode},
+    {"opacity_model",c.opacity_model},{"opacity_mean",c.opacity_mean},
+    {"opacity_kappa",c.opacity_kappa},{"opacity_rho_ref",c.opacity_rho_ref},
+    {"opacity_T_ref",c.opacity_T_ref},{"opacity_rho_power",c.opacity_rho_power},
+    {"opacity_T_power",c.opacity_T_power},{"ideal_mu",c.radiation_mu},
+    {"boundary",c.radiation_boundary},{"boundary_temperature",c.radiation_boundary_temperature},
+    {"quadrature",c.radiation_quadrature},{"polar",c.radiation_polar},
+    {"tau_switch",.1},{"safety",c.radiation_safety},{"fixed_dt",c.radiation_fixed_dt},
+    {"initial_temperature",c.radiation_temperature},{"wave_mode",c.radiation_wave_mode},
+    {"phase",c.radiation_phase}};
+  return result;
 }
 struct Clock {
   double time = 0, dt = 0;
   long long step = 0, rejected = 0, retries = 0;
   int next = 0;
-  Json origin = nullptr, restart_parent = nullptr;
+  Json origin = nullptr, restart_parent = nullptr, radiation_budget=nullptr;
 };
 inline Json clock_record(Clock r) {
-  return {{"time", r.time},       {"dt", r.dt},
+  Json result = {{"time", r.time},       {"dt", r.dt},
           {"nstep", r.step},      {"rejected", r.rejected},
           {"retries", r.retries}, {"next_event", r.next},
           {"origin", r.origin},   {"restart_parent", r.restart_parent}};
+  if(!r.radiation_budget.is_null())result["radiation_budget"]=r.radiation_budget;
+  return result;
 }
 inline std::vector<double> pack_field(Mesh &m, int f, int state = 0) {
   std::vector<double> out;
@@ -332,7 +346,7 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
   bool checkpoint = false;
   for (double t : m.c.checkpoints)
     checkpoint |= near(t, r.time);
-  Json metadata = {{"schema_version", 4},
+  Json metadata = {{"schema_version", m.c.radiation?5:4},
                    {"build", build_record()},
                    {"build_identity_sha256", hash_text(build_record().dump())},
                    {"binary_sha256", m.binary_sha256},
@@ -344,6 +358,14 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
                    {"source_sha256", MAP_SOURCE_HASH},
                    {"dependency_sha256", MAP_DEPENDENCY_HASH},
                    {"clock", clock_record(r)}};
+  if(m.c.radiation) {
+    if(m.radiation_diagnostic_version!=r.step)
+      throw std::runtime_error("radiation diagnostics do not match accepted output state");
+    metadata["radiation_identity_sha256"]=hash_text(config_record(m).at("radiation").dump());
+    metadata["radiation_diagnostic_fields"]={"T_K","chi_cm_inverse","J_cgs","Qabs_cgs","Qface_cgs",
+      "mixing_w","Qrad_cgs","Qdiv_center_cgs","cv_cgs","ne_cm_inverse3"};
+    metadata["radiation_diagnostic_state_version"]=r.step;
+  }
   std::string file = "rank_" + std::to_string(m.rank) + ".h5";
   hid_t h =
       H5Fcreate((dest / file).c_str(), H5F_ACC_EXCL, H5P_DEFAULT, H5P_DEFAULT);
@@ -369,6 +391,15 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
              hsize_t(n[2]), hsize_t(n[1]), hsize_t(n[0])},
             H5T_IEEE_F64LE, H5T_NATIVE_DOUBLE,
             data.empty() ? nullptr : data.data());
+  }
+  if(m.c.radiation) {
+    std::vector<double> values;
+    for(const auto &field:m.radiation_diagnostics) {
+      auto host=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),field);
+      values.insert(values.end(),host.data(),host.data()+host.size());
+    }
+    dataset(h,"radiation_diagnostics",{ids.size(),10,hsize_t(m.g.n[2]),hsize_t(m.g.n[1]),hsize_t(m.g.n[0])},
+      H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,values.empty()?nullptr:values.data());
   }
   auto der = derived(m);
   std::vector<double> bcells, pressure;
@@ -434,9 +465,15 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
 inline Clock restore(Mesh &m, const std::string &path) {
   fs::path mp = fs::absolute(path);
   Json j = read_json(mp);
-  if (j.value("schema_version", 0) != 3 && j.value("schema_version", 0) != 4)
+  if (j.value("schema_version", 0) != 3 && j.value("schema_version", 0) != 4 && j.value("schema_version", 0) != 5)
     throw std::runtime_error("legacy checkpoint requires explicit "
                              "migrate_schema2.py conversion for 2D3V");
+  bool radiation_checkpoint=j.value("schema_version",0)==5;
+  if(radiation_checkpoint!=m.c.radiation)
+    throw std::runtime_error("checkpoint radiation enablement mismatch (schema3/4 mean radiation off)");
+  if(radiation_checkpoint && (j.at("config").at("radiation")!=config_record(m).at("radiation") ||
+      j.at("radiation_identity_sha256")!=hash_text(config_record(m).at("radiation").dump())))
+    throw std::runtime_error("checkpoint radiation physical identity mismatch");
   if (j.at("kind") != "checkpoint")
     throw std::runtime_error("snapshot is not a checkpoint");
   if (j.at("fields") != fields(m.g.magnetic))
@@ -487,6 +524,13 @@ inline Clock restore(Mesh &m, const std::string &path) {
     if (!rc.at(key).is_number_integer())
       throw std::runtime_error("checkpoint clock integer type mismatch");
   Clock r;
+  if(radiation_checkpoint) {
+    r.radiation_budget=rc.at("radiation_budget");
+    for(const auto *key:{"source_cgs","absolute_source_cgs","boundary_cgs","absolute_boundary_cgs"}) {
+      double value=r.radiation_budget.at(key);
+      if(!std::isfinite(value))throw std::runtime_error("nonfinite radiation checkpoint budget");
+    }
+  }
   r.time = rc.at("time");
   r.dt = rc.at("dt");
   r.step = rc.at("nstep");
