@@ -106,6 +106,15 @@ class FinalQualificationTest(unittest.TestCase):
             raw=fq.read(bundle);raw['tasks']=[t for t in raw['tasks'] if t['id']!='performance:thermal-solar-perf:repeat5'];fq.write(bundle,raw)
             with self.assertRaisesRegex(ValueError,'coverage mismatch'):fq.verify_bundle(bundle)
 
+    def test_unresolved_tokens_cannot_enter_executable_freeze(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'template.ini';path.write_text('eos_table=__EOS_TABLE__\n')
+            task=dict(kind='run',commands=[dict(argv=['/source/scripts/run'])],input=dict(path=str(path),sha256=fq.sha(path)))
+            with self.assertRaisesRegex(ValueError,'input template'):fq.check_executable_binding(task)
+            path.write_text('nx=4\n');task['input']['sha256']=fq.sha(path);fq.check_executable_binding(task)
+            task['commands'][0]['argv'].append('__SOURCE_ROOT__')
+            with self.assertRaisesRegex(ValueError,'command template'):fq.check_executable_binding(task)
+
     def test_short_inputs_preserve_physics_and_require_full_audit(self):
         with tempfile.TemporaryDirectory() as folder:
             receipt=generate(self.plan,Path(folder)/'inputs')

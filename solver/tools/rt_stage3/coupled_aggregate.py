@@ -60,6 +60,35 @@ def ideal_contract(task,case,run):
         raise ValueError('ideal thermal actual fixed-step/clock/endpoint contract changed')
 
 
+
+def ideal_temporal_result(detail,cases):
+    """The reported status never substitutes for a resolved temporal ladder."""
+    finite_tree(detail);rows=detail['cases'];lookup={row['id']:row for row in rows}
+    if len(lookup)!=len(rows) or set(lookup)!=set(cases):raise ValueError('ideal thermal oracle case coverage incomplete')
+    groups={};equilibrium=[]
+    for id,case in cases.items():
+        row=lookup[id]
+        if row['algebraic_energy_scaled']>1e-10:raise ValueError('ideal thermal original energy gate failed')
+        if id.startswith('equilibrium-'):
+            equilibrium.append(dict(id=id,L1_T_K=row['L1_T_K'],Linf_T_K=row['Linf_T_K'],scope='temperature error informational; original normal-validator absolute radiation/energy gates remain mandatory'))
+            continue
+        groups.setdefault(id.rsplit('-dt',1)[0],[]).append((case['requested_dt_seconds'],row))
+    result={}
+    for name,items in groups.items():
+        if len(items)!=3:raise ValueError('ideal thermal temporal ladder incomplete')
+        items.sort(reverse=True,key=lambda item:item[0])
+        errors=[row['L1_T_K'] for _,row in items]
+        references=[row['reference_refinement_K'] for _,row in items if row['reference_refinement_K'] is not None]
+        if not references or any(v<0 for v in references):raise ValueError('ideal thermal reference refinement absent')
+        uncertainty=max(references)
+        if any(e<=4*max(uncertainty,1e-12) for e in errors):raise ValueError('ideal thermal temporal errors unresolved relative to reference')
+        orders=[math.log(errors[i]/errors[i+1],items[i][0]/items[i+1][0]) for i in range(2)]
+        if any(not math.isfinite(o) or o<1.8 for o in orders):raise ValueError('ideal thermal measured temporal order failed')
+        result[name]=dict(orders=orders,reference_refinement_K=uncertainty,resolved=True)
+    result['equilibrium_temperature_errors']=equilibrium
+    return result
+
+
 def performance_metrics(summary):
     if summary['rejected_attempts']!=0 or summary['nstep']<=0:raise ValueError('performance retries or missing accepted steps')
     metrics={key:float(summary[key]) for key in ['compute_seconds','initialization_seconds','io_seconds','loop_seconds','accepted_attempt_seconds','rejected_attempt_seconds']}
@@ -93,6 +122,7 @@ def audit(a):
         invoke([sys.executable,str(ROOT/'solver/tools/rt_stage3/thermal_audit.py'),'--runs',str(folder),'--output',str(path)],a.out/'checker.log')
         detail=read(path)
         if detail['status']!='pass':raise ValueError('ideal thermal temporal/energy gate failed')
+        detail['independently_enforced_temporal_orders']=ideal_temporal_result(detail,cases)
     elif a.gate=='real_EOS_thermal_temporal':
         rows=[t for t in tasks if t.get('group')=='real_EOS_thermal'];runs=[]
         if len(rows)!=6:raise ValueError('real thermal six-case matrix incomplete')

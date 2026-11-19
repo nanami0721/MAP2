@@ -60,6 +60,24 @@ class AggregateTest(unittest.TestCase):
             input.write_text(input.read_text().replace('nx=4','nx=8'))
             with self.assertRaisesRegex(ValueError,'frozen input'):ca.ideal_contract(task,case,root)
 
+    def test_ideal_temporal_status_cannot_hide_unresolved_or_flat_orders(self):
+        cases={};rows=[]
+        for i,error in enumerate([1e-4,2.5e-5,6.25e-6]):
+            id='thin-dt'+str(i);cases[id]=dict(requested_dt_seconds=.01/2**i)
+            rows.append(dict(id=id,L1_T_K=error,Linf_T_K=error,reference_refinement_K=1e-10 if i==0 else None,algebraic_energy_scaled=0.))
+        detail=dict(status='pass',cases=rows)
+        result=ca.ideal_temporal_result(detail,cases);self.assertEqual(result['thin']['orders'],[2.,2.])
+        wrong=copy.deepcopy(detail);wrong['cases'][2]['L1_T_K']=1e-13
+        with self.assertRaisesRegex(ValueError,'unresolved'):ca.ideal_temporal_result(wrong,cases)
+        wrong=copy.deepcopy(detail);wrong['cases'][2]['L1_T_K']=2.5e-5
+        with self.assertRaisesRegex(ValueError,'order failed'):ca.ideal_temporal_result(wrong,cases)
+        wrong=copy.deepcopy(detail);wrong['cases'][0]['reference_refinement_K']=1e-4
+        with self.assertRaisesRegex(ValueError,'unresolved'):ca.ideal_temporal_result(wrong,cases)
+        equilibrium={'equilibrium-dt0':dict(requested_dt_seconds=.01)}
+        row=dict(id='equilibrium-dt0',L1_T_K=0.,Linf_T_K=1e-9,reference_refinement_K=0.,algebraic_energy_scaled=0.)
+        result=ca.ideal_temporal_result(dict(cases=[row]),equilibrium)
+        self.assertEqual(result['equilibrium_temperature_errors'][0]['Linf_T_K'],1e-9)
+
     def test_performance_time_alone_cannot_prove_periodic_execution(self):
         row=dict(rhs_calls=4,EOS_queries=16,opacity_queries=16,periodic_solver=dict(successful_operator_calls=8),
             EOS_material_adapter_seconds=.1,opacity_query_seconds=.2,RHS_total_seconds=.4,

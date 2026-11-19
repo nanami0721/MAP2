@@ -11,6 +11,7 @@ import hashlib
 import itertools
 import json
 import os
+import re
 import math
 from pathlib import Path
 import subprocess
@@ -241,6 +242,16 @@ def prepare(a):
     print(json.dumps(dict(tasks=len(tasks),unbound=sum(not t['commands'] for t in tasks),path=str(a.out))))
 
 
+
+def check_executable_binding(task):
+    pattern=re.compile(r'__[A-Za-z0-9_:.\-]+__')
+    if pattern.search(json.dumps(task['commands'])):raise ValueError('unresolved command template is never executable')
+    if task['kind'] in ['run','static','performance']:
+        if not task.get('input'):raise ValueError('native final input unbound')
+        path=checked_pin(task['input'])
+        if pattern.search(path.read_text()):raise ValueError('unresolved input template is never executable')
+
+
 def verify_bundle(path, require_bound=False):
     b=read(path);root=Path(b['source_root'])
     if b['format']!='map.rt.final_campaign.v1' or source_sha(root)!=b['source_sha256']:
@@ -262,6 +273,7 @@ def verify_bundle(path, require_bound=False):
         if b.get('template_only'):raise ValueError('structural template seed is never executable')
         if any(not t['commands'] for t in actual):raise ValueError('unbound final tasks remain')
         for task in actual:
+            check_executable_binding(task)
             for command in task['commands']:
                 timeout=command.get('timeout_seconds')
                 if not isinstance(timeout,(int,float)) or not math.isfinite(timeout) or timeout<=0:

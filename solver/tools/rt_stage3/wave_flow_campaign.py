@@ -275,7 +275,7 @@ def commands(bundle_path, final_bundle, output):
             raw_receipts=[b['plan'], *[pin(root/'solver/tools/rt_stage3'/h) for h in helpers],
                           *[t['input'] for t in tasks]],
             raw_receipt_paths=[str(Path(t['run_summary']).parent) for t in tasks]+[str(out)])
-    write(output, dict(tasks=bindings))
+    write(output, dict(template_only=structural,tasks=bindings))
     return dict(status='pass', preparation_only=True, native_runs_executed=0,
                 template_only=structural, final_freeze=False,
                 selected_task_counts={k: len(v) for k,v in sets.items()}, output=str(output))

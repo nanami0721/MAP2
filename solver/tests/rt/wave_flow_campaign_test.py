@@ -110,6 +110,16 @@ class Coverage(unittest.TestCase):
                 self.assertFalse(Path(binding['gate_report']).exists())
                 self.assertTrue(all(Path(p['path']).exists() or p['path'].startswith('/inputs/') for p in binding['raw_receipts']))
 
+    def test_structural_preparation_marker_survives_in_binding_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            d=Path(directory);plan=d/'plan.json';plan.write_text(json.dumps(self.plan));bundle=d/'seed.json'
+            b=copy.deepcopy(self.b);b.update(template_only=True,status='STRUCTURAL_TEMPLATE_SEED_NOT_EXECUTABLE',physical_data=None,
+                plan=m.pin(plan),thermal_plan=m.pin(plan));bundle.write_text(json.dumps(b))
+            fake=types.SimpleNamespace(catalog=lambda *args:b['tasks'],checked_pin=lambda p:Path(p['path']))
+            output=d/'bindings.json'
+            with patch.object(m,'driver',return_value=fake):m.commands(bundle,d/'future.json',output)
+            self.assertTrue(m.read(output)['template_only'])
+
     def test_audit_rejects_wrong_source_or_input_and_records_failure(self):
         for failure in ['source','input']:
             with tempfile.TemporaryDirectory() as directory:
