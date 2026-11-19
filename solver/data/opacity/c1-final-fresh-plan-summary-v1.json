@@ -1,0 +1,137 @@
+{
+  "status": "coordinates_and_cost_prepared_no_source_or_native_execution",
+  "input": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-plan-r3/fresh-source-input.json",
+    "sha256": "870016174f70991e29ea9e7abf25be6c14e57bb42a345779e70178374238b9b2"
+  },
+  "nested_input": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/nested-T31-support-v2.json",
+    "sha256": "7ca49720cca9195f5b302dc717d9da9ba5581c684061e03b4f257a5b9306c91e"
+  },
+  "parent_holdout": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/C1_PARENT_FRESH_HOLDOUT_POINTS.json",
+    "sha256": "c1a289537b5a2f550f75f752ef47989a026dae46182f94344ce7dc33222372ca"
+  },
+  "point_records_sha256": "b3c906e88a93ea4f00c9ded6af06063f4d37b2a52b9779023e404c41099f2fab",
+  "states": 30324,
+  "valid_child_cells": 7581,
+  "distinct_T": 504,
+  "basis_builds_2_and_4": 1008,
+  "uniform_draws": 30828,
+  "exclusions": {
+    "old_training_74545": {
+      "keys": 74545,
+      "logical_overlap": 0,
+      "physical_float64_overlap": 0
+    },
+    "nested_new_training_25668": {
+      "keys": 25668,
+      "logical_overlap": 0,
+      "physical_float64_overlap": 0
+    },
+    "parent_1024_holdouts": {
+      "keys": 1024,
+      "logical_overlap": 0,
+      "physical_float64_overlap": 0
+    },
+    "seam_input:c1-seam-probe-input-v1.json": {
+      "keys": 432,
+      "logical_overlap": 0,
+      "physical_float64_overlap": 0
+    },
+    "seam_centers:C1_SEAM_PROBE_PARENT_INDEPENDENT.json": {
+      "keys": 108,
+      "logical_overlap": 0,
+      "physical_float64_overlap": 0
+    },
+    "old_cached_22512": {
+      "keys": 22512,
+      "logical_overlap": 0,
+      "physical_float64_overlap": 0
+    }
+  },
+  "resources": {
+    "proposed_wall_seconds_cap": 7200,
+    "proposed_RSS_bytes_cap": 16000000000,
+    "shared_disk_bytes_cap": 32000000000,
+    "actual_shared_data_bytes_at_planning": 8068159385,
+    "projected_additional_source_raw_bytes": 2860324667.0486283,
+    "projected_shared_bytes": 10928484052.048628,
+    "projected_shared_within_cap": true,
+    "proposed_fresh_output_disk_cap": 8000000000,
+    "shared_disk_guard": "Existing collector guards its own output only; parent must remeasure shared retained data before release and monitor global32GB. No claim of runner-enforced shared accounting.",
+    "future_tail_and_other_retained_outputs_not_included": true,
+    "estimate_within_existing_fresh_wall_cap": true
+  },
+  "budget_review": {
+    "original_fresh_count": 22512,
+    "original_fresh_T_upper": 380,
+    "original_fresh_wall_seconds_cap": 7200,
+    "nested_workload_states": 30324,
+    "nested_workload_T": 504,
+    "parent_considering_new_wall_cap_seconds": 14400,
+    "new_cap_status": "technical budget proposal only; no signed execution release; original7200s remains recorded"
+  },
+  "new_equilibrium_solves": 0,
+  "new_spectral_basis_builds": 0,
+  "native_runs": 0,
+  "artifacts": {
+    "fresh-source-input.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-plan-r3/fresh-source-input.json",
+      "sha256": "870016174f70991e29ea9e7abf25be6c14e57bb42a345779e70178374238b9b2"
+    },
+    "PLAN_REPORT.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-plan-r3/PLAN_REPORT.json",
+      "sha256": "a9d6891bf3f71da74370c38ed0f802e7b5e28412ac5807dda80b0e1dd5e3c88c"
+    },
+    "execution-recipe.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-plan-r3/execution-recipe.json",
+      "sha256": "36e6cd071b52e35f395fe7c4e45022f01e6f02d6b0ba8c14db01bf36f7fae492"
+    },
+    "authorization-DRAFT-NOT-RELEASED.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-plan-r3/authorization-DRAFT-NOT-RELEASED.json",
+      "sha256": "893e953321bd8b1c00843e4d33ad6846c00b0ec588128de05f9f84681b37867f"
+    },
+    "NEGATIVE_COLLISION_REPORT.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-plan-r3/NEGATIVE_COLLISION_REPORT.json",
+      "sha256": "1373287b34d77f533a3be91e85180ef5b4f47105ea062f91ba35281c555e8cd3"
+    }
+  },
+  "stream_selfcheck": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-plan-stream-selfcheck-v1.json",
+    "sha256": "f5eeefe38dc3a617dca3f0a2c67d58ba103a1d14ff8d68710e975384280f9ee9"
+  },
+  "planner": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/solver/tools/opacity/c1_final_fresh_plan.py",
+    "sha256": "f6041a1cf07e84a404fea9d0484620c595922efeefe0c5da79219256363d006c"
+  },
+  "cost": {
+    "method": "nearest completed original exact-logT group; one prepare cost per new T and EOS/response/spectral/IO cost scaled by states; measured single-worker historical load, not a performance guarantee",
+    "estimated_seconds_by_phase": {
+      "prepare_seconds": 1588.6978456781653,
+      "EOS_seconds": 1250.5864237954022,
+      "response_seconds": 652.1556499023105,
+      "spectral_seconds": 1990.7894270063607,
+      "raw_IO_and_other_seconds": 1421.1459692454343
+    },
+    "estimated_total_seconds": 6903.375315627673,
+    "planning_range_seconds": [
+      5177.531486720755,
+      12080.906802348429
+    ],
+    "timing_donor_groups": 666,
+    "timing_donor_states": 74545,
+    "distinct_donors_used": 183,
+    "spectral_basis_builds_2_and_4": 1008,
+    "forcing_response_solves": 121296,
+    "spectral_order_forcing_point_evaluations": 121296,
+    "spectral_basis_frequency_count": "not computed: exact knot/interval construction would require source initialization; basis build count is exact, timings and memory are empirical estimates",
+    "projected_population_bytes": 2713447466.3460727,
+    "projected_raw_JSON_bytes": 146877200.7025555,
+    "historical_original_population_bytes": 6670424132,
+    "historical_original_raw_JSON_bytes": 361065853,
+    "historical_max_basis_bytes": 1902214472,
+    "historical_peak_RSS_bytes": 7928397824
+  },
+  "scope": "Fresh random point preparation only; physical targeted/seam/knot/tail gates remain separate. No execution release signed."
+}
