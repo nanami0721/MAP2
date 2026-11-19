@@ -1,0 +1,40 @@
+{
+  "format": "map.opacity.original30324_complete_physical_tail_summary.v1",
+  "status": "all_finite_cutoff_tail_checks_passed_not_production_acceptance",
+  "qualification_status": "prototype_only",
+  "index": {
+    "path": "build/rt-stage3-opacity-c1/original30324-full-tail-v1/index.json",
+    "sha256": "fcf55da46117cc1f909f3652db9ebde8590c63560a31f5be0e042a31b1d3fcc5"
+  },
+  "execution": {
+    "path": "build/rt-stage3-opacity-c1/original30324-full-tail-execution-v1.json",
+    "sha256": "54ef00ce9a92e012fedf6aabd550456616199b70aba2a4ea8dc6c47fe9d30a04"
+  },
+  "identity": {
+    "input_sha256": "1ae0c6defa837d53faf4db38131026d84c021379c7157ee4592ce61f06bc0962",
+    "raw_index_sha256": "99c72f4cec625041ae76811bc905152b75a80618240bd86bdabd0f88fb6634ae",
+    "authorization_sha256": "00b5dfa21aa0c25e8c1cb27668a06963de94f3414324664be132080dd70f5ef9",
+    "runner_sha256": "880f6cc3bcaf2a46946944b49c5c628d3ac7e6e81332d37a0f0779f19351957b",
+    "bounds_helper_sha256": "063006c3847c88cdfdef3c79f8a5713f5e9fab55d4e194705cae0d3e5c8039d6",
+    "external_cache_index": null,
+    "original_pilot_comparison_index": null,
+    "tail_chunk_intervals": 4096
+  },
+  "T_groups": 504,
+  "source_states": 30324,
+  "full_monolithic_extension_controls": 24,
+  "maximum_relative_cutoff_change": [
+    2.862976025629122e-09,
+    1.307908400076903e-39
+  ],
+  "maximum_tail_quadrature_control": [
+    4.129207050601462e-22,
+    6.053091456519855e-46
+  ],
+  "elapsed_seconds": 931.7757761660032,
+  "peak_RSS_bytes": 740573184,
+  "new_equilibrium_solves": 0,
+  "new_KKT_responses": 0,
+  "evidence_check": "All504receipt SHA/identity/pass verified; exact30324unique keys and24controls.",
+  "scope": "Exactly original30324 complete source family, including all8known0ee interpolationfailures. Physicalcutoffpass is separate from failedtableaccuracy. Full30324 is validation-informed for adaptive54 epoch. No independentholdoutsource/newrandomdraw/productionacceptance."
+}
