@@ -12,9 +12,10 @@ namespace map::rt::distributed {
 using Id = long long;
 struct Options {
   int packs_per_rank = 4, angle_batch_size = 4, periodic_max_matvec = 1000;
-  // Keep the production restart unchanged; isolated numerical diagnostics may
-  // compare larger subspaces without increasing the operator-call budget.
-  int periodic_krylov_restart = 40;
+  // Stage3's saved thin periodic flow state stagnated with restart40.
+  // A larger subspace converges under the same call budget and true gates;
+  // explicit40/60 remain available for regression comparisons.
+  int periodic_krylov_restart = 80;
   bool output_intensity = true, shared_face_heating = false;
   double periodic_relative_tolerance = 1e-10;
 };

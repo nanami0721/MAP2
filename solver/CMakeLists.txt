@@ -136,6 +136,13 @@ target_link_libraries(rt_test PRIVATE Kokkos::kokkos)
 add_executable(rt_distributed_test tests/rt/distributed_test.cpp)
 target_include_directories(rt_distributed_test PRIVATE src)
 target_link_libraries(rt_distributed_test PRIVATE Kokkos::kokkos MPI::MPI_CXX)
+if(MAP_NDIM EQUAL 2 AND MAP_NCOMP EQUAL 3)
+ add_executable(rt_periodic_failed_medium_test tests/rt/periodic_failed_medium_fixture.cpp)
+ target_include_directories(rt_periodic_failed_medium_test PRIVATE src third_party)
+ target_link_libraries(rt_periodic_failed_medium_test PRIVATE Kokkos::kokkos MPI::MPI_CXX)
+ target_compile_definitions(rt_periodic_failed_medium_test PRIVATE
+   MAP_RT_FAILED_MEDIUM_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/rt/data/probe23_periodic_medium_v1.json")
+endif()
 
 add_executable(rt_face_test tests/rt/face_test.cpp)
 target_include_directories(rt_face_test PRIVATE src)

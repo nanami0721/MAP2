@@ -105,6 +105,19 @@ int main(int argc, char **argv) {
       }
       if (!rejected)
         throw std::runtime_error("NaN tolerance accepted");
+      for (int width : {0, 81}) {
+        auto invalid_restart = options;
+        invalid_restart.periodic_krylov_restart = width;
+        rejected = false;
+        try {
+          d::Geometry bad(shape, blocks, lower, upper, periodic,
+                          invalid_restart, split);
+        } catch (const std::exception &) {
+          rejected = true;
+        }
+        if (!rejected)
+          throw std::runtime_error("invalid Krylov restart accepted");
+      }
       auto enormous = shape;
       enormous[0] = std::numeric_limits<int>::max() - 1;
       bool overflow_rejected = false;

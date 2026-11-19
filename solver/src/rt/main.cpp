@@ -145,6 +145,8 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
   options.output_intensity = c.value("output_intensity", true);
   options.shared_face_heating = c.value("shared_face_heating", false);
   options.periodic_max_matvec = c.value("periodic_max_matvec", 1000);
+  options.periodic_krylov_restart =
+      c.value("periodic_krylov_restart", options.periodic_krylov_restart);
   options.periodic_relative_tolerance =
       c.value("periodic_relative_tolerance", 1e-10);
   if (c.at("ndim").get<int>() != rt::dimensions ||
@@ -511,6 +513,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           {"shared_face_heating", options.shared_face_heating},
           {"periodic_relative_tolerance", options.periodic_relative_tolerance},
           {"periodic_max_matvec", options.periodic_max_matvec},
+          {"periodic_krylov_restart", options.periodic_krylov_restart},
           {"precision", "IEEE float64"},
           {"Kokkos_execution_space", Kokkos::DefaultExecutionSpace::name()},
           {"global_node_order", "x-fast: (z*ny+y)*nx+x"},

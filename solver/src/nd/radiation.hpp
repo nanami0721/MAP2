@@ -235,7 +235,8 @@ public:
         {"residual_history",error.history},{"matvecs",error.matvecs},
         {"rhs_scales",error.rhs_scales},{"I_scales",error.I_scales},
         {"preconditioner",error.preconditioner},{"mean_losses",error.mean_losses},
-        {"relative_tolerance",geometry->options.periodic_relative_tolerance},{"max_matvec",geometry->options.periodic_max_matvec}});
+        {"relative_tolerance",geometry->options.periodic_relative_tolerance},{"max_matvec",geometry->options.periodic_max_matvec},
+        {"krylov_restart",geometry->options.periodic_krylov_restart}});
       throw;
     } catch(const std::exception &error) {
       transport_failure(error.what(),rhs);
@@ -317,6 +318,9 @@ public:
       {"timestep_and_scalar_budget_seconds",budget_seconds},{"audit_IO_seconds",audit_seconds},
       {"RHS_total_seconds",total_rhs_seconds},
       {"periodic_solver",{{"preconditioner",last_periodic_preconditioner},
+        {"krylov_restart",geometry->options.periodic_krylov_restart},
+        {"relative_tolerance",geometry->options.periodic_relative_tolerance},
+        {"max_matvec",geometry->options.periodic_max_matvec},
         {"last_successful_evaluation_mean_losses",last_periodic_mean_losses},
         {"successful_operator_calls",successful_periodic_operator_calls},
         {"peak_successful_calls_one_direction",peak_successful_periodic_operator_calls}}},
@@ -471,6 +475,7 @@ public:
         {"block_shape",geometry->block_shape},{"lower_cm",geometry->lower},{"upper_cm",geometry->upper},
         {"periodic_axes",geometry->periodic},{"rank",mesh.rank},
         {"periodic_preconditioner",rhs.transfer->periodic_preconditioner},
+        {"periodic_krylov_restart",geometry->options.periodic_krylov_restart},
         {"periodic_mean_losses",rhs.transfer->periodic_mean_losses},
         {"periodic_matvecs",rhs.transfer->matvecs},{"periodic_residual_I",rhs.transfer->residual_I},
         {"periodic_residual_rhs",rhs.transfer->residual_rhs},
