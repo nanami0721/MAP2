@@ -1,0 +1,87 @@
+{
+  "format": "map.opacity.production_supplemental_tail_summary.v1",
+  "qualification_status": "prototype_only",
+  "status": "two_complete_production_source_tail_families_passed_not_full_stage3_acceptance",
+  "cases": [
+    {
+      "source": "T31",
+      "index": {
+        "path": "build/rt-stage3-opacity-c1/T31_new-production-tail-v1/index.json",
+        "sha256": "2bbe20c94e7981b167445a750e78735bde87587882f1eacb5bf73abd4a4f6199"
+      },
+      "execution": {
+        "path": "build/rt-stage3-opacity-c1/T31_new-production-tail-execution-v1.json",
+        "sha256": "74c48bf0516d4de36f4310edfbf504a0c6ef677898394ab144dd3a0f121e3669"
+      },
+      "status": "all_finite_cutoff_tail_checks_passed_not_production_acceptance",
+      "groups": 217,
+      "states": 25668,
+      "monolithic_full_extension_controls": 24,
+      "maximum_relative_cutoff_change": [
+        1.6674844914378761e-09,
+        1.848540899093564e-41
+      ],
+      "maximum_tail_quadrature_control": [
+        2.4542611743836003e-22,
+        2.3609763949278056e-53
+      ],
+      "mean_cutoff_budget": 0.0001,
+      "tail_quadrature_control_budget": 1e-06,
+      "elapsed_seconds": 585.005798291997,
+      "peak_RSS_bytes": 697335808,
+      "new_equilibrium_solves": 0,
+      "new_KKT_responses": 0,
+      "tail_identity": {
+        "input_sha256": "cf145c5f9d77ef76d8f5e39e2b5ab7bee30e5157985c3d9c547f3d518a496a2b",
+        "raw_index_sha256": "ac0ef34bc8ded578431117368194903ffdbd0bc2b7d1230f2c14909788241fef",
+        "authorization_sha256": "c8376bee11c9beeebb2eae8d1bbee77e5b9a7401b03b5202ab814cc43bc8e446",
+        "runner_sha256": "880f6cc3bcaf2a46946944b49c5c628d3ac7e6e81332d37a0f0779f19351957b",
+        "bounds_helper_sha256": "063006c3847c88cdfdef3c79f8a5713f5e9fab55d4e194705cae0d3e5c8039d6",
+        "external_cache_index": null,
+        "original_pilot_comparison_index": null,
+        "tail_chunk_intervals": 4096
+      }
+    },
+    {
+      "source": "T16",
+      "index": {
+        "path": "build/rt-stage3-opacity-c1/T16_new_refinement-production-tail-v1/index.json",
+        "sha256": "5eaaa36025afedd8dcd86d0fab99460c605c82cfeb80ac371e399b8951a3fdd4"
+      },
+      "execution": {
+        "path": "build/rt-stage3-opacity-c1/T16_new_refinement-production-tail-execution-v1.json",
+        "sha256": "d751241038f2d6a9439868140785a1c860185a985c322209d9cc34fb55a7c708"
+      },
+      "status": "all_finite_cutoff_tail_checks_passed_not_production_acceptance",
+      "groups": 112,
+      "states": 13248,
+      "monolithic_full_extension_controls": 24,
+      "maximum_relative_cutoff_change": [
+        1.6016557812942935e-09,
+        1.436203376948883e-41
+      ],
+      "maximum_tail_quadrature_control": [
+        2.3614390928322756e-22,
+        1.0168125132831991e-53
+      ],
+      "mean_cutoff_budget": 0.0001,
+      "tail_quadrature_control_budget": 1e-06,
+      "elapsed_seconds": 332.14092133300437,
+      "peak_RSS_bytes": 683163648,
+      "new_equilibrium_solves": 0,
+      "new_KKT_responses": 0,
+      "tail_identity": {
+        "input_sha256": "dc2fd9ed9fb11326af2a78dcb7517f8a9a7be7fa8ed256957402e61f9b40e747",
+        "raw_index_sha256": "02e304753c9bf28180d3a9ba9a0af9ec4646cdd5c648a778bc003fdb626725df",
+        "authorization_sha256": "b3e0db0eb14b7b1f65c38afedf55ceec09af4f4982ec2d1f8ba0cb9380fb869e",
+        "runner_sha256": "880f6cc3bcaf2a46946944b49c5c628d3ac7e6e81332d37a0f0779f19351957b",
+        "bounds_helper_sha256": "063006c3847c88cdfdef3c79f8a5713f5e9fab55d4e194705cae0d3e5c8039d6",
+        "external_cache_index": null,
+        "original_pilot_comparison_index": null,
+        "tail_chunk_intervals": 4096
+      }
+    }
+  ],
+  "scope": "Only exact T31new25668 and T16newrefinement13248 sourcefamilies; original74545tail passed separately. Original30324/frozen675/new4032/independentparent1024 tailfamilies and composed/source/dynamics/coupling gates remain separate. No GPU result.",
+  "scheduling": "One4GB worker sequentialT31thenT16 under parentexact releases, sharedopacity32GB monitor; no newEOS/KKT solves. Native/source/parent independent workflows are separate releases."
+}
