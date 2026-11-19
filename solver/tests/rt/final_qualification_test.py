@@ -38,6 +38,17 @@ class FinalQualificationTest(unittest.TestCase):
         self.assertEqual(groups['restart'],12)
         self.assertEqual(groups['failure'],64)
         self.assertEqual(groups['failure_contract'],21)
+        # The failed-medium fixture is defined only for D2V3; the scalar
+        # arithmetic helper and committed-endpoint reader cover every build.
+        repair=[t for t in self.tasks if t.get('group')=='runtime_repair_regressions']
+        periodic=[t for t in repair if t.get('test')=='rt_periodic_failed_medium_test']
+        self.assertEqual({t['build'] for t in periodic},
+                         {f'build:{p}:D2V3' for p in fq.PRESETS})
+        arithmetic=[t for t in repair if t.get('test')=='rt_coupled_energy_arithmetic_test']
+        self.assertEqual({t['build'] for t in arithmetic},{t['id'] for t in builds})
+        self.assertEqual(sum(t.get('test')=='solver/tests/rt/endpoint_energy_reader_test.py'
+                             for t in repair),1)
+        self.assertEqual(len(repair),15)
         ids={t['id'] for t in self.tasks}
         _,mapping=fq.failure_contract()
         self.assertTrue(all(set(required)<=ids for required in mapping.values()))

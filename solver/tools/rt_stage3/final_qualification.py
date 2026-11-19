@@ -139,12 +139,20 @@ def catalog(plan, thermal):
         add(build, 'build', preset=preset, ndim=D, ncomp=V)
         for name in tests:
             add(f'unit:{preset}:D{D}V{V}:{name}', 'unit', build=build, test=name)
+        # Runtime-repair supplements leave the frozen original plan intact.
+        for name in ['rt_coupled_energy_arithmetic_test'] + (
+                ['rt_periodic_failed_medium_test'] if (D, V) == (2, 3) else []):
+            add(f'unit:{preset}:D{D}V{V}:{name}', 'unit', build=build, test=name,
+                group='runtime_repair_regressions')
     for name in ['solver/tests/eos/free_energy_reference_test.py', 'solver/tests/rt/opacity_reference_test.py',
                  'solver/tests/rt/final_qualification_test.py','solver/tests/rt/offline_evidence_test.py','solver/tests/rt/composite_lineage_test.py','solver/tests/rt/c1_qualification_replay_test.py','solver/tests/rt/c1_nearzero_plan_test.py','solver/tests/rt/c1_target_freeze_test.py','solver/tests/rt/c1_composed_qualification_replay_test.py','solver/tests/rt/bounded_probe_watchdog_test.py','solver/tools/opacity/tests/test_c1_flat_refinement_assembly.py',
                  'solver/tests/rt/spatial_campaign_test.py','solver/tests/rt/legacy_campaign_test.py',
                  'solver/tests/rt/formal_templates_test.py','solver/tests/rt/suite_helpers_test.py','solver/tests/rt/coupled_aggregate_test.py','solver/tests/rt/wave_flow_campaign_test.py','solver/tests/rt/physical_knot_campaign_test.py',
                  'solver/tests/rt/real_thermal_audit_test.py']:
         add('python:'+Path(name).stem, 'unit', test=name)
+    add('python:endpoint_energy_reader_test', 'unit',
+        test='solver/tests/rt/endpoint_energy_reader_test.py',
+        group='runtime_repair_regressions')
     for group in ['space_transport', 'physical_energy_refinement', 'real_EOS_thermal',
                   'coupled_plane_waves', 'oblique_medium_coupling']:
         for case in groups[group]['cases']:
