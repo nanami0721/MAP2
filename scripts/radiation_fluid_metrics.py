@@ -84,31 +84,50 @@ def read_stage_energy(folder, rt_fields, meta):
     heatunit = pressure*c['unit_velocity']/c['unit_length']
     return dict(E=energy, R=rhs, Q=q[cut]/heatunit, volume=volume,
                 boundary=boundary, absolute_boundary=absolute_boundary,
-                energy_unit=pressure*c['unit_length']**D, config=c,
+                energy_unit=pressure*c['unit_length']**D, config=c, build=meta['build'],
+                state_version=meta['state_version'],
                 reconstruction_mode=manifest.get('fluid_reconstruction_mode'))
 
 
 def read_endpoint_energy(run, reference, time):
+    # Prefixes stopped by max_steps have a committed snapshot_final rather than
+    # a scheduled event. Both must carry the same accepted execution identity.
+    from nd_metrics import assemble
+    run = Path(run); summary = json.loads((run/'run_summary.json').read_text())
+    if not np.isfinite(time) or float(summary['time']) != time:
+        raise ValueError('endpoint is not the actual accepted terminal clock')
+    paths = sorted(run.glob('event_*/manifest.json'))
+    final = run/'snapshot_final/manifest.json'
+    if final.exists(): paths.append(final)
     candidates = []
-    for path in Path(run).glob('event_*/manifest.json'):
-        m = json.loads(path.read_text())
-        if abs(m['clock']['time']-time) <= 1e-12*max(abs(time), 1.):
-            candidates.append((m, path.parent))
+    for path in paths:
+        if path.parent.name.endswith('.tmp'): continue
+        m = json.loads(path.read_text()); clock = m['clock']
+        if float(clock['time']) != time: continue
+        if (any(type(clock[key]) is not int for key in ('nstep','retries','rejected')) or
+            isinstance(clock['time'], bool) or isinstance(clock['dt'], bool) or
+            clock['nstep'] != reference['state_version']+1 or
+            clock['nstep'] != summary['nstep'] or
+            clock['retries'] != summary['retry_count'] or
+            clock['rejected'] != summary['rejected_attempts'] or
+            not np.isfinite(clock['dt']) or clock['dt'] <= 0):
+            raise ValueError('endpoint accepted clock mismatch')
+        if m['config'] != reference['config'] or m['build'] != reference['build']:
+            raise ValueError('endpoint/raw fluid identity mismatch')
+        for key in ('source_sha256','dependency_sha256','binary_sha256','input_sha256'):
+            if m[key] != summary[key]:
+                raise ValueError('endpoint/run execution identity mismatch '+key)
+        # The normal raw reader checks schema/layout, embedded metadata,
+        # safe shard paths, SHA, exact block IDs and complete finite coverage.
+        fields = assemble(path)
+        candidates.append((clock, fields['U'][1+m['config']['ncomp']]))
     if not candidates:
         raise ValueError('actual accepted endpoint needed for raw energy audit')
-    m, folder = candidates[-1]; c = reference['config']
-    if m['config'] != c:
-        raise ValueError('endpoint/raw fluid identity mismatch')
-    shape = np.array(c['global_shape']); block = np.array(c['block_shape'])
-    out = np.full(tuple(shape[::-1]), np.nan); seen = np.zeros_like(out, dtype=int)
-    for path in checked_shards(folder, m):
-        with h5py.File(path) as f:
-            for i, bid in enumerate(f['block_ids'][:]):
-                sl = block_slice(bid, shape, block)
-                out[sl] = f['U'][i, 1+c['ncomp']]; seen[sl] += 1
-    if np.any(seen != 1) or not np.isfinite(out).all():
-        raise ValueError('actual endpoint energy coverage invalid')
-    return out
+    clock, energy = candidates[0]
+    for other_clock, other_energy in candidates[1:]:
+        if other_clock != clock or not np.array_equal(other_energy, energy):
+            raise ValueError('duplicate accepted endpoint candidates disagree')
+    return energy
 
 
 def weak_wave_allowance(a, b, end, dt):
