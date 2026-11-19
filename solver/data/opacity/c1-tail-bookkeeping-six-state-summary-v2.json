@@ -1,0 +1,50 @@
+{
+  "format": "map.opacity.bookkeeping_tail_pilot_summary.v1",
+  "status": "six_state_values_bitwise_unchanged_full_domain_not_executed",
+  "qualification_status": "prototype_only",
+  "runner": {
+    "path": "solver/tools/opacity/c1_tail_validate_streamed.py",
+    "sha256": "880f6cc3bcaf2a46946944b49c5c628d3ac7e6e81332d37a0f0779f19351957b"
+  },
+  "authorization": {
+    "path": "../rt-stage3-review/C1_BOOKKEEPING_TAIL_SIX_STATE_RELEASE.json",
+    "sha256": "da42ffd94dfb1e5769f3aa108f8c49759919f663e48946b9c557c5d2993c79d0"
+  },
+  "index": {
+    "path": "build/rt-stage3-opacity-c1/tail-streamed-six-state-bookkeeping-v2/index.json",
+    "sha256": "1e676790a5cfd95bebf7fbe316a7bb80e07474bce2c9a5b41187c26efd1c5934"
+  },
+  "comparison": {
+    "path": "build/rt-stage3-opacity-c1/bookkeeping-six-state-numerical-comparison-v2.json",
+    "sha256": "b22f33ce6a0b8afe62aa7e5db5d28bb3b8e780950b0b1606bed83d2d44917dd3"
+  },
+  "execution": {
+    "path": "build/rt-stage3-opacity-c1/bookkeeping-six-state-execution-v2.json",
+    "sha256": "38a069c2b4b8a80de63364b2b8eb9628242ef1b34222d8ff56c5d76bc5373623"
+  },
+  "old_full_stopped_receipt": {
+    "path": "build/rt-stage3-opacity-c1/tail-full-streamed-v1-stopped-evidence/STOP_RECEIPT.json",
+    "sha256": "8fa3b0a2a4ff9e9da524067b523a70bc73835b9f5e3c877e6d61d4bdfe453852"
+  },
+  "old_runner_archive": {
+    "path": "build/rt-stage3-opacity-c1/tail-full-streamed-v1-stopped-evidence/c1_tail_validate_streamed-4c01f19f.py",
+    "sha256": "4c01f19f106dfbb8830afe493dbabb3ade48171ec6a7ba9511b4c36c0ef4a52a"
+  },
+  "bookkeeping": {
+    "resource_checks": 340,
+    "disk_scans": 10,
+    "checkpoint_calls": 72,
+    "checkpoint_write_attempts": 6,
+    "checkpoint_writes": 6,
+    "checkpoint_throttled": 66,
+    "known_index_growth_checks": 6
+  },
+  "elapsed_seconds": 12.186782792006852,
+  "peak_RSS_bytes": 680656896,
+  "all48raw_tail_scalars_bitwise_equal": true,
+  "all24full_extension_scalars_equal": true,
+  "all_GL_grid_proofs_identical": true,
+  "new_equilibrium_solves": 0,
+  "new_KKT_responses": 0,
+  "scope": "Small6state numerical invariance and resource bookkeeping checked; no full-domain speed/acceptance claim. Full-v2 needs separate release and uses only original269cache. Existing435group stopped stream, originalRSSfailure, source fresh accuracy failure and all partials remain immutable."
+}
