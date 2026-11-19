@@ -112,11 +112,13 @@ def main():
     for owner,nodes,directory,idx,states in (('old',case['reused_nodes'],args.old_raw_directory,oldindex,oldstates),('new',case['nodes'],args.raw_directory,index,newstates)):
         for node in nodes:
             i,j=node['i'],node['j'];ci=node.get('original_i',i);cj=node.get('original_j',j);key=(float(x[i]).hex(),float(y[j]).hex())
+            if owner=='old' and (float(ox[ci]).hex(),float(oy[cj]).hex())!=key:raise ValueError('old node coordinate remapping mismatch')
+            if owner=='new' and tuple(node['base_state_key'])!=key:raise ValueError('new node coordinate mapping mismatch')
             path=directory/f'jet-{ci:03d}-{cj:03d}.json';cert=json.loads(path.read_text())
             if owner=='old' and (sha256(path)!=node['certificate']['sha256'] or cert['identity']!=node['original_identity']):raise ValueError('old immutable certificate changed')
             if not cert['certified'] or cert['identity']!=idx['identity'] or (cert['i'],cert['j'])!=(ci,cj) or status[i,j]:raise ValueError('invalid or duplicate node owner')
             budget=incident_budget(x,y,valid,i,j)
-            if any(not h['passed'] or h['empirical_uncertainty']>budget for h in cert['hierarchy']):raise ValueError('mixed certificate exceeds refined incident-cell budget')
+            if len(cert['hierarchy'])!=2 or any(not h['passed'] or not np.isfinite(h['empirical_uncertainty']) or not 0<=h['empirical_uncertainty']<=budget for h in cert['hierarchy']):raise ValueError('mixed certificate exceeds refined incident-cell budget')
             data=np.asarray(cert['log_jets'])
             if data.shape!=(2,4) or not np.all(np.isfinite(data)):raise ValueError('nonfinite jet')
             jets[:,i,j,:]=data;status[i,j]=1;certs.append(dict(i=i,j=j,owner=owner,sha256=sha256(path)))
@@ -165,9 +167,11 @@ def main():
     sources['new']['generation']['physical_identity']=oldsnapshot['physical_identity']
     lineage=dict(format='map.opacity.composite_lineage.v1',sources=sources,grid=dict(original_input=pin(args.old_input),nested_input=pin(args.input)),node_provenance=pin(nodepath),union_training=dict(old_states=len(oldstates),new_states=len(newstates),union_states=len(training),old_new_overlap=0,cached_overlap=0,cached_unique_points=len(pointkeys)),consumed_nodes=len(provenance),owner_counts={owner:sum(row['owner']==owner for row in provenance) for owner in ('old','new')},physical_mask_inherited=True,original_axes_bitwise_retained=True)
     write_json(lineagepath,lineage)
+    if sha256(ROOT/'data/eos/generated/solar-potential-v3.h5')!=case['identity']['EOS_table_sha256']:raise ValueError('assembly EOS table bytes changed')
     with h5py.File(ROOT/'data/eos/generated/solar-potential-v3.h5') as f:identity=dict(json.loads(bytes(f['metadata'][...]))['identity'])
     identity.update(eos_table_sha256=case['identity']['EOS_table_sha256'],continuum_model_sha256=hashlib.sha256(json.dumps(model,sort_keys=True,separators=(',',':')).encode()).hexdigest())
     schema=ROOT/'data/opacity/logbicubic-schema-v1.json';protocol=ROOT/'data/opacity/c1-mixed-protocol-v1.json'
+    if sha256(schema)!=model['numerical_schema_sha256'] or sha256(protocol)!=model['mixed_jet_protocol_sha256']:raise ValueError('assembly numerical schema/protocol changed')
     if sha256(protocol)!=case['identity']['protocol_sha256']:raise ValueError('mixed protocol changed')
     meta=dict(format='map_continuum_opacity_logbicubic_hermite_v1',qualification_status='prototype_only',coordinates='natural_log_rho_T',shape=[len(x),len(y)],means=['planck','rosseland'],jet_order=['F','Fx','Fy','Fxy'],numerical_schema='map.opacity.shared_log_hermite.v1',numerical_schema_sha256=sha256(schema),mixed_jet_protocol_sha256=sha256(protocol),identity=identity,units=dict(density='g cm^-3',temperature='K',mass_absorption='cm^2 g^-1'),raw_input_sha256=args.input_sha256,raw_index_sha256=args.index_sha256,old_raw_index_sha256=args.old_index_sha256,composite_lineage_sha256=sha256(lineagepath),node_provenance_manifest_sha256=sha256(nodepath),cached_screen_only=True)
     with h5py.File(tablepath,'x') as out:
