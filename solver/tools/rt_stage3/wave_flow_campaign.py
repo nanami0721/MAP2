@@ -7,6 +7,7 @@ never consumed or renamed as final evidence. Original automatic-step tasks stay
 required even where the approved explicit-step short controls replace a ladder.
 """
 import argparse
+import csv
 import hashlib
 import importlib.util
 import json
@@ -152,6 +153,127 @@ def launch_contract(task, root):
     return run
 
 
+
+def fixed_time_reference(task, bundle):
+    """Prove actual fixed accepted steps, with only a final endpoint clip.
+
+    Normal raw validation is separate. Off controls need every-step CSV because
+    they have no radiation ledger; sparse event diagnostics are insufficient.
+    """
+    if task.get('group') not in ['flow_time_reference', 'short_controls']:
+        return None
+    d = driver(Path(bundle['source_root']))
+    given = d.input_config(d.checked_pin(task['input']))
+    run = Path(task['run_summary']).parent
+    summary = read(task['run_summary']); config = summary['config']
+    def number(value, label, positive=True):
+        if isinstance(value, bool): raise ValueError('invalid fixed-step '+label)
+        value = float(value)
+        if not math.isfinite(value) or (positive and value <= 0):
+            raise ValueError('invalid fixed-step '+label)
+        return value
+    def integer(value, label):
+        if type(value) is not int or value < 0:
+            raise ValueError('invalid fixed-step integer '+label)
+        return value
+    def near(value, expected, label, clock=False):
+        value = number(value, label, positive=False)
+        # Native records the RK book before its event-clock snap; match
+        # core/config.hpp near() for clocks only, never for accepted dt.
+        scale = max(1., abs(expected)) if clock else max(abs(expected), abs(value), 1e-300)
+        tolerance = 32*sys.float_info.epsilon*scale if clock else 1e-10*scale
+        if abs(value-expected) > tolerance:
+            raise ValueError('fixed-step '+label+' mismatch')
+        return value
+    L = number(given['unit_length'], 'input length unit')
+    V = number(given['unit_velocity'], 'input velocity unit')
+    units = L/V
+    fixed = number(given['radiation_fixed_dt'], 'required solver dt')
+    endpoint = number(given['t_end'], 'required solver endpoint')
+    near(number(config['unit_length'], 'actual length unit'), L, 'length unit')
+    near(number(config['unit_velocity'], 'actual velocity unit'), V, 'velocity unit')
+    nstep = integer(summary['nstep'], 'nstep')
+    if nstep < 1 or integer(summary['new_accepted_steps'], 'new accepted steps') != nstep:
+        raise ValueError('fixed-step reference is empty or restarted')
+    for key in ['retry_count', 'rejected_attempts']:
+        if integer(summary[key], key) != 0:
+            raise ValueError('fixed-step reference has retry/rollback')
+    for key in ['accepted_fluid_safety_steps', 'other_step_rejections', 'pure_radiation_timestep_rejections']:
+        if key in summary and integer(summary[key], key) != 0:
+            raise ValueError('fixed-step reference has safety/rejected steps')
+    near(summary['time'], endpoint, 'actual endpoint', clock=True)
+    rad = task.get('radiation', True)
+    if (given['radiation'] == 'gray_lte') != rad or given['radiation'] not in ['gray_lte', 'off']:
+        raise ValueError('fixed-step radiation mode/input mismatch')
+    records = []
+    if rad:
+        near(config['radiation']['fixed_dt'], fixed, 'actual configured solver dt')
+        history = run/'radiation_steps.jsonl'
+        with history.open() as stream:
+            for line in stream:
+                row = json.loads(line)
+                step = integer(row['step'], 'ledger step')
+                if integer(row['attempt'], 'ledger attempt') != 0:
+                    raise ValueError('fixed-step ledger has rejected attempt')
+                stages = row['stages']
+                if len(stages) != 2 or any(type(s['stage']) is not int for s in stages) or [s['stage'] for s in stages] != [0, 1]:
+                    raise ValueError('fixed-step accepted RK stages incomplete')
+                if any(type(s['state_version']) is not int or s['state_version'] != step-1 or
+                       type(s['attempt']) is not int or s['attempt'] != 0 for s in stages):
+                    raise ValueError('fixed-step stage version/attempt mismatch')
+                dt = number(row['dt_solver'], 'accepted solver dt')
+                near(row['dt_seconds'], dt*units, 'seconds/solver dt units')
+                near(row['requested_fixed_dt'], fixed, 'requested solver dt')
+                records.append((step, row['time_start'], row['time_end'], dt))
+    else:
+        if isinstance(config.get('radiation'), dict):
+            raise ValueError('fixed-step off reference has active radiation metadata')
+        history = run/'diagnostics_online.csv'
+        with history.open() as stream:
+            rows = list(csv.DictReader(stream))
+        if len(rows) != nstep+1:
+            raise ValueError('fixed-step off reference requires complete every-step diagnostics')
+        for index, row in enumerate(rows):
+            try: step = int(row['nstep'])
+            except (ValueError, TypeError): raise ValueError('invalid fixed-step CSV step')
+            if str(step) != row['nstep'] or step != index:
+                raise ValueError('fixed-step CSV step missing/duplicate/out of order')
+            for field in ['retry_count_total', 'rejected_attempts_total']:
+                if field not in row or number(row[field], field, positive=False) != 0:
+                    raise ValueError('fixed-step CSV has retry/rollback')
+            time = number(row['time'], 'CSV time', positive=False)
+            dt = number(row['dt'], 'CSV solver dt', positive=index > 0)
+            if index == 0:
+                near(time, 0, 'initial CSV time', clock=True)
+                if dt != 0: raise ValueError('fixed-step CSV initial dt is not zero')
+            else:
+                records.append((step, float(rows[index-1]['time']), time, dt))
+    if len(records) != nstep:
+        raise ValueError('fixed-step accepted history count mismatch')
+    start = 0.; clipped = []
+    for index, (step, recorded_start, end, dt) in enumerate(records):
+        if step != index+1: raise ValueError('fixed-step accepted steps missing/duplicate/out of order')
+        near(recorded_start, start, 'accepted time continuity', clock=True)
+        remaining = endpoint-start
+        if remaining <= 0: raise ValueError('fixed-step history extends past endpoint')
+        terminal = index == nstep-1 and remaining < fixed*(1-1e-10)
+        required = remaining if terminal else fixed
+        near(dt, required, 'accepted dt (CFL/RT shortening forbidden)')
+        near(end, start+dt, 'accepted clock increment', clock=True)
+        if terminal:
+            near(end, endpoint, 'terminal truncated endpoint', clock=True)
+            clipped.append(step)
+        elif end > endpoint + 64*sys.float_info.epsilon*max(endpoint, fixed):
+            raise ValueError('fixed-step accepted history overshoots endpoint')
+        start = number(end, 'accepted time', positive=False)
+    near(start, endpoint, 'complete accepted endpoint', clock=True)
+    return dict(id=task['id'], status='pass', accepted_steps=nstep,
+                prescribed_dt_solver=fixed, prescribed_dt_seconds=fixed*units,
+                time_unit_seconds=units, endpoint_solver=endpoint,
+                terminal_truncated_steps=clipped, retry_count=0, rejected_attempts=0,
+                accepted_history=pin(history), input=task['input'])
+
+
 def invoke(argv, folder, name, timeout=3600):
     with (folder/(name+'.stdout')).open('x') as out, (folder/(name+'.stderr')).open('x') as err:
         result = subprocess.run([str(x) for x in argv], stdout=out, stderr=err,
@@ -290,7 +412,7 @@ def audit(bundle_path, gate, out):
     b = d.verify_bundle(bundle_path, require_bound=True)
     tasks = coverage(b, read(d.checked_pin(b['plan'])))[gate]
     out.mkdir(parents=True)
-    before = []
+    before = []; time_contracts = []
     report = dict(format='map.rt.wave_flow.final_source.v1', status='fail', gate=gate,
                   source_sha256=b['source_sha256'], bundle=pin(bundle_path))
     try:
@@ -304,6 +426,8 @@ def audit(bundle_path, gate, out):
             run = launch_contract(task, root)
             before += d.native_checks(task, b)
             invoke([root/'scripts/validate', '--run-dir', run], out, f'normal-{i:03d}')
+            contract = fixed_time_reference(task, b)
+            if contract is not None: time_contracts.append(contract)
         result = run_science(b, gate, tasks, out)
         finite(result)
         for p in before: d.checked_pin(p)
@@ -312,6 +436,7 @@ def audit(bundle_path, gate, out):
         report.update(status='pass', native_task_ids=[t['id'] for t in tasks],
             native_count=len(tasks), raw_inputs_and_outputs=before,
             physical_data=b['physical_data'], scientific_recomputed=result,
+            fixed_time_reference_contracts=time_contracts,
             interpretation='fresh final-source recomputation; nested scientific schema labels retained')
     except Exception as error:
         report['error'] = str(error)

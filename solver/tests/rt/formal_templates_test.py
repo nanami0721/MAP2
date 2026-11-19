@@ -28,6 +28,11 @@ class TemplatesTest(unittest.TestCase):
             self.assertEqual(sum(k.startswith('failure_contract:') for k in record['recipes']),19)
             self.assertEqual(sum(k.startswith('performance:') for k in record['recipes']),10)
             self.assertEqual(sum(k.startswith('gate:opacity_') for k in record['recipes']),5)
+            references=[r for key,r in record['recipes'].items() if key.startswith('flow_time_reference:')]
+            self.assertEqual(len(references),96)
+            for reference in references:
+                argv=reference['commands'][0]['argv']
+                self.assertEqual(argv[argv.index('--diagnostics')+1],'every-step')
             for pin in record['input_templates']:self.assertEqual(sha(templates/pin['path']),pin['sha256'])
             out=root/'bound'
             ft.materialize(SimpleNamespace(templates=templates,values=templates/'values-template.json',source_root=ROOT,evidence_root=root/'native',out=out))

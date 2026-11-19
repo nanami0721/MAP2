@@ -103,7 +103,9 @@ def prepare(a):
         for repeat in range(1,6):native[f'performance:{case["id"]}:repeat{repeat}']=('performance/'+path.name,2,3,1)
     for id,(relative,D,V,ranks) in native.items():
         task=next(t for t in tasks if t['id']==id);run=OUTPUT+'/native/'+canonical(id)[:20]
-        binding=dict(commands=commands(D,V,ranks,INPUT+'/'+relative,run),input_template=relative,run_summary=run+'/run_summary.json')
+        # Off time references have no radiation ledger: retain every accepted dt.
+        extra=['--diagnostics','every-step'] if task.get('group')=='flow_time_reference' else None
+        binding=dict(commands=commands(D,V,ranks,INPUT+'/'+relative,run,extra),input_template=relative,run_summary=run+'/run_summary.json')
         if task['kind']=='performance':
             binding['environment']={'MAP_RT_AUDIT_ROLLBACK':'0'}
             binding['commands'][0]['argv']+=['--benchmark-quiet']

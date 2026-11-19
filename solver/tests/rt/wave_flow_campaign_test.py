@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Coverage and failure controls for fresh final-source wave/flow adapters."""
 import copy
+import csv
 import importlib.util
 import json
 from pathlib import Path
@@ -159,6 +160,116 @@ class Coverage(unittest.TestCase):
             b=dict(source_root=str(ROOT),physical_data=dict(eos_table=dict(path='x'),opacity_table=dict(path='y')))
             with patch.object(m,'module',return_value=NoAudit()):
                 with self.assertRaises(ValueError): m.run_science(b,'shock_control_volumes',[dict(id='flow:shock:N16:off',radiation=False)],Path(directory))
+
+
+class FixedStepEvidence(unittest.TestCase):
+    def fixture(self, folder, rad=True, short=False):
+        input_path=folder/'input.ini'
+        values=dict(unit_length=10,unit_velocity=2,radiation_fixed_dt=.3,t_end=1,radiation='gray_lte' if rad else 'off')
+        input_path.write_text(''.join(f'{k}={v}\n' for k,v in values.items()))
+        summary=dict(config=dict(unit_length=10,unit_velocity=2),nstep=4,new_accepted_steps=4,
+                     retry_count=0,rejected_attempts=0,time=1.)
+        if rad: summary['config']['radiation']=dict(fixed_dt=.3)
+        (folder/'run_summary.json').write_text(json.dumps(summary))
+        task=dict(id='short:x:N128:refined' if short else 'flow_time_reference:x:'+('rad' if rad else 'off'),
+                  group='short_controls' if short else 'flow_time_reference',
+                  radiation=rad,input=m.pin(input_path),run_summary=str(folder/'run_summary.json'))
+        starts=[0.,.3,.6,.9];ends=[.3,.6,.9,1.];dts=[.3,.3,.3,.1]
+        if rad:
+            rows=[dict(step=i+1,time_start=starts[i],time_end=ends[i],dt_solver=dts[i],dt_seconds=dts[i]*5,
+                       requested_fixed_dt=.3,attempt=0,stages=[dict(stage=j,state_version=i,attempt=0) for j in [0,1]]) for i in range(4)]
+            history=folder/'radiation_steps.jsonl'
+            history.write_text(''.join(json.dumps(r)+'\n' for r in rows))
+        else:
+            rows=[dict(nstep=i,time=t,dt=0 if i==0 else dts[i-1],retry_count_total=0,rejected_attempts_total=0) for i,t in enumerate([0]+ends)]
+            history=folder/'diagnostics_online.csv';self.csv_write(history,rows)
+        return task,dict(source_root=str(ROOT)),summary,rows,history
+
+    def csv_write(self,path,rows):
+        with path.open('w') as stream:
+            writer=csv.DictWriter(stream,fieldnames=['nstep','time','dt','retry_count_total','rejected_attempts_total']);writer.writeheader();writer.writerows(rows)
+
+    def test_complete_rad_off_and_short_allow_only_terminal_clip(self):
+        for rad,short in [(True,False),(False,False),(True,True)]:
+            with self.subTest(rad=rad,short=short),tempfile.TemporaryDirectory() as directory:
+                task,bundle,_,_,history=self.fixture(Path(directory),rad,short)
+                report=m.fixed_time_reference(task,bundle)
+                self.assertEqual(report['accepted_steps'],4);self.assertEqual(report['terminal_truncated_steps'],[4])
+                self.assertEqual(report['prescribed_dt_seconds'],1.5);self.assertEqual(report['accepted_history'],m.pin(history))
+
+    def test_native_event_clock_snap_preserves_strict_step_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory);task,bundle,summary,rows,history=self.fixture(folder)
+            path=Path(task['input']['path']);path.write_text(path.read_text().replace('radiation_fixed_dt=0.3','radiation_fixed_dt=0.0003').replace('t_end=1','t_end=0.001'))
+            task['input']=m.pin(path);summary['time']=.001;summary['config']['radiation']['fixed_dt']=.0003
+            for row in rows:
+                for key in ['time_start','time_end','dt_solver','dt_seconds','requested_fixed_dt']:row[key]*=.001
+            rows[-1]['time_end']-=2.949029909160572e-17  # Actual 2000-step development ledger/snap gap.
+            history.write_text(''.join(json.dumps(r)+'\n' for r in rows));(folder/'run_summary.json').write_text(json.dumps(summary))
+            self.assertEqual(m.fixed_time_reference(task,bundle)['status'],'pass')
+            good_end=rows[-1]['time_end'];rows[-1]['time_end']=.001-3e-12
+            history.write_text(''.join(json.dumps(r)+'\n' for r in rows))
+            with self.assertRaises(ValueError):m.fixed_time_reference(task,bundle)
+            rows[-1]['time_end']=good_end
+            rows[0]['dt_solver']*=.999;rows[0]['dt_seconds']*=.999
+            history.write_text(''.join(json.dumps(r)+'\n' for r in rows))
+            with self.assertRaises(ValueError):m.fixed_time_reference(task,bundle)
+
+    def test_fixedstep_is_required_only_for_references_and_short_controls(self):
+        self.assertIsNone(m.fixed_time_reference(dict(group='flows'),{}))
+
+    def test_fixedstep_failure_prevents_otherwise_successful_science(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory);bundle,plan=fixture();planfile=folder/'plan.json';planfile.write_text(json.dumps(plan))
+            bundle.update(plan=m.pin(planfile),physical_data={});path=folder/'bundle.json';path.write_text(json.dumps(bundle))
+            fake=types.SimpleNamespace(verify_bundle=lambda *a,**k:bundle,
+                checked_pin=lambda p:Path(p['path']),native_checks=lambda *a:[])
+            def contract(task,*args):
+                if task.get('group')=='flow_time_reference':raise ValueError('actual fixed dt failed')
+            with patch.object(m,'driver',return_value=fake),patch.object(m,'invoke'),patch.object(m,'fixed_time_reference',side_effect=contract),patch.object(m,'run_science',return_value=dict(status='pass')) as science:
+                with self.assertRaisesRegex(ValueError,'actual fixed dt failed'):
+                    m.audit(path,'flow_profiles_time',folder/'out')
+                science.assert_not_called()
+            self.assertEqual(m.read(folder/'out/report.json')['status'],'fail')
+
+    def test_rad_shrink_rollbacks_missing_history_units_and_nonfinite_rejected(self):
+        failures=['CFL_shrink','interior_clip','missing','duplicate','nan','retry','rejected','wrong_units','wrong_endpoint','wrong_requested','stage_attempt','stage_version','configured_cap','zero_seconds','empty','missing_file']
+        for failure in failures:
+            with self.subTest(failure=failure),tempfile.TemporaryDirectory() as directory:
+                folder=Path(directory);task,bundle,summary,rows,history=self.fixture(folder)
+                if failure=='CFL_shrink':rows[0]['dt_solver']=.15;rows[0]['dt_seconds']=.75
+                if failure=='interior_clip':rows[1]['dt_solver']=.1;rows[1]['dt_seconds']=.5
+                if failure=='missing':rows.pop(1)
+                if failure=='duplicate':rows[1]['step']=1
+                if failure=='nan':rows[0]['dt_seconds']=float('nan')
+                if failure=='retry':summary['retry_count']=1
+                if failure=='rejected':summary['rejected_attempts']=1
+                if failure=='wrong_units':rows[0]['dt_seconds']*=100
+                if failure=='configured_cap':summary['config']['radiation']['fixed_dt']=.2
+                if failure=='zero_seconds':rows[0]['dt_seconds']=0
+                if failure=='wrong_endpoint':summary['time']=.9
+                if failure=='wrong_requested':rows[0]['requested_fixed_dt']=.2
+                if failure=='stage_attempt':rows[0]['stages'][0]['attempt']=1
+                if failure=='stage_version':rows[0]['stages'][0]['state_version']=99
+                if failure=='empty':rows=[]
+                history.write_text(''.join(json.dumps(r)+'\n' for r in rows));(folder/'run_summary.json').write_text(json.dumps(summary))
+                if failure=='missing_file':history.unlink()
+                with self.assertRaises((ValueError,FileNotFoundError)):m.fixed_time_reference(task,bundle)
+
+    def test_off_sparse_CSV_shrink_rollback_nan_and_units_rejected(self):
+        for failure in ['sparse','duplicate','shrink','nan','rollback','units','wrong_clock','empty']:
+            with self.subTest(failure=failure),tempfile.TemporaryDirectory() as directory:
+                folder=Path(directory);task,bundle,summary,rows,history=self.fixture(folder,False)
+                if failure=='sparse':rows=[rows[0],rows[-1]]
+                if failure=='duplicate':rows[2]['nstep']=1
+                if failure=='shrink':rows[1]['dt']=.1
+                if failure=='nan':rows[1]['dt']=float('nan')
+                if failure=='rollback':rows[1]['retry_count_total']=1
+                if failure=='units':summary['config']['unit_velocity']=20
+                if failure=='wrong_clock':rows[1]['time']=.2
+                if failure=='empty':rows=[]
+                self.csv_write(history,rows);(folder/'run_summary.json').write_text(json.dumps(summary))
+                with self.assertRaises(ValueError):m.fixed_time_reference(task,bundle)
 
 
 if __name__=='__main__': unittest.main()
