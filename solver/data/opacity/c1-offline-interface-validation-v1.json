@@ -1,0 +1,21 @@
+{
+  "status": "read_only_interface_checks_passed_no_new_physics",
+  "new_equilibrium_states": 0,
+  "new_spectral_bases": 0,
+  "components": {
+    "assembler_sha256": "0411b1d4bbf56788e182656ca1b01c9557782645a36a9f6b33393d24ee6bccaa",
+    "manifest_aggregator_sha256": "971200c045be0eb8314d6ac1ce20c97157ba0718eb7ac179116ca74f0a74f5a6",
+    "frozen_point_runner_sha256": "258f2b706c769cbe4c37033fc03291247dd1f8b70b2673233e7b6c107fcafe67"
+  },
+  "checks": {
+    "assembler": "Current exact assembler:4physical cells/16unique cached source points complete; duplicate per-cell sample ID and missing sample rejected before HDF publication. All source identities/provenance verified.",
+    "aggregate": "Missing5gates remain pending; failed gate remains failed; bogus pass without required provenance rejected. HDF identity/source binding checked. No table metadata changed.",
+    "frozen_point_runner": "Compilation only; no frozen parent point reference computation authorized or executed."
+  },
+  "fixture_paths": [
+    "build/rt-stage3-opacity-c1/assembler-fixture-v4/assembled.json",
+    "build/rt-stage3-opacity-c1/evidence-aggregate-fixture-v1/pending-after-metadata-check.json"
+  ],
+  "generation_snapshot_components_sha256": "1baea2da2db094bc200f955e9ec2287daf3ff3178bdefe4ba87449686ca0c64e",
+  "runtime_collector_and_certifier_unchanged": true
+}

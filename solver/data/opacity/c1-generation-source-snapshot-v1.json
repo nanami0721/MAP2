@@ -1,0 +1,90 @@
+{
+  "schema": "map.opacity.generation_snapshot.v1",
+  "status": "actual_reviewed_generation_component_bytes",
+  "raw_input_sha256": "09541cbfb6084b46df8caf75822e4a1ed51ca66032ba116b22bc969caac71f37",
+  "raw_authorization_sha256": "a42d0f92fabb8cb164616e66760d0186251806d4a61039038b7d808a7da02f9f",
+  "raw_reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b",
+  "EOS_table_sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace",
+  "components": [
+    {
+      "path": "tools/opacity/c1_collect_states.py",
+      "sha256": "5684ad34717a1739775766ce1354c220818b2d77289bc905a798504ddc917111",
+      "origin": "C1_GLOBAL_RAW_TECHNICAL_FREEZE.json"
+    },
+    {
+      "path": "tools/opacity/c1_mixed_certify.py",
+      "sha256": "21955dcf5f380598fab5bc75af1c42f529fb35e6c20b44ad60b33f02fa7ffdc8",
+      "origin": "C1_GLOBAL_RAW_TECHNICAL_FREEZE.json"
+    },
+    {
+      "path": "tools/opacity/sources.py",
+      "sha256": "9d1459a69821f175008573ab275cb0ca1f03f7ad674d780edd8c21de884147e4",
+      "origin": "continuum-v3-freeze.json, bound by original table metadata/hash"
+    },
+    {
+      "path": "tools/opacity/continuum.py",
+      "sha256": "cafec6501fe603848d106a3d36e768c3b84006e3a28ac8f9251ee8f7f172cdd9",
+      "origin": "continuum-v3-freeze.json, bound by original table metadata/hash"
+    },
+    {
+      "path": "tools/opacity/prepared.py",
+      "sha256": "af2ccc8e0517bfb0ca9a99f8d3ce3749c47edc35aeea14c4548571f7ff828b9e",
+      "origin": "continuum-v3-freeze.json, bound by original table metadata/hash"
+    },
+    {
+      "path": "tools/opacity/direct_derivatives.py",
+      "sha256": "490d461aaf92ee9ed387251417d6edd7731bf56f6d7f25b137725da877e51dd4",
+      "origin": "DIRECT_DERIVATIVE_REFERENCE_ACCEPTANCE.json"
+    },
+    {
+      "path": "tools/opacity/batched_derivatives.py",
+      "sha256": "a344a84b9cb70a9e8a9bbbb0858d39293fd6b306772dd1751a7532a4e1188c04",
+      "origin": "DIRECT_DERIVATIVE_REFERENCE_ACCEPTANCE.json"
+    },
+    {
+      "path": "tools/eos/chemistry.py",
+      "sha256": "a2b5436a718504a40644305ef4ba477d8b34b33aff2ccd8f5347647a10f64e47",
+      "origin": "solar-potential-v3.h5 source_files, bound by EOS table SHA"
+    },
+    {
+      "path": "tools/eos/generate_free_energy.py",
+      "sha256": "0ed81a9e6a50a9e41f842c97fcf7a99c2e8bfc55405f7b665fcdb58cbc078940",
+      "origin": "solar-potential-v3.h5 source_files, bound by EOS table SHA"
+    },
+    {
+      "path": "tools/eos/nonideal_chemistry.py",
+      "sha256": "c2b672c6b5867a74a4d0a3b6adf4d95ffe5de9f029b57541aa5f506bf8d2cd1f",
+      "origin": "solar-potential-v3.h5 source_files, bound by EOS table SHA"
+    },
+    {
+      "path": "tools/eos/nonideal_thermodynamics.py",
+      "sha256": "61cc098249c50cb353b3e9a54bd3593e357a629d6ede616792524250a67e12cd",
+      "origin": "solar-potential-v3.h5 source_files, bound by EOS table SHA"
+    },
+    {
+      "path": "tools/eos/potential_format.py",
+      "sha256": "07eb5d3be090075a9e1eaa45939528633c09fe02158d5f64e7773787433a6c05",
+      "origin": "solar-potential-v3.h5 source_files, bound by EOS table SHA"
+    },
+    {
+      "path": "data/eos/solar-nonideal-microphysics-v3.json",
+      "sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d",
+      "origin": "global-support-v1.json immutable preflight"
+    }
+  ],
+  "physical_identity": {
+    "abundance_sha256": "b0e8de4a6551560987ba8bf1e4208f8c6724f8b4274986f6f6d00bf48c5a5150",
+    "atomic_sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d",
+    "energy_zero": "H2-ground_other-neutral-ground"
+  },
+  "physical_source_sha256": {
+    "h1.px.1-40.extracted.txt": "b8bf667b54ada12e72c3a3fecf94b3d49ed5b933743aa5db0ee293a81775973c",
+    "he1.px.ls.txt": "8ee47074a6ad2af98ae7e21d4c7464f8b2c89d286c2f2c0163d8fef243ebd552",
+    "he1.en.ls.txt": "79ed8b8f9f2cdf0c455d35fefa1f41cc564222d67eb211e3256d2dfc8fc0b3ec",
+    "gauntff.dat": "07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7",
+    "McLaughlin2017Hminusbf.dat": "ae9e87c5be653e617355f94fd3468cfc09a97cd0adca819417c48360e48586ac",
+    "John1988.pdf": "0690edd97eebfa79fd6390a5385422ab9fdff555b7a51b35ae547409d37875ce"
+  },
+  "scope": "Actual shared-C1 raw generation files and constrained-EOS/reference dependencies. Does not include later RT validator, assembler, manifest aggregator, fresh qualification or parent audit scripts.",
+  "git_note": "First16T raw produced before commit7930a7b with these exact parent-frozen untracked runner/certifier bytes; their file SHAs, not a later final-native git label, identify actual generation. Remaining collection uses unchanged bytes after7930a7b. Pure qualification script changes do not relabel or regenerate source states."
+}
