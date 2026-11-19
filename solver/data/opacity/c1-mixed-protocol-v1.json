@@ -1,0 +1,73 @@
+{
+  "format": "map.opacity.mixed_jet_protocol.v1",
+  "status": "parent_authorized_bounded_pilot",
+  "numerical_schema": "map.opacity.shared_log_hermite.v1",
+  "numerical_schema_sha256": "e6c1f1cf95a9f3320923b6f5ea48dd77894d486b5ac162f80dda993794a0c6a3",
+  "parent_spec_sha256": "c5dd16738edb049031842e55acaff4bc70e2fa5c3ca0759aebd1f27c3ad754ec",
+  "coordinates": "x=lnrho,y=lnT",
+  "jet_order": [
+    "F",
+    "Fx",
+    "Fy",
+    "Fxy"
+  ],
+  "first_response": "unchanged parent-accepted constrained KKT plus fixed-frequency monochromatic derivatives",
+  "mixed_steps": [
+    0.0002,
+    0.0001,
+    5e-05
+  ],
+  "chains": {
+    "A": "d(Fx)/dy",
+    "B": "d(Fy)/dx"
+  },
+  "centered": {
+    "offsets": [
+      -1,
+      1
+    ],
+    "weights": [
+      -0.5,
+      0.5
+    ]
+  },
+  "forward": {
+    "offsets": [
+      0,
+      1,
+      2
+    ],
+    "weights": [
+      -1.5,
+      2,
+      -0.5
+    ]
+  },
+  "backward": {
+    "offsets": [
+      0,
+      -1,
+      -2
+    ],
+    "weights": [
+      1.5,
+      -2,
+      0.5
+    ]
+  },
+  "support": "All new equilibrium+opacity states inside unchanged EOS/source domain and same source branch as node; frozen KKT microscopic forcing is unchanged and is not an extra equilibrium state.",
+  "step_selection": "Try centered,forward,backward at fixed initial h; all3step levels must be supported. No automatic step expansion/retry in first attempt.",
+  "spectral_orders": [
+    2,
+    4
+  ],
+  "KKT_forcing_steps": [
+    2e-05,
+    1e-05
+  ],
+  "mixed_estimate": "mean of finest A/B, with second-order Richardson only when consecutive differences share sign and ratio in[2,8]; otherwise finest may be used only if both observed changes <=nodal_mixed_budget/8",
+  "uncertainty": "2*(max(2*abs(fine-mid) for A,B)+abs(Astar-Bstar)/2+max_signed_mixed_spectral2_4_change+max_signed_mixed_KKTstep_change+64eps*max_abs_aux_firstD/min_mixed_step)",
+  "mixed_budget": "min over incident validcells of [16*log1p(1e-4)/(hx*hy),4e-4/hy,4e-4/hx]",
+  "certification": "All references/support pass; chain convergence resolved; uncertainty<=mixed_budget for bothmeans; no numerical masking",
+  "limitations": "Empirical mixed uncertainty with two-chain/spectral/forcing controls; no claim of rigorous atomic error. Full direct/parent holdouts remain mandatory."
+}

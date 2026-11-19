@@ -1,0 +1,21 @@
+{
+  "status": "numeric_representation_only_physical_fields_unchanged",
+  "old_manifest_sha256": "c0c66534cbb8d75e2881106d956196264fc94c2cd313a0daea4fcdf334b151ee",
+  "new_manifest_sha256": "5370257def551d700b9404bec249572dc994208418ed8a88be11ddbfd35883a6",
+  "old_model_identity": "2dfdb68541368d2f571cad0bf7201b5d843546e497aba4c1bb9b6b4f8cc44706",
+  "new_model_identity": "6ca53116a0c023df397124d063e0c2112df718ad52afc2d7fd937d1188074f83",
+  "changes": {
+    "interpolation": {
+      "old": "positive logbilinear lnρ,lnT; same interpolant first logderivatives",
+      "new": "positive shared-jet C1 log-bicubic Hermite on conforming nonuniform lnρ,lnT tensor; analytic derivatives of the same polynomial"
+    },
+    "mixed_jet_protocol_sha256": {
+      "old": null,
+      "new": "01a35c85bf797e42b59a01349b3eaf7b4e50016e547c366fedafbbf4def82bb6"
+    },
+    "numerical_schema_sha256": {
+      "old": null,
+      "new": "e6c1f1cf95a9f3320923b6f5ea48dd77894d486b5ac162f80dda993794a0c6a3"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "status": "pilot_jets_and_cached_holdouts_passed_not_global_accepted",
+  "table_path": "build/rt-stage3-opacity-c1/pilot-v1-replay.h5",
+  "table_sha256": "bfa1750a064fa717895f4ce289da576fecb75f6809d9dd5e4c7b5e36fa31d302",
+  "raw_state_json_sha256": "ab923e1f5c86e6a05f6d17ccf9c1637eb470795b623232187f45394108472f9c",
+  "raw_population_hdf_sha256": "408d9fd9376ff96cdaae8669d455dbb81fac6712ab6454d76f617036bdf06d10",
+  "mixed_report_sha256": "6920c2b298a809b85f73bc6e24b339a130d93ecbae7c26c39a1b9c3ff743da68",
+  "counts": {
+    "new_states": 111,
+    "distinct_T": 21,
+    "basis_builds": 42
+  },
+  "source_elapsed_seconds": 91.58430333399156,
+  "source_timing": {
+    "prepare_seconds": 74.99372062803013,
+    "EOS_seconds": 3.796091131036519,
+    "response_seconds": 2.381676628967398,
+    "spectral_seconds": 8.917935125078657
+  },
+  "source_process_peak_RSS_bytes": 5149212672,
+  "replay_process_peak_RSS_bytes": 88457216,
+  "max_uncertainty": 0.00020081228198718713,
+  "min_mixed_budget": 0.0015634601348517084,
+  "max_uncertainty_budget_ratio": 0.12844093527605924,
+  "interpolation": {
+    "holdout_points": 3049,
+    "excluded_training_states": 111,
+    "maximum_mean_relative_error": [
+      1.253507493849646e-06,
+      1.2206809703749042e-06
+    ],
+    "maximum_derivative_absolute_error": [
+      [
+        4.2349894234794405e-06,
+        0.000355475352245449
+      ],
+      [
+        4.313225862917491e-06,
+        0.0003478431240712121
+      ]
+    ],
+    "maximum_derivative_budget_ratio": [
+      [
+        0.000518482444086219,
+        0.3223197127834587
+      ],
+      [
+        0.0005263826795158268,
+        0.3315480950989991
+      ]
+    ],
+    "failed_points": 0
+  },
+  "seams": {
+    "maximum_log_value_difference": 0.0,
+    "maximum_scaled_derivative_difference": 0.0,
+    "passed": true
+  },
+  "software_recovery": "Original111states retained after abs(list) postprocessing error; read-only replay created zero new states/Tbases."
+}
