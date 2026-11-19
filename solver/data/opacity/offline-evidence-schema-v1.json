@@ -9,7 +9,7 @@
     "opacity_parent_holdout"
   ],
   "generation": {
-    "identity_scope": "full_tree_recorded or components_only_tree_unrecorded",
+    "identity_scope": "full_tree_recorded or components_only_tree_unrecorded (legacy), or composite_lineage_v1",
     "commit": "actual 40-hex historical commit only for full_tree_recorded; null if historical full tree was not recorded",
     "source_sha256": "actual historical complete source SHA for full_tree_recorded; null for component-only history",
     "snapshot_receipt": "pin of actual original full-tree receipt, or explicitly post-hoc component-provenance assembly that cites original exact-byte receipts",
@@ -29,5 +29,43 @@
   "validation_dependencies": "path/SHA pins for actual independent checker code and environment receipts",
   "raw_evidence": "nonempty path/SHA pins of actual scored raw/reference reports; pending or failed evidence cannot become pass through this envelope",
   "portability": "Historical locators remain factual; explicit same-SHA locator overrides are allowed. Relative source files resolve against the selected final source tree, other relative locators against the evidence report directory.",
-  "invalidation": "RT-only qualification/runtime changes do not invalidate physical integration evidence; changed generator closure, source data, model, table, schema or mixed protocol requires corresponding evidence recomputation/review. Native and coupled qualification still requires one final runtime source."
+  "invalidation": "RT-only qualification/runtime changes do not invalidate physical integration evidence; changed generator closure, source data, model, table, schema or mixed protocol requires corresponding evidence recomputation/review. Native and coupled qualification still requires one final runtime source.",
+  "composite_lineage": {
+    "generation": {
+      "identity_scope": "composite_lineage_v1",
+      "lineage_receipt": "pin of immutable preassembly map.opacity.composite_lineage.v1",
+      "assembly_receipt": "pin of separate map.opacity.composite_assembly.v1; no root historical commit/source SHA is invented"
+    },
+    "lineage": {
+      "sources": "exactly old and new; each has input,index,authorization,reference_acceptance,continuation_authorization (when required),generation",
+      "source_generation": "actual components_only_tree_unrecorded with commit/source_sha256 null, original raw.identity, EOS/source pins; old component_snapshot preserved; new contemporaneous authorization component pins retained",
+      "grid": "original_input and nested_input pins must be the actual old/new collection inputs",
+      "node_provenance": "JSONL pin; rows target:{i,j,key}, owner:old|new, original:{i,j,state_id}, certificate:{path,sha256}",
+      "cached_references": "pins samples and receipt: original parent cells x4, original source/reference identity, no training overlap; not fresh",
+      "union_training": "separate old/new/union counts, old_new_overlap=0, cached_overlap=0, cached_unique_points; all recomputed",
+      "owner_counts": "derived unique old/new ownership counts; current actual table5787+1984=7771 consumed nodes; no unused nodes certified"
+    },
+    "assembly": {
+      "lineage": "same preassembly lineage pin as generation.lineage_receipt",
+      "table": "exact final candidate HDF path/SHA",
+      "assembly_code": "actual historical assembler code pin",
+      "assembly_source": "assembly_code_and_components, explicit component pins, null whole-tree/commit; never reused as a source-generation identity",
+      "qualification_status": "prototype_only"
+    },
+    "table_metadata": [
+      "composite_lineage_sha256",
+      "node_provenance_manifest_sha256",
+      "qualification_status=prototype_only"
+    ],
+    "strict_checks": [
+      "both source collections have full exact-key/raw/population coverage and identities; new-only keys disjoint",
+      "continuation receipt is a later lineage pin tied to the original authorization; never backfilled into raw.identity",
+      "common EOS/atomic/abundance/energy zero/microphysics/source/helper/protocol identities match",
+      "original rho/T bits retained and child physical mask/reasons inherited, no numerical masking",
+      "consumed-node ownership exact unique union, source-local IDs/cert identities preserved, unused status0/zero jets",
+      "HDF log_jets bitwise equal immutable certificates; recompute mixed chains/uncertainty from raw references under actual nested incident-cell budgets",
+      "composite HDF cannot use a legacy single-source generation envelope or manifest"
+    ],
+    "scope": "Read-only provenance/assembly certification; original cached22512, executor fresh30324 and parent holdouts are distinct scored evidence. No source/native execution or numerical-gate relaxation."
+  }
 }

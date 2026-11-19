@@ -58,14 +58,15 @@ def validate(report_path,root,data,gate,locator_overrides=None):
         raise ValueError('offline physical gate absent/pending/failed')
     generation=report['generation']
     scope=generation.get('identity_scope','full_tree_recorded')
-    if scope=='full_tree_recorded':
-        if not re.fullmatch('[0-9a-f]{40}',generation['commit']) or not re.fullmatch('[0-9a-f]{64}',generation['source_sha256']):
-            raise ValueError('offline generation snapshot identity missing')
-    elif scope=='components_only_tree_unrecorded':
-        if generation.get('source_sha256') is not None or generation.get('commit') is not None:
-            raise ValueError('unrecorded historical tree cannot receive a later git/source identity')
-        if not generation.get('original_receipts'):raise ValueError('component-only history lacks original authorization/component receipts')
-    else:raise ValueError('unknown offline generation identity scope')
+    for entry in data.values():checked_pin(entry);pins.append(entry)
+    with Path(data['opacity_table']['path']).open('rb') as stream:signature=stream.read(8)
+    if signature==b'\x89HDF\r\n\x1a\n':
+        import os,sys,json
+        sys.path.insert(0,str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',root/'build/step2'))/'validation-python'))
+        import h5py
+        with h5py.File(data['opacity_table']['path']) as f:metadata=json.loads(bytes(f['metadata'][...]))
+        if any(metadata.get(k) for k in ['composite_lineage_sha256','node_provenance_manifest_sha256','old_raw_index_sha256']) and scope!='composite_lineage_v1':raise ValueError('composite table cannot use single-source generation evidence')
+
     overrides=locator_overrides or {}
     def pin_path(pin):
         key=pin.get('name',pin['path']);path=Path(overrides.get(key,pin['path']))
@@ -73,19 +74,31 @@ def validate(report_path,root,data,gate,locator_overrides=None):
         elif not path.is_absolute():path=report_path.parent/path
         checked_pin(dict(path=str(path),sha256=pin['sha256']));pins.append(dict(path=str(path.resolve()),sha256=pin['sha256']))
         return path
-    snapshot=read(pin_path(generation['snapshot_receipt']))
-    if scope=='full_tree_recorded':
-        if snapshot['commit']!=generation['commit'] or snapshot['source_sha256']!=generation['source_sha256']:
-            raise ValueError('offline report re-signed a different generation snapshot')
+    if scope=='composite_lineage_v1':
+        from composite_lineage import validate as validate_composite
+        validate_composite(generation,root,data,pin_path,report['generator_dependencies'])
     else:
-        if snapshot.get('source_sha256') is not None or snapshot.get('commit') is not None:
-            raise ValueError('component-only receipt falsely claims a complete historical tree')
-        for pin in generation['original_receipts']:pin_path(pin)
-        originals={pin['sha256'] for pin in generation['original_receipts']}
-        for key in ['raw_input_sha256','raw_authorization_sha256','raw_reference_acceptance_sha256']:
-            if key in snapshot and snapshot[key] not in originals:raise ValueError('original generation receipt missing: '+key)
-        if 'EOS_table_sha256' in snapshot and snapshot['EOS_table_sha256']!=data['eos_table']['sha256']:
-            raise ValueError('historical generation used a different EOS table')
+        if scope=='full_tree_recorded':
+            if not re.fullmatch('[0-9a-f]{40}',generation['commit']) or not re.fullmatch('[0-9a-f]{64}',generation['source_sha256']):
+                raise ValueError('offline generation snapshot identity missing')
+        elif scope=='components_only_tree_unrecorded':
+            if generation.get('source_sha256') is not None or generation.get('commit') is not None:
+                raise ValueError('unrecorded historical tree cannot receive a later git/source identity')
+            if not generation.get('original_receipts'):raise ValueError('component-only history lacks original authorization/component receipts')
+        else:raise ValueError('unknown offline generation identity scope')
+        snapshot=read(pin_path(generation['snapshot_receipt']))
+        if scope=='full_tree_recorded':
+            if snapshot['commit']!=generation['commit'] or snapshot['source_sha256']!=generation['source_sha256']:
+                raise ValueError('offline report re-signed a different generation snapshot')
+        else:
+            if snapshot.get('source_sha256') is not None or snapshot.get('commit') is not None:
+                raise ValueError('component-only receipt falsely claims a complete historical tree')
+            for pin in generation['original_receipts']:pin_path(pin)
+            originals={pin['sha256'] for pin in generation['original_receipts']}
+            for key in ['raw_input_sha256','raw_authorization_sha256','raw_reference_acceptance_sha256']:
+                if key in snapshot and snapshot[key] not in originals:raise ValueError('original generation receipt missing: '+key)
+            if 'EOS_table_sha256' in snapshot and snapshot['EOS_table_sha256']!=data['eos_table']['sha256']:
+                raise ValueError('historical generation used a different EOS table')
     expected=dict(table_sha256=data['opacity_table']['sha256'],eos_table_sha256=data['eos_table']['sha256'],
         model_identity_sha256=canonical(read(data['model_manifest']['path'])),model_manifest_file_sha256=data['model_manifest']['sha256'],
         numerical_schema_sha256=data['numerical_schema']['sha256'],mixed_protocol_sha256=data['mixed_protocol']['sha256'])
@@ -102,7 +115,7 @@ def validate(report_path,root,data,gate,locator_overrides=None):
     # untracked files if the historical generation worktree was not clean.
     if scope=='full_tree_recorded':
         if snapshot['generator_dependencies']!=entries:raise ValueError('generation dependency receipt disagrees')
-    else:
+    elif scope=='components_only_tree_unrecorded':
         historical={('solver/'+p['path'] if not p['path'].startswith('solver/') else p['path']):p['sha256'] for p in snapshot['components']}
         if any(historical.get(path)!=pin['sha256'] for path,pin in byname.items()):
             raise ValueError('historical component bytes do not cover actual generator closure')
