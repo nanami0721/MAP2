@@ -39,7 +39,10 @@ def fixture(base):
     bundle=root/'solver/data/eos/solar-nonideal-microphysics-v3.json';deps.append(dict(path=str(bundle.relative_to(root)),sha256=sha(bundle)))
     data={}
     for key in ['model_manifest','numerical_schema','mixed_protocol']:
-        p=base/(key+'.json');write(p,read(ROOT/'solver/data/opacity/c1-mixed-protocol-v1.json') if key=='mixed_protocol' else dict(fixture=key));data[key]=pin(p)
+        p=base/(key+'.json')
+        if key in ['numerical_schema','mixed_protocol']:p.write_bytes((ROOT/'solver/data/opacity'/('logbicubic-schema-v1.json' if key=='numerical_schema' else 'c1-mixed-protocol-v1.json')).read_bytes())
+        else:write(p,dict(fixture=key))
+        data[key]=pin(p)
     eos=base/'EOS.h5'
     with h5py.File(eos,'w') as f:json_dataset(f,'metadata',dict(identity=dict(atomic_sha256='a'*64,abundance_sha256='b'*64,energy_zero='fixture zero')))
     data['eos_table']=pin(eos);protocol=read(data['mixed_protocol']['path'])
@@ -81,9 +84,9 @@ def fixture(base):
             receipt=folder/f'T{gid:04d}.json';write(receipt,dict(status='complete',identity=identity,states=len(rawrows),raw=raw.name,raw_sha256=sha(raw),populations=pop.name,populations_sha256=sha(pop)))
             completed.append(dict(key=key,states=len(rawrows),receipt=receipt.name,receipt_sha256=sha(receipt)))
         index=folder/'index.json';write(index,dict(status='all_raw_states_and_mixed_jets_complete_not_opacity_table',identity=identity,completed=completed,certified_nodes=len(nodes),new_states=0))
-        generation=dict(identity_scope='components_only_tree_unrecorded',commit=None,source_sha256=None,identity=identity,source_sha256_pins={'curve.dat':sha(raw_source)},eos_table_sha256=data['eos_table']['sha256'])
+        generation=dict(identity_scope='components_only_tree_unrecorded',commit=None,source_sha256=None,identity=identity,physical_identity=dict(atomic_sha256='a'*64,abundance_sha256='b'*64,energy_zero='fixture zero'),source_sha256_pins={'curve.dat':sha(raw_source)},eos_table_sha256=data['eos_table']['sha256'])
         if owner=='old':
-            snapshot=folder/'snapshot.json';write(snapshot,dict(raw_input_sha256=sha(inp),raw_authorization_sha256=sha(auth),raw_reference_acceptance_sha256=sha(accept),EOS_table_sha256=data['eos_table']['sha256'],components=[dict(path=p['path'].removeprefix('solver/'),sha256=p['sha256']) for p in deps]));generation['component_snapshot']=pin(snapshot)
+            snapshot=folder/'snapshot.json';write(snapshot,dict(physical_identity=dict(atomic_sha256='a'*64,abundance_sha256='b'*64,energy_zero='fixture zero'),raw_input_sha256=sha(inp),raw_authorization_sha256=sha(auth),raw_reference_acceptance_sha256=sha(accept),EOS_table_sha256=data['eos_table']['sha256'],components=[dict(path=p['path'].removeprefix('solver/'),sha256=p['sha256']) for p in deps]));generation['component_snapshot']=pin(snapshot)
         else:generation['generator_dependencies']=deps
         continuation=folder/'continuation.json';write(continuation,dict(status='parent_accepted_first_c1_batch_continue',authorization_sha256=sha(auth)))
         sources[owner]=dict(input=pin(inp),index=pin(index),authorization=pin(auth),continuation_authorization=pin(continuation),reference_acceptance=pin(accept),generation=generation);certs[owner]={};rowmaps[owner]=slim
@@ -103,8 +106,8 @@ def fixture(base):
     lineage['cached_references']=dict(samples=pin(cache),receipt=pin(cache_receipt));lineage['union_training'].update(cached_overlap=0,cached_unique_points=4)
     write(lineage_path,lineage);table=base/'table.h5'
     with h5py.File(table,'w') as f:
-        f['logrho']=np.array(cases['new']['logrho']);f['logT']=np.array(cases['new']['logT']);f['log_jets']=jets;f['jet_status']=status;f['valid']=np.array(cases['new']['valid_cell'],dtype='u1');f['mask_reason_flags']=np.array(cases['new']['mask_reason_flags'],dtype='<u2')
-        json_dataset(f,'metadata',dict(qualification_status='prototype_only',shape=[2,4],composite_lineage_sha256=sha(lineage_path),node_provenance_manifest_sha256=sha(proof),identity=dict(eos_table_sha256=data['eos_table']['sha256'],continuum_model_sha256=canonical(read(data['model_manifest']['path']))),numerical_schema_sha256=data['numerical_schema']['sha256'],mixed_jet_protocol_sha256=data['mixed_protocol']['sha256']))
+        f['logrho']=np.array(cases['new']['logrho']);f['logT']=np.array(cases['new']['logT']);f['log_jets']=jets;f['jet_status']=status;f['valid_cell']=np.array(cases['new']['valid_cell'],dtype='u1');f['mask_reason_flags']=np.array(cases['new']['mask_reason_flags'],dtype='<u2')
+        json_dataset(f,'metadata',dict(format='map_continuum_opacity_logbicubic_hermite_v1',coordinates='natural_log_rho_T',means=['planck','rosseland'],jet_order=['F','Fx','Fy','Fxy'],numerical_schema='map.opacity.shared_log_hermite.v1',units=dict(density='g cm^-3',temperature='K',mass_absorption='cm^2 g^-1'),qualification_status='prototype_only',shape=[2,4],composite_lineage_sha256=sha(lineage_path),node_provenance_manifest_sha256=sha(proof),identity=dict(atomic_sha256='a'*64,abundance_sha256='b'*64,energy_zero='fixture zero',eos_table_sha256=data['eos_table']['sha256'],continuum_model_sha256=canonical(read(data['model_manifest']['path']))),numerical_schema_sha256=data['numerical_schema']['sha256'],mixed_jet_protocol_sha256=data['mixed_protocol']['sha256']))
     data['opacity_table']=pin(table);assembly_path=base/'assembly.json';assembly_code=root/'solver/tools/opacity/assembly.py';assembly_code.write_text('# synthetic assembly fixture\n')
     assembly=dict(format='map.opacity.composite_assembly.v1',qualification_status='prototype_only',lineage=pin(lineage_path),table=pin(table),assembly_code=pin(assembly_code),assembly_source=dict(identity_scope='assembly_code_and_components',commit=None,source_sha256=None,components=[pin(mixed)]));write(assembly_path,assembly)
     generation=dict(identity_scope='composite_lineage_v1',lineage_receipt=pin(lineage_path),assembly_receipt=pin(assembly_path))
@@ -152,7 +155,7 @@ def rewrite_new_geometry(c,mutate):
         if row['owner']=='new':
             certificate=Path(row['certificate']['path']);value=read(certificate);value['identity']=identity;write(certificate,value);row['certificate']=pin(certificate)
     c['proof'].write_text(''.join(json.dumps(row)+'\n' for row in rows));write(c['lineage_path'],lineage)
-    with h5py.File(c['table'],'r+') as f:f['logT'][...]=case['logT'];f['valid'][...]=case['valid_cell'];f['mask_reason_flags'][...]=case['mask_reason_flags']
+    with h5py.File(c['table'],'r+') as f:f['logT'][...]=case['logT'];f['valid_cell'][...]=case['valid_cell'];f['mask_reason_flags'][...]=case['mask_reason_flags']
     refresh(c)
 
 
@@ -172,6 +175,30 @@ class CompositeTest(unittest.TestCase):
             self.assertLessEqual(r.pop('maximum_mixed_uncertainty_to_nested_budget'),1.)
             self.assertEqual(r,dict(consumed_nodes=6,owner_counts=dict(old=4,new=2),valid_child_cells=2,unused_nodes=2,old_training_states=len(read(before['sources']['old']['input']['path'])['states']),new_training_states=len(read(before['sources']['new']['input']['path'])['states'])))
             self.assertEqual(read(c['lineage_path']),before)
+
+    def test_fixture_uses_actual_producer_datasets_and_independent_reader(self):
+        with tempfile.TemporaryDirectory() as folder:
+            c=fixture(Path(folder));sys.path.insert(0,str(ROOT/'scripts'));from opacity_reference import OpacityReference
+            schema=read(ROOT/'solver/data/opacity/logbicubic-schema-v1.json')
+            with h5py.File(c['table']) as f:self.assertEqual(set(f),set(schema['datasets']))
+            reference=OpacityReference(c['table'],sha(c['table']));self.assertEqual(int(reference.valid.sum()),2)
+            with h5py.File(c['table'],'r+') as f:f.move('valid_cell','valid')
+            refresh(c)
+            with self.assertRaisesRegex(ValueError,'requires producer valid_cell'):check(c)
+
+    def test_coherently_repinned_physical_identity_claims_must_match_EOS(self):
+        for field in ['atomic_sha256','abundance_sha256','energy_zero']:
+            for where in ['HDF','old generation','new generation','old snapshot']:
+                with self.subTest(field=field,where=where),tempfile.TemporaryDirectory() as folder:
+                    c=fixture(Path(folder));lineage=read(c['lineage_path']);value='wrong zero' if field=='energy_zero' else 'e'*64
+                    if where=='HDF':
+                        with h5py.File(c['table'],'r+') as f:
+                            meta=json.loads(bytes(f['metadata'][...]));meta['identity'][field]=value;del f['metadata'];json_dataset(f,'metadata',meta)
+                    elif where=='old snapshot':
+                        path=Path(lineage['sources']['old']['generation']['component_snapshot']['path']);snapshot=read(path);snapshot['physical_identity'][field]=value;write(path,snapshot);lineage['sources']['old']['generation']['component_snapshot']=pin(path)
+                    else:lineage['sources'][where.split()[0]]['generation']['physical_identity'][field]=value
+                    write(c['lineage_path'],lineage);refresh(c)
+                    with self.assertRaisesRegex(ValueError,'physical '+where+' '+field):check(c)
 
     def test_missing_duplicate_or_wrong_owner_nodes_rejected(self):
         for mode in ['missing','duplicate','owner','local_id']:
@@ -200,7 +227,7 @@ class CompositeTest(unittest.TestCase):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as folder:
                 c=fixture(Path(folder))
                 with h5py.File(c['table'],'r+') as f:
-                    if mode=='mask':f['valid'][0,0]=0
+                    if mode=='mask':f['valid_cell'][0,0]=0
                     if mode=='axis':f['logT'][1]+=1e-8
                     if mode=='jet':f['log_jets'][0,0,0,0]+=1e-9
                     if mode=='unused':f['jet_status'][0,3]=1

@@ -42,6 +42,10 @@ def validate(generation,root,data,pinner,expected_dependencies=None):
     eos_identity=eos_meta['identity']
     for name in ['atomic_sha256','abundance_sha256','energy_zero']:
         if not eos_identity.get(name):raise ValueError('shared physical EOS identity incomplete')
+    def physical_claim(claim,label):
+        for key in ['atomic_sha256','abundance_sha256','energy_zero']:
+            if claim.get(key)!=eos_identity[key]:raise ValueError('physical '+label+' '+key+' differs from EOS')
+    schema=read(pinner(data['numerical_schema']))
     sources={};common=None
     for owner,source in lineage['sources'].items():
         paths={name:pinner(source[name]) for name in ['input','index','authorization','reference_acceptance']}
@@ -55,7 +59,9 @@ def validate(generation,root,data,pinner,expected_dependencies=None):
             raise ValueError('source component-only historical identity replaced')
         snapshot_pin=history.get('component_snapshot',history.get('snapshot_receipt'))
         snapshot=read(pinner(snapshot_pin)) if snapshot_pin else None
+        physical_claim(history.get('physical_identity',{}),owner+' generation')
         if snapshot:
+            physical_claim(snapshot.get('physical_identity',{}),owner+' snapshot')
             if snapshot.get('commit') is not None or snapshot.get('source_sha256') is not None:raise ValueError('historical component snapshot falsely claims whole tree')
             for key,value in [('raw_input_sha256',identity['input_sha256']),('raw_authorization_sha256',identity['authorization_sha256']),('raw_reference_acceptance_sha256',identity['reference_acceptance_sha256']),('EOS_table_sha256',data['eos_table']['sha256'])]:
                 if snapshot.get(key)!=value:raise ValueError('source snapshot original receipt mismatch')
@@ -179,13 +185,17 @@ def validate(generation,root,data,pinner,expected_dependencies=None):
     seen=set();owners=dict(old=0,new=0);maximum_mixed_ratio=0.
     helper_path=root/'solver/tools/opacity/c1_mixed_certify.py';spec=importlib.util.spec_from_file_location('composite_readonly_mixed',helper_path);helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
     with h5py.File(pinner(data['opacity_table'])) as table:
+        if 'valid_cell' not in table:raise ValueError('composite HDF requires producer valid_cell dataset; valid alias is not accepted')
         meta=json.loads(bytes(table['metadata'][...]));jets=table['log_jets'][...];status=table['jet_status'][...]
+        physical_claim(meta.get('identity',{}),'HDF')
+        if (meta.get('format')!=schema['table_format'] or meta.get('coordinates')!=schema['coordinates'] or meta.get('means')!=schema['means'] or meta.get('jet_order')!=schema['jet_order'] or
+            meta.get('units')!=dict(density='g cm^-3',temperature='K',mass_absorption='cm^2 g^-1')):raise ValueError('composite HDF producer format/units/jet convention mismatch')
         if (meta.get('qualification_status')!='prototype_only' or meta.get('composite_lineage_sha256')!=generation['lineage_receipt']['sha256'] or meta.get('node_provenance_manifest_sha256')!=lineage['node_provenance']['sha256'] or
             meta['identity']['eos_table_sha256']!=data['eos_table']['sha256'] or meta['identity']['continuum_model_sha256']!=canonical(read(pinner(data['model_manifest']))) or
             meta['numerical_schema_sha256']!=data['numerical_schema']['sha256'] or meta['mixed_jet_protocol_sha256']!=data['mixed_protocol']['sha256']):raise ValueError('composite table metadata/physical lineage mismatch')
         if (meta['shape']!=[len(x),len(y)] or jets.shape!=(2,len(x),len(y),4) or status.shape!=consumed.shape or
             not np.array_equal(table['logrho'][...].view('u8'),x.view('u8')) or not np.array_equal(table['logT'][...].view('u8'),y.view('u8')) or
-            not np.array_equal(table['valid'][...],valid) or not np.array_equal(table['mask_reason_flags'][...],reasons)):
+            not np.array_equal(table['valid_cell'][...],valid) or not np.array_equal(table['mask_reason_flags'][...],reasons)):
             raise ValueError('composite HDF geometry/mask modified')
         if not np.array_equal(status,consumed.astype(status.dtype)) or not np.isfinite(jets).all() or np.any(jets[:,~consumed,:]!=0):raise ValueError('unused HDF nodes masquerade as valid or invalid values')
         for proof in proofs:
