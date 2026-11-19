@@ -1,0 +1,185 @@
+{
+  "format": "map.opacity.direction_pilot_summary.v1",
+  "status": "local_direction_diagnosis_passed_not_global_acceptance",
+  "qualification_status": "prototype_only",
+  "input": {
+    "path": "solver/data/opacity/c1-failure-cell-direction-pilot-input-v1.json",
+    "sha256": "8fa4da29e97d82d29c0b6eb920a93891f41e87894cb7da038e71e087242cb412"
+  },
+  "v1_resource_failure": {
+    "index": {
+      "path": "build/rt-stage3-opacity-c1/direction-pilot-raw-v1/index.json",
+      "sha256": "5d31f5aa91bcf27ff03b1ffa02b32c6100bad3f00cbec39f6806c77297132c15"
+    },
+    "authorization": {
+      "path": "../rt-stage3-review/C1_DIRECTION_PILOT_EXECUTION_RELEASE.json",
+      "sha256": "0cd3b46b6b7ad8d159d0ab10acdbc6f9c8465317be36ecc36013fdcc131ffc72"
+    },
+    "legacy_status": "failed_raw_evidence_preserved",
+    "cause": "RuntimeError('RSS cap')",
+    "completed_T_groups": 10,
+    "completed_states": 22,
+    "certified_nodes": 1,
+    "elapsed_seconds": 17.3228383329988,
+    "process_peak_RSS_bytes": 4125655040,
+    "partial_files": [
+      {
+        "path": "build/rt-stage3-opacity-c1/direction-pilot-raw-v1/T0010.states.jsonl.partial",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "build/rt-stage3-opacity-c1/direction-pilot-raw-v1/T0010.populations.h5.partial",
+        "sha256": "d11e9da46ff9417d959fce11d96ff9d7396f32d7c177bf570783e3ebeebfa700"
+      }
+    ]
+  },
+  "v2_complete_source": {
+    "index": {
+      "path": "build/rt-stage3-opacity-c1/direction-pilot-raw-v2/index.json",
+      "sha256": "35bf4e53b670b3714662920a7d5cc87b717f9f6b263dfe0f125b4614615be996"
+    },
+    "authorization": {
+      "path": "../rt-stage3-review/C1_DIRECTION_PILOT_EXECUTION_RELEASE_V2.json",
+      "sha256": "5f8bba8399bf0e2db68de7d8fb17ec83186b3dc9459fea73b3109796b17f5689"
+    },
+    "legacy_status": "awaiting_parent_first_batch_review",
+    "cause": null,
+    "completed_T_groups": 22,
+    "completed_states": 68,
+    "certified_nodes": 5,
+    "elapsed_seconds": 35.29613437500666,
+    "process_peak_RSS_bytes": 5356912640,
+    "partial_files": []
+  },
+  "resource_revision": {
+    "v1_max_RSS_bytes": 4000000000,
+    "v2_max_RSS_bytes": 12000000000,
+    "tail_max_RSS_bytes": 4000000000,
+    "combined_cap_bytes": 16000000000,
+    "source_wall_seconds": 300,
+    "source_disk_bytes": 100000000,
+    "shared_stage_opacity_disk_cap_bytes": 32000000000,
+    "reason": "Explicit parent resource-only release; identical68states/22T/source/helper/protocol; v1 RSS failure is not a physical/numerical failure. Both attempts remain separate immutable identities. Parallel run is not a performance measurement."
+  },
+  "comparison": {
+    "path": "build/rt-stage3-opacity-c1/direction-pilot-comparison-v2.json",
+    "sha256": "fb201e6a2507f7d09d6126ed34d6ebc3ab98d5bab2b04fde1adbc8ebc3bf54b7"
+  },
+  "comparison_execution": {
+    "path": "build/rt-stage3-opacity-c1/direction-pilot-comparison-execution-v2.json",
+    "sha256": "5a13c7ace4bf4deb3ddc3232ff9e7c299c2b0b5d0f079c8ec720d034e21412b0"
+  },
+  "parent_independent": {
+    "C1_DIRECTION_PILOT_RAW_PARENT.json": {
+      "path": "../rt-stage3-review/C1_DIRECTION_PILOT_RAW_PARENT.json",
+      "sha256": "f3d83cf3d850128b23e1b6938edb72ead70d653f8d56a147055513a64699ab2f"
+    },
+    "C1_DIRECTION_PILOT_COMPARISON_PARENT.json": {
+      "path": "../rt-stage3-review/C1_DIRECTION_PILOT_COMPARISON_PARENT.json",
+      "sha256": "08741cbd2660c6f9333ba01662044260589451047800e2be97b7f48366ff626a"
+    }
+  },
+  "reference_count": 13,
+  "variant_summary": {
+    "unchanged": {
+      "mixed_certificates_valid": true,
+      "failed_reference_count": 1,
+      "maximum_mean_error": [
+        2.232960895396929e-05,
+        2.233689979330078e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.009121141857667403,
+          1.2137819651284518
+        ],
+        [
+          0.009122243710967374,
+          0.12672287057978762
+        ]
+      ]
+    },
+    "rho_only": {
+      "mixed_certificates_valid": true,
+      "failed_reference_count": 1,
+      "maximum_mean_error": [
+        2.1226690981038002e-05,
+        2.1231327246465088e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.009022067188019787,
+          1.1492987865853141
+        ],
+        [
+          0.009026528230647061,
+          0.12672287057978762
+        ]
+      ]
+    },
+    "T_only": {
+      "mixed_certificates_valid": true,
+      "failed_reference_count": 0,
+      "maximum_mean_error": [
+        1.8520407242899768e-06,
+        1.8520104089280109e-06
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.0025059828104364115,
+          0.071656513571983
+        ],
+        [
+          0.002505923062326186,
+          0.016390936617435584
+        ]
+      ]
+    },
+    "both": {
+      "mixed_certificates_valid": true,
+      "failed_reference_count": 0,
+      "maximum_mean_error": [
+        1.1451197307679263e-06,
+        1.1453884050475855e-06
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.0005609374092198551,
+          0.09075868149398794
+        ],
+        [
+          0.0005562671529935574,
+          0.011888595808912748
+        ]
+      ]
+    }
+  },
+  "signed_error_decomposition": {
+    "T_intrinsic_Fy": [
+      0.0012677324327032835,
+      0.0012684411426544528
+    ],
+    "rho_endpoint_data_Fy": [
+      7.957988463128118e-05,
+      7.966947573123662e-05
+    ],
+    "sum_Fy": [
+      0.0013473123173345647,
+      0.0013481106183856895
+    ],
+    "rho_intrinsic_Fx": [
+      8.223116174654876e-07,
+      8.218109294189091e-07
+    ],
+    "T_endpoint_data_Fx": [
+      -3.078234550613068e-05,
+      -3.0794643055109816e-05
+    ],
+    "sum_Fx": [
+      -2.9960033888665194e-05,
+      -2.9972832125690907e-05
+    ],
+    "scope": "Exact signed1D Hermite endpoint-data decomposition; includes mixed-jet uncertainty in endpoint-data contribution, permits cancellation, not a guarantee of a global grid repair."
+  },
+  "scope": "Local validation-informed diagnostic: unchanged/rho-only retain1failure, T-only/both pass13known points. T intrinsic contributes94.1% of the failed PlanckFy error. No global grid changed; no globalfresh30324acceptance or blind-validation claim. Original table/masks/oldcornercerts and both prior failure families preserved."
+}
