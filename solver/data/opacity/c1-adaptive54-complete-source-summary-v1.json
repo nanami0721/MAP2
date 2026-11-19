@@ -1,0 +1,54 @@
+{
+  "format": "map.opacity.adaptive54_production_complete_source_receipt.v1",
+  "status": "complete_source_and_mixed_certificates_not_table_acceptance",
+  "index": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-new-raw-v1/index.json",
+    "sha256": "2c2a327338bccea908997a6d90a2bf5a9066ba7b9570cd69149081117587b651"
+  },
+  "input": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-source-preparation-v1/SOURCE_INPUT.json",
+    "sha256": "03bf9cfb258de68ffec7c6fc5fada8fe944e46cba8bc62eb1ddafa0a94bb48a7"
+  },
+  "identity": {
+    "input_sha256": "03bf9cfb258de68ffec7c6fc5fada8fe944e46cba8bc62eb1ddafa0a94bb48a7",
+    "runner_sha256": "5684ad34717a1739775766ce1354c220818b2d77289bc905a798504ddc917111",
+    "authorization_sha256": "694c51a57d78bbc57742559ead6106534e1a67c76046cf74bc7d2bb1f4b717b1",
+    "reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b"
+  },
+  "continuation_execution": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-production-continuation-execution-v1.json",
+    "sha256": "a88bbd1724447ed361133bfdfd398a52167a68fbeb4fc31c7e73aec1918a08d2"
+  },
+  "T_groups": 378,
+  "states": 43697,
+  "certified_nodes": 3377,
+  "actual_state_dictionaries_equal_frozen_input": true,
+  "all_raw_population_and_receipt_SHA_verified": true,
+  "all_first7_receipt_SHA_unchanged": true,
+  "all8795_prior_owner_certificate_SHA_unchanged": true,
+  "maximum_new_mixed_uncertainty_budget_ratio": 0.5507289367575913,
+  "separate_diagnostic_recomputed_parity": {
+    "state_rows_equal": 828,
+    "certificates_equal_excluding_original_identity": 64,
+    "production_identity_distinct_from_diagnostic": true,
+    "promoted_or_reused": false
+  },
+  "elapsed_seconds_cumulative": 7871.330898125001,
+  "peak_RSS_bytes": 7084048384,
+  "actual_source_directory_bytes": 4053844484,
+  "maximum_monitored_shared_bytes": 18914278411,
+  "shared_cap_bytes": 32000000000,
+  "limits": {
+    "workers": 1,
+    "max_new_states": 43697,
+    "max_distinct_T": 378,
+    "max_RSS_bytes": 16000000000,
+    "max_disk_bytes": 8000000000,
+    "max_wall_seconds": 14400
+  },
+  "prototype_publication": "Not executed. Parent sealed-source audit required before any table publication/newsource/tail/holdout.",
+  "full_receipt": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-complete-source-executor-receipt-v1.json",
+    "sha256": "f9c0213a38ec5b8a666200475541134faff8dd1aa3de00fee9e8d4fc4d63b4bd"
+  }
+}
