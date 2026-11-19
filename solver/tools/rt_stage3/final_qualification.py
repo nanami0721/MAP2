@@ -139,7 +139,10 @@ def catalog(plan, thermal):
         for name in tests:
             add(f'unit:{preset}:D{D}V{V}:{name}', 'unit', build=build, test=name)
     for name in ['solver/tests/eos/free_energy_reference_test.py', 'solver/tests/rt/opacity_reference_test.py',
-                 'solver/tests/rt/final_qualification_test.py','solver/tests/rt/offline_evidence_test.py']:
+                 'solver/tests/rt/final_qualification_test.py','solver/tests/rt/offline_evidence_test.py',
+                 'solver/tests/rt/spatial_campaign_test.py','solver/tests/rt/legacy_campaign_test.py',
+                 'solver/tests/rt/formal_templates_test.py','solver/tests/rt/suite_helpers_test.py','solver/tests/rt/wave_flow_campaign_test.py','solver/tests/rt/physical_knot_campaign_test.py',
+                 'solver/tests/rt/real_thermal_audit_test.py']:
         add('python:'+Path(name).stem, 'unit', test=name)
     for group in ['space_transport', 'physical_energy_refinement', 'real_EOS_thermal',
                   'coupled_plane_waves', 'oblique_medium_coupling']:
@@ -256,6 +259,7 @@ def verify_bundle(path, require_bound=False):
             if k not in ['commands','artifacts'] and byid[t['id']].get(k)!=v:
                 raise ValueError('mandatory task contract changed: '+t['id'])
     if require_bound:
+        if b.get('template_only'):raise ValueError('structural template seed is never executable')
         if any(not t['commands'] for t in actual):raise ValueError('unbound final tasks remain')
         for task in actual:
             for command in task['commands']:
@@ -339,6 +343,19 @@ def native_checks(task,b):
     if task['kind'] in ['run','performance','static']:
         if not task.get('input') or not task.get('run_summary'):raise ValueError('native run/input receipt unbound')
         input_path=checked_pin(task['input']);p=Path(task['run_summary']);r=read(p)
+        if task['kind']!='static':
+            config=r['config'];data=b.get('physical_data')
+            if config['eos']=='solar_free_energy_table':
+                if not data or config['eos_table_sha256']!=data['eos_table']['sha256']:
+                    raise ValueError('native EOS table differs from final frozen data')
+            radiation=config.get('radiation')
+            if radiation and radiation['opacity_model']=='continuum_table':
+                if (not data or radiation['opacity_table_sha256']!=data['opacity_table']['sha256'] or
+                    radiation['opacity_model_sha256']!=canonical(read(data['model_manifest']['path'])) or
+                    radiation['opacity_acceptance_sha256']!=data['ledger']['sha256'] or
+                    radiation['opacity_acceptance_report_sha256']!=data['independent_report']['sha256'] or
+                    radiation['opacity_qualification']):
+                    raise ValueError('native C1 production data/ledger/model identity mismatch')
         if r.get('source_sha256',r.get('build',{}).get('source_sha256'))!=b['source_sha256']:
             raise ValueError('native run source mismatch')
         if task['kind']=='static':

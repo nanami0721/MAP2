@@ -23,10 +23,12 @@ def main():
     p.add_argument('--opacity-table', type=Path, required=True)
     p.add_argument('--opacity-model-sha256', required=True)
     p.add_argument('--development-candidate', action='store_true')
+    p.add_argument('--template-data', action='store_true',help='nonexecutable data placeholders; never a qualification input')
     p.add_argument('--acceptance-ledger', type=Path)
     p.add_argument('--acceptance-report', type=Path)
     a = p.parse_args()
-    if not a.development_candidate and not (a.acceptance_ledger and a.acceptance_report):
+    if a.template_data and a.development_candidate:p.error('template and candidate modes differ')
+    if not a.template_data and not a.development_candidate and not (a.acceptance_ledger and a.acceptance_report):
         p.error('production inputs require accepted ledger and report')
     if a.out.exists() and any(a.out.iterdir()):
         p.error('output must be absent or empty; existing evidence is preserved')
@@ -35,9 +37,12 @@ def main():
     subgroup_sha = hashlib.sha256(json.dumps(group, sort_keys=True,
                               separators=(',', ':')).encode()).hexdigest()
     a.out.mkdir(parents=True, exist_ok=True)
+    def locator(path,role):return '__'+role+'__' if a.template_data else str(path.resolve())
+    def data_sha(path,role):return '__'+role+'_SHA256__' if a.template_data else sha(path)
     receipt = {'format': 'map.wave.inputs.v1', 'subgroup_sha256': subgroup_sha,
                'plan_sha256': sha(a.plan), 'development_candidate': a.development_candidate,
                'files': [], 'acceptance_report_sha256': sha(a.acceptance_report) if a.acceptance_report else None}
+    receipt['template_only']=a.template_data
     for c in group['cases']:
         D, V = c['ndim'], c['ncomp']
         end = c['physical_endpoint_seconds'] / (c['unit_length']/c['unit_velocity'])
@@ -81,20 +86,20 @@ def main():
                             ('T_ref','T_ref_K'),('rho_power','rho_power'),('T_power','T_power')]:
             values['opacity_'+key] = par[source]
         if c['EOS'] != 'ideal_gas':
-            values['eos_table'] = str(a.eos_table.resolve())
-            values['eos_table_sha256'] = sha(a.eos_table)
+            values['eos_table'] = locator(a.eos_table,'EOS_TABLE')
+            values['eos_table_sha256'] = data_sha(a.eos_table,'EOS_TABLE')
         if opacity.startswith('continuum_table'):
-            values.update(opacity_table=str(a.opacity_table.resolve()),
-                          opacity_table_sha256=sha(a.opacity_table),
-                          opacity_model_sha256=a.opacity_model_sha256,
+            values.update(opacity_table=locator(a.opacity_table,'OPACITY_TABLE'),
+                          opacity_table_sha256=data_sha(a.opacity_table,'OPACITY_TABLE'),
+                          opacity_model_sha256='__OPACITY_MODEL_IDENTITY__' if a.template_data else a.opacity_model_sha256,
                           opacity_mean=opacity.rsplit('_',1)[1],
                           opacity_qualification=int(a.development_candidate))
             if not a.development_candidate:
-                values.update(opacity_acceptance=str(a.acceptance_ledger.resolve()),
-                              opacity_acceptance_sha256=sha(a.acceptance_ledger))
+                values.update(opacity_acceptance=locator(a.acceptance_ledger,'ACCEPTANCE_LEDGER'),
+                              opacity_acceptance_sha256=data_sha(a.acceptance_ledger,'ACCEPTANCE_LEDGER'))
         path = a.out/(c['id']+'.ini')
         path.write_text('# Expanded frozen wave case; '+
-                        ('development candidate data\n' if a.development_candidate else 'accepted data\n')+
+                        ('unbound data template\n' if a.template_data else 'development candidate data\n' if a.development_candidate else 'accepted data\n')+
                         ''.join(f'{k}={v:.17g}\n' if isinstance(v,float) else f'{k}={v}\n'
                                 for k,v in values.items()))
         receipt['files'].append(dict(id=c['id'], path=path.name, sha256=sha(path), ranks=c['ranks']))
