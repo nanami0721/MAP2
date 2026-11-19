@@ -111,8 +111,10 @@ def score(args):
         if not partial and (index['status']!='all_raw_states_and_mixed_jets_complete_not_opacity_table' or len(completed)!=len(expected_groups)):raise ValueError('full scoring requires complete raw index and all frozen groups')
         count=args.subset_completed_groups if partial else len(completed)
         if type(count) is not int or not 1<=count<=len(completed):raise ValueError('explicit completed-group subset not available')
-        if index['status'] not in ['running','awaiting_parent_first_batch_review','all_raw_states_and_mixed_jets_complete_not_opacity_table']:
-            raise ValueError('source index failed or unsupported; cannot qualify references')
+        stopped=bool(getattr(args,'allow_stopped_prefix',False))
+        if stopped and not partial:raise ValueError('stopped-prefix diagnostics require explicit subset and cannot be full qualification')
+        if index['status'] not in ['running','awaiting_parent_first_batch_review','all_raw_states_and_mixed_jets_complete_not_opacity_table'] and not (partial and stopped and index['status']=='failed_raw_evidence_preserved'):
+            raise ValueError('source index failed or unsupported; explicit stopped-prefix diagnostics required')
         journal=args.out/'SCORED_POINTS.jsonl';seen=set();observed_cells=collections.Counter();mean_max=np.zeros(2);D_max=np.zeros((2,2));ratio_max=np.zeros((2,2));failed=[]
         with journal.open('x') as output:
             for entry in completed[:count]:
@@ -144,7 +146,7 @@ def score(args):
         for entry in pins:check(entry['path'],entry['sha256'])
         label=('partial_points_pass_not_final' if not failed else 'partial_points_failed_not_final') if partial else ('full_'+args.point_family+'_points_pass_not_production_acceptance' if not failed else 'full_'+args.point_family+'_points_failed')
         report=dict(base,status=label,numerical_gates_pass=not failed,complete_final_random_coverage=not partial and args.point_family=='random',scored_points=len(seen),expected_total_points=len(bykey),completed_T_groups=count,expected_total_T_groups=len(groups),observed_cells=len(observed_cells),observed_points_per_cell_histogram=dict(collections.Counter(observed_cells.values())),maximum_mean_relative_error=mean_max.tolist(),maximum_derivative_absolute_error=D_max.tolist(),maximum_derivative_budget_ratio=ratio_max.tolist(),failed_state_ids=failed,
-            raw_index_snapshot=pin(args.out/'RAW_INDEX_SNAPSHOT.json'),observed_index_path=str(index_path.resolve()),input=pin(args.input),table=pin(args.table),scored_points_file=pin(journal),pins=pins,checker=pin(__file__),cutoff_scope='base-band order/forcing controls only; finite cutoff/tail and targeted/source-seam/parent/coupled gates remain separately mandatory',new_equilibrium_solves=0,new_spectral_basis_builds=0,native_runs=0)
+            source_index_status=index['status'],source_index_cause=index.get('cause'),source_index_scope='Only selected complete groups scored; terminal status/cause retained, any failure or stop outside prefix is not waived',raw_index_snapshot=pin(args.out/'RAW_INDEX_SNAPSHOT.json'),observed_index_path=str(index_path.resolve()),input=pin(args.input),table=pin(args.table),scored_points_file=pin(journal),pins=pins,checker=pin(__file__),cutoff_scope='base-band order/forcing controls only; finite cutoff/tail and targeted/source-seam/parent/coupled gates remain separately mandatory',new_equilibrium_solves=0,new_spectral_basis_builds=0,native_runs=0)
         write(args.out/'REPORT.json',report);print(json.dumps(report));return 0 if not failed else 2
     except BaseException as error:
         write(args.out/'REPORT.json',dict(base,status='blocked_integrity_or_reference_failure',error=repr(error),complete_final_random_coverage=False,new_equilibrium_solves=0,new_spectral_basis_builds=0,native_runs=0));raise
@@ -152,6 +154,6 @@ def score(args):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--input',type=Path,required=True);parser.add_argument('--input-sha256',required=True);parser.add_argument('--table',type=Path,required=True);parser.add_argument('--table-sha256',required=True)
     parser.add_argument('--authorization',type=Path,required=True);parser.add_argument('--authorization-sha256',required=True);parser.add_argument('--reference-acceptance',type=Path,required=True);parser.add_argument('--reference-acceptance-sha256',required=True)
-    parser.add_argument('--raw-directory',type=Path,required=True);parser.add_argument('--raw-index',type=Path);parser.add_argument('--raw-index-sha256',required=True);parser.add_argument('--subset-completed-groups',type=int);parser.add_argument('--point-family',choices=['random','targeted'],default='random');parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--raw-directory',type=Path,required=True);parser.add_argument('--raw-index',type=Path);parser.add_argument('--raw-index-sha256',required=True);parser.add_argument('--subset-completed-groups',type=int);parser.add_argument('--allow-stopped-prefix',action='store_true');parser.add_argument('--point-family',choices=['random','targeted'],default='random');parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args();raise SystemExit(score(args))
 if __name__=='__main__':main()

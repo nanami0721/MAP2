@@ -102,6 +102,15 @@ class ReplayTest(unittest.TestCase):
                 with self.assertRaises(ValueError):score(args,contract)
                 self.assertEqual(read(args.out/'REPORT.json')['status'],'blocked_integrity_or_reference_failure')
 
+    def test_stopped_prefix_is_explicit_diagnostic_and_retains_original_cause(self):
+        with tempfile.TemporaryDirectory() as folder:
+            args,contract=fixture(Path(folder));index=read(args.raw_directory/'index.json');index['status']='failed_raw_evidence_preserved';index['cause']='KeyboardInterrupt()';write(args.raw_directory/'index.json',index);args.raw_index_sha256=sha(args.raw_directory/'index.json');args.subset_completed_groups=4
+            with self.assertRaisesRegex(ValueError,'explicit stopped-prefix'):score(args,contract)
+            args.out=Path(folder)/'stopped-score';args.allow_stopped_prefix=True;self.assertEqual(score(args,contract),0);report=read(args.out/'REPORT.json')
+            self.assertEqual(report['status'],'partial_points_pass_not_final');self.assertEqual(report['source_index_cause'],'KeyboardInterrupt()');self.assertEqual(report['source_index_status'],'failed_raw_evidence_preserved');self.assertFalse(report['complete_final_random_coverage'])
+            args.out=Path(folder)/'must-not-full';args.subset_completed_groups=None
+            with self.assertRaisesRegex(ValueError,'full scoring requires'):score(args,contract)
+
     def test_current_production_contract_rejects_other_point_count(self):
         with tempfile.TemporaryDirectory() as folder:
             args,contract=fixture(Path(folder))

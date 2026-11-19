@@ -48,6 +48,21 @@ class ReferenceTest(unittest.TestCase):
                 np.testing.assert_allclose(got['dlogk_dlogrho'],.3*a*a*b**3-.4*a,atol=2e-14,rtol=2e-14)
                 np.testing.assert_allclose(got['dlogk_dlogT'],.3*a**3*b*b-.6*b,atol=2e-14,rtol=2e-14)
 
+    def test_public_cell_coefficients_match_existing_horner_and_reject_invalid_cells(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ref=OpacityReference(*self.table(Path(folder)))
+            for mean in ['planck','rosseland']:
+                for i,j in np.ndindex(ref.valid.shape):
+                    c=ref.polynomial(int(i),int(j),mean);hx=ref.x[i+1]-ref.x[i];hy=ref.y[j+1]-ref.y[j]
+                    for u,v in [(.13,.71),(.5,.5),(.91,.27)]:
+                        x=ref.x[i]+u*hx;y=ref.y[j]+v*hy;got=ref.evaluate(np.exp(x),np.exp(y),mean)
+                        value=np.polynomial.polynomial.polyval2d(u,v,c);dx=np.polynomial.polynomial.polyval2d(u,v,np.polynomial.polynomial.polyder(c,axis=0))/hx;dy=np.polynomial.polynomial.polyval2d(u,v,np.polynomial.polynomial.polyder(c,axis=1))/hy
+                        self.assertAlmostEqual(value,float(np.log(got['kappa'])),places=12);self.assertAlmostEqual(dx,float(got['dlogk_dlogrho']),places=12);self.assertAlmostEqual(dy,float(got['dlogk_dlogT']),places=12)
+            for i,j,mean in [(-1,0,'planck'),(2,0,'planck'),(0,0,'invalid')]:
+                with self.assertRaises(ValueError):ref.polynomial(i,j,mean)
+            masked=Path(folder)/'masked';masked.mkdir();ref=OpacityReference(*self.table(masked,masked=True))
+            with self.assertRaises(ValueError):ref.polynomial(1,0)
+
     def test_bilinear(self):
         with tempfile.TemporaryDirectory() as folder:
             ref=OpacityReference(*self.table(Path(folder),False))

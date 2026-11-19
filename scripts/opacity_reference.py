@@ -72,6 +72,31 @@ class OpacityReference:
         if not np.isfinite(nodal_log).all() or not np.isfinite(nodal).all() or np.any(nodal <= 0):
             raise ValueError('reference opacity nonfinite/nonpositive nodal mean')
 
+    def polynomial(self, i, j, mean='planck'):
+        """Power coefficients on one valid C1 cell in normalized u,v.
+
+        This exposes the same offset-centered H G H^T used by evaluate();
+        it does not load source spectra or perform an EOS calculation.
+        """
+        if self.format != BICUBIC or mean not in ['planck', 'rosseland']:
+            raise ValueError('reference polynomial requires a C1 table and valid mean')
+        if type(i) is not int or type(j) is not int or not 0 <= i < len(self.x)-1 or not 0 <= j < len(self.y)-1 or not self.valid[i, j]:
+            raise ValueError('reference polynomial invalid cell')
+        hx, hy = self.x[i+1]-self.x[i], self.y[j+1]-self.y[j]
+        m = 0 if mean == 'planck' else 1
+        G = np.zeros((1, 4, 4));offset = self.jets[m, i, j, 0]
+        for a in range(2):
+            for b in range(2):
+                jet = self.jets[m, i+a, j+b]
+                G[:, a, b] = jet[0]-offset
+                G[:, a+2, b] = hx*jet[1]
+                G[:, a, b+2] = hy*jet[2]
+                G[:, a+2, b+2] = hx*hy*jet[3]
+        H = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [-3, 3, -2, -1], [2, -2, 1, 1]])
+        C = np.einsum('ai,nij,bj->nab', H, G, H)[0]
+        C[0, 0] += offset
+        return C
+
     def evaluate(self, rho, temperature, mean='planck'):
         if mean not in ['planck', 'rosseland']:
             raise ValueError('reference opacity unknown mean')
