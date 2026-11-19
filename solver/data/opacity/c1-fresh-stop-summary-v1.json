@@ -1,0 +1,106 @@
+{
+  "format": "map.opacity.fresh_stop_summary.v1",
+  "status": "candidate_global_derivative_accuracy_failed_fresh_source_stopped",
+  "qualification_status": "prototype_only",
+  "reason": "Parent independent saved-reference scoring found a true Planck temperature-derivative interpolation failure. Source control checks passed; external SIGINT intentionally stopped further generation.",
+  "source": {
+    "input": {
+      "path": "build/rt-stage3-opacity-c1/final-fresh-plan-r3/fresh-source-input.json",
+      "sha256": "870016174f70991e29ea9e7abf25be6c14e57bb42a345779e70178374238b9b2"
+    },
+    "initial_authorization": {
+      "path": "../rt-stage3-review/C1_FINAL_FRESH_EXECUTION_RELEASE.json",
+      "sha256": "c8206f232b5b6a9285dde54a048de231b2502a428d6f30bac2c9f36c986e459e"
+    },
+    "continuation_authorization": {
+      "path": "../rt-stage3-review/C1_FINAL_FRESH_CONTINUATION_RELEASE.json",
+      "sha256": "46d22e3af33c24143b21d24c7fe0893d95ff647cddca1bd1d69eb6ac17595869"
+    },
+    "terminal_index": {
+      "path": "build/rt-stage3-opacity-c1/final-fresh-raw-v1/index.json",
+      "sha256": "d7c3381cb670621a65be878a2e0cde762e4ccaabcee42db34faf6ed04a3445de"
+    },
+    "legacy_status": "failed_raw_evidence_preserved",
+    "legacy_cause": "KeyboardInterrupt()",
+    "completed_T_groups": 80,
+    "completed_states": 5040,
+    "planned_T_groups": 504,
+    "planned_states": 30324,
+    "elapsed_seconds": 567.9502418750053,
+    "process_peak_RSS_bytes": 2383724544,
+    "first4_execution": {
+      "path": "build/rt-stage3-opacity-c1/final-fresh-raw-v1-first4-execution.json",
+      "sha256": "e14f445e1280020a16fd1ad5cdd33b1726badb5fc5cdb352b2dfe32dc0f2a47c"
+    },
+    "continuation_execution": {
+      "path": "build/rt-stage3-opacity-c1/final-fresh-raw-v1-continuation-execution.json",
+      "sha256": "73d1a41fc337d607a76d0e98fa745337486a79dea85434a842afda034b28f75f"
+    },
+    "storage_monitor": {
+      "path": "build/rt-stage3-opacity-c1/final-fresh-raw-v1-continuation-storage.jsonl",
+      "sha256": "d52c7c46bd8d1a2ebb86b87ca2261f93a462efd56cfefc35c70fb9b5d675b685"
+    },
+    "source_process_stopped": true,
+    "continuation_wrapper_exit_code": 1,
+    "preserved_partials": [
+      {
+        "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-raw-v1/T0080.states.jsonl.partial",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-raw-v1/T0080.populations.h5.partial",
+        "sha256": "b1d1c94d3d38b39b4a4a67ffef55be4b4f45217810718d2a536b6d827f90b196"
+      }
+    ],
+    "technical_wall_cap_seconds": 14400,
+    "prior_technical_wall_cap_seconds": 7200,
+    "physics_and_error_budgets": "unchanged"
+  },
+  "parent_stop": {
+    "report": {
+      "path": "../rt-stage3-review/fresh-prefix-monitor-v1/score-0072.json",
+      "sha256": "49d3db9d3c1f60b0e7f359c74ad39a5e2c1b463556467e5de2893afdabab3ade"
+    },
+    "request": {
+      "path": "../rt-stage3-review/fresh-prefix-monitor-v1/PARENT_STOP_REQUEST.json",
+      "sha256": "cace4dcda5ba4533ca9bad32d960a76753023ccf89eff9baead368831b3a5c04"
+    }
+  },
+  "readonly_diagnostic": {
+    "path": "build/rt-stage3-opacity-c1/fresh-stop-readonly-diagnostic-v1.json",
+    "sha256": "8b9596b908d2b0778fa6cb3e7d40be2685d215117e1c879638fce2d6c6bc051e"
+  },
+  "failure_count_in_completed5040": 1,
+  "failure_state": {
+    "state_id": 2520,
+    "i": 0,
+    "j": 10,
+    "sample": 0,
+    "u": 0.7692817193668473,
+    "v": 0.21336258667461586,
+    "key": [
+      "-0x1.486c57862dd1fp+5",
+      "0x1.dd4dceadbee1fp+2"
+    ],
+    "x": -41.052901314042394,
+    "y": 7.457873983071777,
+    "rho": 1.4823525103888578e-18,
+    "T": 1733.4587743008206,
+    "original_physical_cell": [
+      0,
+      7
+    ]
+  },
+  "failure_derivative_budget_ratio": [
+    [
+      0.003185813571274233,
+      1.2137819651284518
+    ],
+    [
+      0.0031871744760442744,
+      0.032733223884943895
+    ]
+  ],
+  "same_unrefined_original_cell_axes_jets_polynomial_bitwise": true,
+  "next_state": "No source restart, tail run, resampling, numerical mask, or automatic refinement authorized. Existing original54coarse failures/new cached pass/source artifacts remain unchanged; full fresh30324coverage and production acceptance are not claimed."
+}
