@@ -1,0 +1,40 @@
+{
+  "format": "map.opacity.targeted675_complete_physical_tail_summary.v1",
+  "status": "all_finite_cutoff_tail_checks_passed_not_production_acceptance",
+  "qualification_status": "prototype_only",
+  "index": {
+    "path": "build/rt-stage3-opacity-c1/targeted675-full-tail-v1/index.json",
+    "sha256": "8d06f602c411664008e5c21053afa82babee8aff201ba37c0ddf985438bf645d"
+  },
+  "execution": {
+    "path": "build/rt-stage3-opacity-c1/targeted675-full-tail-execution-v1.json",
+    "sha256": "4ff812577c9fcb19d14645410c26de53b3fe0b0260b98c1c37ac38092a39da8c"
+  },
+  "identity": {
+    "input_sha256": "385504acd23c89bc025a4f4c74dc52375f804dae7feb39388d9b7380244876c5",
+    "raw_index_sha256": "d1b7777abc70388e33b36f206adb1275a461347f8f7013daad5f843b3f473203",
+    "authorization_sha256": "5bef9ef478219cbd9664d92ac7533d2cfb690f3cf72edba4a47b17e3e5ca2bc7",
+    "runner_sha256": "880f6cc3bcaf2a46946944b49c5c628d3ac7e6e81332d37a0f0779f19351957b",
+    "bounds_helper_sha256": "063006c3847c88cdfdef3c79f8a5713f5e9fab55d4e194705cae0d3e5c8039d6",
+    "external_cache_index": null,
+    "original_pilot_comparison_index": null,
+    "tail_chunk_intervals": 4096
+  },
+  "T_groups": 404,
+  "source_states": 675,
+  "full_monolithic_extension_controls": 24,
+  "maximum_relative_cutoff_change": [
+    2.8501645156483052e-09,
+    1.3086841505778036e-39
+  ],
+  "maximum_tail_quadrature_control": [
+    4.1251497961138554e-22,
+    1.6538520952295194e-46
+  ],
+  "elapsed_seconds": 586.3357904590084,
+  "peak_RSS_bytes": 675938304,
+  "new_equilibrium_solves": 0,
+  "new_KKT_responses": 0,
+  "scope": "Physicalcutoff checks cover alloriginal675targetedsourcepoints including interpolationfailures. Source/input/auth/stateIDs unchanged. Tailpass doesnot accept failed0ee interpolationtable or restoreblindness. Full30324source completedseparately; originalfulltail, laterrefinement/supplement/parent1024/source/dynamics/coupling remain separate.",
+  "evidence_check": "All404receipt SHAs/identities/pass and24controls verified; source populations read withoutnewsourceEOS/KKT."
+}
