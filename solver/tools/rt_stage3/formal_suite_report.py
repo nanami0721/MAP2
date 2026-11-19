@@ -46,7 +46,7 @@ def inspect_failure_raw(row,path):
         if record['failure_kind']!=expected or record['invalid_count']<1:raise ValueError('actual candidate failure not observed')
     for p,_ in material:typed.append(dict(path=str(p),sha256=sha(p)))
     proofs=[p for file in path.glob('rollback_step_*.json') for p in read(file)]
-    expected_proofs=4 if row['case'].get('reference') or row['case']['id']=='control-retry' else 36 if row['case']['expected']=='persistent' else None
+    expected_proofs=4 if row['case'].get('reference') else 36 if row['case']['expected']=='persistent' else 0 if '--control-retry' in row['case'].get('extra',[]) else None
     if expected_proofs is not None and len(proofs)!=expected_proofs:raise ValueError('all-rank rollback proof count incomplete')
     if any(p['changed_global'] or p['before_sha256']!=p['after_sha256'] for p in proofs):raise ValueError('rejection changed accepted fields')
     statuses=[read(p)['status'] for p in path.glob('radiation_audit/step_*/attempt_status.json')]

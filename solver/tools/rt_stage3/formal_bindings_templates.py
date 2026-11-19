@@ -8,12 +8,13 @@ visible rather than acquiring a placeholder pass command.
 """
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
-from final_qualification import ROOT, catalog, read, write, sha, canonical, input_config
+from final_qualification import ROOT, catalog, read, write, sha, canonical, input_config, source_sha, checked_pin
 from write_short_control_inputs import generate as short_inputs
 
 SOURCE='__SOURCE_ROOT__'
@@ -91,9 +92,9 @@ def prepare(a):
             unit_density=1e-7 if solar else 1e-10,unit_length=1e8,unit_velocity=1e6,velocity_x=0,velocity_y=0,velocity_z=0,
             magnetic_x=.3,magnetic_y=.1,magnetic_z=0,riemann='hlld_general' if solar else 'hlle_mhd',
             radiation='gray_lte',radiation_mode='thermal_only',radiation_density=1.,radiation_temperature=6000.,radiation_mu=.6,
-            perturb_amplitude=0,radiation_wave_mode=0,opacity_model='continuum_table' if solar else 'constant',opacity_kappa=1.,opacity_mean='planck',
-            radiation_boundary='fixed_blackbody',radiation_boundary_temperature=5000.,radiation_quadrature='LSE_S4',radiation_batch=3,
-            radiation_safety=.1,radiation_fixed_dt=0,radiation_audit='none',boundary_x='outflow',boundary_y='outflow',
+            perturb_amplitude=.01,radiation_wave_mode=1,opacity_model='continuum_table' if solar else 'constant',opacity_kappa=1.,opacity_mean='planck',
+            radiation_boundary='material',radiation_boundary_temperature=5000.,radiation_quadrature='LSE_S4',radiation_batch=3,
+            radiation_safety=.1,radiation_fixed_dt=0,radiation_audit='none',boundary_x='periodic',boundary_y='periodic',
             t_end=end,output_times=f'0,{end:.17g}',checkpoint_times=f'{end:.17g}')
         if solar:c.update(eos_table='__EOS_TABLE__',eos_table_sha256='__EOS_TABLE_SHA256__',opacity_table='__OPACITY_TABLE__',
             opacity_table_sha256='__OPACITY_TABLE_SHA256__',opacity_model_sha256='__OPACITY_MODEL_IDENTITY__',
@@ -165,6 +166,33 @@ def prepare(a):
     print(json.dumps(dict(recipes=len(recipes),native_inputs=len(native),unresolved=len(unresolved),template_files=len(document['input_templates']))))
 
 
+
+def external_bindings(paths,known,root,resolve,pattern):
+    """Merge fresh source-bound adapters while preserving their exact pins."""
+    merged={};receipts=[];source=source_sha(root)
+    allowed={'commands','artifacts','input','run_summary','launch_receipt','build_receipt','gate_report','raw_receipts','raw_receipt_paths','environment'}
+    for path in paths:
+        original=read(path)
+        if original.get('template_only'):raise ValueError('external structural seed is never executable')
+        document=json.loads(resolve(json.dumps(original)))
+        if document.get('source_root') and Path(document['source_root']).resolve()!=root.resolve():raise ValueError('external source root differs')
+        if document.get('expected_source_sha256',source)!=source:raise ValueError('external expected source is stale')
+        for id,binding in document.get('tasks',{}).items():
+            if id not in known:raise ValueError('external binding has unknown mandatory task: '+id)
+            if id in merged:raise ValueError('duplicate external task binding: '+id)
+            if set(binding)-allowed:raise ValueError('external binding changes mandatory contract: '+id)
+            if pattern.findall(json.dumps(binding)):raise ValueError('external binding has unresolved tokens: '+id)
+            if not binding.get('commands'):raise ValueError('external binding lacks executable commands: '+id)
+            for command in binding['commands']:
+                timeout=command.get('timeout_seconds');argv=command['argv']
+                if not isinstance(timeout,(int,float)) or not math.isfinite(timeout) or timeout<=0:raise ValueError('external command timeout invalid')
+                if '--expected-source' in argv and argv[argv.index('--expected-source')+1]!=source:raise ValueError('external command expected source is stale')
+            for pin in [*binding.get('raw_receipts',[]),*([binding['input']] if binding.get('input') else [])]:checked_pin(pin)
+            merged[id]=binding
+        receipts.append(dict(path=str(path.resolve()),sha256=sha(path),tasks=sorted(document.get('tasks',{}))))
+    return merged,receipts
+
+
 def materialize(a):
     if a.out.exists():raise ValueError('fresh materialization root required')
     template=read(a.templates/'recipes.json');values=read(a.values)
@@ -179,8 +207,11 @@ def materialize(a):
         for key,value in tokens.items():text=text.replace(key,value)
         return text
     a.out.mkdir(parents=True)
+    known={t['id'] for t in catalog(read(a.source_root/'docs/RT_STAGE3_QUALIFICATION_PLAN.json'),read(a.source_root/'docs/RT_STAGE3_THERMAL_CASE_PLAN.json'))}
+    external,external_receipts=external_bindings(getattr(a,'suite_bindings',[]) or [],known,a.source_root,resolve,pattern)
     materialized={};pending={}
     for id,binding in template['recipes'].items():
+        if id in external:continue
         raw=json.dumps(binding);bound=json.loads(resolve(raw))
         if 'input_template' in bound:
             relative=bound.pop('input_template');content=resolve((a.templates/relative).read_text())
@@ -208,15 +239,18 @@ def materialize(a):
         missing=pattern.findall(json.dumps(bound))
         if missing:pending[id]=sorted(set(missing));continue
         materialized[id]=bound
+    materialized.update(external)
+    unresolved=[t for t in template['unresolved'] if t['id'] not in materialized]
     write(a.out/'bindings.json',dict(physical_data=values.get('physical_data'),quiet_window=values.get('quiet_window'),tasks=materialized))
-    write(a.out/'UNRESOLVED.json',dict(status='prepared_not_executed',pending_tokens=pending,unresolved_scientific_suites=template['unresolved']))
-    print(json.dumps(dict(bound=len(materialized),pending_tokens=len(pending),scientific_suites=len(template['unresolved']))))
+    write(a.out/'EXTERNAL_BINDING_RECEIPTS.json',external_receipts)
+    write(a.out/'UNRESOLVED.json',dict(status='prepared_not_executed',pending_tokens=pending,unresolved_scientific_suites=unresolved))
+    print(json.dumps(dict(bound=len(materialized),pending_tokens=len(pending),scientific_suites=len(unresolved))))
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='action',required=True)
     q=sub.add_parser('prepare');q.add_argument('--plan',type=Path,required=True);q.add_argument('--thermal-plan',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
-    q=sub.add_parser('materialize');q.add_argument('--templates',type=Path,required=True);q.add_argument('--values',type=Path,required=True);q.add_argument('--source-root',type=Path,required=True);q.add_argument('--evidence-root',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
+    q=sub.add_parser('materialize');q.add_argument('--templates',type=Path,required=True);q.add_argument('--values',type=Path,required=True);q.add_argument('--source-root',type=Path,required=True);q.add_argument('--evidence-root',type=Path,required=True);q.add_argument('--out',type=Path,required=True);q.add_argument('--suite-bindings',type=Path,action='append',default=[])
     a=p.parse_args();globals()[a.action](a)
 
 

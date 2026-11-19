@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Concrete recipes must stay unexecutable until real data are bound."""
 import os
+import re
+import copy
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import tempfile
@@ -10,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',ROOT/'build/step2'))/'validation-python'))
 sys.path.insert(0,str(ROOT/'solver/tools/rt_stage3'))
 import formal_bindings_templates as ft
-from final_qualification import read,sha
+from final_qualification import read,sha,write
 
 
 class TemplatesTest(unittest.TestCase):
@@ -33,6 +36,30 @@ class TemplatesTest(unittest.TestCase):
             self.assertIsNone(bindings['physical_data'])
             self.assertNotIn('real_EOS_thermal:solar-thermal-planck-dt0',bindings['tasks'])
             with self.assertRaises(ValueError):ft.materialize(SimpleNamespace(templates=templates,values=templates/'values-template.json',source_root=ROOT,evidence_root=root/'native',out=out))
+
+
+    def test_external_adapters_reject_stale_source_tokens_duplicates_and_changed_pins(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);input=root/'input';input.write_text('nx=4\n');path=root/'external.json'
+            binding=dict(commands=[dict(argv=['python','adapter','--expected-source','actual'],expect=0,role='validate',timeout_seconds=10)],
+                input=dict(path=str(input),sha256=sha(input)),raw_receipt_paths=[str(root/'future')])
+            document=dict(expected_source_sha256='actual',tasks={'gate:example':binding})
+            pattern=re.compile(r'__[A-Za-z0-9_:.\-]+__')
+            def merge(d,paths=None):
+                write(path,d)
+                with patch.object(ft,'source_sha',return_value='actual'):
+                    return ft.external_bindings(paths or [path],{'gate:example'},ROOT,lambda text:text,pattern)
+            result,receipts=merge(document)
+            self.assertEqual(result['gate:example'],binding);self.assertEqual(receipts[0]['sha256'],sha(path))
+            for wrong in [dict(document,template_only=True),dict(document,expected_source_sha256='old'),dict(tasks={'unknown':binding})]:
+                with self.assertRaises(ValueError):merge(wrong)
+            wrong=copy.deepcopy(document);wrong['tasks']['gate:example']['commands'][0]['argv'][-1]='old'
+            with self.assertRaisesRegex(ValueError,'stale'):merge(wrong)
+            wrong=copy.deepcopy(document);wrong['tasks']['gate:example']['commands'][0]['argv'][-1]='__SOURCE__'
+            with self.assertRaisesRegex(ValueError,'unresolved'):merge(wrong)
+            with self.assertRaisesRegex(ValueError,'duplicate'):merge(document,[path,path])
+            input.write_text('nx=8\n')
+            with self.assertRaises(ValueError):merge(document)
 
 
 if __name__=='__main__':unittest.main()
