@@ -1,0 +1,110 @@
+{
+  "format": "map.opacity.finite_cutoff_input.v1",
+  "status": "proposed_pending_separate_parent_tail_release",
+  "mode": "pilot",
+  "training_input_sha256": "09541cbfb6084b46df8caf75822e4a1ed51ca66032ba116b22bc969caac71f37",
+  "raw_index_sha256": null,
+  "baseline_x": [
+    1e-08,
+    100
+  ],
+  "extended_x": [
+    1e-10,
+    150
+  ],
+  "mean_cutoff_budget": 0.0001,
+  "tail_quadrature_control": 1e-06,
+  "state_keys": [
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.2eeaf8f250939p+4",
+      "0x1.26fc6231d6fcfp+3"
+    ]
+  ],
+  "separate_monolithic_same_backend_keys": [
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.2eeaf8f250939p+4",
+      "0x1.26fc6231d6fcfp+3"
+    ]
+  ],
+  "separate_monolithic_selection": [
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 0,
+      "j": 0,
+      "rho": 1.0000000000000014e-18,
+      "T": 1500.0,
+      "reason": "physical density low endpoint"
+    },
+    {
+      "key": [
+        "-0x1.26bb1bbb55515p+3",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 63,
+      "j": 0,
+      "rho": 0.00010000000000000009,
+      "T": 1500.0,
+      "reason": "physical density high endpoint"
+    },
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 0,
+      "j": 95,
+      "rho": 1.0000000000000014e-18,
+      "T": 10080.000000000005,
+      "reason": "physical density low endpoint"
+    },
+    {
+      "key": [
+        "-0x1.2eeaf8f250939p+4",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 44,
+      "j": 95,
+      "rho": 5.994842503189424e-09,
+      "T": 10080.000000000005,
+      "reason": "physical density high endpoint"
+    }
+  ],
+  "limits": {
+    "max_states": 4,
+    "max_distinct_T": 2,
+    "max_full_extended_checks": 4,
+    "max_wall_seconds": 120,
+    "max_RSS_bytes": 4000000000,
+    "max_disk_bytes": 100000000,
+    "workers": 1
+  },
+  "selection_script_sha256": "d68f9464e9f0af1b9d13053c0f5b0ed0a9816ba7b8ab5760bbc3574d18718bc8",
+  "launch_condition": "Do not execute while the original large collection runs; complete parent source audit and a separate exact-code/raw-index authorization are required."
+}

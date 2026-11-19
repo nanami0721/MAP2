@@ -1,0 +1,163 @@
+{
+  "format": "map.opacity.cutoff_validation_proposal.v1",
+  "status": "proposed_no_tail_integration_or_new_source_run_authorized",
+  "frozen_definition": {
+    "baseline_x": [
+      1e-08,
+      100
+    ],
+    "extended_x": [
+      1e-10,
+      150
+    ],
+    "relative_mean_cutoff_budget": 0.0001,
+    "original_freeze_sha256": "85e7e2dd176a684166ffceb0d1241f4f407a006a0e97899679ae9161c7daff73",
+    "physics": "Same six continuum components, actual saved frozen EOS populations and ne; no abundance/energyzero/source/smoothing changes."
+  },
+  "existing_evidence": {
+    "continuum_six_point_pilot": {
+      "path": "build/rt-stage3-opacity-pilot/spectral-tails-v1.json",
+      "sha256": "7b06b2f8722d0ebe42922472c2b488491f8e024bc7f3827443f4e3511c0fb543",
+      "status": "pilot_cutoff_sensitivity",
+      "points": [
+        {
+          "rho": 1e-14,
+          "T": 1500,
+          "relative_change": {
+            "planck": 2.5940882775188356e-10,
+            "rosseland": 2.46525022618016e-11
+          }
+        },
+        {
+          "rho": 1e-05,
+          "T": 1500,
+          "relative_change": {
+            "planck": 2.594076065065565e-10,
+            "rosseland": 2.465205817259175e-11
+          }
+        },
+        {
+          "rho": 1e-14,
+          "T": 6000,
+          "relative_change": {
+            "planck": 1.7753828407407468e-09,
+            "rosseland": 9.486988972184918e-11
+          }
+        },
+        {
+          "rho": 1e-05,
+          "T": 6000,
+          "relative_change": {
+            "planck": 1.239945368602946e-09,
+            "rosseland": 1.6286971771251046e-12
+          }
+        },
+        {
+          "rho": 1e-14,
+          "T": 10080,
+          "relative_change": {
+            "planck": 3.310642426868071e-09,
+            "rosseland": 6.106226635438361e-12
+          }
+        },
+        {
+          "rho": 1e-05,
+          "T": 10080,
+          "relative_change": {
+            "planck": 3.1753736307038594e-09,
+            "rosseland": 3.5407232701345492e-12
+          }
+        }
+      ],
+      "maximum_relative_change": 3.310642426868071e-09,
+      "scope": "Historical6point sensitivity, not full frozen physical-mask coverage; two hot/dense points are physically ineligible and are retained only as controls; receipt has no complete frozen-model provenance."
+    },
+    "domain_24point_pilot": "EOS/UV/quadrature domain pilot; not24cutoff points",
+    "gray_slab": "Gray formal RT cutoff evidence is a separate gate and cannot substitute continuum opacity cutoff qualification",
+    "global_raw": "All accepted order2/order4 comparisons test quadrature on original bounds; they do not by themselves test changing the bounds."
+  },
+  "population_reuse": {
+    "states": 74545,
+    "T_groups": 666,
+    "new_equilibrium_solves": 0,
+    "new_KKT_responses": 0,
+    "new_main_band_integrals": 0,
+    "source": "Immutable raw per-T populations HDF plus raw order4 P/R, with exact input/key/solved/SHA/source-reference identity checks.",
+    "coefficients": "Reuse accepted DerivativeSpectrum.coefficients(prepared,rho,q) with variable=None using saved _n,ne. Do not reconstruct Hminus or invoke equilibrium."
+  },
+  "tail_algorithm": {
+    "bands": [
+      [
+        1e-10,
+        1e-08
+      ],
+      [
+        100,
+        150
+      ]
+    ],
+    "spectral_orders": [
+      2,
+      4
+    ],
+    "segmentation": "Same declared source-knots and700geometric auxiliary segments per band; explicitly add Gaunt u-stencil knots for tail envelope/control. This is a proposed new tail quadrature protocol, not modification of accepted source helpers.",
+    "planck": "deltaP=integral_tail(wP*kappa); Pext=P0+deltaP; relative cutoff=deltaP/P0.",
+    "rosseland": "deltaI=integral_tail(wR/kappa); q=R0*deltaI; Rext=R0/(1+q); relative cutoff=q/(1+q). Evaluate q directly to preserve tiny tails without subtracting nearly equal means.",
+    "normalization": "Use unchanged full Planck/Rosseland analytic weight normalizations; never renormalize each tail or the retained finite interval.",
+    "batch": "OneT/oneband/oneorder basis in memory; density batches4; save P/I tails and controls, no all-T basis cache.",
+    "quadrature_control": "Proposed internal allocation: |deltaP4-deltaP2|/P0 and R0*|deltaI4-deltaI2|<=1e-6. Frozen cutoff gate itself remains1e-4. Failure stops, never changes physical mask or budgets."
+  },
+  "analytic_envelopes": {
+    "weight_low": "wP<=x^2/(pi^4/15), wR<=x^2/(4pi^4/15); for ionff wP*kff exactly proportional to exp(-x)*g, so its low integral has a finite coefficient*(b-a)*supg bound. Long-wavelength John x^-2/polynomial terms can be integrated/bounded analytically.",
+    "weight_high": "Integral_100^infinity(wP)<=exp(-100)*P3(100)/(CP*(1-exp(-100))); analogous Rosseland bound exp(-100)*P4(100)/(CR*(1-exp(-100))^2). These are weight bounds, not opacity-relative bounds until combined with source envelopes.",
+    "high_weight_bounds": {
+      "planck": 5.903862638454288e-39,
+      "rosseland": 1.4911723997310711e-37
+    },
+    "source_envelopes": "On source-knot/Gaunt-branch subintervals use nonnegative actual population coefficients with component minima/maxima. Bound-free linear sigma endpoints times monotone stimulation; cubic Gaunt extrema; declared John polynomial/UV power. Sum component bounds before reciprocal Rosseland bound. Never use a positive opacity sample alone as proof of a global lower bound.",
+    "scope": "Finite extension bands only. All generated training states receive direct tails and per-state source-envelope checks; off-grid coverage comes from separately frozen final holdout populations/stratified checks. No atomic-source error theorem or unverified integral beyond source support is claimed."
+  },
+  "support_preflight": {
+    "path": "build/rt-stage3-opacity-c1/tail-support-cost-v1.json",
+    "sha256": "0a2bd598cc806f68d444938fa549ce12da5348025af4b814f89b4a531182f50e",
+    "no_EOS_or_opacity_integrals": true,
+    "temperatures": 666,
+    "labels": 193,
+    "minimum_bf_threshold_eV": 0.008499021624814418,
+    "Hminus_threshold_eV": 0.754195,
+    "maximum_low_band_energy_eV": 8.686271928242345e-09,
+    "low_band_bf_absent": true,
+    "maximum_extended_energy_eV": 130.29407892363517,
+    "complete_source_covered_energy_eV": 135.91041040150756,
+    "total_intervals": {
+      "low": 465534,
+      "high": 36478108
+    },
+    "peak_means_only_order4_basis_bytes": 997497800,
+    "elapsed_seconds": 19.791844874998787
+  },
+  "independent_checks": {
+    "proposed_points": 24,
+    "selection": "Six original nominal T columns nearest1500,2000,4000,6000,8000,10080K; four distinct physical densities each: physical low/high endpoints, largest ionff fraction, and strongest Hminus/boundfree crossover from existing training component means, dedup with minimum Rosseland opacity. Freeze exact state IDs/keys before run.",
+    "method": "Independent monolithic extended [1e-10,150] integral at same saved populations with order2/4 and independently accumulated means, compared with tail-additive extended means under original1e-4 budget. No new EOS. The main interval is recomputed only at these24points.",
+    "parent_fresh": "After separately authorized1024parent direct-reference job, optionally apply same tails to all1024saved populations/32T as off-grid coverage; does not resample or tune cutoff. Requires explicit later release.",
+    "frozen_points": "The historical6pilot points remain unchanged in evidence map; do not silently replace their identities with new grid points."
+  },
+  "resource_budget": {
+    "workers": 1,
+    "BLAS_threads": 1,
+    "mean_only_basis_builds_current_grid": 2664,
+    "new_physical_states": 0,
+    "estimated_wall_minutes": [
+      15,
+      30
+    ],
+    "proposed_hard_wall_seconds": 2700,
+    "proposed_RSS_bytes_cap": 4000000000,
+    "proposed_new_disk_bytes_cap": 1000000000,
+    "basis_and_envelopes": "Peak means-only band order4 basis0.9975GB; envelope arrays computed separately/released to avoid simultaneous maxima. OneT/order/band and4densities at once.",
+    "estimate": "Source-only preflight19.8s/0.366GB, no integrals. Tail interval total36.944million is35.8% of original estimated baseline103.239million intervals. Mean-only uses1coefficient row vs current fine+coarse10response rows; no EOS or KKT. Estimate includes population decompression, analytic envelopes and24monolithic checks; needs parent review before launch.",
+    "nested": "Retain per-state tails by exact state key/source identity. Later nested grids reuse old tail certificates; preflight onlynewstates/T-with-newstates and required old-T basis rebuilds before separate budget freeze."
+  },
+  "acceptance": "All eligible training-state tail controls and mean sensitivity pass unchanged1e-4; independent monolithic checks and required off-grid cutoffs separately reviewed. Source identity/physical guards preserved. Actual derivative-cutoff checks are not labelled passed unless specifically computed; existing frozen1e-4 cutoff threshold is for two means. Any new derivative-cutoff requirement gets an explicit method/cost before execution."
+}
