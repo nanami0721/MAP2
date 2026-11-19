@@ -17,6 +17,14 @@ import h5py
 
 FEEDBACK_SHA='8cc42bfc971208f5a1cde10241de21a187d1bc425f79f390f9840a77f4fe5d95'
 IDS=('original_frozen_30324','new_supplement_4032')
+ADAPTIVE_PROFILE='adaptive54_full30324_v1'
+ADAPTIVE_IDS=(IDS[0],'new_supplement_17324')
+ADAPTIVE_OWNERS={'old','new','new_refinement','adaptive54_new_refinement'}
+ADAPTIVE_INPUT_SHA='03bf9cfb258de68ffec7c6fc5fada8fe944e46cba8bc62eb1ddafa0a94bb48a7'
+ADAPTIVE_ORIGINAL_INDEX_SHA='99c72f4cec625041ae76811bc905152b75a80618240bd86bdabd0f88fb6634ae'
+ADAPTIVE_FEEDBACK_SHA='93320322bcf64c90775583c2237d5dc175d522a4a87502b420b3723b898eebac'
+ADAPTIVE_GEOMETRY_SHA='d4cb8bce6e35a510e57b0378ec0557ee49df8d466d8daee4b3a4afb83430aa2c'
+
 
 def require(ok,message):
     if not ok:raise ValueError('composed coverage: '+message)
@@ -104,41 +112,74 @@ def query_rows(entries,points,bysource,table):
 
 def training_keys(manifest,table,pinner=checked_pin):
     lineage=read(pinner(manifest['training_lineage']))
-    require(manifest['training_lineage']['sha256']==table.metadata['composite_lineage_sha256'] and set(lineage['sources'])=={'old','new','new_refinement'},'wrong flat training lineage')
+    require(manifest['training_lineage']['sha256']==table.metadata['composite_lineage_sha256'] and set(lineage['sources']) in ({'old','new','new_refinement'},ADAPTIVE_OWNERS),'wrong flat training lineage')
     require({p['sha256'] for p in manifest['training_inputs']}=={s['input']['sha256'] for s in lineage['sources'].values()},'training inputs differ from actual lineage')
     training=set()
     for p in manifest['training_inputs']:
-        for point in read(pinner(p))['states']:training.add(tuple(point['key']))
-    require(len(manifest['training_inputs'])==3,'flat training source set missing')
+        rows=read(pinner(p))['states'];keys={tuple(point['key']) for point in rows}
+        require(len(keys)==len(rows) and not keys&training,'training source keys duplicate or overlap');training.update(keys)
+    require(len(manifest['training_inputs'])==len(lineage['sources']),'flat training source set missing')
     return training
+
+
+def adaptive_feedback_contract(manifest,epoch,index,original,table,pinner=checked_pin):
+    """The adaptive54 profile consumes the complete failed0ee stream as feedback.
+
+    No new coordinates or holdout composition are created by this validation.
+    The original0ee4032 profile remains a distinct immutable historical path.
+    """
+    require(epoch.get('candidate_epoch')=='adaptive54-full30324-v1' and epoch.get('feedback_epoch')=='full30324-complete-validation-informed-99c72f4c-v1' and epoch.get('complete_original_flow_used_for_refinement') is True,'adaptive complete-stream feedback epoch changed')
+    require(original['index']['sha256']==ADAPTIVE_ORIGINAL_INDEX_SHA and epoch['original_source_at_candidate_freeze']['sha256']==ADAPTIVE_ORIGINAL_INDEX_SHA,'adaptive original complete source index changed')
+    require(index.get('status')=='all_raw_states_and_mixed_jets_complete_not_opacity_table' and not index.get('cause') and index['identity']['input_sha256']==FROZEN['input_sha256'] and len(index['completed'])==504 and sum(g['states'] for g in index['completed'])==30324,'adaptive complete source history incomplete')
+    require(manifest['original_feedback_report']['sha256']==ADAPTIVE_FEEDBACK_SHA and epoch.get('original_feedback_report_sha256')==ADAPTIVE_FEEDBACK_SHA,'adaptive full feedback report replaced')
+    feedback=read(pinner(manifest['original_feedback_report']))
+    require(feedback.get('source_complete') is True and feedback.get('status')=='parent_refined_interpolation_failed' and len(feedback['families'])==1 and feedback['families'][0]['count']==30324,'adaptive feedback is not the complete failed0ee audit')
+    require(epoch['geometry']['sha256']==ADAPTIVE_GEOMETRY_SHA,'adaptive geometry preflight changed')
+    geometry=read(pinner(epoch['geometry']))
+    require(np.array_equal(geometry['logrho'],table.x) and np.array_equal(geometry['logT'],table.y) and np.array_equal(geometry['valid_cell'],table.valid),'adaptive candidate geometry differs from reviewed54-band preflight')
+    lineage=read(pinner(manifest['training_lineage']))
+    require(set(lineage['sources'])==ADAPTIVE_OWNERS and lineage['sources']['adaptive54_new_refinement']['input']['sha256']==ADAPTIVE_INPUT_SHA,'adaptive flat-four production source composition changed')
 
 
 def compute(record,table,pinner=checked_pin):
     manifest=read(pinner(record['coverage_manifest']));require(manifest.get('format')=='map.opacity.composed_random_coverage.v1','unknown composed manifest')
     require(record['table']['sha256']==manifest['table']['sha256'],'coverage candidate table mismatch');pinner(manifest['table'])
     require(np.array_equal(manifest['geometry']['logrho'],table.x) and np.array_equal(manifest['geometry']['logT'],table.y) and np.array_equal(manifest['geometry']['valid_cell'],table.valid),'coverage geometry changed')
-    descriptors=manifest['sources'];require({s['id'] for s in descriptors}==set(IDS) and len(descriptors)==2,'composed source set incomplete')
-    original=next(s for s in descriptors if s['id']==IDS[0]);require(original['input']['sha256']==FROZEN['input_sha256'],'original frozen input replaced')
+    profile=manifest.get('profile','T16_prefix5040_v1');adaptive=profile==ADAPTIVE_PROFILE
+    require(profile in ('T16_prefix5040_v1',ADAPTIVE_PROFILE),'unknown candidate coverage profile')
+    ids=ADAPTIVE_IDS if adaptive else IDS
+    descriptors=manifest['sources'];require({s['id'] for s in descriptors}==set(ids) and len(descriptors)==2,'composed source set incomplete')
+    original=next(s for s in descriptors if s['id']==ids[0]);require(original['input']['sha256']==FROZEN['input_sha256'],'original frozen input replaced')
     epoch=read(pinner(manifest['feedback_epoch']))
-    require(epoch.get('format')=='map.opacity.candidate_feedback_epoch.v1' and epoch.get('status')=='parent_frozen_candidate_feedback' and epoch['table']['sha256']==record['table']['sha256'] and epoch.get('original_input_sha256')==FROZEN['input_sha256'] and epoch.get('original_feedback_journal_sha256')==FEEDBACK_SHA and epoch.get('complete_original_flow_used_for_refinement') is False,'candidate feedback epoch changed; re-freeze provenance before scoring')
+    require(epoch.get('format')=='map.opacity.candidate_feedback_epoch.v1' and epoch.get('status')=='parent_frozen_candidate_feedback' and epoch['table']['sha256']==record['table']['sha256'] and epoch.get('original_input_sha256')==FROZEN['input_sha256'],'candidate feedback epoch changed; re-freeze provenance before scoring')
     pinner(epoch['table'])
-    stopped=read(pinner(epoch['original_source_at_candidate_freeze']))
-    require(stopped.get('status')=='failed_raw_evidence_preserved' and stopped.get('cause')=='KeyboardInterrupt()' and stopped['identity']['input_sha256']==FROZEN['input_sha256'] and len(stopped['completed'])==80 and sum(g['states'] for g in stopped['completed'])==5040,'candidate-freeze source history changed')
-    feedback_path=pinner(manifest['original_feedback_journal']);require(manifest['original_feedback_journal']['sha256']==FEEDBACK_SHA,'feedback provenance source changed')
-    feedback={r['point']['state_id']:r['point'] for r in map(json.loads,feedback_path.open())};require(len(feedback)==5040,'feedback set incomplete')
+    frozen_index=read(pinner(epoch['original_source_at_candidate_freeze']))
+    if adaptive:
+        adaptive_feedback_contract(manifest,epoch,frozen_index,original,table,pinner)
+        feedback_ids=set(range(30324));expected_supplement=17324;expected_cells=11912
+    else:
+        require(epoch.get('original_feedback_journal_sha256')==FEEDBACK_SHA and epoch.get('complete_original_flow_used_for_refinement') is False,'historical prefix feedback epoch changed')
+        require(frozen_index.get('status')=='failed_raw_evidence_preserved' and frozen_index.get('cause')=='KeyboardInterrupt()' and frozen_index['identity']['input_sha256']==FROZEN['input_sha256'] and len(frozen_index['completed'])==80 and sum(g['states'] for g in frozen_index['completed'])==5040,'candidate-freeze source history changed')
+        feedback_path=pinner(manifest['original_feedback_journal']);require(manifest['original_feedback_journal']['sha256']==FEEDBACK_SHA,'feedback provenance source changed')
+        feedback={r['point']['state_id']:r['point'] for r in map(json.loads,feedback_path.open())};require(len(feedback)==5040,'feedback set incomplete')
+        feedback_ids=set(feedback);expected_supplement=4032;expected_cells=8589
     loaded=[load_source(s,table,pinner) for s in descriptors];byid={s['id']:s for s in loaded}
-    require(len(byid[IDS[0]]['points'])==30324 and len(byid[IDS[1]]['points'])==4032 and int(table.valid.sum())==8589,'formal source/grid counts changed')
-    require(all(byid[IDS[0]]['points'][sid]==p for sid,p in feedback.items()),'original feedback point identity changed')
-    supplement=byid[IDS[1]]['case'];require(supplement.get('format')=='map.opacity.composed_random_supplement_input.v1' and supplement['selected_on_table']['sha256']==record['table']['sha256'],'supplement selected on another candidate')
+    require(len(byid[ids[0]]['points'])==30324 and len(byid[ids[1]]['points'])==expected_supplement and int(table.valid.sum())==expected_cells,'formal source/grid counts changed')
+    if not adaptive:require(all(byid[ids[0]]['points'][sid]==p for sid,p in feedback.items()),'original feedback point identity changed')
+    supplement=byid[ids[1]]['case'];require(supplement.get('format')=='map.opacity.composed_random_supplement_input.v1' and supplement['selected_on_table']['sha256']==record['table']['sha256'],'supplement selected on another candidate')
     for k,a in [('logrho',table.x),('logT',table.y),('valid_cell',table.valid)]:require(np.array_equal(supplement[k],a),'supplement geometry changed')
     training=training_keys(manifest,table,pinner)
+    if not adaptive:require(set(read(pinner(manifest['training_lineage']))['sources'])=={'old','new','new_refinement'},'historical T16 profile cannot bind a fourth source')
     allkeys={tuple(p['key']) for source in loaded for p in source['points'].values()};require(not allkeys&training,'random points overlap training/auxiliary')
     require(manifest['protected_parent_points']['sha256']=='c1a289537b5a2f550f75f752ef47989a026dae46182f94344ce7dc33222372ca','parent separation plan replaced')
     parent_keys={tuple(p['key']) for p in read(pinner(manifest['protected_parent_points']))['points']}
+    for p in manifest.get('additional_protected_parent_point_sets',[]):
+        rows=read(pinner(p));parent_keys.update(tuple(z['key']) for z in rows['points'])
     require(not allkeys&parent_keys,'random points overlap independent parent points')
     entries=list(map(json.loads,pinner(manifest['coverage_entries']).open()))
-    summary,journal=evaluate_coverage(entries,loaded,table,set(feedback))
-    require(summary['reference_role_counts']==dict(validation_informed=5040,existing_frozen_not_yet_scored=25284,new_supplement=4032),'formal provenance counts changed')
+    summary,journal=evaluate_coverage(entries,loaded,table,feedback_ids)
+    roles=dict(validation_informed=30324,new_supplement=17324) if adaptive else dict(validation_informed=5040,existing_frozen_not_yet_scored=25284,new_supplement=4032)
+    require(summary['reference_role_counts']==roles,'formal provenance counts changed')
     return summary,journal,manifest,{s['descriptor']['index']['sha256'] for s in loaded}
 
 

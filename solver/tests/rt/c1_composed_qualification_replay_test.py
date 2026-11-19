@@ -2,6 +2,7 @@
 """Real synthetic HDF queries/source journals; no physics solves or random draw."""
 import copy,json,math,os,sys,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'solver/tools/opacity'))
 sys.path.insert(0,str(ROOT/'solver/tests/rt'))
@@ -74,6 +75,35 @@ def independent32_fixture(base,table,table_path):
 
 class ComposedTest(unittest.TestCase):
     def load(self,c,table,records):return [cq.load_source(r,table,root=c['root']) for r in records]
+
+    def test_flat4_training_set_requires_every_unique_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c=fixture(Path(tmp),fourth=True);lineage=read(c['lineage_path']);table=OpacityReference(c['table'],sha(c['table']));manifest=dict(training_lineage=pin(c['lineage_path']),training_inputs=[v['input'] for v in lineage['sources'].values()])
+            self.assertEqual(len(cq.training_keys(manifest,table)),130)
+            for bad in (manifest['training_inputs'][:-1],manifest['training_inputs'][:-1]+manifest['training_inputs'][:1]):
+                with self.assertRaises(ValueError):cq.training_keys(dict(manifest,training_inputs=bad),table)
+
+    def test_adaptive_epoch_requires_full_feedback_and_exact_four_source_geometry(self):
+        for defect in ('none','prefix_epoch','prefix_index','wrong_index','feedback','geometry','source','epoch'):
+            with self.subTest(defect=defect),tempfile.TemporaryDirectory() as tmp:
+                base=Path(tmp);c=fixture(base,fourth=True);lineage=read(c['lineage_path']);table=OpacityReference(c['table'],sha(c['table']))
+                geometry=base/'reviewed-geometry.json';write(geometry,dict(logrho=table.x.tolist(),logT=table.y.tolist(),valid_cell=table.valid.tolist()))
+                feedback=base/'full-feedback.json';write(feedback,dict(source_complete=True,status='parent_refined_interpolation_failed',families=[dict(count=30324)]))
+                index=dict(status='all_raw_states_and_mixed_jets_complete_not_opacity_table',identity=dict(input_sha256=cq.FROZEN['input_sha256']),completed=[dict(states=61 if n<84 else 60) for n in range(504)])
+                epoch=dict(candidate_epoch='adaptive54-full30324-v1',feedback_epoch='full30324-complete-validation-informed-99c72f4c-v1',complete_original_flow_used_for_refinement=True,original_source_at_candidate_freeze=dict(sha256='a'*64),original_feedback_report_sha256=sha(feedback),geometry=pin(geometry))
+                original=dict(index=dict(sha256='a'*64));manifest=dict(training_lineage=pin(c['lineage_path']),original_feedback_report=pin(feedback))
+                constants=dict(ADAPTIVE_ORIGINAL_INDEX_SHA='a'*64,ADAPTIVE_FEEDBACK_SHA=sha(feedback),ADAPTIVE_GEOMETRY_SHA=sha(geometry),ADAPTIVE_INPUT_SHA=lineage['sources']['adaptive54_new_refinement']['input']['sha256'])
+                if defect=='prefix_epoch':epoch['complete_original_flow_used_for_refinement']=False
+                if defect=='prefix_index':index['status']='failed_raw_evidence_preserved';index['completed']=index['completed'][:80]
+                if defect=='wrong_index':original['index']['sha256']='b'*64
+                if defect=='feedback':write(feedback,dict(source_complete=True,status='parent_refined_interpolation_failed',families=[dict(count=30323)]));manifest['original_feedback_report']=pin(feedback);constants['ADAPTIVE_FEEDBACK_SHA']=sha(feedback);epoch['original_feedback_report_sha256']=sha(feedback)
+                if defect=='geometry':table.x=table.x.copy();table.x[0]-=.1
+                if defect=='source':constants['ADAPTIVE_INPUT_SHA']='c'*64
+                if defect=='epoch':epoch['candidate_epoch']='T16_prefix5040_v1'
+                with patch.multiple(cq,**constants):
+                    if defect=='none':cq.adaptive_feedback_contract(manifest,epoch,index,original,table)
+                    else:
+                        with self.assertRaises(ValueError):cq.adaptive_feedback_contract(manifest,epoch,index,original,table)
 
     def test_actual_hdf_queries_preserve_all_raw_points(self):
         with tempfile.TemporaryDirectory() as tmp:

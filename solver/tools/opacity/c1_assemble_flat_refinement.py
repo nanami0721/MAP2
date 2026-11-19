@@ -1,4 +1,4 @@
-"""Minimal flat-three-source array assembly; no source states or refinements created.
+"""Minimal flat-three/four-source array assembly; no source states or refinements created.
 
 The existing two-source assembler remains frozen. This module prepares arrays
 and lineage fields only; formal source/reference/qualification gates remain in
@@ -11,6 +11,12 @@ import numpy as np
 from c1_assemble_nested_cached import incident_budget,check_collection
 
 OWNERS=('old','new','new_refinement')
+FOURTH_OWNER='adaptive54_new_refinement'
+FOUR_OWNERS=OWNERS+(FOURTH_OWNER,)
+def source_order(sources):
+    if set(sources)==set(OWNERS):return OWNERS
+    if set(sources)==set(FOUR_OWNERS):return FOUR_OWNERS
+    raise ValueError('exactly three or four named flat source namespaces required')
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def pin(path):return dict(path=str(Path(path).resolve()),sha256=sha(path))
 def read_pin(value):
@@ -18,17 +24,21 @@ def read_pin(value):
     if sha(path)!=value['sha256']:raise ValueError('immutable flat source artifact changed '+str(path))
     return json.loads(path.read_text())
 def flat_sources(prior,refinement):
-    if prior.get('format')!='map.opacity.composite_lineage.v1' or set(prior.get('sources',{}))!={'old','new'}:raise ValueError('prior must contain exactly old/new sources')
-    result=copy.deepcopy(prior['sources']);result['new_refinement']=copy.deepcopy(refinement)
+    names=set(prior.get('sources',{}))
+    if prior.get('format')!='map.opacity.composite_lineage.v1' or names not in ({'old','new'},set(OWNERS)):raise ValueError('prior must contain exactly two or three named flat sources')
+    owner=FOURTH_OWNER if names==set(OWNERS) else 'new_refinement'
+    result=copy.deepcopy(prior['sources']);result[owner]=copy.deepcopy(refinement)
     for owner,s in result.items():
         if not {'input','index','authorization','reference_acceptance','generation'}<=set(s):raise ValueError('flat source descriptor incomplete '+owner)
         if s['generation'].get('identity_scope')=='composite_lineage_v1' or 'sources' in s:raise ValueError('recursive source lineage is not allowed')
+    claimed=read_pin(refinement['input']).get('source_namespace')
+    if claimed is not None and claimed!=owner:raise ValueError('new source namespace does not match prior flat owner set')
     return result
 
 def raw_namespaces(cases):
-    if set(cases)!=set(OWNERS):raise ValueError('exactly three flat source namespaces required')
+    owners=source_order(cases)
     result={};union=set()
-    for owner in OWNERS:
+    for owner in owners:
         states=cases[owner]['states'];mapping={tuple(s['key']):s['state_id'] for s in states}
         if len(mapping)!=len(states) or set(mapping.values())!=set(range(len(states))):raise ValueError('raw namespace duplicates or source IDs incomplete')
         if union&set(mapping):raise ValueError('raw source exact keys overlap')
@@ -56,6 +66,18 @@ def geometry_contract(original,previous,final,prior):
         if valid[i,j]!=ov[a,b] or reasons[i,j]!=oreasons[a,b] or valid[i,j]!=prior['valid_cell'][pi,pj] or reasons[i,j]!=prior['mask_reason_flags'][pi,pj]:raise ValueError('original/prior physical mask inheritance changed')
     return x,y,valid,reasons
 
+def adaptive_geometry_contract(previous,final):
+    if final.get('candidate_epoch')!='adaptive54-full30324-v1' or final.get('feedback_epoch')!='full30324-complete-validation-informed-99c72f4c-v1':raise ValueError('adaptive candidate/complete-feedback epoch changed')
+    py=previous['logT'];splits=final.get('split_prior_T_intervals');expected=[];mapping=[];parents=[]
+    if not isinstance(splits,list) or any(type(j) is not int or not 0<=j<len(py)-1 for j in splits) or sorted(set(splits))!=splits:raise ValueError('adaptive split interval set invalid')
+    for j in range(len(py)-1):
+        mapping.append(len(expected));expected.append(py[j]);parents.append(j)
+        if j in splits:expected.append((float(py[j])+float(py[j+1]))/2);parents.append(j)
+    mapping.append(len(expected));expected.append(py[-1])
+    if (not np.array_equal(np.asarray(final['logT'],dtype='<f8').view('u8'),np.asarray(expected,dtype='<f8').view('u8')) or
+        final.get('prior_T_node_new_indices')!=mapping or final.get('prior_cell_j')!=parents):raise ValueError('adaptive midpoint geometry/prior mappings changed')
+
+
 def assemble_flat_arrays(prior_lineage_pin,prior_assembly_pin,refinement_source,new_certificates=None):
     """Return new prototype arrays/proof, retaining old/new descriptors and IDs.
 
@@ -65,7 +87,7 @@ def assemble_flat_arrays(prior_lineage_pin,prior_assembly_pin,refinement_source,
     """
     prior_lineage=read_pin(prior_lineage_pin);prior_assembly=read_pin(prior_assembly_pin)
     if prior_assembly['lineage']!=prior_lineage_pin:raise ValueError('prior assembly does not bind supplied lineage')
-    sources=flat_sources(prior_lineage,refinement_source);cases={o:read_pin(s['input']) for o,s in sources.items()};indices={o:read_pin(s['index']) for o,s in sources.items()};namespaces=raw_namespaces(cases)
+    sources=flat_sources(prior_lineage,refinement_source);owners=source_order(sources);latest=owners[-1];previous_owner=owners[-2];cases={o:read_pin(s['input']) for o,s in sources.items()};indices={o:read_pin(s['index']) for o,s in sources.items()};namespaces=raw_namespaces(cases)
     for owner,s in sources.items():
         auth=read_pin(s['authorization']);read_pin(s['reference_acceptance']);identity=s['generation']['identity']
         if indices[owner]['status']!='all_raw_states_and_mixed_jets_complete_not_opacity_table' or indices[owner]['identity']!=identity or identity['input_sha256']!=s['input']['sha256'] or identity['authorization_sha256']!=s['authorization']['sha256'] or identity['reference_acceptance_sha256']!=s['reference_acceptance']['sha256'] or auth['input_sha256']!=s['input']['sha256']:raise ValueError('source identity/completion does not match immutable descriptor')
@@ -87,8 +109,9 @@ def assemble_flat_arrays(prior_lineage_pin,prior_assembly_pin,refinement_source,
     proof_path=Path(prior_lineage['node_provenance']['path'])
     if sha(proof_path)!=prior_lineage['node_provenance']['sha256']:raise ValueError('prior node proof changed')
     previous_rows=[json.loads(s) for s in proof_path.read_text().splitlines()];bykey={tuple(r['target']['key']):r for r in previous_rows}
-    if len(bykey)!=len(previous_rows) or any(r['owner'] not in ('old','new') for r in previous_rows):raise ValueError('prior node ownership invalid')
-    x,y,valid,reasons=geometry_contract(cases['old'],cases['new'],cases['new_refinement'],prior);case=cases['new_refinement'];jets=np.zeros((2,len(x),len(y),4),dtype='<f8');status=np.zeros((len(x),len(y)),dtype='u1');rows=[];reused=set()
+    if len(bykey)!=len(previous_rows) or any(r['owner'] not in owners[:-1] for r in previous_rows):raise ValueError('prior node ownership invalid')
+    if latest==FOURTH_OWNER:adaptive_geometry_contract(cases[previous_owner],cases[latest])
+    x,y,valid,reasons=geometry_contract(cases['old'],cases[previous_owner],cases[latest],prior);case=cases[latest];jets=np.zeros((2,len(x),len(y),4),dtype='<f8');status=np.zeros((len(x),len(y)),dtype='u1');rows=[];reused=set()
     def consume(i,j,owner,original,certificate,prior_row=None):
         key=(float(x[i]).hex(),float(y[j]).hex());cert=read_pin(certificate)
         if status[i,j] or cert['identity']!=indices[owner]['identity'] or (cert['i'],cert['j'])!=(original['i'],original['j']) or namespaces[owner].get(key)!=original['state_id'] or not cert['certified']:raise ValueError('node source/certificate/original ID binding invalid')
@@ -104,22 +127,21 @@ def assemble_flat_arrays(prior_lineage_pin,prior_assembly_pin,refinement_source,
         if key in reused or previous is None or owner!=previous['owner'] or original!=previous['original'] or node['certificate']!=previous['certificate'] or node['original_identity']!=indices[owner]['identity'] or key!=(float(x[i]).hex(),float(y[j]).hex()):raise ValueError('prior immutable node was relabelled or remapped incorrectly')
         consume(i,j,owner,original,node['certificate'],previous);reused.add(key)
     if reused!=set(bykey):raise ValueError('prior consumed nodes not all retained exactly once')
-    third_raw=Path(sources['new_refinement']['index']['path']).parent
+    latest_raw=Path(sources[latest]['index']['path']).parent
     for node in case['nodes']:
         i,j=node['i'],node['j'];key=tuple(node['base_state_key'])
-        if key in bykey or key!=(float(x[i]).hex(),float(y[j]).hex()):raise ValueError('third source node is not a new consumed coordinate')
-        certificate=new_certificates[key] if new_certificates is not None else pin(third_raw/f'jet-{i:03d}-{j:03d}.json')
-        consume(i,j,'new_refinement',dict(i=i,j=j,state_id=namespaces['new_refinement'][key]),certificate)
+        if key in bykey or key!=(float(x[i]).hex(),float(y[j]).hex()):raise ValueError('latest source node is not a new consumed coordinate')
+        certificate=new_certificates[key] if new_certificates is not None else pin(latest_raw/f'jet-{i:03d}-{j:03d}.json')
+        consume(i,j,latest,dict(i=i,j=j,state_id=namespaces[latest][key]),certificate)
     used=consumed_nodes(valid)
     if not np.array_equal(status.astype(bool),used) or np.any(jets[:,~used,:]!=0):raise ValueError('consumed node ownership/unused finite-zero contract failed')
     if not np.array_equal(consumed_nodes(prior['valid_cell']),prior['jet_status'].astype(bool)) or len(bykey)!=int(prior['jet_status'].sum()):raise ValueError('prior proof/actual consumed nodes differ')
     return dict(logrho=x,logT=y,valid_cell=valid,mask_reason_flags=reasons,log_jets=jets,jet_status=status),rows,sources
 
 def lineage_fields(prior_lineage_pin,prior_assembly_pin,sources,node_provenance_pin,rows):
-    if set(sources)!=set(OWNERS):raise ValueError('only flat three-source assembly supported')
-    prior=read_pin(prior_lineage_pin)
-    if any(sources[o]!=prior['sources'][o] for o in ('old','new')):raise ValueError('historical source descriptors changed')
-    cases={o:read_pin(sources[o]['input']) for o in OWNERS};names=raw_namespaces(cases)
+    owners=source_order(sources);prior=read_pin(prior_lineage_pin)
+    if set(prior['sources'])!=set(owners[:-1]) or any(sources[o]!=prior['sources'][o] for o in owners[:-1]):raise ValueError('historical source descriptors changed')
+    cases={o:read_pin(sources[o]['input']) for o in owners};names=raw_namespaces(cases)
     cache=prior['cached_references']['samples'];cache_path=Path(cache['path'])
     if sha(cache_path)!=cache['sha256']:raise ValueError('original cached references changed')
     points=set();sampleids=set()
@@ -130,7 +152,14 @@ def lineage_fields(prior_lineage_pin,prior_assembly_pin,sources,node_provenance_
             points.add(key);sampleids.add(sid)
     if points&set().union(*(set(v) for v in names.values())):raise ValueError('cached reference overlaps training namespace')
     if len(points)!=prior['union_training']['cached_unique_points']:raise ValueError('cached exact-key count changed')
-    return dict(format='map.opacity.composite_lineage.v1',sources=copy.deepcopy(sources),grid=dict(original_input=copy.deepcopy(sources['old']['input']),nested_input=copy.deepcopy(sources['new']['input']),refined_input=copy.deepcopy(sources['new_refinement']['input'])),prior_lineage=copy.deepcopy(prior_lineage_pin),prior_assembly=copy.deepcopy(prior_assembly_pin),node_provenance=copy.deepcopy(node_provenance_pin),cached_references=copy.deepcopy(prior['cached_references']),owner_counts={o:sum(r['owner']==o for r in rows) for o in OWNERS},consumed_nodes=len(rows),union_training=dict(old_states=len(names['old']),new_states=len(names['new']),new_refinement_states=len(names['new_refinement']),union_states=sum(map(len,names.values())),old_new_overlap=0,all_source_pairwise_overlap=0,cached_overlap=0,cached_unique_points=len(points)))
+    grid=copy.deepcopy(prior['grid']);grid['adaptive_input' if len(owners)==4 else 'refined_input']=copy.deepcopy(sources[owners[-1]]['input'])
+    union=dict(old_states=len(names['old']),new_states=len(names['new']),new_refinement_states=len(names['new_refinement']),union_states=sum(map(len,names.values())),old_new_overlap=0,all_source_pairwise_overlap=0,cached_overlap=0,cached_unique_points=len(points))
+    if len(owners)==4:union['adaptive54_new_refinement_states']=len(names[FOURTH_OWNER])
+    epoch={}
+    if len(owners)==4:
+        adaptive_geometry_contract(cases[owners[-2]],cases[owners[-1]])
+        epoch={k:cases[owners[-1]][k] for k in ('candidate_epoch','feedback_epoch')}
+    return dict(format='map.opacity.composite_lineage.v1',**epoch,sources=copy.deepcopy(sources),grid=grid,prior_lineage=copy.deepcopy(prior_lineage_pin),prior_assembly=copy.deepcopy(prior_assembly_pin),node_provenance=copy.deepcopy(node_provenance_pin),cached_references=copy.deepcopy(prior['cached_references']),owner_counts={o:sum(r['owner']==o for r in rows) for o in owners},consumed_nodes=len(rows),union_training=union)
 
 def publish_flat_prototype(prior_lineage_pin,prior_assembly_pin,refinement_source,output_prefix,new_certificates=None,metadata_template=None):
     """Publish a complete-source prototype, without claiming any accuracy gate.
@@ -152,14 +181,15 @@ def publish_flat_prototype(prior_lineage_pin,prior_assembly_pin,refinement_sourc
         for row in rows:journal.write(json.dumps(row,allow_nan=False)+'\n')
     lineage=lineage_fields(prior_lineage_pin,prior_assembly_pin,sources,pin(paths['proof']),rows)
     paths['lineage'].write_text(json.dumps(lineage,indent=2,allow_nan=False)+'\n')
+    latest=source_order(sources)[-1]
     metadata.pop('cached_screen_only',None)
-    metadata.update(qualification_status='prototype_only',shape=[len(arrays['logrho']),len(arrays['logT'])],raw_input_sha256=sources['new_refinement']['input']['sha256'],raw_index_sha256=sources['new_refinement']['index']['sha256'],composite_lineage_sha256=sha(paths['lineage']),node_provenance_manifest_sha256=sha(paths['proof']),assembly_scope='complete_raw_provenance_only_accuracy_gates_pending')
+    metadata.update(qualification_status='prototype_only',shape=[len(arrays['logrho']),len(arrays['logT'])],raw_input_sha256=sources[latest]['input']['sha256'],raw_index_sha256=sources[latest]['index']['sha256'],composite_lineage_sha256=sha(paths['lineage']),node_provenance_manifest_sha256=sha(paths['proof']),assembly_scope='complete_raw_provenance_only_accuracy_gates_pending')
     with h5py.File(paths['table'],'x') as h:
         for name,value in arrays.items():h[name]=value
         h['metadata']=np.frombuffer(json.dumps(metadata,sort_keys=True,allow_nan=False).encode(),dtype='u1')
     components=[pin(Path(__file__).with_name(name)) for name in ('c1_assemble_nested_cached.py','compare_interpolants.py','sources.py')]
     assembly=dict(format='map.opacity.composite_assembly.v1',lineage=pin(paths['lineage']),table=pin(paths['table']),assembly_code=pin(__file__),assembly_source=dict(identity_scope='assembly_code_and_components',commit=None,source_sha256=None,components=components),qualification_status='prototype_only')
     paths['assembly'].write_text(json.dumps(assembly,indent=2,allow_nan=False)+'\n')
-    report=dict(format='map.opacity.flat_refinement_assembly.v1',status='assembled_unqualified_prototype',qualification_status='prototype_only',table=pin(paths['table']),lineage=pin(paths['lineage']),assembly=pin(paths['assembly']),node_provenance=pin(paths['proof']),prior_lineage=copy.deepcopy(prior_lineage_pin),prior_assembly=copy.deepcopy(prior_assembly_pin),owner_counts=lineage['owner_counts'],consumed_nodes=len(rows),valid_cells=int(arrays['valid_cell'].sum()),unused_nodes=int((arrays['jet_status']==0).sum()),new_equilibrium_solves=0,new_spectral_bases=0,accuracy_gates_executed=False,scope='All three raw source namespaces complete; historical descriptors/IDs/certificates/actual bits retained. No cached/fresh/targeted/parent/cutoff/coupled numerical gate is supplied by this assembly operation.')
+    report=dict(format='map.opacity.flat_refinement_assembly.v1',status='assembled_unqualified_prototype',qualification_status='prototype_only',table=pin(paths['table']),lineage=pin(paths['lineage']),assembly=pin(paths['assembly']),node_provenance=pin(paths['proof']),prior_lineage=copy.deepcopy(prior_lineage_pin),prior_assembly=copy.deepcopy(prior_assembly_pin),owner_counts=lineage['owner_counts'],consumed_nodes=len(rows),valid_cells=int(arrays['valid_cell'].sum()),unused_nodes=int((arrays['jet_status']==0).sum()),new_equilibrium_solves=0,new_spectral_bases=0,accuracy_gates_executed=False,scope='All named flat raw source namespaces complete; historical descriptors/IDs/certificates/actual bits retained. No cached/fresh/targeted/parent/cutoff/coupled numerical gate is supplied by this assembly operation.')
     paths['report'].write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     return paths

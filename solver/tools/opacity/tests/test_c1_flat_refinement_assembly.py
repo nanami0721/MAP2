@@ -5,11 +5,11 @@ ROOT=Path(__file__).resolve().parents[4]
 sys.path.insert(0,str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',ROOT/'build/step2'))/'validation-python'))
 import h5py,numpy as np
 sys.path.insert(0,str(ROOT/'solver/tools/opacity'))
-from c1_assemble_flat_refinement import assemble_flat_arrays,flat_sources,raw_namespaces,geometry_contract,lineage_fields,publish_flat_prototype,pin,read_pin
+from c1_assemble_flat_refinement import assemble_flat_arrays,flat_sources,raw_namespaces,geometry_contract,adaptive_geometry_contract,lineage_fields,publish_flat_prototype,pin,read_pin
 spec=importlib.util.spec_from_file_location('flat3_shared_fixture',ROOT/'solver/tests/rt/composite_lineage_test.py');fixture_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixture_module)
 
-def context(folder):
- c=fixture_module.fixture(Path(folder),third=True);lineage=json.loads(c['lineage_path'].read_text());rows=[json.loads(s) for s in c['proof'].read_text().splitlines()];newcert={tuple(r['target']['key']):r['certificate'] for r in rows if r['owner']=='new_refinement'}
+def context(folder,fourth=False):
+ c=fixture_module.fixture(Path(folder),third=True,fourth=fourth);lineage=json.loads(c['lineage_path'].read_text());rows=[json.loads(s) for s in c['proof'].read_text().splitlines()];newcert={tuple(r['target']['key']):r['certificate'] for r in rows if r['owner']==('adaptive54_new_refinement' if fourth else 'new_refinement')}
  return c,lineage,newcert
 
 class FlatAssemblyTests(unittest.TestCase):
@@ -59,5 +59,59 @@ class FlatAssemblyTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'mask'):geometry_contract(cases['old'],cases['new'],final,prior)
    final=copy.deepcopy(cases['new_refinement']);final['logrho']=[0.,.5,1.];final['valid_cell']*=2;final['mask_reason_flags']*=2;final['physical_parent_cell']*=2
    with self.assertRaisesRegex(ValueError,'rho axis'):geometry_contract(cases['old'],cases['new'],final,prior)
+
+ def test_flat4_complete_publication_preserves_all_three_prior_sources(self):
+  with tempfile.TemporaryDirectory() as td:
+   c,l,certs=context(td,fourth=True);fourth=l['sources']['adaptive54_new_refinement'];prior=read_pin(l['prior_lineage']);arrays,rows,sources=assemble_flat_arrays(l['prior_lineage'],l['prior_assembly'],fourth,certs)
+   with h5py.File(c['table']) as h:
+    for name,value in arrays.items():np.testing.assert_array_equal(value.view('u1'),h[name][...].view('u1'))
+    metadata=json.loads(bytes(h['metadata'][...]))
+   self.assertEqual({o:sources[o] for o in prior['sources']},prior['sources'])
+   self.assertEqual({o:sum(r['owner']==o for r in rows) for o in sources},dict(old=4,new=2,new_refinement=2,adaptive54_new_refinement=2))
+   paths=publish_flat_prototype(l['prior_lineage'],l['prior_assembly'],fourth,Path(td)/'flat4',certs,metadata)
+   emitted=read_pin(pin(paths['lineage']));self.assertEqual(emitted['grid']['adaptive_input'],fourth['input']);self.assertEqual(emitted['grid']['refined_input'],prior['grid']['refined_input']);self.assertEqual(emitted['union_training']['adaptive54_new_refinement_states'],26)
+   checked=dict(c,lineage_path=paths['lineage'],assembly_path=paths['assembly'],table=paths['table'],proof=paths['proof'],data=dict(c['data'],opacity_table=pin(paths['table'])),generation=dict(identity_scope='composite_lineage_v1',lineage_receipt=pin(paths['lineage']),assembly_receipt=pin(paths['assembly'])))
+   self.assertEqual(fixture_module.check(checked)['consumed_nodes'],10)
+ def test_adaptive_midpoint_mapping_and_feedback_epoch_are_exact(self):
+  with tempfile.TemporaryDirectory() as td:
+   c,l,certs=context(td,fourth=True);previous=read_pin(l['sources']['new_refinement']['input']);final=read_pin(l['sources']['adaptive54_new_refinement']['input']);adaptive_geometry_contract(previous,final)
+   for field in ('logT','prior_T_node_new_indices','prior_cell_j','feedback_epoch','split_prior_T_intervals'):
+    bad=copy.deepcopy(final)
+    if field=='logT':bad[field][1]+=.001
+    elif field=='feedback_epoch':bad[field]='prefix5040'
+    elif field=='split_prior_T_intervals':bad[field]=[0,0]
+    else:bad[field][1]+=1
+    with self.subTest(field=field),self.assertRaises(ValueError):adaptive_geometry_contract(previous,bad)
+
+ def test_flat4_missing_duplicate_owner_and_old_bits_failclosed(self):
+  for defect in ('missing_owner','duplicate_raw_owner','prior_bits','source_identity','diagnostic_pilot','rho_axis','mask'):
+   with self.subTest(defect=defect),tempfile.TemporaryDirectory() as td:
+    c,l,certs=context(td,fourth=True);fourth=copy.deepcopy(l['sources']['adaptive54_new_refinement']);prior=read_pin(l['prior_lineage'])
+    if defect=='missing_owner':
+     prior['sources'].pop('new_refinement')
+     with self.assertRaises(ValueError):flat_sources(prior,fourth)
+     continue
+    if defect=='duplicate_raw_owner':
+     cases={o:read_pin(z['input']) for o,z in l['sources'].items()};cases['adaptive54_new_refinement']=cases['new_refinement']
+     with self.assertRaisesRegex(ValueError,'overlap'):raw_namespaces(cases)
+     continue
+    ap=Path(l['prior_assembly']['path']);assembly=read_pin(l['prior_assembly'])
+    if defect=='prior_bits':
+     with h5py.File(assembly['table']['path'],'r+') as h:h['log_jets'][0,0,1,0]+=1e-7
+     assembly['table']=pin(assembly['table']['path']);ap.write_text(json.dumps(assembly))
+    if defect=='diagnostic_pilot':
+     ip=Path(fourth['input']['path']);case=read_pin(fourth['input']);case['source_namespace']='adaptive54_interval93_diagnostic_only';ip.write_text(json.dumps(case));fourth['input']=pin(ip)
+     with self.assertRaisesRegex(ValueError,'namespace'):flat_sources(prior,fourth)
+     continue
+    if defect=='source_identity':
+     fourth['generation']['identity']['runner_sha256']='0'*64
+    if defect in ('rho_axis','mask'):
+     case=read_pin(fourth['input']);original=read_pin(l['sources']['old']['input']);previous=read_pin(l['sources']['new_refinement']['input'])
+     with h5py.File(assembly['table']['path']) as h:actual={k:h[k][...] for k in ('logrho','logT','valid_cell','mask_reason_flags')}
+     if defect=='rho_axis':case['logrho'][1]=1.01
+     else:case['valid_cell'][0][0]=0;case['mask_reason_flags'][0][0]=8
+     with self.assertRaises(ValueError):geometry_contract(original,previous,case,actual)
+     continue
+    with self.assertRaises(ValueError):assemble_flat_arrays(l['prior_lineage'],pin(ap),fourth,certs)
 
 if __name__=='__main__':unittest.main()

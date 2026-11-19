@@ -17,7 +17,8 @@ A `map.opacity.composed_random_coverage.v1` manifest pins:
   points and504 complete T groups under their original authorization/identity.
 - `new_supplement_4032`: separately frozen4032-point input with format
   `map.opacity.composed_random_supplement_input.v1`, final geometry and
-  `selected_on_table` pin. These coordinates have not yet been drawn.
+  `selected_on_table` pin. Those coordinates are frozen against failed0ee
+  and remain unexecuted; this is an archived profile.
 - `original_feedback_journal`: exact preserved5040-point journal SHA8cc42b....
   `feedback_epoch` pins a `map.opacity.candidate_feedback_epoch.v1` receipt
   with status `parent_frozen_candidate_feedback`, actual `table` pin,
@@ -103,3 +104,59 @@ actual source data/query arithmetic, and return every consumed source-index
 SHA to cutoff closure. A historical failed or partial report cannot be wrapped
 into a final pass. Physical source/cutoff/mixed/seam/coupled gates and the
 external parent acceptance ledger remain separately required.
+
+## Complete30324-informed adaptive54 profile
+
+The archived0ee/T16 profile above remains `T16_prefix5040_v1` (the default).
+It is a failed historical candidate; its frozen4032 input cannot be rebound.
+The narrow new profile is `adaptive54_full30324_v1`, candidate epoch
+`adaptive54-full30324-v1`, feedback epoch
+`full30324-complete-validation-informed-99c72f4c-v1`.
+
+The flat assembler and strict composite validator accept exactly one additional
+named owner, `adaptive54_new_refinement`, after `old`, `new`, `new_refinement`.
+All three prior descriptors, raw local IDs, original certificates and actual
+serialized old jet bits must remain unchanged. `grid.adaptive_input` pins the
+fourth full source; `grid.refined_input` still pins the historical T16 source.
+The union receipt adds `adaptive54_new_refinement_states`; lineage and source
+carry the exact candidate/feedback epoch. The fourth layer must retain the
+reviewed midpoint arithmetic and explicit previous-node/cell mappings. Every stage retains
+its previous axes/mask and exact consumed-node set; every new source owns only
+new consumed coordinates. A prior two/three-source path remains valid.
+
+The existing array/publisher entrypoints work for either three or four sources:
+`assemble_flat_arrays(prior_lineage_pin, prior_assembly_pin, new_source)` and
+`publish_flat_prototype(..., output_prefix)`. These require **complete actual**
+raw collection and all certificates; a first7T source cannot be published.
+Publication still means `prototype_only`, with no accuracy or physical gate
+acceptance. The interval93 diagnostic828 input has a different namespace and
+identity, is rejected as a production owner, and must be recomputed in the
+full43697 production source.
+
+The adaptive composed manifest uses the same format/fields and explicitly adds:
+
+- `profile: adaptive54_full30324_v1`;
+- source IDs `original_frozen_30324` and `new_supplement_17324`;
+- `original_feedback_report`: the immutable parent full30324 failed0ee audit
+  SHA93320322..., replacing the prefix-only journal for this profile;
+- all four exact `training_inputs` and the actual final `training_lineage`;
+- a new `feedback_epoch`, with `complete_original_flow_used_for_refinement=true`,
+  `candidate_epoch` and `feedback_epoch` as above,
+  `original_feedback_report_sha256`, a complete original source pin in
+  `original_source_at_candidate_freeze` (SHA99c72f4c...), and the reviewed
+  `geometry` pin (SHAd4cb8bce...).
+
+The fourth production input is fixed at SHA03bf9cfb...,43697 states/3377 nodes.
+The reviewed geometry is64x197 with11912 valid cells. Four slots per cell require
+47648 immutable references:30324 `validation_informed` and17324 `new_supplement`.
+There are no `existing_frozen_not_yet_scored` original points in this epoch.
+A future supplement must be separately frozen on the actual candidate and
+collected under its own authorization; this code does not draw it.
+
+`protected_parent_points` continues to protect every original1024 coordinate,
+including the18 exposed points. `additional_protected_parent_point_sets` can
+pin later parent replacement-point files for exclusion. The composed random
+profile does not certify blind status or replace the independent parent gate.
+The original17 complete/18 consumed ledger remains preserved; a new parent
+holdout composition and its independent execution require their separate
+reviewed mapping/receipts. This extension supplies no unseen-point claim.
