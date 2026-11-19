@@ -40,7 +40,7 @@ combines it with the radiation RHS before the SSPRK2 state addition. Other
 variables, CT and the radiation-off update are unchanged. There is no global
 energy correction, changed source, new energy floor or relaxed validation gate.
 `rt_coupled_energy_arithmetic_test` executes this scalar device helper on the
-actual512-cell saved RHS arrays; the old split arithmetic must fail the original
-budget, while the fused arithmetic must pass against per-cell high/low reference
+actual512-cell saved RHS arrays; the old split residual is reported without a
+compiler-dependent failure requirement, while the fused arithmetic must pass against per-cell high/low reference
 values generated with70-digit arithmetic. Saved-RHS replay does not substitute
 for a fresh coupled trajectory and full acceptance campaign.
