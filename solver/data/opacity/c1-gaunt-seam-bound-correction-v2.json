@@ -1,0 +1,137 @@
+{
+  "status": "corrected_source_only_gaunt_seam_bound_v2",
+  "superseded_report": "build/rt-stage3-opacity-c1/gaunt-seam-bound-v1.json",
+  "superseded_report_sha256": "ba058e066c9e961881ccea8e8942f78943b2ea5aa487dc5c476228a17f99a2f4",
+  "original_error": "Compared k-3/k-2 gamma stencils at g[k]; actual searchsorted(right)-2 selects k-2/k-1 at the two sides. Caught by parent independent source selector audit. Does not affect support preflight or source references.",
+  "original_wrong_script": "build/rt-stage3-opacity-history/c1-pilot-v1/gaunt-seam-bound-offbyone-v1.py",
+  "corrected_report": "build/rt-stage3-opacity-c1/gaunt-seam-bound-v2.json",
+  "corrected_report_sha256": "bec71f63b9cd40cf1c9d795828d657025236f37dbd85d4e946ed0d412e2a913c",
+  "corrected_script_sha256": "6cc9b74160d058e9f403d5855d336f8350ac64808569ba02d7e343097cc66152",
+  "source_sha256": "07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7",
+  "source_jump_extrema": [
+    {
+      "kind": "gauntZ1",
+      "T": 9962.02855517704,
+      "gamma_grid_index": 36,
+      "one_sided_branch_indices": [
+        34,
+        35
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.0010281286969209874,
+      "at_log10_u": 1.987994160947243,
+      "minimum_gaunt": 1.01878893
+    },
+    {
+      "kind": "gauntZ1",
+      "T": 6285.615082810362,
+      "gamma_grid_index": 37,
+      "one_sided_branch_indices": [
+        35,
+        36
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.0008695197226604752,
+      "at_log10_u": 2.0,
+      "minimum_gaunt": 1.0637139
+    },
+    {
+      "kind": "gauntZ1",
+      "T": 3965.9550010746766,
+      "gamma_grid_index": 38,
+      "one_sided_branch_indices": [
+        36,
+        37
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.0004455971646988018,
+      "at_log10_u": 2.0,
+      "minimum_gaunt": 1.0911685800000002
+    },
+    {
+      "kind": "gauntZ1",
+      "T": 2502.348435806016,
+      "gamma_grid_index": 39,
+      "one_sided_branch_indices": [
+        37,
+        38
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.0003900065329302854,
+      "at_log10_u": 1.6541149854045762,
+      "minimum_gaunt": 1.0907460269310096
+    },
+    {
+      "kind": "gauntZ1",
+      "T": 1578.875124020332,
+      "gamma_grid_index": 40,
+      "one_sided_branch_indices": [
+        38,
+        39
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.00038477071104227496,
+      "at_log10_u": 1.8574816384106831,
+      "minimum_gaunt": 1.0797061216639916
+    },
+    {
+      "kind": "gauntZ2",
+      "T": 10009.393743224064,
+      "gamma_grid_index": 39,
+      "one_sided_branch_indices": [
+        37,
+        38
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.0003900065329302854,
+      "at_log10_u": 1.6541149854045762,
+      "minimum_gaunt": 1.0907460269310096
+    },
+    {
+      "kind": "gauntZ2",
+      "T": 6315.500496081329,
+      "gamma_grid_index": 40,
+      "one_sided_branch_indices": [
+        38,
+        39
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.00038477071104227496,
+      "at_log10_u": 1.8574816384106831,
+      "minimum_gaunt": 1.0797061216639916
+    },
+    {
+      "kind": "gauntZ2",
+      "T": 3984.811422070812,
+      "gamma_grid_index": 41,
+      "one_sided_branch_indices": [
+        39,
+        40
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.0003699548317432433,
+      "at_log10_u": 2.0,
+      "minimum_gaunt": 1.0696507399535855
+    },
+    {
+      "kind": "gauntZ2",
+      "T": 2514.2460331241446,
+      "gamma_grid_index": 42,
+      "one_sided_branch_indices": [
+        40,
+        41
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.00028056638903079694,
+      "at_log10_u": 2.0,
+      "minimum_gaunt": 1.060629617710954
+    },
+    {
+      "kind": "gauntZ2",
+      "T": 1586.3820004298718,
+      "gamma_grid_index": 43,
+      "one_sided_branch_indices": [
+        41,
+        42
+      ],
+      "maximum_absolute_logT_derivative_jump": 0.00016209907103614313,
+      "at_log10_u": 2.0,
+      "minimum_gaunt": 1.0526306111744579
+    }
+  ],
+  "maximum_absolute_logT_derivative_jump": 0.0010281286969209874,
+  "verification": "Corrected selectors checked with nextafter(g[k],+/-inf) on every seam. Parent independent source parsing/Vandermonde derivative and50001u samples agrees .001028128697.",
+  "interpretation": "Gaunt gamma-branch contribution only: total opacity logT derivative mean jump <= this bound if other populations/terms have continuous first limits; not a full direct-reference seam measurement; root finding is floating point, not interval arithmetic",
+  "direct_opacity_seam_probe": "c1-seam-probe-summary-v1.json"
+}

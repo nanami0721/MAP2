@@ -1,0 +1,43 @@
+{
+  "status": "seam_probe_direct_references_complete_not_global_acceptance",
+  "identity": {
+    "case_model": "6ca53116a0c023df397124d063e0c2112df718ad52afc2d7fd937d1188074f83",
+    "physical_base_model": "2dfdb68541368d2f571cad0bf7201b5d843546e497aba4c1bb9b6b4f8cc44706",
+    "input_sha256": "f306b21619b135a21dbe447e843e2ea3d8c54f8b71976245ff67680ec298df8d",
+    "protocol_sha256": "01a35c85bf797e42b59a01349b3eaf7b4e50016e547c366fedafbbf4def82bb6",
+    "schema_sha256": "e6c1f1cf95a9f3320923b6f5ea48dd77894d486b5ac162f80dda993794a0c6a3"
+  },
+  "input_sha256": "f306b21619b135a21dbe447e843e2ea3d8c54f8b71976245ff67680ec298df8d",
+  "script_sha256": "911af6052cfb9c7833b4370ed493455d69cf422d88ffd2cde93324bc125f310e",
+  "counts": {
+    "new_states": 432,
+    "distinct_T": 108,
+    "basis_builds": 216
+  },
+  "timing": {
+    "prepare_seconds": 425.0161719119933,
+    "EOS_seconds": 29.61483204018441,
+    "response_seconds": 9.19632550093229,
+    "spectral_seconds": 37.843234364074306
+  },
+  "elapsed_seconds": 505.1719602499943,
+  "peak_basis_bytes": 1899578696,
+  "process_peak_RSS_bytes": 9036922880,
+  "raw_states": "build/rt-stage3-opacity-c1/seam-probe-v1.states.jsonl",
+  "raw_states_sha256": "ebb54d17b809c406771c85c1b9293cd09b1e4c0afc406bc324e6e590a1882ac2",
+  "populations": "build/rt-stage3-opacity-c1/seam-probe-v1.populations.h5",
+  "populations_sha256": "e57a682bac313fff5ba11992eff56ba54242f7037ae1c8c6f325179b75fa54cc",
+  "maximum_jump_to_sum_budget_ratio": 0.005356717516390959,
+  "limitation": "Finite epsilon extrapolation diagnoses seam limits, not a rigorous limiting proof. No numerical masks or source changes.",
+  "receipt": "build/rt-stage3-opacity-c1/seam-probe-v1.json",
+  "receipt_sha256": "000022f00feb49009d3f812990ba2db72b3d5d3bee70ffe2a0e1144c5f804ddd",
+  "not_global_acceptance": true,
+  "seam_density_pairs": 108,
+  "all_extrapolated_frozen_budget_intervals_overlap": true,
+  "max_extrapolated_jump_by_source": {
+    "H2": 2.6798161911756324e-08,
+    "H2plus": 3.7993640233935366e-08,
+    "gauntZ1": 1.5813950694720802e-05,
+    "gauntZ2": 4.857773383548647e-08
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "format": "map.opacity.global_c1_execution_proposal.v1",
+  "status": "proposed_no_global_generation_authorized",
+  "grid_and_support": {
+    "shape": [
+      64,
+      96
+    ],
+    "counts": {
+      "valid_cells": 5628,
+      "invalid_cells": 357,
+      "consumed_nodes": 5787,
+      "unused_nodes": 357,
+      "states": 74545,
+      "distinct_T": 666,
+      "basis_builds_2_and_4": 1332,
+      "unsupported_node_axes": 0
+    },
+    "support_input": "build/rt-stage3-opacity-c1/global-support-v1.json",
+    "support_input_sha256": "09541cbfb6084b46df8caf75822e4a1ed51ca66032ba116b22bc969caac71f37",
+    "identity": {
+      "old_table_sha256": "4172a7c1f38dd93194bf71ed0837be07edab5d1955db5466fad357a7cdf0a1b4",
+      "EOS_table_sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace",
+      "bundle_sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d",
+      "protocol_sha256": "01a35c85bf797e42b59a01349b3eaf7b4e50016e547c366fedafbbf4def82bb6",
+      "gaunt_source_sha256": "07312b2068393c39acac6fb7478003060210b936b0547e8569749a792b851cf7",
+      "script_sha256": "32e71e8bc47c0fc2e19800e727a640013270b9c6170431ef32314ad8a0802758",
+      "axes_sha256": "c70fbd50b226036acf3593ba7b80fb6e16d8c9b12448be0f65533fb4dc0ac8cb",
+      "physical_mask_sha256": "3845fd87b62eb64b0b1d408e459b6b2d76119221b156f918d9f77abaa94de220"
+    },
+    "mask_reason_counts": {
+      "0_physical_eligible": 5628,
+      "8_UV_model_sensitivity": 357
+    },
+    "stencil_modes": {
+      "rho:forward": 96,
+      "T:forward": 128,
+      "T:centered": 5614,
+      "T:backward": 45,
+      "rho:centered": 5617,
+      "rho:backward": 74
+    },
+    "rejected_attempts": {
+      "rho:centered:target_boundary": 170,
+      "T:centered:target_boundary": 109,
+      "T:centered:branch_crossing_H2": 64,
+      "T:centered:branch_crossing_H2plus": 64,
+      "T:forward:target_boundary": 45,
+      "rho:forward:target_boundary": 74
+    },
+    "unsupported": [],
+    "rule": "Use all physical cells and all consumed nodes; unused status0 is allowed only at357 unconsumed nodes. Auxiliary EOS/source/UV/residual failures terminate, never alter physical mask. Branch labels exactly match source searchsorted selection; centered then forward then backward, fixed3h."
+  },
+  "seam_gate": {
+    "input": "solver/data/opacity/c1-seam-probe-input-v1.json",
+    "input_sha256": "f306b21619b135a21dbe447e843e2ea3d8c54f8b71976245ff67680ec298df8d",
+    "runner_sha256": "911af6052cfb9c7833b4370ed493455d69cf422d88ffd2cde93324bc125f310e",
+    "states": 432,
+    "distinct_T": 108,
+    "wall_seconds_cap": 1200,
+    "condition": "Parent review of raw two-sided first-D/source guards; overlap of frozen budgets at extrapolated limits, with finite-step uncertainty. No global start before decision.",
+    "Gaunt_source_bound_v2_sha256": "bec71f63b9cd40cf1c9d795828d657025236f37dbd85d4e946ed0d412e2a913c",
+    "superseded_wrong_Gaunt_bound_v1": true,
+    "seam_counts": {
+      "H2": 12,
+      "H2plus": 5,
+      "gauntZ1": 5,
+      "gauntZ2": 5
+    },
+    "representation_decision": "If continuous polynomial cannot fit true left/right derivative limits under frozen budgets: stop; propose source-branch-aware separate C1 patches with one-sided jets and explicit seam handling, or parent-reviewed numerical representation. Do not smooth physical source or mask valid states."
+  },
+  "training": {
+    "new_equilibrium_states": 74545,
+    "distinct_T": 666,
+    "base_nodes": 5787,
+    "auxiliary_states": 68758,
+    "spectral_orders": [
+      2,
+      4
+    ],
+    "forcing_steps": [
+      2e-05,
+      1e-05
+    ],
+    "mixed_steps": [
+      0.0002,
+      0.0001,
+      5e-05
+    ],
+    "reuse_pilot_states": false,
+    "mixed_protocol_sha256": "01a35c85bf797e42b59a01349b3eaf7b4e50016e547c366fedafbbf4def82bb6",
+    "source_reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b",
+    "spectral_work_estimate": {
+      "method": "nearest original T column interval count, not exact global basis count",
+      "min_original_intervals": 48060,
+      "max_original_intervals": 300223,
+      "order2plus4_basis_frequency_points": 619434102,
+      "state_times_order2plus4_frequency_points": 65635657830
+    }
+  },
+  "qualification": {
+    "cached_direct_replay": {
+      "sample_count": 22512,
+      "training_overlap": 0,
+      "raw_path": "build/rt-stage3-opacity-formal/qualification-v3-coarse.samples.jsonl",
+      "raw_sha256": "fd1b59cf860151dd9b40069423fe7992ee53f6b288ce0e6479b396eced4e6641",
+      "source_model_identity": {
+        "abundance_sha256": "b0e8de4a6551560987ba8bf1e4208f8c6724f8b4274986f6f6d00bf48c5a5150",
+        "atomic_sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d",
+        "continuum_model_sha256": "2dfdb68541368d2f571cad0bf7201b5d843546e497aba4c1bb9b6b4f8cc44706",
+        "energy_zero": "H2-ground_other-neutral-ground",
+        "eos_table_sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+      },
+      "reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b",
+      "eligibility": "Same frozen physical fields/sources/EOS/atomic/abundance/energyzero/direct helpers. New model identity differs only numerical schema/mixed protocol/interpolation. Replay reference_means/reference_log_derivatives only; discard old table errors. Separate cached sample label; not fresh independent sampling."
+    },
+    "executor_fresh": {
+      "seed": 2026111801,
+      "samples_per_cell": 4,
+      "count": 22512,
+      "stream": "numpy.Generator(numpy.random.PCG64(seed).jumped(1)); all4 samples random in(.05,.95), no forced midpoint; freeze exact coordinates before solving and check exclusion of training/seam/cache",
+      "distinct_T_upper": 380,
+      "authorization_gate": "Only after cached22512screen passes and parent authorizes fresh launch; no speculative reference work."
+    },
+    "parent_fresh": {
+      "seed": 2026111802,
+      "proposed_samples_per_cell": 4,
+      "proposed_count": 22512,
+      "ownership": "Parent determines final independent budget later; proposed22512 is cost placeholder, no parentfresh execution authorized."
+    },
+    "gates": {
+      "mean_relative": 0.001,
+      "derivative": ".01*max(abs(Ddirect),.1)",
+      "spectral_refinement_and_cutoff": 0.0001,
+      "mask": "original frozen physical mask unchanged",
+      "seam": "Same polynomial C1 edge tests plus source seam direct comparisons",
+      "failure": "Any direct reference/control/interpolation failure blocks production acceptance; no automatic refinement or budget/domain changes"
+    }
+  },
+  "resource_budget": {
+    "workers": 1,
+    "thread_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1"
+    },
+    "pilot_elapsed_seconds": 91.58430333399156,
+    "pilot_timing_seconds": {
+      "prepare_seconds": 74.99372062803013,
+      "EOS_seconds": 3.796091131036519,
+      "response_seconds": 2.381676628967398,
+      "spectral_seconds": 8.917935125078657
+    },
+    "pilot_source_peak_RSS_bytes": 5149212672,
+    "linear_training_estimate_seconds": {
+      "prepare_seconds": 2378.37228277467,
+      "EOS_seconds": 2549.3658861542103,
+      "response_seconds": 1599.4782369943664,
+      "spectral_seconds": 5989.076341432328,
+      "total_seconds": 12516.292747355576
+    },
+    "training_planning_range_hours": [
+      3.5,
+      6
+    ],
+    "training_hard_wall_seconds": 28800,
+    "fresh_executor_estimate_seconds": 3556.0701846670054,
+    "fresh_executor_wall_seconds_cap": 7200,
+    "parent_fresh_cost_estimate_seconds": 3556.0701846670054,
+    "RSS_bytes_cap": 16000000000,
+    "disk_bytes_cap": 32000000000,
+    "expected_raw_population_bytes": 7286388265.045045,
+    "expected_raw_state_JSON_bytes": 369064907.6576576,
+    "basis_memory": "One order and one T at a time, dispose before next basis; no all-T cache. Full source RSS pilot5.15GB; historical qualification7.71GB.16GB cap checked each batch; staged raw needed~8GB;32GB disk budget includes raw/version receipts.",
+    "estimate_limitations": "Linear extrapolation from111-state91.6s pilot; near-T5000 and small batch. Actual global source interval count, equilibrium stiffness, BLAS behavior and I/O may change runtime. Caps cause explicit pause/failure, never automatic budget extension."
+  },
+  "batches_and_recovery": {
+    "unit": "one exact hex-T group",
+    "group_count": 666,
+    "coarse_checkpoint_groups": 16,
+    "coarse_batch_count": 42,
+    "output": "Immutable per-T .states.jsonl + .populations.h5 + completed receipt, written as unique .partial files then atomic rename after flush/hash; global index contains input/runner/helper/source SHA and per-T receipts.",
+    "progress": "write current T/state/order counts and wall/RSS/disk after each contraction batch; terminal status caught across source+mixed+qualification+publication, including interrupt/KeyboardInterrupt.",
+    "resume": "Only explicit resume verifies exact input/runner/helper/source identity and all completed-file SHA/row keys/solved flags/reference guards. Skip complete exact T groups. Incomplete .partial evidence preserved and quarantined; if partially solved group needs recomputation record number/cost, never silently count it as new independent sample.",
+    "failure": "Stop on first physical/reference/mixed failure with raw controls. No cell mask edits, source swaps, retries with changed steps, or production publication. Preserve terminal receipt even if mixed or HDF postprocessing crashes.",
+    "postprocess": "Read immutable raw state shards without EOS/spectral imports; publish a new prototype HDF only after all required jets certify. Qualification C++ loader/seam/identity tests and parent accepted-SHA ledger remain separate gates.",
+    "early_mixed": "After every completed exact-T shard, certify every nodal jet whose all required auxiliary rows are available, using complete64x96 incident physical-cell budgets. Save immutable signed chains/uncertainties; stop on first failure. First16T groups halt awaiting parent review; only explicit parent first-batch release permits further groups, all using same failure-stop rules.",
+    "runner": "solver/tools/opacity/c1_collect_states.py",
+    "runner_sha256": "5684ad34717a1739775766ce1354c220818b2d77289bc905a798504ddc917111",
+    "mixed_certifier_sha256": "21955dcf5f380598fab5bc75af1c42f529fb35e6c20b44ad60b33f02fa7ffdc8",
+    "verification": "All9 pilot nodal mixed estimates/hierarchy exactly reproduce accepted replay. Completed-shard validator tested with immutable111state fixture and rejects altered identity.0 new solves in these checks."
+  },
+  "pilot_failure_repair": {
+    "runner_sha256": "466ee6c1ad170cf8d375ce631abadc306c63562db00288a3a9d404e8f79410cc",
+    "raw_replay_success": "postprocess-check-v1-success.json: exact current AST postprocessing reproduces accepted log_jets/interpolation/seams from111states with0 new solves",
+    "injected_failure": "postprocess-check-v1-injected_failure.json: terminal pilot_failed_postprocessing_raw_states_preserved; identical raw SHA",
+    "raw_sha256": "ab923e1f5c86e6a05f6d17ccf9c1637eb470795b623232187f45394108472f9c",
+    "old_failure_history_preserved": true
+  },
+  "nested_refinement": {
+    "policy": "Retain exact existing float64 coordinates; insert midpoint per selected interval.64\u2192127 and96\u2192191 for one full dyadic level, not global128/192 rediscretization. Failed cell intervals select complete tensor rows/columns to preserve conforming shared-C1 grid.",
+    "cache": "Reuse all old raw states by exact pair of float.hex keys and source/helper/input lineage. Reuse certified jets at old nodes after recomputing mixed budget from new incident valid cells; refined hx/hy normally enlarge allowed mixed budget. No default recomputation of74545 old states or old source spectra.",
+    "preflight": "Before each refinement proposal enumerate allnew nodes/aux/T, physical guard/sourcebranch support, cached hits and new-only state/T counts; report failure-cell distribution and cost. Reuse22512 old direct references and fresh heldout references for diagnostic replay, never relabel as new sampling.",
+    "limits": {
+      "maximum_proposed_refinement_rounds": 2,
+      "maximum_new_states_per_round": 50000,
+      "maximum_new_T_per_round": 384,
+      "maximum_wall_seconds_per_round": 21600,
+      "shared_disk_bytes_cap": 32000000000
+    },
+    "authorization": "Initial global freeze covers original64x96 attempt only. No automatic refinement. Each round requires parent review of exact nested axes/support/cache/newstates/cost and an explicit new freeze. If cap exceeded, stop and compare representation options rather than unbounded expansion.",
+    "physical_mask": "Children inherit original physical eligibility; no interpolation/source-numerical failure masking. Changing physical domain remains a separate explicit parent decision."
+  }
+}

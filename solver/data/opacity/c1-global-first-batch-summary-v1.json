@@ -1,0 +1,25 @@
+{
+  "status": "awaiting_parent_first_batch_review",
+  "index_sha256": "5e0656060b426ff2c90d07663f19ff0b24aca7d764abaf56876c6be291376a68",
+  "identity": {
+    "input_sha256": "09541cbfb6084b46df8caf75822e4a1ed51ca66032ba116b22bc969caac71f37",
+    "runner_sha256": "5684ad34717a1739775766ce1354c220818b2d77289bc905a798504ddc917111",
+    "authorization_sha256": "a42d0f92fabb8cb164616e66760d0186251806d4a61039038b7d808a7da02f9f",
+    "reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b"
+  },
+  "T_groups": 16,
+  "states": 2164,
+  "certified_nodes": 128,
+  "elapsed_seconds": 189.69540870799392,
+  "process_peak_RSS_bytes": 2073247744,
+  "timing": {
+    "prepare_seconds": 17.301771999016637,
+    "EOS_seconds": 66.84642618834914,
+    "response_seconds": 46.57588299505005,
+    "spectral_seconds": 45.6897466473456
+  },
+  "peak_basis_bytes": 317568200,
+  "raw_disk_bytes": 156937272,
+  "new_equilibrium_state_cap": 74545,
+  "continuation": "requires independent hashed parent release"
+}
