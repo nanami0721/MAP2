@@ -37,6 +37,12 @@ class EndpointEnergyTest(unittest.TestCase):
  def test_exact_clock_required(self):
   self.make(mutate=lambda m:m['clock'].update(time=.2+1e-14))
   with self.assertRaises(ValueError):self.read()
+ def test_final_wrong_clock_cannot_hide_behind_valid_event(self):
+  self.make('event_0001')
+  for time in [.2+1e-14,float('nan'),True]:
+   with self.subTest(time=time):
+    self.make(mutate=lambda m:m['clock'].update(time=time))
+    with self.assertRaisesRegex(ValueError,'snapshot_final'):self.read()
  def test_identity_and_accepted_clock_tampering(self):
   for field in ['source_sha256','binary_sha256','input_sha256','nstep','retries','config','build']:
    with self.subTest(field=field):

@@ -103,6 +103,10 @@ def read_endpoint_energy(run, reference, time):
     for path in paths:
         if path.parent.name.endswith('.tmp'): continue
         m = json.loads(path.read_text()); clock = m['clock']
+        if path == final and (isinstance(clock['time'], bool) or
+                              not isinstance(clock['time'], (int, float)) or
+                              not np.isfinite(clock['time']) or clock['time'] != time):
+            raise ValueError('snapshot_final accepted terminal clock mismatch')
         if float(clock['time']) != time: continue
         if (any(type(clock[key]) is not int for key in ('nstep','retries','rejected')) or
             isinstance(clock['time'], bool) or isinstance(clock['dt'], bool) or
