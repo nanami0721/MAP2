@@ -48,6 +48,44 @@ GROUP_HASHES = dict(
  oblique_medium_coupling='4bb20d99ed52ee733656f19466911e754450ea41b4ca1dd4a9816cfe26def354')
 
 
+def failure_contract():
+    """Representative additions and explicit mapping, not a full fault product."""
+    extra=[];mapping={}
+    def add(key,**fields):
+        id='failure_contract:'+key
+        extra.append(dict(id=id,kind='suite',commands=[],artifacts=[],group='failure_contract',contract=key,**fields))
+        return id
+    mapping['dimensions:D1V1']=['failure:planck:RT-one-shot-stage1']
+    for D,V in DVS[1:]:
+        mapping[f'dimensions:D{D}V{V}']=[add(f'D{D}V{V}-coordinated',ndim=D,ncomp=V)]
+    for rank in [0,1]:
+        for stage in [0,1]:
+            mapping[f'rank{rank}:stage{stage}']=([add(f'rank0-stage{stage}',rank=0,stage=stage)] if rank==0 else
+                [f'failure:{mean}:RT-one-shot-stage{stage}' for mean in MEANS])
+    mapping['nonfinite_candidate_U']=[f'failure:{m}:nonfinite-candidate-E-stage{s}' for m in MEANS for s in [0,1]]
+    mapping['nonfinite_candidate_B']=[add('MHD-B-rank0-stage0',rank=0,stage=0),add('MHD-B-rank1-stage1',rank=1,stage=1)]
+    for kind,names in {
+        'EOS_inverse_range':[f'EOS-range-candidate-stage{s}' for s in [0,1]],
+        'EOS_iteration_exhaustion':[f'EOS-one-shot-stage{s}' for s in [0,1]],
+        'opacity_domain_mask':['natural-opacity-outdomain','natural-opacity-invalidcell'],
+        'opacity_both_stages':[f'opacity-one-shot-stage{s}' for s in [0,1]],
+        'RT_failure_both_stages':[f'RT-one-shot-stage{s}' for s in [0,1]],
+        'persistent_rollback':['RT-persistent','EOS-persistent','opacity-persistent'],
+        'fatal_IO':['fatal-step-ledger','fatal-accepted-manifest'],
+    }.items():mapping[kind]=[f'failure:{m}:{name}' for m in MEANS for name in names]
+    for name in ['EOS','opacity_table','opacity_model','abundance','mean','boundary','switch','ledger','report']:
+        mapping['identity:'+name]=[add('identity-'+name)]
+    for schema in [3,4]:mapping[f'legacy_schema{schema}_radiation_off']=[add(f'schema{schema}-radiation-off',schema=schema)]
+    mapping['actual_stage2_response_limit']=[add('pure-stage2-dt-retains-MC')]
+    return extra,mapping
+
+
+def partition_families(group,D,V):
+    families=list(group['cases'])
+    if (D,V)==(1,1):families=[('longitudinal MHD, constant Bnormal; interface/partition only' if x=='MHD fastwave bothCT' else x) for x in families]
+    return families
+
+
 def sha(path):
     h=hashlib.sha256()
     with Path(path).open('rb') as stream:
@@ -83,6 +121,11 @@ def auxiliary_paths(root):
 
 def catalog(plan, thermal):
     groups = {g['id']: g for g in plan['groups']}
+    partition=groups['partition_restart_failure']
+    if (partition['dimensions_components']!=[list(x) for x in DVS] or partition['ranks']!=[1,2,4] or
+        partition['packs']!=[1,2,4] or partition['batches']!=[1,3,8,24] or
+        partition['failure']['rank_local']!=[0,1] or partition['failure']['stages']!=[0,1]):
+        raise ValueError('original partition/failure scope changed')
     for name, expected in GROUP_HASHES.items():
         if canonical(groups[name]) != expected:
             raise ValueError('frozen plan group changed: '+name)
@@ -96,7 +139,7 @@ def catalog(plan, thermal):
         for name in tests:
             add(f'unit:{preset}:D{D}V{V}:{name}', 'unit', build=build, test=name)
     for name in ['solver/tests/eos/free_energy_reference_test.py', 'solver/tests/rt/opacity_reference_test.py',
-                 'solver/tests/rt/final_qualification_test.py']:
+                 'solver/tests/rt/final_qualification_test.py','solver/tests/rt/offline_evidence_test.py']:
         add('python:'+Path(name).stem, 'unit', test=name)
     for group in ['space_transport', 'physical_energy_refinement', 'real_EOS_thermal',
                   'coupled_plane_waves', 'oblique_medium_coupling']:
@@ -121,10 +164,14 @@ def catalog(plan, thermal):
             add(f'partition:D{D}V{V}:MPI{ranks}:Pack{packs}:batch{batch}', 'suite', group='partition', ndim=D, ncomp=V,
                 ranks=ranks, packs=packs, batch=batch,
                 required_case_families=groups['partition_restart_failure']['cases'])
+            tasks[-1]['required_case_families']=partition_families(groups['partition_restart_failure'],D,V)
+            tasks[-1]['required_CT_methods']=[] if (D,V)==(1,1) else ['uct_hll','uct_contact']
+            tasks[-1]['CT_physics_scope']='longitudinal interface only; no transverse field/velocity' if (D,V)==(1,1) else 'transverse fast-wave and both CT methods'
         for target in ['MPI1-Pack4-block16', 'MPI4-Pack1-block4-emptyrank']:
             add(f'restart:D{D}V{V}:{target}', 'suite', group='restart', ndim=D, ncomp=V, target=target)
     for mean, name in itertools.product(MEANS, FAULTS):
         add(f'failure:{mean}:{name}', 'fault', group='failure', mean=mean, case=name)
+    tasks.extend(failure_contract()[0])
     for name in ['EOS', 'MHD', 'static_RT', 'radiation_off_legacy']:
         add('legacy:'+name, 'suite', group='legacy', suite=name)
     for case in groups['five_quiet_performance_repeats']['cases']:
@@ -172,6 +219,7 @@ def prepare(a):
         source_root=str(root), source_sha256=source_sha(root), plan=file_pin(a.plan), thermal_plan=file_pin(a.thermal_plan),
         auxiliary_files=[file_pin(p) for p in auxiliary_paths(root)],
         physical_data=None, quiet_window=None, tasks=tasks)
+    bundle['failure_contract_mapping']=failure_contract()[1]
     if a.bindings:
         bindings = read(a.bindings)
         known = {t['id'] for t in tasks}
@@ -179,7 +227,7 @@ def prepare(a):
             raise ValueError('bindings contain unknown mandatory task')
         for t in tasks:
             binding = bindings.get('tasks', {}).get(t['id'], {})
-            if set(binding)-{'commands','artifacts','input','run_summary','launch_receipt','build_receipt','gate_report','raw_receipts','environment'}:
+            if set(binding)-{'commands','artifacts','input','run_summary','launch_receipt','build_receipt','gate_report','raw_receipts','raw_receipt_paths','environment'}:
                 raise ValueError('binding changes mandatory task definition')
             t.update(binding)
         bundle['physical_data'] = bindings.get('physical_data')
@@ -198,6 +246,7 @@ def verify_bundle(path, require_bound=False):
     if {pin['path'] for pin in b['auxiliary_files']}!={str(p.resolve()) for p in auxiliary_paths(root)}:
         raise ValueError('validation/entrypoint auxiliary coverage changed')
     expected=catalog(read(checked_pin(b['plan'])),read(checked_pin(b['thermal_plan'])))
+    if b.get('failure_contract_mapping')!=failure_contract()[1]:raise ValueError('original failure contract mapping changed/missing')
     actual=b['tasks']
     if len(actual)!=len(expected) or {t['id'] for t in actual}!={t['id'] for t in expected}:
         raise ValueError('mandatory final task coverage mismatch')
@@ -328,20 +377,33 @@ def native_checks(task,b):
                 for k in ['EOS_queries','opacity_queries','rhs_calls','EOS_material_adapter_seconds','opacity_query_seconds','transport_inclusive_breakdown']:
                     if k not in row:raise ValueError('performance per-rank timer/counter missing: '+k)
     if task['kind'] in ['gate','suite','fault']:
-        if not task.get('gate_report') or not task.get('raw_receipts'):
+        if not task.get('gate_report') or not (task.get('raw_receipts') or task.get('raw_receipt_paths')):
             raise ValueError('numerical gate has no report/raw receipts')
         report=read(task['gate_report'])
-        if report.get('status')!='pass' or report.get('source_sha256')!=b['source_sha256']:
+        from offline_evidence import GATES as DATA_GATES,validate as validate_offline_gate
+        if task.get('gate') in DATA_GATES:
+            if not b.get('physical_data'):raise ValueError('offline gate needs frozen physical data identities')
+            pins += validate_offline_gate(task['gate_report'],Path(b['source_root']),b['physical_data'],task['gate'])
+        elif report.get('status')!='pass' or report.get('source_sha256')!=b['source_sha256']:
             raise ValueError('numerical gate failed or not final source')
         pins.append(file_pin(task['gate_report']))
-        for pin in task['raw_receipts']:
+        for pin in task.get('raw_receipts',[]):
             checked_pin(pin);pins.append(pin)
+        for path in task.get('raw_receipt_paths',[]):
+            path=Path(path)
+            if path.is_dir():
+                files=sorted(p for p in path.rglob('*') if p.is_file())
+                if not files:raise ValueError('raw receipt directory is empty')
+                pins += [file_pin(p) for p in files]
+            else:pins.append(file_pin(path))
         if task.get('group')=='partition':
             for k in ['ndim','ncomp','ranks','packs','batch']:
                 if report.get(k)!=task[k]:raise ValueError('partition layout mismatch')
+            error=report.get('partition_scaled_max',float('inf'))
             if (set(report.get('case_families',[]))!=set(task['required_case_families']) or
-                report.get('partition_scaled_max',float('inf'))>1e-9 or not report.get('fixed_dt_verified')):
+                not isinstance(error,(int,float)) or not math.isfinite(error) or error>1e-9 or not report.get('fixed_dt_verified')):
                 raise ValueError('partition families/fixed-step/numerical coverage incomplete')
+            if set(report.get('CT_methods',[]))!=set(task['required_CT_methods']):raise ValueError('partition CT scope incomplete')
         if task.get('group')=='restart':
             if (report.get('schema')!=5 or report.get('ndim')!=task['ndim'] or report.get('ncomp')!=task['ncomp'] or
                 report.get('target')!=task['target']):raise ValueError('restart target/schema incomplete')
@@ -441,7 +503,10 @@ def check(a):
     result=dict(status='pass' if not (missing or unbound or errors) else 'incomplete_or_failed',
         mandatory_tasks=len(b['tasks']),verified_tasks=len(records),missing=missing,unbound=unbound,errors=errors,
         builds_expected=12,performance_repeats_expected=10,source_sha256=b['source_sha256'],bundle_sha256=sha(a.bundle))
-    write(a.report,result);print(json.dumps({k:len(v) if isinstance(v,list) else v for k,v in result.items()}))
+    verified={task['id'] for task,row in records}
+    result['failure_contract_coverage']={name:dict(required=ids,verified=[id for id in ids if id in verified],
+        pass_=all(id in verified for id in ids)) for name,ids in b['failure_contract_mapping'].items()}
+    write(a.report,result);print(json.dumps({k:len(v) if isinstance(v,(list,dict)) else v for k,v in result.items()}))
     if result['status']!='pass':raise SystemExit(2)
 
 

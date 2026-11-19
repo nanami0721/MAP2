@@ -37,6 +37,15 @@ class FinalQualificationTest(unittest.TestCase):
         self.assertEqual(groups['partition'],216)
         self.assertEqual(groups['restart'],12)
         self.assertEqual(groups['failure'],64)
+        self.assertEqual(groups['failure_contract'],21)
+        ids={t['id'] for t in self.tasks}
+        _,mapping=fq.failure_contract()
+        self.assertTrue(all(set(required)<=ids for required in mapping.values()))
+        for rank in [0,1]:
+            for stage in [0,1]:self.assertIn(f'rank{rank}:stage{stage}',mapping)
+        one=next(t for t in self.tasks if t.get('group')=='partition' and (t['ndim'],t['ncomp'])==(1,1))
+        self.assertEqual(one['required_CT_methods'],[])
+        self.assertNotIn('MHD fastwave bothCT',one['required_case_families'])
 
     def test_changed_frozen_plan_rejected(self):
         plan=fq.read(self.plan);plan['groups'][0]['cases'].pop()

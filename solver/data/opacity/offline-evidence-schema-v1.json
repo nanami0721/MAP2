@@ -1,0 +1,14 @@
+{
+  "format": "map.opacity.offline_evidence.v1",
+  "scope": "Offline physical-data evidence; never re-sign its generation snapshot as a later online runtime source",
+  "gates": ["opacity_physical_sources", "opacity_spectral_cutoffs", "opacity_global_values_derivatives", "opacity_mixed_jets_seams", "opacity_parent_holdout"],
+  "generation": {"commit": "actual 40-hex base commit recorded at generation", "source_sha256": "actual complete source snapshot SHA recorded at generation", "snapshot_receipt": "path/SHA pin of original generation provenance receipt"},
+  "identities": ["table_sha256", "eos_table_sha256", "model_identity_sha256", "model_manifest_file_sha256", "numerical_schema_sha256", "mixed_protocol_sha256"],
+  "generator_entrypoints": "source-relative Python entrypoints; complete local transitive import closure required",
+  "generator_dependencies": "unique source-relative path/SHA pins; must include continuum/sources/prepared/batched/direct and equilibrium/KKT/partition code; every current corresponding file must still match",
+  "original_data": "unique named path/SHA pins for every frozen EOS bundle/raw source and every continuum source-inventory item; current frozen source inventories determine required names and hashes",
+  "validation_dependencies": "path/SHA pins for actual independent checker code and environment receipts",
+  "raw_evidence": "nonempty path/SHA pins of actual scored raw/reference reports; pending or failed evidence cannot become pass through this envelope",
+  "portability": "Historical locators remain factual; explicit same-SHA locator overrides are allowed. Relative source files resolve against the selected final source tree, other relative locators against the evidence report directory.",
+  "invalidation": "RT-only qualification/runtime changes do not invalidate physical integration evidence; changed generator closure, source data, model, table, schema or mixed protocol requires corresponding evidence recomputation/review. Native and coupled qualification still requires one final runtime source."
+}

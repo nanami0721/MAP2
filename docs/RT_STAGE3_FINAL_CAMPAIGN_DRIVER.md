@@ -2,14 +2,14 @@
 
 `solver/tools/rt_stage3/final_qualification.py` provides preparation, bounded
 execution and evidence checking. Preparation is not a qualification result.
-It currently enumerates1140mandatory tasks from the unchanged frozen plan and
+It currently enumerates1162mandatory tasks from the unchanged frozen plan and
 approved supplements:
 
 | Requirement | Mandatory tasks |
 | --- | ---: |
 | CPU Debug/Release, all six legal D/V targets |12builds |
 | Eleven native permanent tests per build |132 |
-| EOS/reference/completeness Python controls |3 |
+| EOS/reference/completeness/offline-identity Python controls |4 |
 | Original static transport plus actual D1 N256/512/1024 supplement |39 |
 | Physical-energy refinements |12 |
 | Ideal thermal and real-EOS thermal runs |12+6 |
@@ -19,10 +19,24 @@ approved supplements:
 | Four approved short controls, four grids, two fixed steps |32 |
 | All six D/V × MPI1/2/4 × Pack1/2/4 × batch1/3/8/24 |216layout suites |
 | Two target restart layouts for all six D/V |12suites |
-| Observable failure/control cases, both means |64 |
+| Observable development-derived failure/control cases, both means |64 |
+| Additional representative original failure-contract obligations |21 |
 | Legacy EOS/MHD/static-RT/radiation-off suites |4 |
 | Two performance cases, five distinct repeats each |10 |
 | Scientific aggregate and independent acceptance gates |22 |
+
+The64development-derived fault entries alone are insufficient. The additional
+21representative suites cover the other five D/V configurations, rank0 at both
+stages, actual MHD B corruption, nine checkpoint/data identities, schema3/4
+radiation-off semantics and an actual stage2 timestep rejection retaining MC.
+Every original obligation maps to required actual task IDs in the bundle and
+completeness report; a missing obligation remains failed regardless of count.
+This is a representative mapping, not a fault-type×rank×stage×D/V product.
+
+The1D1V partition suite has no transverse field or velocity. Its MHD entry is
+longitudinal with constant Bnormal and verifies only interface/partition
+behavior. Transverse fast-wave and substantive CT coverage resides in1D2V,
+1D3V and higher dimensions, requiring both CT methods there.
 
 The216partition entries are layout suites, each requiring the frozen case
 families, not an assertion that216individual native calls are sufficient.
@@ -44,8 +58,10 @@ need a normal `scripts/validate` or `scripts/validate-rt` command with
 
 A binding contains `tasks`, `physical_data` and `quiet_window`. Each task can
 bind `commands`, `artifacts`, `input`, `run_summary`, `launch_receipt`,
-`build_receipt`, `gate_report`, `raw_receipts` and `environment`. Input and raw
-receipt pins have `{path,sha256}`. `commands` contain argv strings, expected
+`build_receipt`, `gate_report`, `raw_receipts`, `raw_receipt_paths` and `environment`. Input and frozen-reference
+receipt pins have `{path,sha256}`. Newly generated raw output paths/directories
+use `raw_receipt_paths`; their actual hashes are captured after execution and
+rechecked later, rather than inventing hashes before files exist. `commands` contain argv strings, expected
 exit, role and timeout; no shell expansion is used. Abstract numerical suites
 must produce a successful source-tagged report and hashed raw receipts.
 Partition/restart reports additionally bind their exact layout/schema/coverage.
@@ -103,3 +119,20 @@ is reconstructed from raw rho/T using the independent coefficient reader.
 The fixture includes same-node trajectories across density and temperature
 knots and their intersection. `--audit-existing` rechecks retained raw evidence
 without launching the native solver again.
+
+## Offline data source provenance
+
+The five physical opacity gates use `map.opacity.offline_evidence.v1`, separately
+from the final online runtime source. The envelope preserves the actual
+generation commit/source SHA and its original provenance receipt. It verifies
+table/EOS/model canonical and byte/schema/protocol identities, the complete
+local transitive generator import closure (including continuum, source parsers,
+spectral preparation, direct/batched responses, equilibrium/KKT and partition
+code), all frozen original EOS bundles/raw source inventories, independent
+checker/environment receipts and scored raw evidence. Every corresponding
+current generator file must still have the recorded bytes. Changed runtime
+qualification scripts alone do not cause source integrals to be regenerated;
+changed relevant dependencies invalidate this envelope and require reviewed
+recomputation. No report is relabeled with a later online source SHA. Native
+builds, runs, coupled references and the final acceptance gate still require
+one exact final runtime source.
