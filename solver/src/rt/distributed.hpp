@@ -12,6 +12,9 @@ namespace map::rt::distributed {
 using Id = long long;
 struct Options {
   int packs_per_rank = 4, angle_batch_size = 4, periodic_max_matvec = 1000;
+  // Keep the production restart unchanged; isolated numerical diagnostics may
+  // compare larger subspaces without increasing the operator-call budget.
+  int periodic_krylov_restart = 40;
   bool output_intensity = true, shared_face_heating = false;
   double periodic_relative_tolerance = 1e-10;
 };
@@ -75,6 +78,7 @@ struct Geometry {
           lo.size() != dimensions || hi.size() != dimensions ||
           p.size() != dimensions || op.packs_per_rank < 1 ||
           op.angle_batch_size < 1 || op.periodic_max_matvec < 1 ||
+          op.periodic_krylov_restart < 1 || op.periodic_krylov_restart > 80 ||
           !std::isfinite(op.periodic_relative_tolerance) ||
           op.periodic_relative_tolerance <= 0)
         error = "invalid distributed geometry/options";
@@ -115,6 +119,7 @@ struct Geometry {
       for (double value :
            {double(options.packs_per_rank), double(options.angle_batch_size),
             double(options.periodic_max_matvec),
+            double(options.periodic_krylov_restart),
             double(options.output_intensity), double(options.shared_face_heating),
             options.periodic_relative_tolerance})
         metadata = mix(metadata, value);
@@ -1112,9 +1117,14 @@ struct BatchSolver {
       result.periodic_rhs_scales[angles[q]]=rhs_scale[q];
     }
     double tolerance = g.options.periodic_relative_tolerance;
+    const int restart = g.options.periodic_krylov_restart;
     struct Krylov {
       std::vector<std::vector<double>> v;
-      double h[41][40] = {}, cs[40] = {}, sn[40] = {}, rhs[41] = {};
+      std::vector<std::vector<double>> h;
+      std::vector<double> cs, sn, rhs;
+      explicit Krylov(int width)
+          : h(width + 1, std::vector<double>(width)), cs(width), sn(width),
+            rhs(width + 1) {}
       int used = 0;
       bool inner = false;
     };
@@ -1125,7 +1135,7 @@ struct BatchSolver {
       if (std::none_of(active.begin(), active.end(), [](bool v) { return v; }))
         break;
       auto ax = A(x, active, true);
-      std::vector<Krylov> states(count);
+      std::vector<Krylov> states(count, Krylov(restart));
       for (int q = 0; q < count; ++q)
         if (active[q]) {
           auto &s = *solvers[q];
@@ -1156,7 +1166,7 @@ struct BatchSolver {
           states[q].rhs[0] = beta;
           states[q].inner = true;
         }
-      for (int j = 0; j < 40; ++j) {
+      for (int j = 0; j < restart; ++j) {
         std::vector<bool> inner(count);
         std::vector<std::vector<double>> vectors = zero;
         bool any = false;
@@ -1216,7 +1226,7 @@ struct BatchSolver {
       for (int q = 0; q < count; ++q)
         if (active[q]) {
           auto &k = states[q];
-          double y[40] = {};
+          std::vector<double> y(restart);
           for (int i = k.used - 1; i >= 0; --i) {
             double t = k.rhs[i];
             for (int j = i + 1; j < k.used; ++j)
