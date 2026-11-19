@@ -1,0 +1,112 @@
+{
+  "format": "map.opacity.flat_T16_source_and_targeted_replay_summary.v1",
+  "qualification_status": "prototype_only",
+  "T16_source": {
+    "index": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-new-raw-v1/index.json",
+      "sha256": "02e304753c9bf28180d3a9ba9a0af9ec4646cdd5c648a778bc003fdb626725df"
+    },
+    "status": "all_raw_states_and_mixed_jets_complete_not_opacity_table",
+    "T_groups": 112,
+    "states": 13248,
+    "certified_new_nodes": 1024,
+    "elapsed_seconds": 1974.1426842079964,
+    "peak_RSS_bytes": 5455462400,
+    "coverage_count_rule": "Sum completed[].states, including earlier completed groups; index.new_states is per execution."
+  },
+  "flat_prototype": {
+    "table": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-flat-prototype-v1.h5",
+      "sha256": "0ee53caaae9a59c50ff9822199377f27e7799b8af1c731dee2a5c4c60e729b72"
+    },
+    "lineage": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-flat-prototype-v1.lineage.json",
+      "sha256": "da1d021aadac076b1a39fc637f828f740fcd11ebdc370568cc11ade56150026f"
+    },
+    "assembly": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-flat-prototype-v1.assembly.json",
+      "sha256": "32fe2165eeba834f9d8ec86c401d628232b32de44be8b3752ae10ef3f8e61690"
+    },
+    "node_provenance": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-flat-prototype-v1.node-provenance.jsonl",
+      "sha256": "f4ef87c822659b19e4cd3b39a680f553afc600b4f46b210f17f4e0e6a2165c86"
+    },
+    "sources": [
+      "old",
+      "new",
+      "new_refinement"
+    ],
+    "consumed_nodes": 8795,
+    "reused_prior_nodes": 7771,
+    "new_nodes": 1024,
+    "source_raw_union_states": 113461
+  },
+  "targeted_replay": {
+    "report": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-mapped-target675-executor-v1/REPORT.json",
+      "sha256": "230aecf8caf272a972778901dc36896022a796d6920e32c986102619cc76c176"
+    },
+    "scored_points": 675,
+    "manifest": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-mapped-target675-plan-v1/MANIFEST.json",
+      "sha256": "76e84e520bc8ab384a7d08d6a7472b7a26c6ba343a45aafd4fd6789eebd8bdc0"
+    },
+    "status": "full_mapped_targeted_coverage_pass_not_production_acceptance",
+    "observed_cells": 612,
+    "source_point_counts": {
+      "targeted675": 675
+    },
+    "reference_role_counts": {
+      "validation_informed_targeted": 675
+    },
+    "maximum_mean_relative_error": [
+      1.4925871737236918e-05,
+      1.4489816846374737e-05
+    ],
+    "maximum_derivative_absolute_error": [
+      [
+        5.013157325095552e-05,
+        0.0008991395611985809
+      ],
+      [
+        5.0757634500464555e-05,
+        0.0008549846290684116
+      ]
+    ],
+    "maximum_derivative_budget_ratio": [
+      [
+        0.006777592463720742,
+        0.8618110442664472
+      ],
+      [
+        0.006810129177466813,
+        0.7204233183451926
+      ]
+    ],
+    "failed_identities": [],
+    "numerical_gates_pass": true,
+    "protected_points": 675,
+    "complete_original_key_coverage": true,
+    "complete_requested_coverage": true,
+    "complete_composed_grid_coverage": false,
+    "scored_points_file": {
+      "path": "build/rt-stage3-opacity-c1/refinement-T16-mapped-target675-executor-v1/SCORED_POINTS.jsonl",
+      "sha256": "c5d7dd1d52d64c39936229f2bac5d296a4f8f34241e62a9dc067160fdfca9cb5"
+    }
+  },
+  "old_production_source_tail": {
+    "index": {
+      "path": "build/rt-stage3-opacity-c1/tail-full-streamed-v2/index.json",
+      "sha256": "4360e69d0dc18f4e56d5219d9a2d5ae2964e887fab9d5500ac8b2d135429d7c0"
+    },
+    "status": "all_finite_cutoff_tail_checks_passed_not_production_acceptance",
+    "T_groups": 666,
+    "states": 74545,
+    "elapsed_seconds": 1254.4209208329994,
+    "peak_RSS_bytes": 739033088,
+    "new_equilibrium_solves": 0,
+    "new_KKT_responses": 0,
+    "scope": "Only original 74545 production source states. T31 and T16 supplementary production sources require separate tail execution."
+  },
+  "remaining": "Original fixed30324 source continuation, its strict mapped replay, supplementary production-source tails, independent parent1024, composed-grid coverage, dynamics and coupling are not completed by this summary. No CPU Stage3 or GPU acceptance claim."
+}
