@@ -48,15 +48,9 @@ def reference(c,case,eos_table,opacity_table=None):
         if opacity_table is None:raise ValueError('actual pinned opacity table needed for real wave reference')
         if hashlib.sha256(opacity_table.read_bytes()).hexdigest()!=c['radiation']['opacity_table_sha256']:
             raise ValueError('wave reference opacity table SHA mismatch')
-        with h5py.File(opacity_table) as f:
-            x,y=f['logrho'][:],f['logT'][:];X,Y=math.log(rho),math.log(T)
-            i=int(np.searchsorted(x,X,side='right')-1);j=int(np.searchsorted(y,Y,side='right')-1)
-            i=min(i,len(x)-2);j=min(j,len(y)-2)
-            if i<0 or j<0 or X>x[-1] or Y>y[-1] or not f['valid_cell'][i,j]:
-                raise ValueError('wave reference background outside valid table')
-            u=(X-x[i])/(x[i+1]-x[i]);v=(Y-y[j])/(y[j+1]-y[j])
-            values=f['logkappa'][0 if opacity.endswith('planck') else 1,i:i+2,j:j+2]
-            kappa=math.exp((1-u)*(1-v)*values[0,0]+u*(1-v)*values[1,0]+(1-u)*v*values[0,1]+u*v*values[1,1])
+        from opacity_reference import OpacityReference
+        opacity_reference=OpacityReference(opacity_table,c['radiation']['opacity_table_sha256'])
+        kappa=float(opacity_reference.evaluate(rho,T,'planck' if opacity.endswith('planck') else 'rosseland')['kappa'])
     if diagonal:
         from fourier_reference import response
         lam=response(2,N,rho*kappa,[2*PI/L,2*PI/L,0]) if case['radiation'] else 0.
