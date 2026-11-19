@@ -26,3 +26,21 @@ calls, and full-I relative Linf error at most1e-8 against the independently
 generated reference. The fixture JSON records raw-medium and reference hashes.
 With explicit `medium.json restart output.json` arguments the executable retains
 the diagnostic comparison mode and complete raw residual history and solution.
+
+## Subsequent coupled energy arithmetic correction
+
+The first restart80 complete flow run reached t_end0.3 with342 accepted steps
+and zero rollback, but failed the unchanged normal single-step energy budget at
+steps272/273. Per-cell70-digit reconstruction from saved fluxes, heating and
+endpoint states reproduced both old split additions bitwise and localized the
+defect to rounded state additions, rather than a change in the SSPRK2 source.
+
+The radiation-on energy update now recomputes the fluid energy divergence and
+combines it with the radiation RHS before the SSPRK2 state addition. Other
+variables, CT and the radiation-off update are unchanged. There is no global
+energy correction, changed source, new energy floor or relaxed validation gate.
+`rt_coupled_energy_arithmetic_test` executes this scalar device helper on the
+actual512-cell saved RHS arrays; the old split arithmetic must fail the original
+budget, while the fused arithmetic must pass against per-cell high/low reference
+values generated with70-digit arithmetic. Saved-RHS replay does not substitute
+for a fresh coupled trajectory and full acceptance campaign.

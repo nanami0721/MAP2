@@ -148,6 +148,12 @@ add_executable(rt_face_test tests/rt/face_test.cpp)
 target_include_directories(rt_face_test PRIVATE src)
 target_link_libraries(rt_face_test PRIVATE Kokkos::kokkos MPI::MPI_CXX)
 
+add_executable(rt_coupled_energy_arithmetic_test tests/rt/coupled_energy_arithmetic_test.cpp)
+target_include_directories(rt_coupled_energy_arithmetic_test PRIVATE src third_party)
+target_link_libraries(rt_coupled_energy_arithmetic_test PRIVATE Kokkos::kokkos)
+target_compile_definitions(rt_coupled_energy_arithmetic_test PRIVATE
+ MAP_RT_ENERGY_ARITHMETIC_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/rt/data/coupled_energy_arithmetic_v1.json")
+
 add_executable(rt_opacity_test tests/rt/opacity_test.cpp)
 target_include_directories(rt_opacity_test PRIVATE src)
 target_link_libraries(rt_opacity_test PRIVATE Kokkos::kokkos)

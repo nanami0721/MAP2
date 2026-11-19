@@ -1,4 +1,5 @@
 #pragma once
+#include "radiation_energy.hpp"
 #include "nd/state.hpp"
 #include "nd/io.hpp"
 #include "rt/distributed.hpp"
@@ -324,6 +325,7 @@ public:
         {"last_successful_evaluation_mean_losses",last_periodic_mean_losses},
         {"successful_operator_calls",successful_periodic_operator_calls},
         {"peak_successful_calls_one_direction",peak_successful_periodic_operator_calls}}},
+      {"coupled_energy_arithmetic","SSPRK2 combined fluid+radiation RHS before state addition; no global energy correction"},
       {"counter_semantics","per-rank successful EOS/material and opacity phases; RHS_calls/total include attempted evaluations and output refreshes; profile resets after20warmupsteps. Periodic operator counts here cover successful solves; failed solve traces retain their own counts."},
       {"transport_inclusive_breakdown",{{"center_sweep_seconds",center_sweep_seconds},
         {"shared_face_seconds",face_seconds},{"periodic_closure_seconds",periodic_closure_seconds},
@@ -667,6 +669,7 @@ public:
     auto packs=mesh.device;
     auto addresses=rt_addresses;
     auto Q=rhs.transfer->Qrad;
+    auto g=mesh.g;
     double heating_unit=mesh.g.eos.units().volumetric_heating();
     double weight=stage?.5:1;
     Kokkos::parallel_for("SSPRK2_radiation_total_energy",int(nodes.extent(0)),KOKKOS_LAMBDA(int i) {
@@ -676,7 +679,18 @@ public:
       if(thermal_only)
         at(p.u[stage+1],n.slot,EN,n.x)=(stage?.5:0)*at(p.u[0],n.slot,EN,n.x)+
           weight*(at(p.u[stage],n.slot,EN,n.x)+dt*source);
-      else at(p.u[stage+1],n.slot,EN,n.x)+=weight*dt*source;
+      else {
+        // Recompute only the fluid energy divergence, then combine it with
+        // radiation before adding the increment to a large state value.
+        // The radiation-off update path and all other variables stay separate.
+        double fluid_rhs=0;
+        for(int d=0;d<D;++d) {
+          int y[3]={n.x[0],n.x[1],n.x[2]};++y[d];
+          fluid_rhs-=(raw(p.f[d],n.slot,EN,y)-raw(p.f[d],n.slot,EN,n.x))/g.dx[d];
+        }
+        at(p.u[stage+1],n.slot,EN,n.x)=coupled_energy_update(
+          at(p.u[0],n.slot,EN,n.x),at(p.u[stage],n.slot,EN,n.x),dt,fluid_rhs,source,stage);
+      }
     });
     Kokkos::fence();
   }
