@@ -34,6 +34,39 @@ def cached_rows(directory,group,selected,identity):
 
 
 
+
+class TailProgress:
+    """Fast per-batch resource checks; synchronized disk checks and bounded journaling."""
+    def __init__(self,limits,elapsed,peak_rss,disk_bytes,write_checkpoint,interval=1.):
+        self.limits=limits;self.elapsed=elapsed;self.peak_rss=peak_rss;self.disk_measure=disk_bytes;self.writer=write_checkpoint;self.interval=interval
+        self.last_checkpoint=-float('inf');self.accounted_disk_bytes=None
+        self.counts=dict(resource_checks=0,disk_scans=0,checkpoint_calls=0,checkpoint_write_attempts=0,checkpoint_writes=0,checkpoint_throttled=0,known_index_growth_checks=0)
+    def scan_disk(self,allow_exceeded=False):
+        self.counts['disk_scans']+=1;self.accounted_disk_bytes=self.disk_measure()
+        if not allow_exceeded and self.accounted_disk_bytes>self.limits['max_disk_bytes']:raise RuntimeError('tail disk cap')
+    def guard(self,sync_disk=False):
+        self.counts['resource_checks']+=1
+        if self.elapsed()>self.limits['max_wall_seconds']:raise RuntimeError('tail cumulative wall cap')
+        if self.peak_rss()>self.limits['max_RSS_bytes']:raise RuntimeError('tail RSS cap')
+        if sync_disk:self.scan_disk()
+    def reserve_index_write(self,new_bytes,old_bytes,old_tmp_bytes,allow_failure=False):
+        # Between synchronized shard writes only this atomic index changes.
+        # Account its temporary peak without scanning the entire directory.
+        if self.accounted_disk_bytes is None:self.scan_disk(allow_exceeded=allow_failure)
+        peak=self.accounted_disk_bytes+max(0,new_bytes-old_tmp_bytes)
+        if not allow_failure and peak>self.limits['max_disk_bytes']:raise RuntimeError('tail disk cap during atomic checkpoint')
+        return new_bytes-old_bytes-old_tmp_bytes
+    def checkpoint(self,status,current=None,cause=None,force=False):
+        self.counts['checkpoint_calls']+=1;now=self.elapsed()
+        forced=force or status!='running_finite_cutoff_tails'
+        if not forced and now-self.last_checkpoint<self.interval:
+            self.counts['checkpoint_throttled']+=1;return False
+        self.counts['checkpoint_write_attempts']+=1;self.counts['known_index_growth_checks']+=1
+        statistics=dict(self.counts);statistics['checkpoint_writes']+=1
+        self.writer(status,current,cause,statistics)
+        self.counts['checkpoint_writes']+=1;self.last_checkpoint=now;return True
+
+
 def validate_provenance_modes(case,auth,args):
     """Reject omitted or unauthorized provenance modes before any source work."""
     comparison_declared=any(name in contract for contract in (case,auth)
@@ -125,20 +158,22 @@ def main():
         if previous['identity']!=identity:raise ValueError('tail resume identity mismatch')
         prior=previous['elapsed_seconds']
     elapsed=lambda:prior+time.perf_counter()-started
-    def guard():
-        if elapsed()>limits['max_wall_seconds']:raise RuntimeError('tail cumulative wall cap')
-        if rss()>limits['max_RSS_bytes']:raise RuntimeError('tail RSS cap')
-        if sum(p.stat().st_size for p in out.iterdir() if p.is_file())>limits['max_disk_bytes']:raise RuntimeError('tail disk cap')
-    def checkpoint(status,current=None,cause=None):
-        atomic_json(indexpath,dict(status=status,identity=identity,completed=completed,current=current,cause=cause,elapsed_seconds=elapsed(),process_peak_RSS_bytes=rss(),new_basis_builds_this_execution=new_basis,timing_this_execution=timing,new_equilibrium_solves=0,new_KKT_responses=0,generator_dependencies=auth['generator_dependencies'],generation=auth.get('generation')))
+    def write_checkpoint(status,current,cause,statistics):
+        payload=dict(status=status,identity=identity,completed=completed,current=current,cause=cause,elapsed_seconds=elapsed(),process_peak_RSS_bytes=rss(),new_basis_builds_this_execution=new_basis,timing_this_execution=timing,new_equilibrium_solves=0,new_KKT_responses=0,generator_dependencies=auth['generator_dependencies'],generation=auth.get('generation'),bookkeeping=statistics,progress_checkpoint_min_interval_seconds=1.)
+        encoded=json.dumps(payload,indent=2,allow_nan=False)+'\n';size=len(encoded.encode());tmp=indexpath.with_suffix(indexpath.suffix+'.tmp')
+        old_size=indexpath.stat().st_size if indexpath.exists() else 0;old_tmp=tmp.stat().st_size if tmp.exists() else 0
+        delta=ledger.reserve_index_write(size,old_size,old_tmp,allow_failure=status=='finite_cutoff_failed_raw_evidence_preserved')
+        tmp.write_text(encoded);os.replace(tmp,indexpath);ledger.accounted_disk_bytes+=delta
+    ledger=TailProgress(limits,elapsed,rss,lambda:sum(p.stat().st_size for p in out.iterdir() if p.is_file()),write_checkpoint)
+    guard=ledger.guard;checkpoint=ledger.checkpoint
     try:
         model=Continuum(args.sources);proxy=TailModel(model);groups={g['key']:g for g in rawindex['completed']}
         for gid,(Tkey,selected) in enumerate(sorted(byT.items(),key=lambda z:float.fromhex(z[0]))):
-            guard();stem=out/f'T{gid:04d}';receiptpath=stem.with_suffix('.json');statepath=stem.with_suffix('.states.jsonl')
+            guard(sync_disk=True);stem=out/f'T{gid:04d}';receiptpath=stem.with_suffix('.json');statepath=stem.with_suffix('.states.jsonl')
             if Tkey in cache_groups:
                 rp,receipt,_=cached_rows(args.cache_directory,cache_groups[Tkey],selected,cache_identity)
                 completed.append(dict(T_key=Tkey,receipt=str(rp.resolve()),receipt_sha256=sha256(rp),states=receipt['states'],provenance='external_cached_unchanged',original_identity=cache_identity,original_index=cache_pin))
-                checkpoint('running_finite_cutoff_tails',dict(T_group=gid,external_cache_reused=True));continue
+                checkpoint('running_finite_cutoff_tails',dict(T_group=gid,external_cache_reused=True),force=True);continue
             if receiptpath.exists():
                 if not args.resume:raise ValueError('existing tail group without resume')
                 receipt=json.loads(receiptpath.read_text())
@@ -202,7 +237,7 @@ def main():
                             guard();sub=edges[edge_start:min(edge_start+32768,len(edges)-1)+1];context=FixedKnotsModel(model,sub)
                             spectrum=PreparedSpectrum(context,T,order,xmin=float(sub[0]),xmax=float(sub[-1]));new_basis+=1;guard()
                             for start in range(0,len(full_positions),4):
-                                ids=full_positions[start:start+4];vals=contractions(spectrum,coefficients[ids,:])
+                                guard();ids=full_positions[start:start+4];vals=contractions(spectrum,coefficients[ids,:])
                                 for k,pair in zip(ids,vals):pieces[k].append(pair)
                             del spectrum;gc.collect()
                         for k,parts in pieces.items():full[(k,order)]=np.array([math.fsum(p[0] for p in parts),1/math.fsum(p[1] for p in parts)])
@@ -235,13 +270,14 @@ def main():
                 partial=statepath.with_suffix('.jsonl.partial')
                 with partial.open('x') as journal:
                     for row in outputs:journal.write(json.dumps(row,allow_nan=False)+'\n')
-                os.replace(partial,statepath);receipt=dict(status='pass' if not bad else 'fail',identity=identity,keys=[row['key'] for row in outputs],states=len(outputs),states_sha256=sha256(statepath),source_raw_receipt_sha256=g['receipt_sha256'],source_envelope=envelope,tail_quadrature_grid_proofs=grid_proofs,failed_keys=bad,separate_monolithic_same_backend_checks=len(full_positions),maximum_relative_cutoff_change=np.max([row['relative_cutoff_change'] for row in outputs],axis=0).tolist(),maximum_tail_quadrature_control=np.max([row['tail_quadrature_control'] for row in outputs],axis=0).tolist())
-                atomic_json(receiptpath,receipt)
+                os.replace(partial,statepath);guard(sync_disk=True);receipt=dict(status='pass' if not bad else 'fail',identity=identity,keys=[row['key'] for row in outputs],states=len(outputs),states_sha256=sha256(statepath),source_raw_receipt_sha256=g['receipt_sha256'],source_envelope=envelope,tail_quadrature_grid_proofs=grid_proofs,failed_keys=bad,separate_monolithic_same_backend_checks=len(full_positions),maximum_relative_cutoff_change=np.max([row['relative_cutoff_change'] for row in outputs],axis=0).tolist(),maximum_tail_quadrature_control=np.max([row['tail_quadrature_control'] for row in outputs],axis=0).tolist())
+                atomic_json(receiptpath,receipt);guard(sync_disk=True)
                 if bad:raise ValueError('finite-cutoff source/control failure at keys '+str(bad))
-            completed.append(dict(T_key=Tkey,receipt=receiptpath.name,receipt_sha256=sha256(receiptpath),states=receipt['states']));checkpoint('running_finite_cutoff_tails',dict(T_group=gid,complete=True));print('tail group',gid+1,'/',len(byT),'states',sum(g['states'] for g in completed),flush=True)
+            completed.append(dict(T_key=Tkey,receipt=receiptpath.name,receipt_sha256=sha256(receiptpath),states=receipt['states']));checkpoint('running_finite_cutoff_tails',dict(T_group=gid,complete=True),force=True);print('tail group',gid+1,'/',len(byT),'states',sum(g['states'] for g in completed),flush=True)
         if sum(g['states'] for g in completed)!=len(wanted):raise ValueError('tail coverage incomplete')
-        checkpoint('all_finite_cutoff_tail_checks_passed_not_production_acceptance')
+        guard(sync_disk=True)
+        checkpoint('all_finite_cutoff_tail_checks_passed_not_production_acceptance',force=True)
     except BaseException as error:
-        checkpoint('finite_cutoff_failed_raw_evidence_preserved',cause=repr(error));raise
+        checkpoint('finite_cutoff_failed_raw_evidence_preserved',cause=repr(error),force=True);raise
 
 if __name__=='__main__':main()
