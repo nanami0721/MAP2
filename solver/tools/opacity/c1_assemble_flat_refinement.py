@@ -45,7 +45,7 @@ def geometry_contract(original,previous,final,prior):
     px=np.asarray(previous['logrho'],dtype='<f8');py=np.asarray(previous['logT'],dtype='<f8')
     if not np.array_equal(prior['logrho'].view('u8'),px.view('u8')) or not np.array_equal(prior['logT'].view('u8'),py.view('u8')) or not np.array_equal(prior['valid_cell'],previous['valid_cell']) or not np.array_equal(prior['mask_reason_flags'],previous['mask_reason_flags']):raise ValueError('prior actual table geometry differs from prior source input')
     if not np.array_equal(x.view('u8'),px.view('u8')):raise ValueError('rho axis must retain original bits; rho refinement needs a separately audited extension')
-    if np.any(np.diff(x)<=0) or np.any(np.diff(y)<=0) or valid.shape!=(len(x)-1,len(y)-1) or reasons.shape!=valid.shape:raise ValueError('final geometry shape/order invalid')
+    if not np.isfinite(x).all() or not np.isfinite(y).all() or np.any(np.diff(x)<=0) or np.any(np.diff(y)<=0) or valid.shape!=(len(x)-1,len(y)-1) or reasons.shape!=valid.shape:raise ValueError('final geometry shape/order invalid')
     if any(float(z).hex() not in {float(q).hex() for q in x} for z in px) or any(float(z).hex() not in {float(q).hex() for q in y} for z in py):raise ValueError('prior axes are not retained bitwise')
     ox=np.asarray(original['logrho']);oy=np.asarray(original['logT']);ov=np.asarray(original['valid_cell']);oreasons=np.asarray(original['mask_reason_flags']);parents=np.asarray(final['physical_parent_cell'])
     if parents.shape!=valid.shape+(2,):raise ValueError('original physical parent map shape invalid')
@@ -69,6 +69,10 @@ def assemble_flat_arrays(prior_lineage_pin,prior_assembly_pin,refinement_source,
     for owner,s in sources.items():
         auth=read_pin(s['authorization']);read_pin(s['reference_acceptance']);identity=s['generation']['identity']
         if indices[owner]['status']!='all_raw_states_and_mixed_jets_complete_not_opacity_table' or indices[owner]['identity']!=identity or identity['input_sha256']!=s['input']['sha256'] or identity['authorization_sha256']!=s['authorization']['sha256'] or identity['reference_acceptance_sha256']!=s['reference_acceptance']['sha256'] or auth['input_sha256']!=s['input']['sha256']:raise ValueError('source identity/completion does not match immutable descriptor')
+        if len(indices[owner]['completed'])>auth['first_batch_T_groups']:
+            if 'continuation_authorization' not in s:raise ValueError('source continuation receipt required')
+            continuation=read_pin(s['continuation_authorization'])
+            if continuation['status']!='parent_accepted_first_c1_batch_continue' or continuation['authorization_sha256']!=s['authorization']['sha256']:raise ValueError('source continuation identity mismatch')
         if auth['eos_table_sha256']!=sources['old']['generation']['eos_table_sha256'] or auth['source_sha256']!=sources['old']['generation']['source_sha256_pins']:raise ValueError('source physical input changed')
     # Bind actual completed raw keys/IDs, not only declared input state lists.
     for owner,s in sources.items():
@@ -127,3 +131,35 @@ def lineage_fields(prior_lineage_pin,prior_assembly_pin,sources,node_provenance_
     if points&set().union(*(set(v) for v in names.values())):raise ValueError('cached reference overlaps training namespace')
     if len(points)!=prior['union_training']['cached_unique_points']:raise ValueError('cached exact-key count changed')
     return dict(format='map.opacity.composite_lineage.v1',sources=copy.deepcopy(sources),grid=dict(original_input=copy.deepcopy(sources['old']['input']),nested_input=copy.deepcopy(sources['new']['input']),refined_input=copy.deepcopy(sources['new_refinement']['input'])),prior_lineage=copy.deepcopy(prior_lineage_pin),prior_assembly=copy.deepcopy(prior_assembly_pin),node_provenance=copy.deepcopy(node_provenance_pin),cached_references=copy.deepcopy(prior['cached_references']),owner_counts={o:sum(r['owner']==o for r in rows) for o in OWNERS},consumed_nodes=len(rows),union_training=dict(old_states=len(names['old']),new_states=len(names['new']),new_refinement_states=len(names['new_refinement']),union_states=sum(map(len,names.values())),old_new_overlap=0,all_source_pairwise_overlap=0,cached_overlap=0,cached_unique_points=len(points)))
+
+def publish_flat_prototype(prior_lineage_pin,prior_assembly_pin,refinement_source,output_prefix,new_certificates=None,metadata_template=None):
+    """Publish a complete-source prototype, without claiming any accuracy gate.
+
+    The first-column partial source can never enter here. Its diagnostic-only
+    local patch is separate. Source/reference qualification and all cached/
+    validation replays are still mandatory after this provenance assembly.
+    """
+    out=Path(output_prefix);paths={name:out.with_suffix(suffix) for name,suffix in [('table','.h5'),('proof','.node-provenance.jsonl'),('lineage','.lineage.json'),('assembly','.assembly.json'),('report','.json')]}
+    if any(p.exists() for p in paths.values()):raise ValueError('new immutable prototype output prefix required')
+    arrays,rows,sources=assemble_flat_arrays(prior_lineage_pin,prior_assembly_pin,refinement_source,new_certificates)
+    prior_assembly=read_pin(prior_assembly_pin)
+    with h5py.File(prior_assembly['table']['path']) as h:prior_metadata=json.loads(bytes(h['metadata'][...]))
+    metadata=copy.deepcopy(metadata_template if metadata_template is not None else prior_metadata)
+    if 'identity' not in metadata or ('identity' in prior_metadata and metadata['identity']!=prior_metadata['identity']):raise ValueError('prototype must retain actual prior physical/model identity')
+    if metadata.get('format')!='map_continuum_opacity_logbicubic_hermite_v1':raise ValueError('actual producer metadata template required')
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with paths['proof'].open('x') as journal:
+        for row in rows:journal.write(json.dumps(row,allow_nan=False)+'\n')
+    lineage=lineage_fields(prior_lineage_pin,prior_assembly_pin,sources,pin(paths['proof']),rows)
+    paths['lineage'].write_text(json.dumps(lineage,indent=2,allow_nan=False)+'\n')
+    metadata.pop('cached_screen_only',None)
+    metadata.update(qualification_status='prototype_only',shape=[len(arrays['logrho']),len(arrays['logT'])],raw_input_sha256=sources['new_refinement']['input']['sha256'],raw_index_sha256=sources['new_refinement']['index']['sha256'],composite_lineage_sha256=sha(paths['lineage']),node_provenance_manifest_sha256=sha(paths['proof']),assembly_scope='complete_raw_provenance_only_accuracy_gates_pending')
+    with h5py.File(paths['table'],'x') as h:
+        for name,value in arrays.items():h[name]=value
+        h['metadata']=np.frombuffer(json.dumps(metadata,sort_keys=True,allow_nan=False).encode(),dtype='u1')
+    components=[pin(Path(__file__).with_name(name)) for name in ('c1_assemble_nested_cached.py','compare_interpolants.py','sources.py')]
+    assembly=dict(format='map.opacity.composite_assembly.v1',lineage=pin(paths['lineage']),table=pin(paths['table']),assembly_code=pin(__file__),assembly_source=dict(identity_scope='assembly_code_and_components',commit=None,source_sha256=None,components=components),qualification_status='prototype_only')
+    paths['assembly'].write_text(json.dumps(assembly,indent=2,allow_nan=False)+'\n')
+    report=dict(format='map.opacity.flat_refinement_assembly.v1',status='assembled_unqualified_prototype',qualification_status='prototype_only',table=pin(paths['table']),lineage=pin(paths['lineage']),assembly=pin(paths['assembly']),node_provenance=pin(paths['proof']),prior_lineage=copy.deepcopy(prior_lineage_pin),prior_assembly=copy.deepcopy(prior_assembly_pin),owner_counts=lineage['owner_counts'],consumed_nodes=len(rows),valid_cells=int(arrays['valid_cell'].sum()),unused_nodes=int((arrays['jet_status']==0).sum()),new_equilibrium_solves=0,new_spectral_bases=0,accuracy_gates_executed=False,scope='All three raw source namespaces complete; historical descriptors/IDs/certificates/actual bits retained. No cached/fresh/targeted/parent/cutoff/coupled numerical gate is supplied by this assembly operation.')
+    paths['report'].write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+    return paths

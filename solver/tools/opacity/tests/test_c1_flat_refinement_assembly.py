@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[4]
 sys.path.insert(0,str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',ROOT/'build/step2'))/'validation-python'))
 import h5py,numpy as np
 sys.path.insert(0,str(ROOT/'solver/tools/opacity'))
-from c1_assemble_flat_refinement import assemble_flat_arrays,flat_sources,raw_namespaces,geometry_contract,lineage_fields,pin,read_pin
+from c1_assemble_flat_refinement import assemble_flat_arrays,flat_sources,raw_namespaces,geometry_contract,lineage_fields,publish_flat_prototype,pin,read_pin
 spec=importlib.util.spec_from_file_location('flat3_shared_fixture',ROOT/'solver/tests/rt/composite_lineage_test.py');fixture_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixture_module)
 
 def context(folder):
@@ -21,6 +21,14 @@ class FlatAssemblyTests(unittest.TestCase):
    self.assertEqual({o:sum(r['owner']==o for r in rows) for o in sources},dict(old=4,new=2,new_refinement=2));self.assertEqual({o:sources[o] for o in ('old','new')},before)
    out=Path(td)/'assembled-proof.jsonl';out.write_text(''.join(json.dumps(r)+'\n' for r in rows));result=lineage_fields(l['prior_lineage'],l['prior_assembly'],sources,pin(out),rows)
    self.assertEqual(set(result['sources']),{'old','new','new_refinement'});self.assertEqual(result['grid']['nested_input'],l['sources']['new']['input']);self.assertEqual(result['grid']['refined_input'],l['sources']['new_refinement']['input']);self.assertEqual(result['owner_counts'],l['owner_counts'])
+   with h5py.File(c['table']) as h:metadata=json.loads(bytes(h['metadata'][...]))
+   paths=publish_flat_prototype(l['prior_lineage'],l['prior_assembly'],l['sources']['new_refinement'],Path(td)/'published',certs,metadata)
+   report=json.loads(paths['report'].read_text());self.assertFalse(report['accuracy_gates_executed']);self.assertEqual(report['status'],'assembled_unqualified_prototype')
+   checked=dict(c);checked.update(lineage_path=paths['lineage'],assembly_path=paths['assembly'],table=paths['table'],proof=paths['proof'],data=dict(c['data'],opacity_table=pin(paths['table'])),generation=dict(identity_scope='composite_lineage_v1',lineage_receipt=pin(paths['lineage']),assembly_receipt=pin(paths['assembly'])))
+   fixture_module.check(checked)
+   partial=copy.deepcopy(l['sources']['new_refinement']);ip=Path(partial['index']['path']);index=json.loads(ip.read_text());index['status']='awaiting_parent_first_batch_review';ip.write_text(json.dumps(index));partial['index']=pin(ip)
+   with self.assertRaisesRegex(ValueError,'completion'):publish_flat_prototype(l['prior_lineage'],l['prior_assembly'],partial,Path(td)/'partial-not-published',certs,metadata)
+   self.assertFalse((Path(td)/'partial-not-published.h5').exists())
  def test_no_historical_resigning_recursive_source_or_raw_overlap(self):
   with tempfile.TemporaryDirectory() as td:
    c,l,certs=context(td);prior=read_pin(l['prior_lineage']);third=copy.deepcopy(l['sources']['new_refinement']);third['generation']['identity_scope']='composite_lineage_v1'
