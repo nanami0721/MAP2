@@ -1,8 +1,10 @@
 """Actual synthetic cert/raw/pop/HDF fixture; no physical-source generation."""
-import copy,importlib.util,json,sys,tempfile,unittest
+import copy,importlib.util,json,os,sys,tempfile,unittest
 from pathlib import Path
+ROOT=Path(__file__).resolve().parents[4]
+sys.path.insert(0,str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',ROOT/'build/step2'))/'validation-python'))
 import h5py,numpy as np
-ROOT=Path(__file__).resolve().parents[4];sys.path.insert(0,str(ROOT/'solver/tools/opacity'))
+sys.path.insert(0,str(ROOT/'solver/tools/opacity'))
 from c1_assemble_flat_refinement import assemble_flat_arrays,flat_sources,raw_namespaces,geometry_contract,lineage_fields,pin,read_pin
 spec=importlib.util.spec_from_file_location('flat3_shared_fixture',ROOT/'solver/tests/rt/composite_lineage_test.py');fixture_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixture_module)
 
