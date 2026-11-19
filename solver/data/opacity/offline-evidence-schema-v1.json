@@ -44,7 +44,7 @@
       "cached_references": "pins samples and receipt: original parent cells x4, original source/reference identity, no training overlap; not fresh",
       "union_training": "separate old/new/union counts, old_new_overlap=0, cached_overlap=0, cached_unique_points; all recomputed",
       "owner_counts": "derived unique old/new ownership counts; current actual table5787+1984=7771 consumed nodes; no unused nodes certified",
-      "flat_third_source": "prior_lineage/prior_assembly pins preserve unchanged old/new descriptors, original grid/cached-reference pins and prior HDF actual node/cert bits. grid.refined_input names third source final geometry; reused_nodes cover old+T31 consumed union with explicit owner and original source-local coordinates/stateID/cert. new_refinement owns only final-minus-prior nodes. All raw sets pairwise disjoint; new_refinement_states and all_source_pairwise_overlap=0 required."
+      "flat_third_source": "prior_lineage/prior_assembly pins preserve unchanged old/new descriptors, original grid/cached-reference pins and prior HDF actual node/cert bits. grid.refined_input names third source final geometry; reused_nodes cover old+T31 consumed union with explicit owner and original source-local coordinates/stateID/cert. new_refinement owns only final-minus-prior nodes. All raw sets pairwise disjoint; new_refinement_states and all_source_pairwise_overlap=0 required. Scope: T-only refinement with original rho axis bits retained; rho refinement requires a separate reviewed geometry extension."
     },
     "assembly": {
       "lineage": "same preassembly lineage pin as generation.lineage_receipt",

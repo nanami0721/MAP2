@@ -120,7 +120,10 @@ claim physical opacity qualification.
 ## One additional flat refinement source
 
 The structural validator also permits exactly `old`, `new` (the unchanged
-T31 source), and `new_refinement`. This prepares a possible refinement; it
+T31 source), and `new_refinement`. This extension supports T-only refinement:
+the rho axis remains bitwise equal to the original axis. A direction gate
+requiring rho refinement needs a separately reviewed geometry extension; it
+cannot silently use this validator. This prepares a possible refinement; it
 chooses no intervals and creates no physical states. Four sources or recursive
 source descriptors are rejected. The prior two sources must equal their
 original descriptors in pinned `prior_lineage`; `prior_assembly` must bind that

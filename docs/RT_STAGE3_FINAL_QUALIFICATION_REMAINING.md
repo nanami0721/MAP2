@@ -56,12 +56,21 @@ fresh samples per cell on a changed grid.
 The fixed-T near-zero package freezes3594 coverage records on2343 cells:
 1743 exact reused direct references plus675 new source states in404 temperature
 groups. Parent independently checked the geometry, excluded quadtree regions,
-coverage and original reference rows. The authorized first4 groups passed;
-continuation is active. At215 groups (361states), the parent monitor retained15 additional
-Planck temperature-derivative interpolation failures across11 temperature intervals. This diagnostic collection
-may continue to map the complete repair scope; source/reference failures stop
-immediately and final numeric gates are unchanged. Wait for its complete result
-before choosing additional T intervals or creating another source collection.
+coverage and original reference rows. All675 source states and strict direct
+reference controls passed. Full interpolation replay failed21 points across16
+T intervals:17 Planck and4 Rosseland temperature-derivative failures; both mean
+and density-derivative gates passed. Maximum temperature-derivative budget
+ratios are3.8040554 (Planck) and2.1495380 (Rosseland). The complete failure
+set remains recorded. Diagnostic continuation did not waive any final gate.
+
+The existing sources contain none of the42 exact same-rho temperature-endpoint
+references needed to decompose these21 failures. An eight-state endpoint
+package for four representative original anchors (184,359,492,528) is prepared
+for a separately released direction diagnostic; it has not selected a final
+refinement grid. The prior low-temperature local pilot is not evidence that
+all16 intervals need T-only refinement. The flat third-source implementation
+is explicitly limited to T refinement with the original rho axis retained;
+a need for rho refinement requires separately reviewed geometry support.
 
 | Area | Still required |
 | --- | --- |
