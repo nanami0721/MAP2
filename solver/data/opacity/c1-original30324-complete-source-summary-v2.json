@@ -1,0 +1,47 @@
+{
+  "format": "map.opacity.original30324_source_complete_receipt.v1",
+  "status": "complete_fixed_source_original_identities_and_old_partials_preserved_not_table_acceptance",
+  "index": {
+    "path": "build/rt-stage3-opacity-c1/final-fresh-raw-resume-v2/index.json",
+    "sha256": "99c72f4cec625041ae76811bc905152b75a80618240bd86bdabd0f88fb6634ae"
+  },
+  "input": {
+    "path": "build/rt-stage3-opacity-c1/final-fresh-plan-r3/fresh-source-input.json",
+    "sha256": "870016174f70991e29ea9e7abf25be6c14e57bb42a345779e70178374238b9b2"
+  },
+  "source_identity": {
+    "input_sha256": "870016174f70991e29ea9e7abf25be6c14e57bb42a345779e70178374238b9b2",
+    "runner_sha256": "5684ad34717a1739775766ce1354c220818b2d77289bc905a798504ddc917111",
+    "authorization_sha256": "c8206f232b5b6a9285dde54a048de231b2502a428d6f30bac2c9f36c986e459e",
+    "reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b"
+  },
+  "completed_groups": 504,
+  "completed_states": 30324,
+  "all_actual_state_records_equal_original_input": true,
+  "all_raw_and_population_SHA_verified": true,
+  "all_original241_artifacts_unchanged": true,
+  "all_resumed_original_nonindex_clone_artifacts_unchanged": true,
+  "old_partial_files_unchanged": [
+    {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-raw-v1/T0080.states.jsonl.partial",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/final-fresh-raw-v1/T0080.populations.h5.partial",
+      "sha256": "b1d1c94d3d38b39b4a4a67ffef55be4b4f45217810718d2a536b6d827f90b196"
+    }
+  ],
+  "elapsed_seconds": 5993.923889958009,
+  "peak_RSS_bytes": 8102805504,
+  "actual_raw_directory_bytes": 2815684451,
+  "clone_receipt": {
+    "path": "build/rt-stage3-opacity-c1/original30324-clone-v2-receipt.json",
+    "sha256": "599f9b4c128db1bb9506587aaf10d490ce8fd4810b72123610525c809a3a653c"
+  },
+  "execution": {
+    "path": "build/rt-stage3-opacity-c1/original30324-resume-execution-v2.json",
+    "sha256": "6f7b1df9c1dff13a3ebcf692eb77e6626fbf9c1f44d14f15c0310c9a387e7ca3"
+  },
+  "qualification_status": "prototype_only",
+  "interpolation_policy": "All fixed30324 source points collected despite known0ee interpolationfailures. Complete strict replay/geometry review separate; ifusedfor refinement entire30324validation-informed. No new4032/parent1024source orrefinement authorized."
+}
