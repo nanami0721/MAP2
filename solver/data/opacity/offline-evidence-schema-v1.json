@@ -67,5 +67,12 @@
       "composite HDF cannot use a legacy single-source generation envelope or manifest"
     ],
     "scope": "Read-only provenance/assembly certification; original cached22512, executor fresh30324 and parent holdouts are distinct scored evidence. No source/native execution or numerical-gate relaxation."
+  },
+  "final_scored_reports": {
+    "required_at": "final manifest aggregation, accepted-ledger consumption, and final offline gate execution; historical read-only provenance validation is not production acceptance",
+    "global_values_derivatives": "exactly separate random and targeted records with role, report pin, input pin, actual candidate table pin; full actual scorer status/mode/counts, complete raw-index snapshot, all frozen journal keys, numeric maxima and every point pass. Random coverage is actual candidate valid cells x4 with matching physical cell coordinates, not old-grid counts.",
+    "spectral_cutoffs": "One tail per actual HDF training source plus every source derived from full validated random/targeted/parent scorer envelopes (qualification_envelopes pins). Each tail record pins report/input/table/source_raw_index/source_input; full frozen source key set and24 monolithic controls required. External cached shards must match the pinned original index/receipt/identity; no rebinding to the new runner identity.",
+    "legacy": "existing immutable evidence is unchanged; without final_scored_reports it may validate historical identity but cannot enter final acceptance",
+    "parent_holdout": "Exactly one role=parent full independently frozen scorer report and input; same point/raw identity, journal/count/maxima and candidate-cell checks. Adapter to actual independent parent format remains required before final binding."
   }
 }

@@ -314,6 +314,13 @@ class CompositeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             c=fixture(Path(folder));report=envelope(c);data_path=c['base']/'data-bindings.json';write(data_path,c['data']);output=c['base']/'manifest.json'
             args=['manifest','--source-root',str(c['root']),'--data-bindings',str(data_path),'--data-bindings-sha256',sha(data_path),'--composite-lineage',str(c['lineage_path']),'--composite-lineage-sha256',sha(c['lineage_path']),'--assembly-receipt',str(c['assembly_path']),'--assembly-receipt-sha256',sha(c['assembly_path']),'--gate','opacity_global_values_derivatives',str(report),sha(report),'--output',str(output)]
+            with patch.object(sys,'argv',args),contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(ValueError,'missing final_scored_reports'):manifest.main()
+            self.assertFalse(output.exists())
+            # Structural provenance can aggregate as its own gate; the old
+            # synthetic cached reference cannot stand in for final random.
+            r=read(report);r['gate']='opacity_physical_sources';write(report,r)
+            n=args.index('opacity_global_values_derivatives');args[n]='opacity_physical_sources';args[n+2]=sha(report)
             with patch.object(sys,'argv',args),contextlib.redirect_stdout(io.StringIO()):manifest.main()
             result=read(output);self.assertFalse(result['all_bound_gates_pass']);self.assertNotIn('actual_raw_generation_snapshot',result);self.assertEqual(result['verified_composite_coverage']['owner_counts'],dict(old=4,new=2))
             snapshot=read(c['lineage_path'])['sources']['old']['generation']['component_snapshot'];legacy=args[:7]+['--generation-snapshot',snapshot['path'],'--generation-snapshot-sha256',snapshot['sha256'],'--output',str(c['base']/'must-not-exist.json')]

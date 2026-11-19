@@ -4,12 +4,14 @@ import copy
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'solver/tools/rt_stage3'))
+sys.path.insert(0,str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',ROOT/'build/step2'))/'validation-python'))
 import offline_evidence as oe
 from final_qualification import read,write,sha,canonical
 
@@ -101,6 +103,120 @@ class OfflineEvidenceTest(unittest.TestCase):
                 if defect=='pending':r['status']='pending'
                 write(report,r)
                 with self.assertRaises(ValueError):oe.validate(report,root,data,'opacity_global_values_derivatives')
+
+
+class FinalScoredEvidenceTest(unittest.TestCase):
+    def fixture(self,folder):
+        import os
+        sys.path.insert(0,str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',ROOT/'build/step2'))/'validation-python'))
+        import h5py
+        import numpy as np
+        from offline_scored_evidence import validate_final_scored_reports
+        self.validate=validate_final_scored_reports
+        table=folder/'table.h5'
+        with h5py.File(table,'w') as f:
+            f['logrho']=[0.,1.];f['logT']=[0.,1.];f['valid_cell']=np.ones((1,1),dtype='i1')
+        self.pin=lambda p:dict(path=str(p),sha256=sha(p))
+        def pinner(pin):
+            oe.checked_pin(pin);return Path(pin['path'])
+        self.pinner=pinner;data={'opacity_table':self.pin(table)}
+        points=[dict(key=[float(v).hex(),float(v).hex()],i=0,j=0,state_id=i,sample=i) for i,v in enumerate([.1,.3,.6,.9])]
+        case=folder/'input.json';write(case,dict(states=points,logrho=[0.,1.],logT=[0.,1.],valid_cell=[[1]]))
+        index=folder/'index.json';identity=dict(input_sha256=sha(case));completed=[]
+        high=dict(means={'planck':1.,'rosseland':1.},log_derivatives=[[0.,0.],[0.,0.]],response_h_halving_change=[[0.,0.],[0.,0.]],UV_envelope={'planck':0.,'rosseland':0.},KKT={f'{axis}:{h}':dict(weighted_Hessian_min_eigenvalue=1.,relative_constraint_residual=0.,KKT_active_residual=0.,composition_response_norm=0.) for axis in ['rho','T'] for h in [2e-5,1e-5]},equilibrium_residuals={k:0. for k in ['element_residual','charge_residual','moment_residual','chemical_macro_reaction_residual']})
+        reference=dict(order4=dict(fine=high,coarse_forcing=high),order2=dict(fine=high))
+        for i,point in enumerate(points):
+            raw=folder/f'R{i}.jsonl';raw.write_text(json.dumps(dict(state=point,controls=dict(passed=True),reference=reference))+'\n')
+            receipt=folder/f'R{i}.json';write(receipt,dict(status='complete',identity=identity,raw=raw.name,raw_sha256=sha(raw),states=1))
+            completed.append(dict(key=point['key'][1],receipt=receipt.name,receipt_sha256=sha(receipt),states=1))
+        write(index,dict(status='all_raw_states_and_mixed_jets_complete_not_opacity_table',cause=None,identity=identity,completed=completed))
+        journal=folder/'scores.jsonl';journal.write_text(''.join(json.dumps(dict(point=p,passed=True,reference_controls=dict(spectral_mean_relative_change=0.,spectral_derivative_change=[[0.,0.],[0.,0.]],forcing_derivative_change=[[0.,0.],[0.,0.]]),mean_relative_error=[0.,0.],derivative_absolute_error=[[0.,0.],[0.,0.]],derivative_budget_ratio=[[0.,0.],[0.,0.]],reference_means=[1.,1.],table_means=[1.,1.],reference_log_derivatives=[[0.,0.],[0.,0.]],table_log_derivatives=[[0.,0.],[0.,0.]]))+'\n' for p in points))
+        records=[]
+        for family in ['random','targeted']:
+            report=folder/(family+'.json');write(report,dict(checker=self.pin(Path(__file__)),pins=[],table=data['opacity_table'],input=self.pin(case),status='full_'+family+'_points_pass_not_production_acceptance',mode='full',point_family=family,numerical_gates_pass=True,failed_state_ids=[],source_index_status='all_raw_states_and_mixed_jets_complete_not_opacity_table',source_index_cause=None,observed_index_path=str(index),raw_index_snapshot=self.pin(index),scored_points=4,expected_total_points=4,completed_T_groups=4,expected_total_T_groups=4,complete_final_random_coverage=family=='random',observed_cells=1,observed_points_per_cell_histogram={'4':1},maximum_mean_relative_error=[0.,0.],maximum_derivative_absolute_error=[[0.,0.],[0.,0.]],maximum_derivative_budget_ratio=[[0.,0.],[0.,0.]],scored_points_file=self.pin(journal)))
+            records.append(dict(role=family,table=data['opacity_table'],input=self.pin(case),report=self.pin(report)))
+        return data,dict(final_scored_reports=records)
+
+    def test_full_journals_follow_actual_candidate_cell_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data,envelope=self.fixture(Path(tmp));self.validate(envelope,data,'opacity_global_values_derivatives',self.pinner)
+
+    def test_partial_stopped_missing_keys_failed_or_wrong_table_cannot_be_wrapped(self):
+        defects=['partial','stopped','missing','numeric','failids','wrongtable','counts','geometry','journal','pilot','raw_input','raw_group','pointidentity','reportmax']
+        for defect in defects:
+            with self.subTest(defect=defect),tempfile.TemporaryDirectory() as tmp:
+                data,envelope=self.fixture(Path(tmp));record=envelope['final_scored_reports'][0];path=Path(record['report']['path']);r=read(path)
+                if defect=='partial':r['mode']='partial-not-final';r['status']='partial_points_pass_not_final'
+                if defect=='stopped':r['source_index_status']='failed_raw_evidence_preserved';r['source_index_cause']='KeyboardInterrupt()'
+                if defect=='missing':r.pop('numerical_gates_pass')
+                if defect=='numeric':r['maximum_derivative_budget_ratio']=[[1.01,0],[0,0]]
+                if defect=='failids':r['failed_state_ids']=[0]
+                if defect=='wrongtable':r['table']=dict(path='other.h5',sha256='0'*64)
+                if defect=='counts':r['scored_points']=3
+                if defect=='pilot':r['status']='cached_direct_screen_passed_fresh_executor_and_parent_holdouts_still_required'
+                if defect=='journal':
+                    journal=Path(r['scored_points_file']['path']);journal.write_text(journal.read_text().splitlines()[0]+'\n');r['scored_points_file']=self.pin(journal)
+                if defect in ['raw_input','raw_group']:
+                    index=Path(r['raw_index_snapshot']['path']);v=read(index)
+                    if defect=='raw_input':v['identity']['input_sha256']='0'*64
+                    else:v['completed'][0]['key']=v['completed'][1]['key']
+                    write(index,v);r['raw_index_snapshot']=self.pin(index)
+                if defect=='pointidentity':
+                    journal=Path(r['scored_points_file']['path']);entries=[json.loads(v) for v in journal.read_text().splitlines()];entries[0]['point']['state_id']=99;journal.write_text(''.join(json.dumps(v)+'\n' for v in entries));r['scored_points_file']=self.pin(journal)
+                if defect=='reportmax':r['maximum_mean_relative_error']=[.0001,0.]
+                if defect=='geometry':
+                    case=Path(record['input']['path']);c=read(case);c['states'][0]['i']=1;write(case,c);record['input']=self.pin(case);r['input']=record['input']
+                write(path,r);record['report']=self.pin(path)
+                with self.assertRaises((ValueError,KeyError)):self.validate(envelope,data,'opacity_global_values_derivatives',self.pinner)
+
+    def test_final_entry_requires_reports_even_when_outer_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data,envelope=self.fixture(Path(tmp))
+            for gate in ['opacity_global_values_derivatives','opacity_spectral_cutoffs']:
+                with self.assertRaisesRegex(ValueError,'missing final_scored_reports'):self.validate(dict(status='pass'),data,gate,self.pinner)
+
+    def test_external_tail_reuse_requires_exact_original_index_and_identity(self):
+        from offline_scored_evidence import tail_receipt
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp);old_identity=dict(input_sha256='a'*64,raw_index_sha256='b'*64,runner_sha256='c'*64)
+            receipt=folder/'T0000.json';write(receipt,dict(status='pass',failed_keys=[],identity=old_identity))
+            old=folder/'old-index.json';write(old,dict(identity=old_identity,completed=[dict(T_key='T0',receipt=receipt.name,receipt_sha256=sha(receipt))]))
+            group=dict(T_key='T0',receipt=receipt.name,receipt_sha256=sha(receipt),provenance='external_cached_unchanged',original_identity=old_identity,original_index=dict(path=str(old),sha256=sha(old)))
+            index=dict(identity=dict(old_identity,runner_sha256='d'*64))
+            tail_receipt(group,index,folder/'new-index.json',lambda pin:oe.checked_pin(pin))
+            group['original_identity']=dict(old_identity,runner_sha256='d'*64)
+            with self.assertRaisesRegex(ValueError,'original identity'):tail_receipt(group,index,folder/'new-index.json',lambda pin:oe.checked_pin(pin))
+
+    def test_full_tail_journal_and_numeric_failure(self):
+        from offline_scored_evidence import tail
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp);data,_=self.fixture(folder)
+            keys=[[float(i).hex(),float(1).hex()] for i in range(24)]
+            source_input=folder/'tail-source-input.json';write(source_input,dict(states=[dict(key=k) for k in keys]))
+            case=folder/'tail-input.json';write(case,dict(mode='full',training_input_sha256=sha(source_input),state_keys=keys,separate_monolithic_same_backend_keys=keys))
+            source=folder/'source.json';write(source,dict(status='all_raw_states_and_mixed_jets_complete_not_opacity_table',identity=dict(input_sha256=sha(source_input)),completed=[dict(states=24)]))
+            identity=dict(input_sha256=sha(case),raw_index_sha256=sha(source))
+            journal=folder/'T0000.states.jsonl'
+            entries=[dict(key=k,passed=True,relative_cutoff_change=[0.,0.],tail_quadrature_control=[0.,0.],integrals_below_envelope=True,source_envelope=dict(planck_relative_upper=0.,rosseland_relative_upper=0.),separate_monolithic_same_backend=dict(passed=True,relative_to_tail_addition=[0.,0.],quadrature_relative_change=[0.,0.])) for k in keys]
+            journal.write_text(''.join(json.dumps(r)+'\n' for r in entries))
+            receipt=folder/'T0000.json';write(receipt,dict(status='pass',failed_keys=[],identity=identity,states=24,keys=keys,states_sha256=sha(journal)))
+            index=folder/'tail-index.json';write(index,dict(status='all_finite_cutoff_tail_checks_passed_not_production_acceptance',cause=None,identity=identity,completed=[dict(receipt=receipt.name,receipt_sha256=sha(receipt),states=24)]))
+            record=dict(table=data['opacity_table'],input=self.pin(case),report=self.pin(index),source_raw_index=self.pin(source),source_input=self.pin(source_input))
+            self.assertEqual(tail(record,data,self.pinner),sha(source))
+            entries[0]['relative_cutoff_change']=[.001,0.]
+            journal.write_text(''.join(json.dumps(r)+'\n' for r in entries));r=read(receipt);r['states_sha256']=sha(journal);write(receipt,r);r=read(index);r['completed'][0]['receipt_sha256']=sha(receipt);write(index,r);record['report']=self.pin(index)
+            with self.assertRaisesRegex(ValueError,'numeric failure'):tail(record,data,self.pinner)
+
+    def test_tail_pilot_partial_wrong_source_or_failed_numeric_rejected(self):
+        from offline_scored_evidence import tail
+        for defect in ['pilot','partial','source','numeric']:
+            with self.subTest(defect=defect),tempfile.TemporaryDirectory() as tmp:
+                folder=Path(tmp);data,envelope=self.fixture(folder)
+                case=folder/'tail-input.json';write(case,dict(mode='pilot' if defect=='pilot' else 'full',state_keys=[],separate_monolithic_same_backend_keys=[]))
+                source=folder/'source.json';write(source,dict(status='running' if defect=='source' else 'all_raw_states_and_mixed_jets_complete_not_opacity_table'))
+                index=folder/'tail.json';write(index,dict(status='finite_cutoff_failed_raw_evidence_preserved' if defect=='partial' else 'all_finite_cutoff_tail_checks_passed_not_production_acceptance',cause=None,identity=dict(input_sha256=sha(case),raw_index_sha256=sha(source))))
+                record=dict(table=data['opacity_table'],input=self.pin(case),report=self.pin(index),source_raw_index=self.pin(source))
+                with self.assertRaises((ValueError,KeyError)):tail(record,data,self.pinner)
 
 
 if __name__=='__main__':unittest.main()

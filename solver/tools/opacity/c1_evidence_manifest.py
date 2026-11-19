@@ -62,7 +62,7 @@ def main():
         status=report.get('status')
         if status not in ('pass','pending','fail'):raise ValueError('gate status must be pass/pending/fail')
         pins=[]
-        if status=='pass':pins=validate(path,root,data,name)
+        if status=='pass':pins=validate(path,root,data,name,final_acceptance=True)
         gates[name]=dict(status=status,passed=status=='pass',envelope=str(path.resolve()),envelope_sha256=digest,generation=report.get('generation'),checked_pins=pins)
     passed=all(g['passed'] for g in gates.values())
     out=dict(format='map.opacity.offline_evidence_manifest.v1',status='all_bound_gates_pass_external_parent_ledger_still_required' if passed else 'incomplete_or_failed_no_production_acceptance',identities=identities,table_qualification_status=meta.get('qualification_status'),**generation_binding,gates=gates,all_bound_gates_pass=passed,new_equilibrium_states=0,new_spectral_bases=0,aggregation_script_sha256=sha256(__file__),offline_envelope_validator_sha256=sha256(root/'solver/tools/rt_stage3/offline_evidence.py'),production_acceptance='Separate parent accepted-SHA ledger and native/coupled final-runtime qualification required; never change table metadata or relabel generation sources.')

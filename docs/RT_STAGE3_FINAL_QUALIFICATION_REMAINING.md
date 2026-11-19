@@ -33,15 +33,58 @@ are retained as evidence; an amendment is not a retrospective pass.
   Qrad orders1.823812/1.955820 and Qface1.979930/1.989931 support the authorized
   asymptotic amendment. Final same-source replay is still required.
 
-## Required work before a final candidate can be frozen
+## C1 evidence and remaining physical acceptance
+
+The original raw collection (74545 states, 666 temperatures, 5787 jets) and
+nested-T31 new-only collection (25668 states, 217 temperatures, 1984 jets)
+are complete. The actual composite lineage validator passed 16234 pins;
+7771 consumed nodes retain separate original owner identities and bitwise
+certificate bindings. The nested table is 64 by 127 with 7581 valid cells.
+Cached replay of 22512 points passed, with maximum derivative budget ratio
+0.9785981756. Independent whole-cell positivity and whole-edge C1 polynomial
+checks passed. These are structural/preparation evidence, not physical acceptance.
+
+The candidate SHA `9b8bb11ee2f51695daf9165995ed4d63aeca638a37321acfd17b788138ba17a5`
+**failed fresh validation** at state2520 (Planck temperature derivative budget
+ratio1.213781965136). The preserved interrupted collection contains 5040 points
+in80 complete temperature groups plus its partial next group. It remains
+`prototype_only`; neither this table nor a final accepted-SHA ledger exists.
+If used to choose refinement, all5040 points become validation-informed and
+must be replayed under their original identities. They cannot count as four
+fresh samples per cell on a changed grid.
+
+The fixed-T near-zero package freezes3594 coverage records on2343 cells:
+1743 exact reused direct references plus675 new source states in404 temperature
+groups. Parent independently checked the geometry, excluded quadtree regions,
+coverage and original reference rows. The authorized first4 groups passed;
+continuation is active. At215 groups (361states), the parent monitor retained15 additional
+Planck temperature-derivative interpolation failures across11 temperature intervals. This diagnostic collection
+may continue to map the complete repair scope; source/reference failures stop
+immediately and final numeric gates are unchanged. Wait for its complete result
+before choosing additional T intervals or creating another source collection.
 
 | Area | Still required |
 | --- | --- |
-| C1 mixed jets | Bounded9vertex direct-response pilot, both mixed chains and three steps, propagated uncertainty, one-sided support/source-branch tests, independent parent acceptance and actual resource estimate. |
-| C1 global table | Parent-frozen grid, cost/refinement cap and protocol; unchanged full physical envelope; all eligible-cell value/derivative probes, extrema/near-zero searches, spectral errors, exact seams and parent holdouts. Numerical failures cannot become physical masks. |
-| Identity | New model/schema/protocol/table hashes, external accepted-table ledger plus independent report. The old coarse bilinear table remains unqualified. |
+| C1 physical table | Complete targeted diagnostics, select bounded refinement from all failures, collect only genuinely new source states, assemble with honest separate source lineage, replay all prior failures and validation-informed points, then freeze genuinely fresh four-per-new-cell references. No failure becomes a physical mask. |
+| Independent physical gates | Complete finite-cutoff tails for each actual raw source; direct source-seam and extrema/near-zero coverage, parent source holdouts and their independent acceptance remain separate. Whole-edge polynomial continuity does not replace direct source validation. |
+| Identity | Bind final model/schema/protocol/table hashes, checked full inner scorer journals and an external accepted-table ledger. A partial/stopped/pilot report cannot become final pass through an outer envelope. A third raw source must retain its own original identity, keys and certificates. |
 | C1 coupling | Actual thermal, flow and wave trajectories across rho/T knots and intersections, including extrema; temporal order, all-RHS material/query agreement, MPI rollback and cross-layout restart. |
-| Formal inputs | Preserve original frozen plan group hashes. Record approved MMS and four-short-control supplements separately, restore required raw audits and freeze new input receipts. |
+| Formal inputs | Preserve original plan hashes; separately bind approved MMS/four short-control supplements and restore required raw audits. Freeze temporal caps from an authorized bounded preflight, then freeze final inputs and replay formally. |
+
+Current preparation catalog contains1174 mandatory tasks (12CPU builds,
+132native tests,16Python scripts and the remaining scientific campaign tasks).
+The historical combined-preparation-r4 directory contains1170 tasks and is not
+a final receipt. No final same-source native campaign has run.
+
+For temporal caps,96 tokens remain:16 development ideal-Euler candidates and
+80null entries (32ideal-MHD and48solar-EOS). Earlier control summaries report
+final-step dt, which is not a trajectory maximum. Short-control approved
+5e-5s/2.5e-5s overrides are separate. An authorized bounded baseline preflight
+must record actual time-step history and physical endpoint on the bound final
+source/data, derive caps from the documented rules, then replay the formal
+references. Unbound template bundles cannot be used to run this pilot. Source,
+binaries, actual wave/flow bindings, quiet-window and parent-ledger receipts
+must be frozen before the final campaign.
 
 ## Final same-source/data/input/binary qualification
 

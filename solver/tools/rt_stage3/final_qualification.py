@@ -307,6 +307,13 @@ def verify_bundle(path, require_bound=False):
             model['mixed_jet_protocol_sha256']!=data['mixed_protocol']['sha256'] or
             ledger['identity']!=meta['identity']):
             raise ValueError('C1 physical/schema/protocol/model identity mismatch')
+        # Accepted-ledger consumption cannot bypass inner final scorer checks.
+        from offline_evidence import GATES as DATA_GATES,validate as validate_offline_gate
+        offline={t.get('gate'):t for t in actual if t.get('gate') in DATA_GATES}
+        if set(offline)!=DATA_GATES:raise ValueError('accepted ledger lacks all offline final gates')
+        for gate,task in offline.items():
+            if not task.get('gate_report'):raise ValueError('accepted ledger offline report unbound')
+            validate_offline_gate(task['gate_report'],root,data,gate,final_acceptance=True)
     return b
 
 
@@ -412,7 +419,7 @@ def native_checks(task,b):
         from offline_evidence import GATES as DATA_GATES,validate as validate_offline_gate
         if task.get('gate') in DATA_GATES:
             if not b.get('physical_data'):raise ValueError('offline gate needs frozen physical data identities')
-            pins += validate_offline_gate(task['gate_report'],Path(b['source_root']),b['physical_data'],task['gate'])
+            pins += validate_offline_gate(task['gate_report'],Path(b['source_root']),b['physical_data'],task['gate'],final_acceptance=True)
         elif report.get('status')!='pass' or report.get('source_sha256')!=b['source_sha256']:
             raise ValueError('numerical gate failed or not final source')
         pins.append(file_pin(task['gate_report']))

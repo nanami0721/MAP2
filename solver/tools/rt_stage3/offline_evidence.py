@@ -52,7 +52,7 @@ def required_data(root):
     return required
 
 
-def validate(report_path,root,data,gate,locator_overrides=None):
+def validate(report_path,root,data,gate,locator_overrides=None,final_acceptance=False):
     root=Path(root).resolve();report_path=Path(report_path);report=read(report_path);pins=[]
     if report.get('format')!='map.opacity.offline_evidence.v1' or report.get('gate')!=gate or gate not in GATES or report.get('status')!='pass':
         raise ValueError('offline physical gate absent/pending/failed')
@@ -129,6 +129,9 @@ def validate(report_path,root,data,gate,locator_overrides=None):
     for field in ['validation_dependencies','raw_evidence']:
         if not report.get(field):raise ValueError('offline physical gate lacks '+field)
         for pin in report[field]:pin_path(pin)
+    if final_acceptance:
+        from offline_scored_evidence import validate_final_scored_reports
+        validate_final_scored_reports(report,data,gate,pin_path)
     pins.append(dict(path=str(report_path.resolve()),sha256=sha(report_path)))
     return pins
 
