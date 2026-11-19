@@ -96,6 +96,10 @@ def replay(record,data,pinner,family):
         require(len(slots)==len(expected) and {p['sample'] for p in case['states']}==set(range(4)),'random frozen sample slots incomplete')
         require(len(expected)==4*int(valid.sum()) and len(cells)==int(valid.sum()) and report.get('observed_cells')==int(valid.sum()) and report.get('observed_points_per_cell_histogram')=={'4':int(valid.sum())},'wrong frozen random coverage')
     require(bounded(report.get('maximum_mean_relative_error'),1e-3) and bounded(report.get('maximum_derivative_budget_ratio'),1),'failed or absent numeric maxima')
+    from opacity_reference import OpacityReference
+    actual_ref=OpacityReference(data['opacity_table']['path'],data['opacity_table']['sha256'])
+    rho=np.array([p['rho'] for p in case['states']]);temperatures=np.array([p['T'] for p in case['states']]);queried={m:actual_ref.evaluate(rho,temperatures,m) for m in ['planck','rosseland']}
+    actual_bykey={tuple(p['key']):(np.array([queried[m]['kappa'][k] for m in ['planck','rosseland']]),np.array([[queried[m]['dlogk_dlogrho'][k],queried[m]['dlogk_dlogT'][k]] for m in ['planck','rosseland']])) for k,p in enumerate(case['states'])}
     seen=set();cells={};frozen={tuple(p['key']):p for p in case['states']};mean_max=np.zeros(2);ratio_max=np.zeros((2,2));absolute_max=np.zeros((2,2))
     for row in rows(pinner(report['scored_points_file'])):
         point=row['point'];key=tuple(point['key'])
@@ -103,6 +107,9 @@ def replay(record,data,pinner,family):
         require(bounded(row.get('mean_relative_error'),1e-3) and bounded(row.get('derivative_budget_ratio'),1),'journal numeric failure')
         direct_means,direct_D,direct_controls=references[key]
         require(np.array_equal(direct_means,row['reference_means']) and np.array_equal(direct_D,row['reference_log_derivatives']) and direct_controls==row['reference_controls'],'journal reference differs from actual raw controls')
+        actual_means,actual_D=actual_bykey[key]
+        require(np.allclose(row['table_means'],actual_means,rtol=5e-12,atol=1e-13) and np.allclose(row['table_log_derivatives'],actual_D,rtol=5e-12,atol=1e-13),'journal differs from actual candidate table query')
+        require(np.all(abs(actual_means/direct_means-1)<=1e-3) and np.all(abs(actual_D-direct_D)/(.01*np.maximum(abs(direct_D),.1))<=1),'actual candidate query numeric failure')
         means=abs(np.asarray(row['table_means'])/np.asarray(row['reference_means'])-1)
         absolute=abs(np.asarray(row['table_log_derivatives'])-np.asarray(row['reference_log_derivatives']))
         ratio=absolute/(.01*np.maximum(abs(np.asarray(row['reference_log_derivatives'])),.1))
@@ -148,16 +155,26 @@ def tail(record,data,pinner):
     return record['source_raw_index']['sha256']
 
 
+def final_query_record(record,data,pinner,role):
+    contracts={'random':('composed_random_v1','composed_random'),'targeted':('mapped_targeted_v1','mapped_targeted'),'parent':('mapped_parent_v1','mapped_parent')}
+    if record.get('contract'):
+        contract,family=contracts[role]
+        require(record['contract']==contract,'query contract/role mismatch')
+        from c1_composed_qualification_replay import validate_record
+        return validate_record(record,data,pinner,expected_family=family)
+    return {replay(record,data,pinner,role)}
+
+
 def validate_final_scored_reports(envelope,data,gate,pinner):
     if gate not in ('opacity_global_values_derivatives','opacity_spectral_cutoffs','opacity_parent_holdout'):return set()
     records=envelope.get('final_scored_reports')
     require(isinstance(records,list) and records,'missing final_scored_reports')
     if gate=='opacity_global_values_derivatives':
         require(len(records)==2 and {r.get('role') for r in records}=={'random','targeted'},'require separate full random and targeted reports')
-        return {replay(record,data,pinner,record['role']) for record in records}
+        return set().union(*(final_query_record(record,data,pinner,record['role']) for record in records))
     elif gate=='opacity_parent_holdout':
         require(len(records)==1 and records[0].get('role')=='parent','require independent full parent scorer report')
-        return {replay(records[0],data,pinner,'parent')}
+        return final_query_record(records[0],data,pinner,'parent')
     else:
         require(all(r.get('role')=='tail' for r in records),'wrong cutoff report role')
         # Source coverage must be the candidate's validated flat raw lineage,

@@ -131,7 +131,7 @@ def score(args):
                     metadata=json.loads(bytes(f['metadata'][...]));ids=[r[0]['state_id'] for r in rows]
                     if metadata['identity']!=identity or f['state_id'].dtype.kind not in 'iu' or not np.array_equal(f['state_id'][...],ids) or not np.array_equal(f['rho'][...],[r[0]['rho'] for r in rows]) or not np.array_equal(f['T'][...],[r[0]['T'] for r in rows]) or f['solved'].shape!=(len(rows),) or not np.all(f['solved'][...]==1) or f['resolved_n'].shape[0]!=len(rows):raise ValueError('raw population ownership/coverage mismatch')
                     for start in range(0,len(rows),8):
-                        if not np.isfinite(f['resolved_n'][start:start+8]).all():raise ValueError('raw population nonfinite')
+                        if (not np.isfinite(f['resolved_n'][start:start+8]).all() or np.any(f['resolved_n'][start:start+8]<0)):raise ValueError('raw population nonfinite')
                 rho=np.array([r[0]['rho'] for r in rows]);T=np.array([r[0]['T'] for r in rows]);actual={m:ref.evaluate(rho,T,m) for m in ['planck','rosseland']}
                 for k,(point,means,D,controls) in enumerate(rows):
                     values=np.array([actual[m]['kappa'][k] for m in ['planck','rosseland']]);derivatives=np.array([[actual[m]['dlogk_dlogrho'][k],actual[m]['dlogk_dlogT'][k]] for m in ['planck','rosseland']])

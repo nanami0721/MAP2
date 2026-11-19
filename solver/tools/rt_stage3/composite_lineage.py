@@ -152,7 +152,7 @@ def validate(generation,root,data,pinner,expected_dependencies=None):
                     raise ValueError('source population shard identity/state ownership mismatch')
                 if pop['solved'].shape!=(len(ids),) or not np.all(pop['solved'][...]==1) or pop['resolved_n'].shape[0]!=len(ids):raise ValueError('source population coverage incomplete')
                 for start in range(0,len(ids),8):
-                    if not np.isfinite(pop['resolved_n'][start:start+8]).all():raise ValueError('source populations nonfinite')
+                    if (not np.isfinite(pop['resolved_n'][start:start+8]).all() or np.any(pop['resolved_n'][start:start+8]<0)):raise ValueError('source populations nonfinite')
         if seen!=set(expected) or len(stateids)!=len(declared):raise ValueError('source full state-key coverage incomplete')
         nodes={tuple(row['base_state_key']):row for row in case['nodes']}
         for key,node in nodes.items():

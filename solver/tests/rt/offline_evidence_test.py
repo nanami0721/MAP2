@@ -115,12 +115,13 @@ class FinalScoredEvidenceTest(unittest.TestCase):
         self.validate=validate_final_scored_reports
         table=folder/'table.h5'
         with h5py.File(table,'w') as f:
-            f['logrho']=[0.,1.];f['logT']=[0.,1.];f['valid_cell']=np.ones((1,1),dtype='i1')
+            f['logrho']=[0.,1.];f['logT']=[0.,1.];f['valid_cell']=np.ones((1,1),dtype='i1');f['mask_reason_flags']=np.zeros((1,1),dtype='u2');f['log_jets']=np.zeros((2,2,2,4));f['jet_status']=np.ones((2,2),dtype='u1')
+            f['metadata']=np.frombuffer(json.dumps(dict(format='map_continuum_opacity_logbicubic_hermite_v1',coordinates='natural_log_rho_T',shape=[2,2],means=['planck','rosseland'],units=dict(density='g cm^-3',temperature='K',mass_absorption='cm^2 g^-1'),jet_order=['F','Fx','Fy','Fxy'],numerical_schema_sha256='e6c1f1cf95a9f3320923b6f5ea48dd77894d486b5ac162f80dda993794a0c6a3',mixed_jet_protocol_sha256='0'*64)).encode(),dtype='u1')
         self.pin=lambda p:dict(path=str(p),sha256=sha(p))
         def pinner(pin):
             oe.checked_pin(pin);return Path(pin['path'])
         self.pinner=pinner;data={'opacity_table':self.pin(table)}
-        points=[dict(key=[float(v).hex(),float(v).hex()],i=0,j=0,state_id=i,sample=i) for i,v in enumerate([.1,.3,.6,.9])]
+        points=[dict(key=[float(v).hex(),float(v).hex()],x=v,y=v,rho=float(np.exp(v)),T=float(np.exp(v)),i=0,j=0,state_id=i,sample=i) for i,v in enumerate([.1,.3,.6,.9])]
         case=folder/'input.json';write(case,dict(states=points,logrho=[0.,1.],logT=[0.,1.],valid_cell=[[1]]))
         index=folder/'index.json';identity=dict(input_sha256=sha(case));completed=[]
         high=dict(means={'planck':1.,'rosseland':1.},log_derivatives=[[0.,0.],[0.,0.]],response_h_halving_change=[[0.,0.],[0.,0.]],UV_envelope={'planck':0.,'rosseland':0.},KKT={f'{axis}:{h}':dict(weighted_Hessian_min_eigenvalue=1.,relative_constraint_residual=0.,KKT_active_residual=0.,composition_response_norm=0.) for axis in ['rho','T'] for h in [2e-5,1e-5]},equilibrium_residuals={k:0. for k in ['element_residual','charge_residual','moment_residual','chemical_macro_reaction_residual']})

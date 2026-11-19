@@ -80,8 +80,8 @@ a need for rho refinement requires separately reviewed geometry support.
 | C1 coupling | Actual thermal, flow and wave trajectories across rho/T knots and intersections, including extrema; temporal order, all-RHS material/query agreement, MPI rollback and cross-layout restart. |
 | Formal inputs | Preserve original plan hashes; separately bind approved MMS/four short-control supplements and restore required raw audits. Freeze temporal caps from an authorized bounded preflight, then freeze final inputs and replay formally. |
 
-Current preparation catalog contains1175 mandatory tasks (12CPU builds,
-132native tests,17Python scripts and the remaining scientific campaign tasks).
+Current preparation catalog contains1177 mandatory tasks (12CPU builds,
+132native tests,19Python scripts and the remaining scientific campaign tasks).
 The historical combined-preparation-r4 directory contains1170 tasks and is not
 a final receipt. No final same-source native campaign has run.
 
