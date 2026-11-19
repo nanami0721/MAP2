@@ -1,0 +1,30 @@
+{
+  "format": "map.opacity.adaptive54_interval93_diagnostic_source_summary.v1",
+  "status": "all_raw_states_and_mixed_jets_complete_not_opacity_table",
+  "qualification_status": "diagnostic_only_not_production_promoted",
+  "index": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-interval93-pilot-raw-v1/index.json",
+    "sha256": "b099c63cefee7557be68426721e6b45a444bba06a0eabcc43244d16ef650d697"
+  },
+  "input": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-source-preparation-v1/PILOT_SOURCE_INPUT.json",
+    "sha256": "007ec4182d7979365102e68cdc21fc48321cd689bcea191cde5bc6d1d80c44d4"
+  },
+  "execution": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-interval93-pilot-execution-v1.json",
+    "sha256": "d26e9ebd11abac212f27965548080ae108e9f399f89a7fe5e854bc9d1304ad75"
+  },
+  "identity": {
+    "input_sha256": "007ec4182d7979365102e68cdc21fc48321cd689bcea191cde5bc6d1d80c44d4",
+    "runner_sha256": "5684ad34717a1739775766ce1354c220818b2d77289bc905a798504ddc917111",
+    "authorization_sha256": "b6359845a80ddb63b26f07ac73e985624d91d2334b8c904b894549e42d92e142",
+    "reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b"
+  },
+  "T_groups": 7,
+  "source_states": 828,
+  "new_certified_nodes": 64,
+  "maximum_mixed_uncertainty_budget_ratio": 0.09882049593994756,
+  "elapsed_seconds": 119.19560212500801,
+  "peak_RSS_bytes": 3318988800,
+  "scope": "Separate interval93diagnostic identity frompreparedfullsource; parentlocal511referencepatch review recordedseparately. No productionpromotion; fullproduction ownfirst7GLOBALsource releasedseparately and diagnostic coordinates recomputedwhen production reachesinterval93."
+}
