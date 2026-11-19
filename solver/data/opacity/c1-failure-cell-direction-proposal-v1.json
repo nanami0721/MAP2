@@ -1,0 +1,23 @@
+{
+  "format": "map.opacity.direction_proposal_summary.v1",
+  "status": "readonly_proposal_not_executed",
+  "plan": {
+    "path": "build/rt-stage3-opacity-c1/failure-cell-direction-pilot-plan-v2.json",
+    "sha256": "f017cf7291a0546defcb775750c621ef69496022f30ccdfb84ba9d83dfeb2b47"
+  },
+  "key_manifest": {
+    "path": "build/rt-stage3-opacity-c1/failure-cell-direction-pilot-keys-v1.json",
+    "sha256": "80cd8e3eaa3c87b04e1bb5d829fb986444703ddd5de142328b0fcb33a7cb992d"
+  },
+  "geometry_code": {
+    "path": "build/rt-stage3-opacity-c1/failure-cell-direction-preflight-v1.py",
+    "sha256": "7edc01a4d637d2559c11ca6636c7886bf5749c7eb2a7ed7f56d43a4cf5361e3f"
+  },
+  "cost_code": {
+    "path": "build/rt-stage3-opacity-c1/failure-cell-direction-cost-enrichment-v2.py",
+    "sha256": "aa68f724fa3e4e174cb6db2f36c33ef5c91a3f4184c21511f4a6c729b2727393"
+  },
+  "role": "Validation-informed local failed-cell diagnostic; primary globalnearzero census owns global coverage and dedup. No source execution, numerical mask, tolerance change or grid refinement authorized by this proposal.",
+  "new_physical_source_states": 0,
+  "new_spectral_bases_executed": 0
+}
