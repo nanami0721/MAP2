@@ -54,6 +54,9 @@ inline void run(const RunOptions &request) {
   std::unique_ptr<RadiationDriver> radiation;
   if(m.c.radiation)radiation=std::make_unique<RadiationDriver>(m,o.dir);
   bool thermal_only=m.c.radiation && m.c.radiation_mode=="thermal_only";
+  CoupledEnergyWorkspace radiation_energy;
+  if(radiation&&!thermal_only)
+    radiation_energy=CoupledEnergyWorkspace(radiation->energy_workspace_extent());
   double radiation_source_budget=0,radiation_boundary_budget=0,
          radiation_absolute_source_budget=0,radiation_absolute_boundary_budget=0;
   if(radiation) {
@@ -187,6 +190,7 @@ inline void run(const RunOptions &request) {
     };
     double begun = MPI_Wtime();
     for (;;) {
+      radiation_energy.invalidate(); // No prior step/rejected attempt may leak.
       double attempt_begun=MPI_Wtime();
       Kokkos::deep_copy(flags, 0LL);
       bool failed = false, timestep_only_rejection=false;
@@ -257,7 +261,7 @@ inline void run(const RunOptions &request) {
           attempt_budget[v] += .5 * dt * flux[v];
         if(!thermal_only)for (auto &p : m.packs)
           update(p.d, stage, m.g, dt);
-        if(radiation)radiation->apply(radiation_rhs,stage,dt,thermal_only);
+        if(radiation)radiation->apply(radiation_rhs,stage,dt,thermal_only,radiation_energy);
         bool inject = o.inject_rank >= 0 && stage + 1 == o.mhd_inject_stage &&
                       (!injected || o.inject_persistent);
         if (inject) {
@@ -557,6 +561,10 @@ inline void run(const RunOptions &request) {
          {"rejected_attempt_time_fraction",(times[3]+times[4])>0?times[4]/(times[3]+times[4]):0.},
          {"io_seconds", times[2]},
          {"radiation_performance_by_rank",radiation_performance},
+         {"radiation_energy_workspace",{{"owner","driver run()"},
+           {"bytes_local_rank",radiation_energy.bytes()},
+           {"lifetime","run-local; overwritten every first-stage/retry; invalidated after corrector"},
+           {"checkpointed",false},{"physical_state",false}}},
          {"peak_process_memory_by_rank",peak_memory},
          {"min_rho", stats.rho},
          {"min_p", stats.p},

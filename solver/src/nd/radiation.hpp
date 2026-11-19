@@ -48,6 +48,7 @@ class RadiationDriver {
   Kokkos::View<double *> boundary_factors;
   double face_geometric=0,hmax_cgs=0,cell_volume_cgs=1;
 public:
+  size_t energy_workspace_extent() const { return nodes.extent(0); }
   explicit RadiationDriver(Mesh &m,const std::string &directory) : mesh(m),run_directory(directory) {
     namespace dist=rt::distributed;
     dist::Options options;
@@ -325,7 +326,7 @@ public:
         {"last_successful_evaluation_mean_losses",last_periodic_mean_losses},
         {"successful_operator_calls",successful_periodic_operator_calls},
         {"peak_successful_calls_one_direction",peak_successful_periodic_operator_calls}}},
-      {"coupled_energy_arithmetic","SSPRK2 combined fluid+radiation RHS before state addition; no global energy correction"},
+      {"coupled_energy_arithmetic","SSPRK2 Butcher energy accumulation from saved first-stage combined RHS; no global energy correction"},
       {"counter_semantics","per-rank successful EOS/material and opacity phases; RHS_calls/total include attempted evaluations and output refreshes; profile resets after20warmupsteps. Periodic operator counts here cover successful solves; failed solve traces retain their own counts."},
       {"transport_inclusive_breakdown",{{"center_sweep_seconds",center_sweep_seconds},
         {"shared_face_seconds",face_seconds},{"periodic_closure_seconds",periodic_closure_seconds},
@@ -659,7 +660,18 @@ public:
     Kokkos::fence();
     mesh.radiation_diagnostic_version=version;
   }
-  void apply(const RadiationRhs &rhs,int stage,double dt,bool thermal_only) {
+  void apply(const RadiationRhs &rhs,int stage,double dt,bool thermal_only,
+             CoupledEnergyWorkspace &energy_workspace) {
+    std::string workspace_error;
+    try {
+      if(rhs.stage!=stage||stage<0||stage>1)
+        throw std::runtime_error("coupled energy stage identity mismatch");
+      if(!thermal_only) {
+        if(stage==0)energy_workspace.begin(rhs.state_version,rhs.attempt,nodes.extent(0));
+        else energy_workspace.require(rhs.state_version,rhs.attempt,nodes.extent(0));
+      }
+    } catch(const std::exception &error) {workspace_error=error.what();}
+    rt::distributed::coordinated(geometry->comm,workspace_error);
     if(thermal_only)
       for(auto &p:mesh.packs) {
         Kokkos::deep_copy(p.d.u[stage+1],p.d.u[0]);
@@ -670,6 +682,7 @@ public:
     auto addresses=rt_addresses;
     auto Q=rhs.transfer->Qrad;
     auto g=mesh.g;
+    auto first_rhs=energy_workspace.first_rhs;
     double heating_unit=mesh.g.eos.units().volumetric_heating();
     double weight=stage?.5:1;
     Kokkos::parallel_for("SSPRK2_radiation_total_energy",int(nodes.extent(0)),KOKKOS_LAMBDA(int i) {
@@ -688,11 +701,19 @@ public:
           int y[3]={n.x[0],n.x[1],n.x[2]};++y[d];
           fluid_rhs-=(raw(p.f[d],n.slot,EN,y)-raw(p.f[d],n.slot,EN,n.x))/g.dx[d];
         }
-        at(p.u[stage+1],n.slot,EN,n.x)=coupled_energy_update(
-          at(p.u[0],n.slot,EN,n.x),at(p.u[stage],n.slot,EN,n.x),dt,fluid_rhs,source,stage);
+        double combined_rhs=fluid_rhs+source;
+        double initial=at(p.u[0],n.slot,EN,n.x);
+        if(stage==0) {
+          first_rhs(i)=combined_rhs; // Every physical center overwritten.
+          at(p.u[1],n.slot,EN,n.x)=coupled_energy_predictor(initial,dt,combined_rhs);
+        } else at(p.u[2],n.slot,EN,n.x)=coupled_energy_corrector(initial,dt,first_rhs(i),combined_rhs);
       }
     });
     Kokkos::fence();
+    if(!thermal_only) {
+      if(stage==0)energy_workspace.ready=true;
+      else energy_workspace.invalidate();
+    }
   }
 };
 } // namespace map::nd

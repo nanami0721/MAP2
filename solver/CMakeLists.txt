@@ -152,7 +152,7 @@ add_executable(rt_coupled_energy_arithmetic_test tests/rt/coupled_energy_arithme
 target_include_directories(rt_coupled_energy_arithmetic_test PRIVATE src third_party)
 target_link_libraries(rt_coupled_energy_arithmetic_test PRIVATE Kokkos::kokkos)
 target_compile_definitions(rt_coupled_energy_arithmetic_test PRIVATE
- MAP_RT_ENERGY_ARITHMETIC_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/rt/data/coupled_energy_arithmetic_v1.json")
+ MAP_RT_ENERGY_ARITHMETIC_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/rt/data/coupled_energy_arithmetic_v2.json")
 
 add_executable(rt_opacity_test tests/rt/opacity_test.cpp)
 target_include_directories(rt_opacity_test PRIVATE src)
