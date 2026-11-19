@@ -1,0 +1,508 @@
+{
+  "status": "proposed_pending_full_tail_release",
+  "input": "build/rt-stage3-opacity-c1/cutoff-full-input-v1.json",
+  "input_sha256": "8d305354f70d93ee1fe9c3354a78594c4da22cf9424d28c7e85213e50ab060d6",
+  "raw_index_sha256": "94141ba3b6b35bd8c69f0b1433c32792b6771ac60a1e33346d8b343e05472732",
+  "states": 74545,
+  "distinct_T": 666,
+  "separate_monolithic_same_backend_keys": [
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.57da4b0538deep+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.477a9097425a4p+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.e6039babd7ed0p+2"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.e6039babd7ed0p+2"
+    ],
+    [
+      "-0x1.371ad6294bd5cp+3",
+      "0x1.e6039babd7ed0p+2"
+    ],
+    [
+      "-0x1.477a9097425a4p+3",
+      "0x1.e6039babd7ed0p+2"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.09778f858a67ep+3"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.09778f858a67ep+3"
+    ],
+    [
+      "-0x1.371ad6294bd5ep+5",
+      "0x1.09778f858a67ep+3"
+    ],
+    [
+      "-0x1.477a9097425a6p+5",
+      "0x1.09778f858a67ep+3"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.164d22c552a8bp+3"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.164d22c552a8bp+3"
+    ],
+    [
+      "-0x1.995934bd12f0fp+4",
+      "0x1.164d22c552a8bp+3"
+    ],
+    [
+      "-0x1.c24886cffb3c4p+4",
+      "0x1.164d22c552a8bp+3"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.1f4909d85ed61p+3"
+    ],
+    [
+      "-0x1.165b614d5eccdp+4",
+      "0x1.1f4909d85ed61p+3"
+    ],
+    [
+      "-0x1.2eeaf8f250939p+4",
+      "0x1.1f4909d85ed61p+3"
+    ],
+    [
+      "-0x1.57da4b0538deep+4",
+      "0x1.1f4909d85ed61p+3"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.2eeaf8f250939p+4",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.371ad6294bd5dp+4",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.3f4ab36047181p+4",
+      "0x1.26fc6231d6fcfp+3"
+    ]
+  ],
+  "separate_monolithic_selection": [
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 0,
+      "j": 0,
+      "rho": 1.0000000000000014e-18,
+      "T": 1500.0,
+      "nominal_T": 1500,
+      "reason": "physical density low endpoint",
+      "cached_temperature_derivatives": [
+        8.00260010815672,
+        11.619179067115253
+      ]
+    },
+    {
+      "key": [
+        "-0x1.26bb1bbb55515p+3",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 63,
+      "j": 0,
+      "rho": 0.00010000000000000009,
+      "T": 1500.0,
+      "nominal_T": 1500,
+      "reason": "physical density high endpoint",
+      "cached_temperature_derivatives": [
+        35.209565078908575,
+        38.82614707416245
+      ]
+    },
+    {
+      "key": [
+        "-0x1.57da4b0538deep+3",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 60,
+      "j": 0,
+      "rho": 2.1544346900318854e-05,
+      "T": 1500.0,
+      "nominal_T": 1500,
+      "reason": "largest remaining absolute Planck Fy",
+      "cached_temperature_derivatives": [
+        35.209661931509,
+        38.82624153113798
+      ]
+    },
+    {
+      "key": [
+        "-0x1.477a9097425a4p+3",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 61,
+      "j": 0,
+      "rho": 3.593813663804641e-05,
+      "T": 1500.0,
+      "nominal_T": 1500,
+      "reason": "largest remaining absolute Rosseland Fy",
+      "cached_temperature_derivatives": [
+        35.20965598663749,
+        38.826236024098016
+      ]
+    },
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.e6039babd7ed0p+2"
+      ],
+      "i": 0,
+      "j": 14,
+      "rho": 1.0000000000000014e-18,
+      "T": 1986.1834667829953,
+      "nominal_T": 2000,
+      "reason": "physical density low endpoint",
+      "cached_temperature_derivatives": [
+        10.12077970296156,
+        14.391452955624043
+      ]
+    },
+    {
+      "key": [
+        "-0x1.26bb1bbb55515p+3",
+        "0x1.e6039babd7ed0p+2"
+      ],
+      "i": 63,
+      "j": 14,
+      "rho": 0.00010000000000000009,
+      "T": 1986.1834667829953,
+      "nominal_T": 2000,
+      "reason": "physical density high endpoint",
+      "cached_temperature_derivatives": [
+        26.107646102380865,
+        30.378324291018007
+      ]
+    },
+    {
+      "key": [
+        "-0x1.371ad6294bd5cp+3",
+        "0x1.e6039babd7ed0p+2"
+      ],
+      "i": 62,
+      "j": 14,
+      "rho": 5.994842503189429e-05,
+      "T": 1986.1834667829953,
+      "nominal_T": 2000,
+      "reason": "largest remaining absolute Planck Fy",
+      "cached_temperature_derivatives": [
+        26.106710256705508,
+        30.377386008707237
+      ]
+    },
+    {
+      "key": [
+        "-0x1.477a9097425a4p+3",
+        "0x1.e6039babd7ed0p+2"
+      ],
+      "i": 61,
+      "j": 14,
+      "rho": 3.593813663804641e-05,
+      "T": 1986.1834667829953,
+      "nominal_T": 2000,
+      "reason": "largest remaining absolute Rosseland Fy",
+      "cached_temperature_derivatives": [
+        26.105078529362938,
+        30.37575292376526
+      ]
+    },
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.09778f858a67ep+3"
+      ],
+      "i": 0,
+      "j": 49,
+      "rho": 1.0000000000000014e-18,
+      "T": 4007.1871032344698,
+      "nominal_T": 4000,
+      "reason": "physical density low endpoint",
+      "cached_temperature_derivatives": [
+        34.11781408965873,
+        31.324237019796502
+      ]
+    },
+    {
+      "key": [
+        "-0x1.26bb1bbb55515p+3",
+        "0x1.09778f858a67ep+3"
+      ],
+      "i": 63,
+      "j": 49,
+      "rho": 0.00010000000000000009,
+      "T": 4007.1871032344698,
+      "nominal_T": 4000,
+      "reason": "physical density high endpoint",
+      "cached_temperature_derivatives": [
+        9.786156807400753,
+        11.437451185014863
+      ]
+    },
+    {
+      "key": [
+        "-0x1.371ad6294bd5ep+5",
+        "0x1.09778f858a67ep+3"
+      ],
+      "i": 5,
+      "j": 49,
+      "rho": 1.2915496650148822e-17,
+      "T": 4007.1871032344698,
+      "nominal_T": 4000,
+      "reason": "largest remaining absolute Planck Fy",
+      "cached_temperature_derivatives": [
+        35.31387506016251,
+        29.277851091393106
+      ]
+    },
+    {
+      "key": [
+        "-0x1.477a9097425a6p+5",
+        "0x1.09778f858a67ep+3"
+      ],
+      "i": 1,
+      "j": 49,
+      "rho": 1.6681005372000602e-18,
+      "T": 4007.1871032344698,
+      "nominal_T": 4000,
+      "reason": "largest remaining absolute Rosseland Fy",
+      "cached_temperature_derivatives": [
+        34.5602805949734,
+        31.181320700626394
+      ]
+    },
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.164d22c552a8bp+3"
+      ],
+      "i": 0,
+      "j": 69,
+      "rho": 1.0000000000000014e-18,
+      "T": 5984.427718179144,
+      "nominal_T": 6000,
+      "reason": "physical density low endpoint",
+      "cached_temperature_derivatives": [
+        -4.468321810276295,
+        -3.705701009102505
+      ]
+    },
+    {
+      "key": [
+        "-0x1.26bb1bbb55515p+3",
+        "0x1.164d22c552a8bp+3"
+      ],
+      "i": 63,
+      "j": 69,
+      "rho": 0.00010000000000000009,
+      "T": 5984.427718179144,
+      "nominal_T": 6000,
+      "reason": "physical density high endpoint",
+      "cached_temperature_derivatives": [
+        4.873509047453384,
+        4.316527463945388
+      ]
+    },
+    {
+      "key": [
+        "-0x1.995934bd12f0fp+4",
+        "0x1.164d22c552a8bp+3"
+      ],
+      "i": 31,
+      "j": 69,
+      "rho": 7.742636826811288e-12,
+      "T": 5984.427718179144,
+      "nominal_T": 6000,
+      "reason": "largest remaining absolute Planck Fy",
+      "cached_temperature_derivatives": [
+        22.393839244442685,
+        17.807785882382813
+      ]
+    },
+    {
+      "key": [
+        "-0x1.c24886cffb3c4p+4",
+        "0x1.164d22c552a8bp+3"
+      ],
+      "i": 26,
+      "j": 69,
+      "rho": 5.99484250318942e-13,
+      "T": 5984.427718179144,
+      "nominal_T": 6000,
+      "reason": "largest remaining absolute Rosseland Fy",
+      "cached_temperature_derivatives": [
+        21.542983019181733,
+        19.752224369999976
+      ]
+    },
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.1f4909d85ed61p+3"
+      ],
+      "i": 0,
+      "j": 83,
+      "rho": 1.0000000000000014e-18,
+      "T": 7924.114261336876,
+      "nominal_T": 8000,
+      "reason": "physical density low endpoint",
+      "cached_temperature_derivatives": [
+        -3.149192106093163,
+        -1.7769781427403428
+      ]
+    },
+    {
+      "key": [
+        "-0x1.165b614d5eccdp+4",
+        "0x1.1f4909d85ed61p+3"
+      ],
+      "i": 47,
+      "j": 83,
+      "rho": 2.7825594022071267e-08,
+      "T": 7924.114261336876,
+      "nominal_T": 8000,
+      "reason": "physical density high endpoint",
+      "cached_temperature_derivatives": [
+        15.680232757778676,
+        11.78550292967307
+      ]
+    },
+    {
+      "key": [
+        "-0x1.2eeaf8f250939p+4",
+        "0x1.1f4909d85ed61p+3"
+      ],
+      "i": 44,
+      "j": 83,
+      "rho": 5.994842503189424e-09,
+      "T": 7924.114261336876,
+      "nominal_T": 8000,
+      "reason": "largest remaining absolute Planck Fy",
+      "cached_temperature_derivatives": [
+        16.008951588734543,
+        13.038069383285073
+      ]
+    },
+    {
+      "key": [
+        "-0x1.57da4b0538deep+4",
+        "0x1.1f4909d85ed61p+3"
+      ],
+      "i": 39,
+      "j": 83,
+      "rho": 4.641588833612786e-10,
+      "T": 7924.114261336876,
+      "nominal_T": 8000,
+      "reason": "largest remaining absolute Rosseland Fy",
+      "cached_temperature_derivatives": [
+        15.332470877405907,
+        14.526752691829673
+      ]
+    },
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 0,
+      "j": 95,
+      "rho": 1.0000000000000014e-18,
+      "T": 10080.000000000005,
+      "nominal_T": 10080,
+      "reason": "physical density low endpoint",
+      "cached_temperature_derivatives": [
+        -4.44494719413742,
+        -3.8042383297468465
+      ]
+    },
+    {
+      "key": [
+        "-0x1.2eeaf8f250939p+4",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 44,
+      "j": 95,
+      "rho": 5.994842503189424e-09,
+      "T": 10080.000000000005,
+      "nominal_T": 10080,
+      "reason": "physical density high endpoint",
+      "cached_temperature_derivatives": [
+        9.391620543684976,
+        9.15297643180902
+      ]
+    },
+    {
+      "key": [
+        "-0x1.371ad6294bd5dp+4",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 43,
+      "j": 95,
+      "rho": 3.5938136638046377e-09,
+      "T": 10080.000000000005,
+      "nominal_T": 10080,
+      "reason": "largest remaining absolute Planck Fy",
+      "cached_temperature_derivatives": [
+        8.513323648264493,
+        8.443282725646437
+      ]
+    },
+    {
+      "key": [
+        "-0x1.3f4ab36047181p+4",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 42,
+      "j": 95,
+      "rho": 2.154434690031891e-09,
+      "T": 10080.000000000005,
+      "nominal_T": 10080,
+      "reason": "largest remaining absolute Rosseland Fy",
+      "cached_temperature_derivatives": [
+        7.423643867081081,
+        7.495589106697253
+      ]
+    }
+  ],
+  "limits": {
+    "max_states": 74545,
+    "max_distinct_T": 666,
+    "max_full_extended_checks": 24,
+    "max_wall_seconds": 2700,
+    "max_RSS_bytes": 4000000000,
+    "max_disk_bytes": 1000000000,
+    "workers": 1
+  },
+  "estimated_wall_minutes": [
+    15,
+    30
+  ],
+  "coverage": "All74545original raw training/aux states, original finite cutoff comparison;24same-backend full-extension control points at6selected T columns. Parent4point independent baseline/tails already passed. No candidate interpolation is used.",
+  "nested_supplement": "After any separately frozen nested refinement, reuse completed original tail records by exact state key and physical/source identity. Enumerate new-only source states from the composite raw lineage; only their tails and old-T groups with new-only states require new basis work. Freeze supplemental point list/T-build count/budget separately; do not silently count old74545 as coverage of new states.",
+  "concurrency": "No nested source generation or other large source job concurrently; geometry/cache-cost preflight only is allowed."
+}
