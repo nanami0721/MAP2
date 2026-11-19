@@ -26,7 +26,7 @@ def pin(p):return dict(path=str(Path(p).resolve()),sha256=sha(p))
 def json_dataset(f,name,value):f[name]=np.frombuffer(json.dumps(value).encode(),dtype='u1')
 
 
-def fixture(base):
+def fixture(base,third=False):
     root=base/'source';root.mkdir();raw_source=root/'curve.dat';raw_source.write_text('fixture source bytes\n')
     for rel in oe.CORE:
         p=root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('# synthetic identity fixture\n')
@@ -49,7 +49,9 @@ def fixture(base):
     helper_spec=importlib.util.spec_from_file_location('fixture_mixed',mixed);helper=importlib.util.module_from_spec(helper_spec);helper_spec.loader.exec_module(helper)
     validator=root/'solver/tools/rt_stage3/offline_evidence.py';validator.parent.mkdir(parents=True,exist_ok=True);validator.write_text((ROOT/'solver/tools/rt_stage3/offline_evidence.py').read_text())
     sources={};cases={};certs={};rowmaps={}
-    for owner,yvals,indices in [('old',[1.,2.,3.],[(i,j) for i in [0,1] for j in [0,1]]),('new',[1.,1.5,2.,3.],[(i,1) for i in [0,1]])]:
+    specs=[('old',[1.,2.,3.],[(i,j) for i in [0,1] for j in [0,1]]),('new',[1.,1.5,2.,3.],[(i,1) for i in [0,1]])]
+    if third:specs.append(('new_refinement',[1.,1.25,1.5,2.,3.],[(i,1) for i in [0,1]]))
+    for owner,yvals,indices in specs:
         folder=base/owner;folder.mkdir();xvals=[0.,1.];states={};nodes=[]
         def add(x,y):
             key=(float(x).hex(),float(y).hex());states.setdefault(key,dict(key=list(key),x=x,y=y,rho=math.exp(x),T=math.exp(y)));return list(key)
@@ -65,17 +67,18 @@ def fixture(base):
         rows=sorted(states.values(),key=lambda z:(z['y'],z['x']))
         for index,row in enumerate(rows):row['state_id']=index
         case=dict(identity=dict(EOS_table_sha256=data['eos_table']['sha256'],bundle_sha256=sha(bundle),protocol_sha256=data['mixed_protocol']['sha256'],old_table_sha256='c'*64),
-            logrho=xvals,logT=yvals,valid_cell=[[1,0]] if owner=='old' else [[1,1,0]],mask_reason_flags=[[0,8]] if owner=='old' else [[0,0,8]],nodes=nodes,states=rows)
-        if owner=='new':case['physical_parent_cell']=[[[0,0],[0,0],[0,1]]]
-        if owner=='new':
+            logrho=xvals,logT=yvals,valid_cell=[[1,0]] if owner=='old' else [[1]*(len(yvals)-2)+[0]],mask_reason_flags=[[0,8]] if owner=='old' else [[0]*(len(yvals)-2)+[8]],nodes=nodes,states=rows)
+        if owner!='old':
+            case['physical_parent_cell']=[[[0,0]]*(len(yvals)-2)+[[0,1]]]
             case['reused_nodes']=[]
-            for previous in cases['old']['nodes']:
-                key=tuple(previous['base_state_key']);oldstate=next(row for row in cases['old']['states'] if tuple(row['key'])==key)
-                case['reused_nodes'].append(dict(i=previous['i'],j=yvals.index(float.fromhex(key[1])),point_key=list(key),original_i=previous['i'],original_j=previous['j'],original_base_state_id=oldstate['state_id'],original_identity=sources['old']['generation']['identity'],certificate=pin(certs['old'][key])))
+            for previous_owner in (['old'] if owner=='new' else ['old','new']):
+                for previous in cases[previous_owner]['nodes']:
+                    key=tuple(previous['base_state_key']);oldstate=next(row for row in cases[previous_owner]['states'] if tuple(row['key'])==key)
+                    case['reused_nodes'].append(dict(i=previous['i'],j=yvals.index(float.fromhex(key[1])),point_key=list(key),original_i=previous['i'],original_j=previous['j'],original_base_state_id=oldstate['state_id'],original_identity=sources[previous_owner]['generation']['identity'],certificate=pin(certs[previous_owner][key]),**({'owner':previous_owner} if owner=='new_refinement' else {})))
 
         inp=folder/'input.json';write(inp,case);cases[owner]=case
         accept=folder/'reference.json';write(accept,dict(status='parent_accepted_direct_derivative_reference',derivative_helper_sha256=sha(root/'solver/tools/opacity/direct_derivatives.py'),batched_helper_sha256=sha(root/'solver/tools/opacity/batched_derivatives.py')))
-        auth=folder/'authorization.json';write(auth,dict(status='parent_authorized_global_c1_raw_collection',first_batch_T_groups=1,input_sha256=sha(inp),runner_sha256=sha(collect),mixed_certifier_sha256=sha(mixed),source_sha256={'curve.dat':sha(raw_source)},eos_table_sha256=data['eos_table']['sha256'],**({'generator_dependencies':deps} if owner=='new' else {})))
+        auth=folder/'authorization.json';write(auth,dict(status='parent_authorized_global_c1_raw_collection',first_batch_T_groups=1,input_sha256=sha(inp),runner_sha256=sha(collect),mixed_certifier_sha256=sha(mixed),source_sha256={'curve.dat':sha(raw_source)},eos_table_sha256=data['eos_table']['sha256'],**({'generator_dependencies':deps} if owner!='old' else {})))
         identity=dict(input_sha256=sha(inp),runner_sha256=sha(collect),authorization_sha256=sha(auth),reference_acceptance_sha256=sha(accept))
         groups={};slim={}
         for row in rows:
@@ -98,22 +101,37 @@ def fixture(base):
         sources[owner]=dict(input=pin(inp),index=pin(index),authorization=pin(auth),continuation_authorization=pin(continuation),reference_acceptance=pin(accept),generation=generation);certs[owner]={};rowmaps[owner]=slim
         for node in nodes:
             cert=helper.certify(node,case,slim,protocol);assert cert['certified'];cert['identity']=identity;p=folder/f"jet-{node['i']}-{node['j']}.json";write(p,cert);certs[owner][tuple(node['base_state_key'])]=p
-    provenance=[];jets=np.zeros((2,2,4,4));status=np.zeros((2,4),dtype='u1')
-    for owner in ['old','new']:
+    target_owner='new_refinement' if third else 'new';ny=len(cases[target_owner]['logT']);provenance=[];jets=np.zeros((2,2,ny,4));status=np.zeros((2,ny),dtype='u1')
+    for owner in sources:
         for node in cases[owner]['nodes']:
-            key=tuple(node['base_state_key']);i=node['i'];j=cases['new']['logT'].index(float.fromhex(key[1]));certificate=certs[owner][key];state=next(r for r in cases[owner]['states'] if tuple(r['key'])==key)
+            key=tuple(node['base_state_key']);i=node['i'];j=cases[target_owner]['logT'].index(float.fromhex(key[1]));certificate=certs[owner][key];state=next(r for r in cases[owner]['states'] if tuple(r['key'])==key)
             provenance.append(dict(target=dict(i=i,j=j,key=list(key)),owner=owner,original=dict(i=node['i'],j=node['j'],state_id=state['state_id']),certificate=pin(certificate)))
             jets[:,i,j,:]=read(certificate)['log_jets'];status[i,j]=1
     proof=base/'nodes.jsonl';proof.write_text(''.join(json.dumps(p)+'\n' for p in provenance));lineage_path=base/'lineage.json'
     lineage=dict(format='map.opacity.composite_lineage.v1',sources=sources,grid=dict(original_input=sources['old']['input'],nested_input=sources['new']['input']),node_provenance=pin(proof),
-        owner_counts=dict(old=4,new=2),consumed_nodes=6,union_training=dict(old_states=len(cases['old']['states']),new_states=len(cases['new']['states']),union_states=sum(len(c['states']) for c in cases.values()),old_new_overlap=0))
+        owner_counts=dict(old=4,new=2,**({'new_refinement':2} if third else {})),consumed_nodes=8 if third else 6,union_training=dict(old_states=len(cases['old']['states']),new_states=len(cases['new']['states']),union_states=sum(len(c['states']) for c in cases.values()),old_new_overlap=0))
     cache=base/'cached.samples.jsonl';cache.write_text(''.join(json.dumps(dict(i=0,j=0,sample=s,logrho=.2+.15*s,logT=1.3))+'\n' for s in range(4)))
     cache_receipt=base/'cached.json';write(cache_receipt,dict(complete=True,raw_samples_sha256=sha(cache),sample_count=4,physical_eligible_cell_count=1,samples_per_cell=4,derivative_reference_acceptance_sha256=sources['old']['reference_acceptance']['sha256'],table_sha256='c'*64,source_model_identity=dict(eos_table_sha256=data['eos_table']['sha256'],atomic_sha256='a'*64,abundance_sha256='b'*64,energy_zero='fixture zero')))
     lineage['cached_references']=dict(samples=pin(cache),receipt=pin(cache_receipt));lineage['union_training'].update(cached_overlap=0,cached_unique_points=4)
+    if third:
+        lineage['grid']['refined_input']=sources['new_refinement']['input']
+        prior_nodes=[copy.deepcopy(row) for row in provenance if row['owner']!='new_refinement']
+        for row in prior_nodes:row['target']['j']=cases['new']['logT'].index(float.fromhex(row['target']['key'][1]))
+        prior_proof=base/'prior-nodes.jsonl';prior_proof.write_text(''.join(json.dumps(p)+'\n' for p in prior_nodes))
+        prior=copy.deepcopy(lineage);prior['sources'].pop('new_refinement');prior['grid'].pop('refined_input');prior['node_provenance']=pin(prior_proof);prior['owner_counts']=dict(old=4,new=2);prior['consumed_nodes']=6
+        prior['union_training']['union_states']=len(cases['old']['states'])+len(cases['new']['states'])
+        prior_path=base/'prior-lineage.json';write(prior_path,prior)
+        prior_table=base/'prior-table.h5';selected=[cases[target_owner]['logT'].index(y) for y in cases['new']['logT']]
+        with h5py.File(prior_table,'w') as f:
+            f['logrho']=cases['new']['logrho'];f['logT']=cases['new']['logT'];f['log_jets']=jets[:,:,selected,:];f['jet_status']=status[:,selected];f['valid_cell']=cases['new']['valid_cell'];f['mask_reason_flags']=cases['new']['mask_reason_flags']
+            json_dataset(f,'metadata',dict(composite_lineage_sha256=sha(prior_path),node_provenance_manifest_sha256=sha(prior_proof)))
+        prior_assembly=base/'prior-assembly.json';write(prior_assembly,dict(format='map.opacity.composite_assembly.v1',lineage=pin(prior_path),table=pin(prior_table),qualification_status='prototype_only'))
+        lineage.update(prior_lineage=pin(prior_path),prior_assembly=pin(prior_assembly))
+        lineage['union_training'].update(new_refinement_states=len(cases['new_refinement']['states']),all_source_pairwise_overlap=0)
     write(lineage_path,lineage);table=base/'table.h5'
     with h5py.File(table,'w') as f:
-        f['logrho']=np.array(cases['new']['logrho']);f['logT']=np.array(cases['new']['logT']);f['log_jets']=jets;f['jet_status']=status;f['valid_cell']=np.array(cases['new']['valid_cell'],dtype='u1');f['mask_reason_flags']=np.array(cases['new']['mask_reason_flags'],dtype='<u2')
-        json_dataset(f,'metadata',dict(format='map_continuum_opacity_logbicubic_hermite_v1',coordinates='natural_log_rho_T',means=['planck','rosseland'],jet_order=['F','Fx','Fy','Fxy'],numerical_schema='map.opacity.shared_log_hermite.v1',units=dict(density='g cm^-3',temperature='K',mass_absorption='cm^2 g^-1'),qualification_status='prototype_only',shape=[2,4],composite_lineage_sha256=sha(lineage_path),node_provenance_manifest_sha256=sha(proof),identity=dict(atomic_sha256='a'*64,abundance_sha256='b'*64,energy_zero='fixture zero',eos_table_sha256=data['eos_table']['sha256'],continuum_model_sha256=canonical(read(data['model_manifest']['path']))),numerical_schema_sha256=data['numerical_schema']['sha256'],mixed_jet_protocol_sha256=data['mixed_protocol']['sha256']))
+        f['logrho']=np.array(cases[target_owner]['logrho']);f['logT']=np.array(cases[target_owner]['logT']);f['log_jets']=jets;f['jet_status']=status;f['valid_cell']=np.array(cases[target_owner]['valid_cell'],dtype='u1');f['mask_reason_flags']=np.array(cases[target_owner]['mask_reason_flags'],dtype='<u2')
+        json_dataset(f,'metadata',dict(format='map_continuum_opacity_logbicubic_hermite_v1',coordinates='natural_log_rho_T',means=['planck','rosseland'],jet_order=['F','Fx','Fy','Fxy'],numerical_schema='map.opacity.shared_log_hermite.v1',units=dict(density='g cm^-3',temperature='K',mass_absorption='cm^2 g^-1'),qualification_status='prototype_only',shape=[2,ny],composite_lineage_sha256=sha(lineage_path),node_provenance_manifest_sha256=sha(proof),identity=dict(atomic_sha256='a'*64,abundance_sha256='b'*64,energy_zero='fixture zero',eos_table_sha256=data['eos_table']['sha256'],continuum_model_sha256=canonical(read(data['model_manifest']['path']))),numerical_schema_sha256=data['numerical_schema']['sha256'],mixed_jet_protocol_sha256=data['mixed_protocol']['sha256']))
     data['opacity_table']=pin(table);assembly_path=base/'assembly.json';assembly_code=root/'solver/tools/opacity/assembly.py';assembly_code.write_text('# synthetic assembly fixture\n')
     assembly=dict(format='map.opacity.composite_assembly.v1',qualification_status='prototype_only',lineage=pin(lineage_path),table=pin(table),assembly_code=pin(assembly_code),assembly_source=dict(identity_scope='assembly_code_and_components',commit=None,source_sha256=None,components=[pin(mixed)]));write(assembly_path,assembly)
     generation=dict(identity_scope='composite_lineage_v1',lineage_receipt=pin(lineage_path),assembly_receipt=pin(assembly_path))
@@ -144,9 +162,9 @@ def envelope(c):
 
 
 
-def rewrite_new_geometry(c,mutate):
+def rewrite_new_geometry(c,mutate,owner="new"):
     """Coherently re-pin a synthetic new collection to test deeper geometry gates."""
-    lineage=read(c['lineage_path']);source=lineage['sources']['new'];path=Path(source['input']['path']);case=read(path);mutate(case);write(path,case);source['input']=pin(path);lineage['grid']['nested_input']=pin(path)
+    lineage=read(c['lineage_path']);source=lineage['sources'][owner];path=Path(source['input']['path']);case=read(path);mutate(case);write(path,case);source['input']=pin(path);lineage['grid']['refined_input' if owner=='new_refinement' else 'nested_input']=pin(path)
     auth_path=Path(source['authorization']['path']);auth=read(auth_path);auth['input_sha256']=sha(path);write(auth_path,auth);source['authorization']=pin(auth_path)
     identity=source['generation']['identity'];identity.update(input_sha256=sha(path),authorization_sha256=sha(auth_path))
     continuation=Path(source['continuation_authorization']['path']);write(continuation,dict(status='parent_accepted_first_c1_batch_continue',authorization_sha256=sha(auth_path)));source['continuation_authorization']=pin(continuation)
@@ -158,7 +176,7 @@ def rewrite_new_geometry(c,mutate):
     write(index_path,index);source['index']=pin(index_path)
     rows=[json.loads(line) for line in c['proof'].read_text().splitlines()]
     for row in rows:
-        if row['owner']=='new':
+        if row['owner']==owner:
             certificate=Path(row['certificate']['path']);value=read(certificate);value['identity']=identity;write(certificate,value);row['certificate']=pin(certificate)
     c['proof'].write_text(''.join(json.dumps(row)+'\n' for row in rows));write(c['lineage_path'],lineage)
     with h5py.File(c['table'],'r+') as f:f['logT'][...]=case['logT'];f['valid_cell'][...]=case['valid_cell'];f['mask_reason_flags'][...]=case['mask_reason_flags']
@@ -307,6 +325,29 @@ class CompositeTest(unittest.TestCase):
             self.assertEqual(json.loads(stream.getvalue())['status'],'pass');self.assertEqual(c['lineage_path'].read_bytes(),original)
             changed=read(report);changed['generation']=read(c['lineage_path'])['sources']['old']['generation'];write(report,changed)
             with self.assertRaisesRegex(ValueError,'single-source'):oe.validate(report,c['root'],c['data'],'opacity_global_values_derivatives')
+
+    def test_flat_third_source_preserves_each_original_owner_and_bits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            c=fixture(Path(folder),third=True);result=check(c)
+            self.assertEqual(result['owner_counts'],dict(old=4,new=2,new_refinement=2));self.assertEqual(result['consumed_nodes'],8)
+            self.assertEqual(result['new_refinement_training_states'],26)
+
+    def test_flat_third_source_rejects_inherited_replacements_and_overlap(self):
+        for defect in ['descriptor','bits','owner','overlap','prior_axis','recursive']:
+            with self.subTest(defect=defect),tempfile.TemporaryDirectory() as folder:
+                c=fixture(Path(folder),third=True);lineage=read(c['lineage_path'])
+                if defect=='descriptor':lineage['sources']['old']['generation']['physical_identity']['energy_zero']='replaced'
+                if defect=='bits':
+                    assembly=Path(lineage['prior_assembly']['path']);a=read(assembly);table=Path(a['table']['path'])
+                    with h5py.File(table,'r+') as f:f['log_jets'][0,0,0,0]+=1e-6
+                    a['table']=pin(table);write(assembly,a);lineage['prior_assembly']=pin(assembly)
+                if defect=='overlap':
+                    lineage['sources']['new_refinement']=copy.deepcopy(lineage['sources']['new']);lineage['grid']['refined_input']=lineage['sources']['new']['input']
+                if defect=='recursive':lineage['sources']['fourth']=lineage['sources']['new_refinement']
+                write(c['lineage_path'],lineage);refresh(c)
+                if defect=='owner':rewrite_new_geometry(c,lambda case:case['reused_nodes'][0].update(owner='new'),owner='new_refinement')
+                if defect=='prior_axis':rewrite_new_geometry(c,lambda case:case['logT'].__setitem__(2,1.6),owner='new_refinement')
+                with self.assertRaises(ValueError):check(c)
 
     def test_manifest_composite_dispatch_and_single_snapshot_rejection(self):
         sys.path.insert(0,str(ROOT/'solver/tools/opacity'))

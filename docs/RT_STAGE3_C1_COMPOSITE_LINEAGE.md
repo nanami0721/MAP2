@@ -116,3 +116,32 @@ missing/duplicate/wrong-owner nodes, missing source batches, stale uncertainty,
 wrong/missing continuation, wrong cached coverage, history replacement,
 HDF corruption and attempts to use only a single raw lineage. They do not
 claim physical opacity qualification.
+
+## One additional flat refinement source
+
+The structural validator also permits exactly `old`, `new` (the unchanged
+T31 source), and `new_refinement`. This prepares a possible refinement; it
+chooses no intervals and creates no physical states. Four sources or recursive
+source descriptors are rejected. The prior two sources must equal their
+original descriptors in pinned `prior_lineage`; `prior_assembly` must bind that
+lineage and the actual prior HDF. Prior node proofs, cached-reference pins,
+original grid pins, source-local IDs, certificate hashes, and actual prior HDF
+jet bits remain unchanged. The former two sources never become one synthetic
+historical generation snapshot.
+
+`grid.nested_input` continues to name the T31 input; `grid.refined_input` names
+the third source's complete target geometry. Its `reused_nodes` contains the
+previous consumed node union, adds an explicit `owner`, maps `i,j` to the new
+target grid, and preserves each source's `original_i`, `original_j`,
+`original_base_state_id`, identity and certificate. Only newly consumed nodes
+belong to `new_refinement`. All three raw state sets must be disjoint. The
+union receipt adds `new_refinement_states` and
+`all_source_pairwise_overlap=0`. Both earlier T axes remain bitwise present;
+physical cells retain the original parent mask/reasons. Every source's raw
+mixed chains are checked against the actual final incident-cell budgets.
+
+This code path has synthetic positive and negative coverage only. Actual
+refinement geometry, source release, final table, fresh coverage composition,
+parent holdouts and physical acceptance remain separately pending. The T31
+candidate failed fresh interpolation; successful structural provenance does
+not change that result.
