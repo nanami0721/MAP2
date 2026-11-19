@@ -1,0 +1,24 @@
+{
+  "format": "map.opacity.readonly_preparation_receipt.v1",
+  "preparation_code": {
+    "path": "build/rt-stage3-opacity-c1/tail-followup-preparation-v1.py",
+    "sha256": "9d31f1d2e5c2dec742a4985b12ea38ed9f367660b289c861d68be719b57a42d5"
+  },
+  "recipes": {
+    "path": "build/rt-stage3-opacity-c1/tail-followup-recipes-v1.json",
+    "sha256": "1687d3ae92134b25cf9195cd245e9b2c1e7ffb01c096aea7acf52a456027a1e2"
+  },
+  "outputs": [
+    {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-new-only-tail-input-v2.json",
+      "sha256": "cf145c5f9d77ef76d8f5e39e2b5ab7bee30e5157985c3d9c547f3d518a496a2b"
+    },
+    {
+      "path": "build/rt-stage3-opacity-c1/final-fresh-tail-input-proposal-v1.json",
+      "sha256": "0857d4773e8007877fabf46563df8113d065ff03bff49c45f29cabc4a8dfbe9b"
+    }
+  ],
+  "new_equilibrium_states": 0,
+  "new_spectral_bases": 0,
+  "status": "prepared_not_executed_pending_parent_release"
+}

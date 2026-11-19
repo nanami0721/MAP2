@@ -1,0 +1,101 @@
+{
+  "format": "map.opacity.nested_cached_summary.v1",
+  "status": "source_and_old_cached_replay_passed_pending_fresh_and_remaining_gates",
+  "qualification_status": "prototype_only",
+  "new_source": {
+    "index": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-new-raw-v1/index.json",
+      "sha256": "ac0ef34bc8ded578431117368194903ffdbd0bc2b7d1230f2c14909788241fef"
+    },
+    "input": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-support-v2.json",
+      "sha256": "7ca49720cca9195f5b302dc717d9da9ba5581c684061e03b4f257a5b9306c91e"
+    },
+    "completed_T_groups": 217,
+    "states": 25668,
+    "certified_nodes": 1984,
+    "elapsed_seconds": 3593.7182125010004,
+    "process_peak_RSS_bytes": 5646860288,
+    "disk_bytes": 2271586081
+  },
+  "cached_replay": {
+    "report": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1.json",
+      "sha256": "48f68c0140bd027a3ca29d302bdd622d852d7039fc3c3199a7e9b3b413548de0"
+    },
+    "table": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1.h5",
+      "sha256": "9b8bb11ee2f51695daf9165995ed4d63aeca638a37321acfd17b788138ba17a5"
+    },
+    "errors": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1.cached-errors.jsonl",
+      "sha256": "321bfb941ca72d784f841f84182eae019e186b39fb025d66dbd6ccf9b45ad9d0"
+    },
+    "lineage": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1.lineage.json",
+      "sha256": "bad2421986c3d11110dec0ebefa5c956d58ef7391c2cb42571fb68d163fa0b47"
+    },
+    "assembly": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1.assembly.json",
+      "sha256": "8284d00d75bd74be0c006fac08cfdfeb2dc756b331dcc714275ab8d4eb50b360"
+    },
+    "node_provenance": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1.node-provenance.jsonl",
+      "sha256": "041ebca8458fe26cfbf29a22de9a0cf9124daa66f92709e317f99316b4e03b0e"
+    },
+    "driver": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1-replay-driver.py",
+      "sha256": "4a6c277185ab8b1868509a480afb03de924ded40baf459c5e09bcce85987beb4"
+    },
+    "execution_handoff": {
+      "path": "build/rt-stage3-opacity-c1/nested-T31-cached-v1-replay-handoff.json",
+      "sha256": "f999d466a6db3851e087e12e52154c74bc5b6c5652f1120320756c808c6ff87f"
+    },
+    "samples": 22512,
+    "failed_points": 0,
+    "original_physical_parent_cells": 5628,
+    "valid_child_cells": 7581,
+    "maximum_mean_relative_error": [
+      9.927217600572481e-05,
+      9.927230568909405e-05
+    ],
+    "maximum_derivative_budget_ratio": [
+      [
+        0.017046227736812854,
+        0.9785981755430841
+      ],
+      [
+        0.016779308280842307,
+        0.8653769393882508
+      ]
+    ],
+    "union_training_states": 100213,
+    "cached_training_overlap": 0,
+    "new_equilibrium_states": 0,
+    "new_spectral_bases": 0
+  },
+  "preserved_original_failure": {
+    "report": {
+      "path": "build/rt-stage3-opacity-c1/global-coarse-cached-v1.json",
+      "sha256": "948f69e4877ff2000ec38a2b355496cea47cfa5045e61a79262a7cf8781a3fb4"
+    },
+    "failed_points": 54,
+    "scope": "All temperature-derivative failures; original table, errors and identities retained unchanged."
+  },
+  "remaining": [
+    "Composite lineage strict validation",
+    "Streamed finite-tail six-state pilot and separately authorized old/new full coverage",
+    "Fresh30324source points and independent holdout/seams/extrema",
+    "Coupled CPU gates; no GPU acceptance claimed"
+  ],
+  "parent_independent_acceptance": {
+    "C1_NESTED_T31_FULL_RAW_PARENT.json": {
+      "path": "../rt-stage3-review/C1_NESTED_T31_FULL_RAW_PARENT.json",
+      "sha256": "27dd256215b6e269bf6175671c0922d84c263afc4dcafb3410665076067402ff"
+    },
+    "C1_NESTED_T31_FULL_CACHED_PARENT.json": {
+      "path": "../rt-stage3-review/C1_NESTED_T31_FULL_CACHED_PARENT.json",
+      "sha256": "3e31956e5fa6202c9355ebf1939039f437f31007902a710ea19d31b51b696c30"
+    }
+  }
+}
