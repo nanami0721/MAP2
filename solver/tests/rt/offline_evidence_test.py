@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Negative identity tests for physical evidence vs later runtime source."""
 import copy
+import contextlib
+import io
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -51,6 +54,20 @@ class OfflineEvidenceTest(unittest.TestCase):
             p=root/'solver/src/rt/driver.hpp';p.parent.mkdir(parents=True);p.write_text('// later runtime/qualification change\n')
             pins=oe.validate(report,root,data,'opacity_global_values_derivatives')
             self.assertTrue(pins);self.assertEqual(read(report),original)
+
+    def test_readonly_cli_retains_generation_and_rejects_changed_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root,data,report=self.fixture(Path(tmp));binding=Path(tmp)/'data.json';write(binding,data)
+            original=report.read_bytes();arguments=['--source-root',str(root),'--data-bindings',str(binding),
+                '--data-bindings-sha256',sha(binding),'--report',str(report),'--report-sha256',sha(report),
+                '--gate','opacity_global_values_derivatives']
+            stream=io.StringIO()
+            with contextlib.redirect_stdout(stream):oe.main(arguments)
+            self.assertEqual(json.loads(stream.getvalue())['status'],'pass');self.assertEqual(report.read_bytes(),original)
+            Path(data['opacity_table']['path']).write_text('changed table bytes\n')
+            with self.assertRaises(ValueError):oe.main(arguments)
+            report.write_bytes(original+b' ')
+            with self.assertRaises(ValueError):oe.main(arguments)
 
     def test_generator_change_or_missing_transitive_dependency_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

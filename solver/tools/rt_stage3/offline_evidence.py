@@ -118,3 +118,29 @@ def validate(report_path,root,data,gate,locator_overrides=None):
         for pin in report[field]:pin_path(pin)
     pins.append(dict(path=str(report_path.resolve()),sha256=sha(report_path)))
     return pins
+
+
+def main(argv=None):
+    """Read-only CLI: validate recorded offline evidence, never regenerate it."""
+    import argparse
+    import json
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-root',type=Path,required=True)
+    parser.add_argument('--data-bindings',type=Path,required=True)
+    parser.add_argument('--data-bindings-sha256',required=True)
+    parser.add_argument('--report',type=Path,required=True)
+    parser.add_argument('--report-sha256',required=True)
+    parser.add_argument('--gate',choices=sorted(GATES),required=True)
+    args=parser.parse_args(argv)
+    checked_pin(dict(path=str(args.data_bindings),sha256=args.data_bindings_sha256))
+    checked_pin(dict(path=str(args.report),sha256=args.report_sha256))
+    data=read(args.data_bindings)
+    for pin in data.values():checked_pin(pin)
+    before=sha(args.report)
+    pins=validate(args.report.resolve(),args.source_root.resolve(),data,args.gate)
+    if sha(args.report)!=before:raise ValueError('read-only evidence report changed during validation')
+    print(json.dumps(dict(status='pass',gate=args.gate,report=dict(path=str(args.report.resolve()),sha256=before),
+        validated_pins=len(pins),scope='read-only artifact identity/closure validation; original historical generation retained; no physical recomputation or new table acceptance')))
+
+
+if __name__=='__main__':main()

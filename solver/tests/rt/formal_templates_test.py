@@ -27,6 +27,7 @@ class TemplatesTest(unittest.TestCase):
             self.assertEqual(sum(k.startswith('failure:') for k in record['recipes']),64)
             self.assertEqual(sum(k.startswith('failure_contract:') for k in record['recipes']),19)
             self.assertEqual(sum(k.startswith('performance:') for k in record['recipes']),10)
+            self.assertEqual(sum(k.startswith('gate:opacity_') for k in record['recipes']),5)
             for pin in record['input_templates']:self.assertEqual(sha(templates/pin['path']),pin['sha256'])
             out=root/'bound'
             ft.materialize(SimpleNamespace(templates=templates,values=templates/'values-template.json',source_root=ROOT,evidence_root=root/'native',out=out))
@@ -35,6 +36,10 @@ class TemplatesTest(unittest.TestCase):
             self.assertTrue(pending['pending_tokens'])
             self.assertIsNone(bindings['physical_data'])
             self.assertNotIn('real_EOS_thermal:solar-thermal-planck-dt0',bindings['tasks'])
+            final=root/'merged'
+            ft.materialize(SimpleNamespace(templates=templates,values=templates/'values-template.json',source_root=ROOT,evidence_root=root/'native',out=final,suite_bindings=[out/'bindings.json']))
+            self.assertEqual(read(final/'bindings.json')['tasks'],bindings['tasks'])
+            self.assertFalse((final/'inputs').exists())
             with self.assertRaises(ValueError):ft.materialize(SimpleNamespace(templates=templates,values=templates/'values-template.json',source_root=ROOT,evidence_root=root/'native',out=out))
 
 

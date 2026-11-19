@@ -152,6 +152,14 @@ def prepare(a):
             recipes[task['id']]=dict(commands=[dict(argv=[PYTHON,SOURCE+'/solver/tools/rt_stage3/failure_contract_suite.py','run',
                 '--inputs',INPUT+'/'+relative,'--out',root],expect=0,role='validate',timeout_seconds=7200)],
                 input_suite_template=relative,gate_report=root+'/FINAL_SUITE_REPORT.json',raw_receipt_paths=[root])
+    from offline_evidence import GATES as OFFLINE_GATES
+    for gate in sorted(OFFLINE_GATES):
+        report='__OFFLINE_REPORT_'+gate+'__';digest='__OFFLINE_REPORT_SHA256_'+gate+'__'
+        recipes['gate:'+gate]=dict(commands=[dict(argv=[PYTHON,SOURCE+'/solver/tools/rt_stage3/offline_evidence.py',
+            '--source-root',SOURCE,'--data-bindings','__PHYSICAL_DATA_BINDINGS__','--data-bindings-sha256','__PHYSICAL_DATA_BINDINGS_SHA256__',
+            '--report',report,'--report-sha256',digest,'--gate',gate],expect=0,role='validate',timeout_seconds=1800)],
+            gate_report=report,raw_receipts=[dict(path=report,sha256=digest),
+                dict(path='__PHYSICAL_DATA_BINDINGS__',sha256='__PHYSICAL_DATA_BINDINGS_SHA256__')])
     # Retain suite structure and each required family/layout even where a
     # scientifically valid native expansion/checker still needs integration.
     unresolved=[{k:v for k,v in t.items() if k not in ['commands','artifacts']} for t in tasks if t['id'] not in recipes and t['kind'] not in ['build','unit']]
