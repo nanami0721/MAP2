@@ -36,8 +36,8 @@ def cached_rows(directory,group,selected,identity):
 
 def validate_provenance_modes(case,auth,args):
     """Reject omitted or unauthorized provenance modes before any source work."""
-    comparison_declared=('original_tail_comparison_keys' in case or
-                         'compare_original_pilot_index_sha256' in auth)
+    comparison_declared=any(name in contract for contract in (case,auth)
+                            for name in ('original_tail_comparison_keys','compare_original_pilot_index_sha256'))
     comparison_requested=(args.compare_original_pilot_directory is not None or
                           args.compare_original_pilot_index_sha256 is not None)
     if comparison_declared != comparison_requested:
@@ -111,7 +111,7 @@ def main():
         original_pin=dict(path=str(cp.resolve()),sha256=args.compare_original_pilot_index_sha256)
     keys=[tuple(k) for k in case['state_keys']];wanted=set(keys);monolithic_keys={tuple(k) for k in case['separate_monolithic_same_backend_keys']}
     if len(wanted)!=len(keys) or not monolithic_keys<=wanted:raise ValueError('duplicate or nontraining full-check point')
-    if original and (set(original)!={tuple(k) for k in case['original_tail_comparison_keys']} or not set(original)<=wanted):raise ValueError('original comparison must cover exactly the declared old-point subset')
+    if args.compare_original_pilot_directory is not None and (set(original)!={tuple(k) for k in case['original_tail_comparison_keys']} or not set(original)<=wanted):raise ValueError('original comparison must cover exactly the declared old-point subset')
     byT={}
     for key in keys:byT.setdefault(key[1],set()).add(key)
     limits=auth['limits']

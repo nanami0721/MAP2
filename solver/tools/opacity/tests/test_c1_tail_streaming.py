@@ -24,7 +24,7 @@ class StreamingTests(unittest.TestCase):
         case=dict(original_tail_comparison_keys=[['rho','T']])
         cache=dict(external_cache_index_sha256='cache-index',external_cache_runner_sha256='old-runner')
         validate_provenance_modes({}, {}, SimpleNamespace(**fields))
-        for declared_case,auth in ((case,comparison),({},comparison),(case,{}),({},cache)):
+        for declared_case,auth in ((case,comparison),({},comparison),(case,{}),({},cache),({},dict(original_tail_comparison_keys=[['rho','T']])),(dict(compare_original_pilot_index_sha256='old-index'),{})):
             with self.subTest(auth=auth,case=declared_case):
                 with self.assertRaises(ValueError):
                     validate_provenance_modes(declared_case,auth,SimpleNamespace(**fields))
