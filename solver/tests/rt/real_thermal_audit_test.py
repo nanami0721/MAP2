@@ -109,6 +109,16 @@ class Integrity(unittest.TestCase):
                 self.assertEqual(report['status'],'pass' if resolved else 'unresolved_or_failed')
                 self.assertEqual(report['orders']['planck']['resolved'],resolved)
                 self.assertEqual(report['source_sha256'],SOURCE)
+                arithmetic=report['reference_arithmetic']
+                self.assertEqual(arithmetic['requested_dtype'],'numpy.longdouble')
+                self.assertEqual(arithmetic['dtype_name'],np.dtype(np.longdouble).name)
+                self.assertEqual(arithmetic['bits'],int(np.finfo(np.longdouble).bits))
+                self.assertEqual(arithmetic['epsilon'],float(np.finfo(np.longdouble).eps))
+                self.assertEqual(arithmetic['float64_bits'],int(np.finfo(np.float64).bits))
+                self.assertEqual(arithmetic['float64_epsilon'],float(np.finfo(np.float64).eps))
+                self.assertEqual(arithmetic['extra_precision_over_float64'],bool(np.finfo(np.longdouble).eps<np.finfo(np.float64).eps))
+                self.assertEqual(m.read(output)['reference_arithmetic'],arithmetic)
+
 
     def test_nonfinite_reference_cannot_qualify(self):
         with tempfile.TemporaryDirectory() as directory:

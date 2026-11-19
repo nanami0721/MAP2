@@ -46,8 +46,9 @@ def operator(B,bath,chi,h):
 
 
 def inverse_T(eos,rho,energy,guess):
-    # Long-double iteration/time accumulation reduces reference arithmetic;
-    # the immutable table coefficients and physical EOS energy zero are kept.
+    # NumPy longdouble is used for inverse iteration and RK4 accumulation;
+    # extra precision is platform-dependent (it can equal float64). The report
+    # records actual dtype bits/epsilon; coefficients and EOS energy zero stay fixed.
     rho=np.full(len(energy),rho,dtype=np.longdouble);target=np.asarray(energy,dtype=np.longdouble)/rho
     y=np.full(len(target),np.log(np.longdouble(guess)),dtype=np.longdouble)
     for _ in range(24):
@@ -202,7 +203,12 @@ def qualify(plan,runs,eos_table,opacity_table,output,reference_steps=8192,expect
     for p in pins:checked_pin(p)
     if source_sha(ROOT)!=expected_source:raise ValueError('source changed during independent thermal reference')
     report=dict(status='pass' if passed else 'unresolved_or_failed',source_sha256=expected_source,
-        reference='independent variable-chi scalar SC/faces + coefficient EOS/opacity + long-double RK4',
+        reference='independent variable-chi scalar SC/faces + coefficient EOS/opacity + NumPy longdouble RK4 accumulation (platform precision recorded)',
+        reference_arithmetic=dict(requested_dtype='numpy.longdouble',dtype_name=np.dtype(np.longdouble).name,
+            bits=int(np.finfo(np.longdouble).bits),epsilon=float(np.finfo(np.longdouble).eps),
+            float64_bits=int(np.finfo(np.float64).bits),float64_epsilon=float(np.finfo(np.float64).eps),
+            extra_precision_over_float64=bool(np.finfo(np.longdouble).eps<np.finfo(np.float64).eps),
+            scope='inverse-iteration and RK4 accumulator dtype; transport arrays and returned temperatures use float64; no extra precision implied by the dtype name'),
         eos_sha256=sha(eos_table),opacity_sha256=sha(opacity_table),rows=rows,orders=orders,raw_receipts=pins)
     write(output,report)
     return report
