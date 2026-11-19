@@ -180,6 +180,8 @@ def validate(generation,root,data,pinner,expected_dependencies=None):
     oldkeys={(float(ox[i]).hex(),float(oy[j]).hex()) for i,j in zip(*np.where(old_consumed))}
     targetkeys={(float(x[i]).hex(),float(y[j]).hex()) for i,j in zip(*np.where(consumed))}
     if set(sources['old']['nodes'])!=oldkeys or set(sources['new']['nodes'])!=targetkeys-oldkeys:raise ValueError('old/new nodal source sets delete/overlap/miss consumed nodes')
+    reused={tuple(node['point_key']):node for node in nested['reused_nodes']}
+    if len(reused)!=len(nested['reused_nodes']) or set(reused)!=oldkeys:raise ValueError('nested original-certificate pin coverage incomplete')
     proof_path=pinner(lineage['node_provenance'])
     with proof_path.open() as stream:proofs=[json.loads(line) for line in stream]
     seen=set();owners=dict(old=0,new=0);maximum_mixed_ratio=0.
@@ -204,8 +206,14 @@ def validate(generation,root,data,pinner,expected_dependencies=None):
                 raise ValueError('composite node ownership duplicate/invalid')
             source=sources[owner]
             if key not in source['nodes']:raise ValueError('node assigned to wrong source')
+            if proof.get('original_identity',source['identity'])!=source['identity']:raise ValueError('node declared original identity differs from source')
             node=source['nodes'][key];original=proof['original']
             if any(type(original[k]) is not int for k in ['i','j','state_id']) or (original['i'],original['j'],original['state_id'])!=(node['i'],node['j'],source['states'][key]['state_id']):raise ValueError('original node/local state ID replaced')
+            if owner=='old':
+                frozen=reused[key]
+                if ((frozen['i'],frozen['j'],frozen['original_i'],frozen['original_j'],frozen['original_base_state_id'])!=(i,j,node['i'],node['j'],source['states'][key]['state_id']) or
+                    frozen['original_identity']!=source['identity'] or frozen['certificate']['sha256']!=proof['certificate']['sha256']):raise ValueError('old immutable certificate pin or original node provenance replaced')
+                pinner(frozen['certificate'])
             certificate=read(pinner(proof['certificate']))
             if certificate['identity']!=source['identity'] or (certificate['i'],certificate['j'])!=(node['i'],node['j']) or certificate.get('certified') is not True:
                 raise ValueError('source node certificate identity/position mismatch')
@@ -213,6 +221,7 @@ def validate(generation,root,data,pinner,expected_dependencies=None):
             stored=np.asarray(certificate['log_jets'],dtype='<f8')
             if stored.shape!=(2,4) or not np.array_equal(jets[:,i,j,:].view('u8'),stored.view('u8')):raise ValueError('assembled jet bytes differ from original certificate')
             moved=dict(node,i=i,j=j);rechecked=helper.certify(moved,nested,source['rows'],protocol)
+            if 'recomputed_incident_mixed_budget' in proof and (not math.isfinite(proof['recomputed_incident_mixed_budget']) or not math.isclose(proof['recomputed_incident_mixed_budget'],rechecked['hierarchy'][0]['budget'],rel_tol=1e-13,abs_tol=0.)):raise ValueError('node declared incident mixed budget differs from actual geometry')
             if not rechecked['certified'] or not np.allclose(stored,np.asarray(rechecked['log_jets']),rtol=5e-13,atol=1e-13):raise ValueError('mixed certification fails actual nested incident-cell budget')
             for original_h,new_h in zip(certificate['hierarchy'],rechecked['hierarchy']):
                 maximum_mixed_ratio=max(maximum_mixed_ratio,new_h['empirical_uncertainty']/new_h['budget'])

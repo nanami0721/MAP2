@@ -76,6 +76,9 @@ Original rho/T node bits must survive exactly. Every nested child must stay
 inside its declared original parent and inherit its physical mask/reason.
 The old/new nodal sets must equal the consumed-node union. Every assembled
 float64 jet must be bitwise identical to the pinned original certificate.
+Old certificate hashes and source-local identities are additionally tied back
+to the already frozen nested input's `reused_nodes` records; changing a
+non-jet certificate field cannot silently mint a new original certificate.
 The frozen read-only mixed certifier then reconstructs both chains and their
 uncertainties from actual raw references, using the nested incident-cell
 widths and budgets. A stored `certified=true` or a reused-node claim cannot

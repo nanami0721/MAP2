@@ -67,6 +67,12 @@ def fixture(base):
         case=dict(identity=dict(EOS_table_sha256=data['eos_table']['sha256'],bundle_sha256=sha(bundle),protocol_sha256=data['mixed_protocol']['sha256'],old_table_sha256='c'*64),
             logrho=xvals,logT=yvals,valid_cell=[[1,0]] if owner=='old' else [[1,1,0]],mask_reason_flags=[[0,8]] if owner=='old' else [[0,0,8]],nodes=nodes,states=rows)
         if owner=='new':case['physical_parent_cell']=[[[0,0],[0,0],[0,1]]]
+        if owner=='new':
+            case['reused_nodes']=[]
+            for previous in cases['old']['nodes']:
+                key=tuple(previous['base_state_key']);oldstate=next(row for row in cases['old']['states'] if tuple(row['key'])==key)
+                case['reused_nodes'].append(dict(i=previous['i'],j=yvals.index(float.fromhex(key[1])),point_key=list(key),original_i=previous['i'],original_j=previous['j'],original_base_state_id=oldstate['state_id'],original_identity=sources['old']['generation']['identity'],certificate=pin(certs['old'][key])))
+
         inp=folder/'input.json';write(inp,case);cases[owner]=case
         accept=folder/'reference.json';write(accept,dict(status='parent_accepted_direct_derivative_reference',derivative_helper_sha256=sha(root/'solver/tools/opacity/direct_derivatives.py'),batched_helper_sha256=sha(root/'solver/tools/opacity/batched_derivatives.py')))
         auth=folder/'authorization.json';write(auth,dict(status='parent_authorized_global_c1_raw_collection',first_batch_T_groups=1,input_sha256=sha(inp),runner_sha256=sha(collect),mixed_certifier_sha256=sha(mixed),source_sha256={'curve.dat':sha(raw_source)},eos_table_sha256=data['eos_table']['sha256'],**({'generator_dependencies':deps} if owner=='new' else {})))
@@ -201,13 +207,15 @@ class CompositeTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'physical '+where+' '+field):check(c)
 
     def test_missing_duplicate_or_wrong_owner_nodes_rejected(self):
-        for mode in ['missing','duplicate','owner','local_id']:
+        for mode in ['missing','duplicate','owner','local_id','declared_identity','declared_budget']:
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as folder:
                 c=fixture(Path(folder));rows=[json.loads(l) for l in c['proof'].read_text().splitlines()]
                 if mode=='missing':rows.pop()
                 if mode=='duplicate':rows[-1]=rows[0]
                 if mode=='owner':rows[0]['owner']='new'
                 if mode=='local_id':rows[0]['original']['state_id']+=1
+                if mode=='declared_identity':rows[0]['original_identity']={'input_sha256':'f'*64}
+                if mode=='declared_budget':rows[0]['recomputed_incident_mixed_budget']=1e20
                 c['proof'].write_text(''.join(json.dumps(r)+'\n' for r in rows));refresh(c)
                 with self.assertRaises(ValueError):check(c)
 
@@ -243,7 +251,7 @@ class CompositeTest(unittest.TestCase):
                 if mode=='raw':
                     path=Path(lineage['sources']['old']['index']['path']);index=read(path);index['completed'].pop();write(path,index);lineage['sources']['old']['index']=pin(path);write(c['lineage_path'],lineage)
                 else:
-                    rows=[json.loads(l) for l in c['proof'].read_text().splitlines()];path=Path(rows[0]['certificate']['path']);cert=read(path);cert['hierarchy'][0]['empirical_uncertainty']=0.;write(path,cert);rows[0]['certificate']=pin(path);c['proof'].write_text(''.join(json.dumps(r)+'\n' for r in rows))
+                    rows=[json.loads(l) for l in c['proof'].read_text().splitlines()];path=Path(next(row for row in rows if row['owner']=='new')['certificate']['path']);cert=read(path);cert['hierarchy'][0]['empirical_uncertainty']=0.;write(path,cert);next(row for row in rows if row['owner']=='new')['certificate']=pin(path);c['proof'].write_text(''.join(json.dumps(r)+'\n' for r in rows))
                 refresh(c)
                 with self.assertRaises(ValueError):check(c)
 
@@ -260,11 +268,17 @@ class CompositeTest(unittest.TestCase):
 
     def test_certified_true_and_matching_HDF_cannot_replace_raw_mixed_result(self):
         with tempfile.TemporaryDirectory() as folder:
-            c=fixture(Path(folder));rows=[json.loads(line) for line in c['proof'].read_text().splitlines()];row=rows[0];path=Path(row['certificate']['path']);cert=read(path)
+            c=fixture(Path(folder));rows=[json.loads(line) for line in c['proof'].read_text().splitlines()];row=next(row for row in rows if row['owner']=='new');path=Path(row['certificate']['path']);cert=read(path)
             self.assertTrue(cert['certified']);cert['log_jets'][0][3]+=1e-6;write(path,cert);row['certificate']=pin(path);c['proof'].write_text(''.join(json.dumps(r)+'\n' for r in rows))
             with h5py.File(c['table'],'r+') as f:f['log_jets'][0,row['target']['i'],row['target']['j'],3]=cert['log_jets'][0][3]
             refresh(c)
             with self.assertRaisesRegex(ValueError,'actual nested incident-cell budget'):check(c)
+
+    def test_original_certificate_nonjet_bytes_stay_pinned_to_nested_input(self):
+        with tempfile.TemporaryDirectory() as folder:
+            c=fixture(Path(folder));rows=[json.loads(line) for line in c['proof'].read_text().splitlines()];row=next(row for row in rows if row['owner']=='old');path=Path(row['certificate']['path']);cert=read(path)
+            cert['hierarchy'][0]['budget']*=2;write(path,cert);row['certificate']=pin(path);c['proof'].write_text(''.join(json.dumps(r)+'\n' for r in rows));refresh(c)
+            with self.assertRaisesRegex(ValueError,'old immutable certificate pin'):check(c)
 
     def test_continuation_and_cached_provenance_cannot_be_omitted_or_retagged(self):
         for mode in ['continuation_missing','continuation_wrong_auth','cached_missing','cached_count','cached_training_overlap']:
