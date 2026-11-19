@@ -1,0 +1,128 @@
+{
+  "format": "map.opacity.flat_T16_preflight_summary.v1",
+  "status": "exact_readonly_preflight_not_source_or_opacity_acceptance",
+  "helper_commit": "3d66afc",
+  "helper": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/solver/tools/opacity/c1_flat_temperature_preflight.py",
+    "sha256": "d96ceefdad1d01ebd59155c777dbef5446f1e11434058798866ca08669742cd8"
+  },
+  "artifacts": {
+    "GEOMETRY.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/refinement-T16-preflight-v1/GEOMETRY.json",
+      "sha256": "2baf2275a22642f2cb9eee13b68e649b8ad2faed72aa11375c3629ae33c42a9a"
+    },
+    "SOURCE_INPUT.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/refinement-T16-preflight-v1/SOURCE_INPUT.json",
+      "sha256": "2d906b6f9b8dc1882e559a97b29d7e3b417fd3f44fe4f4cadd3368c869b0376e"
+    },
+    "PREFLIGHT_REPORT.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/refinement-T16-preflight-v1/PREFLIGHT_REPORT.json",
+      "sha256": "85df56f90be9e48e87a88811d8706066c0a981f3390cbb66b515eac81f779124"
+    },
+    "FIRST7T_GATE.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/refinement-T16-preflight-v1/FIRST7T_GATE.json",
+      "sha256": "b70105950d40779af86fbd1250a3d7b9715db44c958eebc29dfecfee840d0db6"
+    },
+    "FIRST7T_REFERENCE_KEYS.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/refinement-T16-preflight-v1/FIRST7T_REFERENCE_KEYS.json",
+      "sha256": "b4ffa82f168b3f8779beb5b8177a5302112e9ae2dd7a734d001bb1695ef6dc7b"
+    },
+    "COST_NEAREST_T_REPORT.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/refinement-T16-preflight-v1/COST_NEAREST_T_REPORT.json",
+      "sha256": "37d8de1ff79266de99bde5365896e475cf7e0f2ef1671363e08e09e5373a0cdf"
+    }
+  },
+  "counts": {
+    "valid_cells": 8589,
+    "invalid_cells": 357,
+    "consumed_nodes": 8795,
+    "reused_node_certificates": 7771,
+    "new_nodes": 1024,
+    "states": 13248,
+    "distinct_T": 112,
+    "basis_builds_2_and_4": 224,
+    "unsupported_node_axes": 0,
+    "prior_production_states": 100213,
+    "combined_production_states": 113461
+  },
+  "stencil_modes": {
+    "rho:forward": 16,
+    "T:centered": 1024,
+    "rho:centered": 992,
+    "rho:backward": 16
+  },
+  "maximum_reused_uncertainty_budget_ratio": 0.7230317282194533,
+  "production_namespace_owners": {
+    "old": 5787,
+    "new": 1984,
+    "new_refinement": 1024
+  },
+  "overlaps": {
+    "original_cached_points": 0,
+    "local68": 24,
+    "fresh_planned30324": 0,
+    "stopped_fresh_completed": 0,
+    "targeted675": 0,
+    "parent_holdout1024": 0
+  },
+  "first7T": {
+    "T": 7,
+    "states": 828,
+    "jets": 64,
+    "bases": 14,
+    "scope": "diagnostic-only partial input prefix; no global completion/table/mask claim"
+  },
+  "nearest_T_cost": {
+    "first7": {
+      "T_groups": 7,
+      "states": 828,
+      "bases": 14,
+      "estimated_seconds": {
+        "low": 90.15674609343205,
+        "median": 91.03274443874852,
+        "high": 91.8993941958206
+      },
+      "nearest_historical_peak_RSS_bytes": 2044592128,
+      "nearest_historical_peak_basis_bytes": 359170376
+    },
+    "full112": {
+      "T_groups": 112,
+      "states": 13248,
+      "bases": 224,
+      "estimated_seconds": {
+        "low": 2471.947566389999,
+        "median": 2528.9187613147806,
+        "high": 2567.9344311744953
+      },
+      "nearest_historical_peak_RSS_bytes": 5099274240,
+      "nearest_historical_peak_basis_bytes": 1433477192
+    },
+    "suggestions": {
+      "first7_external_watchdog_seconds": 360,
+      "authorization_limits": {
+        "max_new_states": 13248,
+        "max_distinct_T": 112,
+        "workers": 1,
+        "max_wall_seconds": 5700,
+        "max_RSS_bytes": 8589934592,
+        "max_disk_bytes": 8589934592
+      },
+      "first_batch_T_groups": 7,
+      "environment": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1"
+      },
+      "scope": "Proposed hard caps for parent review. Existing collector enforces authorization max_wall_seconds/max_RSS_bytes/max_disk_bytes; first7 external watchdog supplements first_batch stop. No automatic increase; preserve partial evidence and stop on breach.",
+      "memory_formula": "ceil_GiB(max(2GiB,1.5*max nearest3 historical process peak RSS)); high-water RSS is cumulative process history, not isolated per-T memory",
+      "disk_scope": "8GiB proposal as a hard stop, not a measured output forecast; includes raw JSON/populations/certificates/progress logs, no archived old namespace copies"
+    }
+  },
+  "physical_changes": false,
+  "certificate_resigning": false,
+  "new_EOS_evaluations": 0,
+  "new_spectra": 0,
+  "new_KKT_responses": 0,
+  "new_source_runs": 0,
+  "scope": "Geometry/support/immutable inherited jet certificates and disjoint namespace preparation only; actual source controls/direct validation/physical acceptance remain future work."
+}
