@@ -72,27 +72,39 @@ def owned_processes(root,records,known):
  return {pid:records[pid] for pid in found},known|{(pid,records[pid]['start']) for pid in found}
 
 def stop_processes(proc,owned):
- # Only this new session/group and its observed descendants are signalled.
- try:os.killpg(proc.pid,signal.SIGTERM)
- except ProcessLookupError:pass
- for pid in sorted(owned,reverse=True):
-  if pid in (os.getpid(),1):continue
-  try:os.kill(pid,signal.SIGTERM)
-  except ProcessLookupError:pass
+ # Never signal a historical PID or process group. MPI children can outlive
+ # their launcher; each TERM/KILL round re-identifies the live descendants.
+ known={(pid,row['start']) for pid,row in owned.items()};signals=[]
+ def fresh():
+  nonlocal known
+  records=processes()
+  if not known and proc.returncode is not None:
+   return {} # No recorded identity, and the original root was already reaped.
+  live,known=owned_processes(proc.pid,records,known)
+  return live
+ def signal_round(sig):
+  live=fresh()
+  # Root last, so a reparented MPI rank can still be stopped independently.
+  for pid in sorted(live,key=lambda pid:(pid==proc.pid,-pid)):
+   if pid in (os.getpid(),1):continue
+   try:
+    os.kill(pid,sig)
+    signals.append(dict(pid=pid,start=live[pid]['start'],signal=sig))
+   except ProcessLookupError:pass
+ signal_round(signal.SIGTERM)
  try:proc.wait(timeout=2)
- except subprocess.TimeoutExpired:
-  try:os.killpg(proc.pid,signal.SIGKILL)
-  except ProcessLookupError:pass
- for pid in sorted(owned,reverse=True):
-  if pid in (os.getpid(),1):continue
-  try:os.kill(pid,signal.SIGKILL)
-  except ProcessLookupError:pass
- proc.wait(timeout=3)
+ except subprocess.TimeoutExpired:pass
+ signal_round(signal.SIGKILL)
+ try:proc.wait(timeout=3)
+ except subprocess.TimeoutExpired:pass
+ remaining=fresh()
+ if remaining:raise RuntimeError('verified descendants remain after resource-stop signals')
+ return dict(status='verified_processes_stopped',signals=signals,process_groups_signalled=False)
 
 def guarded(argv,cwd,env,folder,wall,rss_limit=LIMIT,poll=.1):
  if not math.isfinite(wall) or wall<=0 or wall>360 or rss_limit!=LIMIT:raise ValueError('unapproved command resource bounds')
  processes() # A permission failure must occur before Popen, not after native starts.
- folder.mkdir(parents=True,exist_ok=False);started=time.monotonic();peak=0;known=set();owned={};reason=None
+ folder.mkdir(parents=True,exist_ok=False);started=time.monotonic();peak=0;known=set();owned={};reason=None;cleanup=None
  with (folder/'stdout.log').open('x') as stdout,(folder/'stderr.log').open('x') as stderr:
   proc=subprocess.Popen(argv,cwd=cwd,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
   try:
@@ -112,9 +124,12 @@ def guarded(argv,cwd,env,folder,wall,rss_limit=LIMIT,poll=.1):
      break
     time.sleep(poll)
   except BaseException as error:
-   reason=str(error);stop_processes(proc,owned);code=proc.returncode
+   reason=str(error)
+   try:cleanup=stop_processes(proc,owned)
+   except Exception as cleanup_error:cleanup=dict(status='cleanup_unresolved_no_unverified_signals',error=str(cleanup_error))
+   code=proc.returncode
  result=dict(status='pass' if reason is None and code==0 else 'fail',argv=argv,returncode=code,reason=reason,
-  elapsed_seconds=time.monotonic()-started,peak_observed_process_tree_RSS_bytes=peak,RSS_limit_bytes=rss_limit,
+  cleanup=cleanup,elapsed_seconds=time.monotonic()-started,peak_observed_process_tree_RSS_bytes=peak,RSS_limit_bytes=rss_limit,
   sampling_seconds=poll,RSS_scope='sum of launcher and descendant start-time identities, including MPI children in separate groups; sampled guard, not an instantaneous allocation limit',
   stdout=pin(folder/'stdout.log'),stderr=pin(folder/'stderr.log'))
  write(folder/'COMMAND_REPORT.json',result)

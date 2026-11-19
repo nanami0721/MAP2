@@ -3,6 +3,7 @@
 import csv
 import importlib.util
 import json
+import signal
 from pathlib import Path
 import sys
 import tempfile
@@ -57,6 +58,27 @@ class Guard(unittest.TestCase):
    out=Path(directory)/'out'
    with self.assertRaises(RuntimeError):m.guarded(['never_native'],directory,{},out,120)
    stop.assert_called_once();self.assertIn('monitor lost',m.read(out/'COMMAND_REPORT.json')['reason'])
+ def test_stop_rechecks_PID_identity_between_TERM_and_KILL(self):
+  proc=types.SimpleNamespace(pid=10,returncode=0,wait=lambda **k:0)
+  old={10:record(10,1,10,start='original-root'),11:record(11,10,11,start='original-rank')}
+  reused={10:record(10,1,10,start='unrelated-new-root'),11:record(11,1,11,start='unrelated-new-worker')}
+  with patch.object(m,'processes',side_effect=[old,reused,reused]),patch.object(m.os,'kill') as kill,patch.object(m.os,'killpg') as group:
+   report=m.stop_processes(proc,old)
+   self.assertEqual(kill.call_args_list,[unittest.mock.call(11,signal.SIGTERM),unittest.mock.call(10,signal.SIGTERM)])
+   self.assertFalse(report['process_groups_signalled']);group.assert_not_called()
+ def test_stop_surviving_rank_when_original_root_already_exited(self):
+  proc=types.SimpleNamespace(pid=10,returncode=0,wait=lambda **k:0)
+  old={10:record(10,1,10,start='oldroot'),11:record(11,10,11,start='rank')}
+  live={11:record(11,1,11,start='rank'),10:record(10,1,10,start='reusedroot'),900:record(900,1,900,start='source-worker')}
+  with patch.object(m,'processes',side_effect=[live,live,{900:live[900]}]),patch.object(m.os,'kill') as kill,patch.object(m.os,'killpg') as group:
+   m.stop_processes(proc,old)
+   self.assertEqual(kill.call_args_list,[unittest.mock.call(11,signal.SIGTERM),unittest.mock.call(11,signal.SIGKILL)])
+   group.assert_not_called()
+ def test_stop_without_fresh_monitor_never_sends_blind_signals(self):
+  proc=types.SimpleNamespace(pid=10,returncode=None,wait=lambda **k:None)
+  with patch.object(m,'processes',side_effect=RuntimeError('monitor unavailable')),patch.object(m.os,'kill') as kill,patch.object(m.os,'killpg') as group:
+   with self.assertRaises(RuntimeError):m.stop_processes(proc,{10:record(10,1,10)})
+   kill.assert_not_called();group.assert_not_called()
  def test_wrong_release_cannot_launch(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);recipe=root/'recipe.json';release=root/'release.json';recipe.write_text(json.dumps(dict(format='map.rt.bounded_parameter_probe_recipe.v1',native_execution_authorized=False)));release.write_text(json.dumps(dict(status='not_parent_authorized')))
