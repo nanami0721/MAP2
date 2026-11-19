@@ -1,0 +1,178 @@
+{
+  "format": "map.opacity.finite_cutoff_input.v1",
+  "status": "proposed_pending_separate_parent_tail_release",
+  "mode": "streamed_six_state_storage_pilot",
+  "training_input_sha256": "09541cbfb6084b46df8caf75822e4a1ed51ca66032ba116b22bc969caac71f37",
+  "raw_index_sha256": null,
+  "baseline_x": [
+    1e-08,
+    100
+  ],
+  "extended_x": [
+    1e-10,
+    150
+  ],
+  "mean_cutoff_budget": 0.0001,
+  "tail_quadrature_control": 1e-06,
+  "monolithic_chunk_intervals": 32768,
+  "state_keys": [
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.2eeaf8f250939p+4",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.030b22777795cp+3"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.030b22777795cp+3"
+    ]
+  ],
+  "separate_monolithic_same_backend_keys": [
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.2eeaf8f250939p+4",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.030b22777795cp+3"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.030b22777795cp+3"
+    ]
+  ],
+  "separate_monolithic_selection": [
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 0,
+      "j": 0,
+      "rho": 1.0000000000000014e-18,
+      "T": 1500.0,
+      "reason": "physical density low endpoint"
+    },
+    {
+      "key": [
+        "-0x1.26bb1bbb55515p+3",
+        "0x1.d40bcd85bf925p+2"
+      ],
+      "i": 63,
+      "j": 0,
+      "rho": 0.00010000000000000009,
+      "T": 1500.0,
+      "reason": "physical density high endpoint"
+    },
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 0,
+      "j": 95,
+      "rho": 1.0000000000000014e-18,
+      "T": 10080.000000000005,
+      "reason": "physical density low endpoint"
+    },
+    {
+      "key": [
+        "-0x1.2eeaf8f250939p+4",
+        "0x1.26fc6231d6fcfp+3"
+      ],
+      "i": 44,
+      "j": 95,
+      "rho": 5.994842503189424e-09,
+      "T": 10080.000000000005,
+      "reason": "physical density high endpoint"
+    }
+  ],
+  "limits": {
+    "max_states": 6,
+    "max_distinct_T": 3,
+    "max_full_extended_checks": 6,
+    "max_wall_seconds": 120,
+    "max_RSS_bytes": 4000000000,
+    "max_disk_bytes": 100000000,
+    "workers": 1
+  },
+  "selection_script_sha256": "58286cfb58f664087333f7de680c3e7e737780a98dead2b3689891d2738fcafa",
+  "launch_condition": "Do not execute while the original large collection runs; complete parent source audit and a separate exact-code/raw-index authorization are required.",
+  "original_tail_comparison_keys": [
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.26bb1bbb55515p+3",
+      "0x1.d40bcd85bf925p+2"
+    ],
+    [
+      "-0x1.4b927f32bffb8p+5",
+      "0x1.26fc6231d6fcfp+3"
+    ],
+    [
+      "-0x1.2eeaf8f250939p+4",
+      "0x1.26fc6231d6fcfp+3"
+    ]
+  ],
+  "stress_point_selection": [
+    {
+      "key": [
+        "-0x1.4b927f32bffb8p+5",
+        "0x1.030b22777795cp+3"
+      ],
+      "original_state_id": 32036,
+      "rho": 1.0000000000000014e-18,
+      "T": 3278.3948560013755,
+      "reason": "Physical density endpoint at first incomplete original full-tail T group",
+      "source_raw_receipt_sha256": "98452939d44d11ffa47bb2c8581be9a3b10683bcd35c0440de79302cd936c4be"
+    },
+    {
+      "key": [
+        "-0x1.26bb1bbb55515p+3",
+        "0x1.030b22777795cp+3"
+      ],
+      "original_state_id": 32099,
+      "rho": 0.00010000000000000009,
+      "T": 3278.3948560013755,
+      "reason": "Physical density endpoint at first incomplete original full-tail T group",
+      "source_raw_receipt_sha256": "98452939d44d11ffa47bb2c8581be9a3b10683bcd35c0440de79302cd936c4be"
+    }
+  ],
+  "proposed_tail_chunk_intervals": 4096,
+  "original_tail_pilot_index": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/tail-four-state-v1/index.json",
+    "sha256": "cfcc818c3e7f4f131ceddd07e1f69bf7a4404e46430ee1b26a776a3f8a67caff"
+  },
+  "failed_full_tail_index": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/tail-full-v1/index.json",
+    "sha256": "9320fe35801b74012a949de37df4c2d6559aae0b5e861eba8c1fadf4e0e4e731"
+  }
+}
