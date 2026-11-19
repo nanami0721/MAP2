@@ -1,0 +1,18 @@
+{
+  "status": "pilot_runner_postprocessing_terminal_repair_verified_no_new_solves",
+  "runner_sha256": "466ee6c1ad170cf8d375ce631abadc306c63562db00288a3a9d404e8f79410cc",
+  "replay_sha256": "1fcf6dbbe5769fdfb2d091d003bff8ccc53ef39d32d41ef84ef54a656abb62cf",
+  "original_raw_producing_runner_sha256": "197cbd66f868b97d21c75610819494a91936c200269523dcbcabb8cd1249be55",
+  "original_failed_runner_preserved": "build/rt-stage3-opacity-history/c1-pilot-v1/runner-failed-v1.py",
+  "original_raw_sha256": "ab923e1f5c86e6a05f6d17ccf9c1637eb470795b623232187f45394108472f9c",
+  "new_equilibrium_states": 0,
+  "new_spectral_bases": 0,
+  "validation": {
+    "method": "Execute exact repaired runner AST postprocessing block against immutable111-state journal and populations. Success and injected-failure cases. No equilibrium generator imported by harness.",
+    "success": "log_jets, interpolation and seam reports compare exactly to parent-accepted replay",
+    "injected_failure": "evaluate raises RuntimeError; terminal pilot_failed_postprocessing_raw_states_preserved written with unchanged raw SHA",
+    "success_receipt_sha256": "d99f0bf4377af96c4c9d1e11212acdae74fcaba732e8717e859c4aaf9a435087",
+    "failure_receipt_sha256": "b7fa68875a6b14969d155ae8b8ed662c2309f1799f7504454a94c34476f2c961"
+  },
+  "scope": "Catch all ordinary postprocessing exceptions and record terminal cause/identity/counts/raw hashes before rethrowing; original111-state solve and original failure records untouched."
+}
