@@ -56,15 +56,20 @@ def main():
     ap.add_argument('--old-input',type=Path,required=True);ap.add_argument('--old-input-sha256',required=True)
     ap.add_argument('--old-raw-directory',type=Path,required=True);ap.add_argument('--old-index-sha256',required=True)
     ap.add_argument('--old-authorization',type=Path,required=True);ap.add_argument('--new-authorization',type=Path,required=True)
+    ap.add_argument('--old-continuation-release',type=Path,required=True);ap.add_argument('--old-continuation-release-sha256',required=True)
+    ap.add_argument('--new-continuation-release',type=Path,required=True);ap.add_argument('--new-continuation-release-sha256',required=True)
     ap.add_argument('--old-generation-snapshot',type=Path,required=True);ap.add_argument('--old-generation-snapshot-sha256',required=True)
     ap.add_argument('--output-prefix',type=Path,required=True);args=ap.parse_args();started=time.perf_counter()
-    for path,expected in ((args.old_input,args.old_input_sha256),(args.old_raw_directory/'index.json',args.old_index_sha256),(args.old_generation_snapshot,args.old_generation_snapshot_sha256),(args.input,args.input_sha256),(args.raw_directory/'index.json',args.index_sha256),(args.cached_samples,args.cached_samples_sha256),(args.cached_receipt,args.cached_receipt_sha256),(args.reference_acceptance,args.reference_acceptance_sha256)):
+    for path,expected in ((args.old_continuation_release,args.old_continuation_release_sha256),(args.new_continuation_release,args.new_continuation_release_sha256),(args.old_input,args.old_input_sha256),(args.old_raw_directory/'index.json',args.old_index_sha256),(args.old_generation_snapshot,args.old_generation_snapshot_sha256),(args.input,args.input_sha256),(args.raw_directory/'index.json',args.index_sha256),(args.cached_samples,args.cached_samples_sha256),(args.cached_receipt,args.cached_receipt_sha256),(args.reference_acceptance,args.reference_acceptance_sha256)):
         if sha256(path)!=expected:raise ValueError('immutable input changed '+str(path))
     case=json.loads(args.input.read_text());index=json.loads((args.raw_directory/'index.json').read_text())
     oldcase=json.loads(args.old_input.read_text());oldindex=json.loads((args.old_raw_directory/'index.json').read_text())
     for authorization,idx,inp in ((args.old_authorization,oldindex,args.old_input_sha256),(args.new_authorization,index,args.input_sha256)):
         if sha256(authorization)!=idx['identity']['authorization_sha256'] or idx['identity']['input_sha256']!=inp:raise ValueError('raw authorization/input identity mismatch')
     oldauth=json.loads(args.old_authorization.read_text());newauth=json.loads(args.new_authorization.read_text())
+    for release,idx in ((args.old_continuation_release,oldindex),(args.new_continuation_release,index)):
+        continuation=json.loads(release.read_text())
+        if continuation['status']!='parent_accepted_first_c1_batch_continue' or continuation['authorization_sha256']!=idx['identity']['authorization_sha256']:raise ValueError('continuation release is not for this source generation')
     for key in ('eos_table_sha256','source_sha256'):
         if oldauth[key]!=newauth[key]:raise ValueError('composite physical source mismatch')
     oldsnapshot=json.loads(args.old_generation_snapshot.read_text())
@@ -162,6 +167,9 @@ def main():
         descriptor=dict(identity_scope='components_only_tree_unrecorded',commit=None,source_sha256=None,identity=idx['identity'],source_sha256_pins=auth['source_sha256'],eos_table_sha256=auth['eos_table_sha256'])
         if owner=='new':descriptor['generator_dependencies']=auth['generator_dependencies']
         sources[owner]=dict(input=pin(inp),index=pin(idxpath),authorization=pin(authorization),reference_acceptance=pin(args.reference_acceptance),generation=descriptor)
+    for owner,path in (('old',args.old_continuation_release),('new',args.new_continuation_release)):
+        sources[owner]['continuation_authorization']=pin(path)
+        sources[owner]['continuation_provenance_scope']='Supplemental true parent continuation receipt; not recorded in or added to original raw identity.'
     sources['old']['generation']['component_snapshot']=pin(args.old_generation_snapshot)
     sources['old']['generation']['physical_identity']=oldsnapshot['physical_identity']
     sources['new']['generation']['physical_identity']=oldsnapshot['physical_identity']
