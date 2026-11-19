@@ -1,0 +1,82 @@
+{
+  "format": "map.opacity.adaptive54_collector_preparation_receipt.v1",
+  "status": "source_and_separate_diagnostic_inputs_prepared_not_released",
+  "preparation_code": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/solver/tools/opacity/c1_prepare_adaptive_source.py",
+    "sha256": "b57e7e50f5b77b05f6136e9516a3e8ca404e4297f4c422179741b6d00eda7030"
+  },
+  "preflight": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-full30324-v1-preflight/FINAL_PREFLIGHT_RECEIPT.json",
+    "sha256": "0724bc13323caf4d8f0a977bc8142633342a40f56491ace9b4fd4701405a8c93"
+  },
+  "inputs": {
+    "SOURCE_INPUT.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-source-preparation-v1/SOURCE_INPUT.json",
+      "sha256": "03bf9cfb258de68ffec7c6fc5fada8fe944e46cba8bc62eb1ddafa0a94bb48a7"
+    },
+    "PILOT_SOURCE_INPUT.json": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-source-preparation-v1/PILOT_SOURCE_INPUT.json",
+      "sha256": "007ec4182d7979365102e68cdc21fc48321cd689bcea191cde5bc6d1d80c44d4"
+    }
+  },
+  "counts": {
+    "states": 43697,
+    "nodes": 3377,
+    "T_groups": 378,
+    "basis_builds": 756,
+    "reused_owners": 8795
+  },
+  "pilot_counts": {
+    "states": 828,
+    "nodes": 64,
+    "T_groups": 7,
+    "basis_builds": 14
+  },
+  "old_owner_records_and_certificate_SHA_preserved": true,
+  "new_source_calls": 0,
+  "new_equilibrium_solves": 0,
+  "new_KKT_responses": 0,
+  "new_spectra": 0,
+  "new_certificates": 0,
+  "new_holdout_draws": 0,
+  "diagnostic_pilot_identity": "Separate input, not production promotion; source release still absent.",
+  "release_candidates": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-source-preparation-v1/SOURCE_RELEASE_CANDIDATES.json",
+    "sha256": "0168d5c986b7b28b2e4dbdddbfedf6de3de2bf1c04b31a6851c38a5c39eb43ca"
+  },
+  "forecasts": [
+    {
+      "label": "production",
+      "suggested_limits_pending_parent": {
+        "workers": 1,
+        "max_new_states": 43697,
+        "max_distinct_T": 378,
+        "max_RSS_bytes": 16000000000,
+        "max_disk_bytes": 8000000000,
+        "max_wall_seconds": 14400
+      },
+      "nearest_T_predicted_seconds": 8767.78279113891,
+      "planning_range_seconds": [
+        4383.891395569455,
+        17535.56558227782
+      ]
+    },
+    {
+      "label": "interval93_diagnostic",
+      "suggested_limits_pending_parent": {
+        "workers": 1,
+        "max_new_states": 828,
+        "max_distinct_T": 7,
+        "max_RSS_bytes": 16000000000,
+        "max_disk_bytes": 1000000000,
+        "max_wall_seconds": 900
+      },
+      "nearest_T_predicted_seconds": 175.30066418075785,
+      "planning_range_seconds": [
+        87.65033209037892,
+        350.6013283615157
+      ]
+    }
+  ],
+  "scope": "Prepare-only exact adaptive54 43697state/3377node/378T input plus separate interval93 diagnostic828/64/7 input; no physicalgeneration/source/certification and no independentholdout calls. Oldowners/certSHAs/empiricaluncertainties remainunchanged. Exactparentrelease missing."
+}
