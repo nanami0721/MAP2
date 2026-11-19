@@ -61,6 +61,19 @@ class OfflineEvidenceTest(unittest.TestCase):
             root,data,report=self.fixture(Path(tmp));(root/oe.CORE[0]).write_text('# changed formula\n')
             with self.assertRaisesRegex(ValueError,'dependency changed'):oe.validate(report,root,data,'opacity_global_values_derivatives')
 
+    def test_unrecorded_tree_keeps_honest_component_only_provenance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root,data,report=self.fixture(Path(tmp));r=read(report)
+            snapshot=Path(r['generation']['snapshot_receipt']['path'])
+            original=Path(tmp)/'original-authorization.json';write(original,dict(status='authorized',component_bytes=r['generator_dependencies']))
+            write(snapshot,dict(components=[dict(path=p['path'].removeprefix('solver/'),sha256=p['sha256']) for p in r['generator_dependencies']],scope='historical full tree not recorded'))
+            r['generation']=dict(identity_scope='components_only_tree_unrecorded',commit=None,source_sha256=None,
+                snapshot_receipt=dict(path=str(snapshot),sha256=sha(snapshot)),original_receipts=[dict(path=str(original),sha256=sha(original))])
+            write(report,r)
+            self.assertTrue(oe.validate(report,root,data,r['gate']))
+            r['generation']['commit']='7'*40;write(report,r)
+            with self.assertRaisesRegex(ValueError,'later git/source identity'):oe.validate(report,root,data,r['gate'])
+
     def test_retagged_snapshot_wrong_model_and_missing_data_rejected(self):
         for defect in ['snapshot','model','data','pending']:
             with self.subTest(defect=defect),tempfile.TemporaryDirectory() as tmp:
