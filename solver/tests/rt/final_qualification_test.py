@@ -67,6 +67,17 @@ class FinalQualificationTest(unittest.TestCase):
             self.assertIn('before timeout',log.read_text())
             self.assertEqual(result['log']['sha256'],fq.sha(log))
 
+    def test_failed_unit_or_validator_help_cannot_count_as_pass(self):
+        with self.assertRaisesRegex(ValueError,'permanent tests must actually succeed'):
+            fq.native_checks(dict(kind='unit',commands=[dict(argv=['test'],expect=1)]),{})
+        with tempfile.TemporaryDirectory() as folder:
+            log=Path(folder)/'help.log';log.write_text('usage: validate --run-dir RUN\n')
+            with self.assertRaises(ValueError):
+                fq.check_validation_log(dict(kind='run'),dict(role='validate'),log)
+            fq.write(log,dict(status='fail'))
+            with self.assertRaisesRegex(ValueError,'did not report pass'):
+                fq.check_validation_log(dict(kind='run'),dict(role='validate'),log)
+
     def test_unbound_manifest_cannot_pass_or_run(self):
         from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as folder:

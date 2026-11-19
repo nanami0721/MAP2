@@ -253,12 +253,19 @@ def native_checks(task,b):
     pins=[]
     if task['kind'] in ['run','static','performance']:
         validator=Path(b['source_root'])/'scripts'/('validate-rt' if task['kind']=='static' else 'validate')
-        if not any(c.get('role')=='validate' and c['expect']==0 and c['argv'][:1]==[str(validator)] for c in task['commands']):
+        directory=str(Path(task['run_summary']).parent)
+        if not any(c.get('role')=='validate' and c['expect']==0 and
+                   c['argv'][:1]==[str(validator)] and '--run-dir' in c['argv'] and
+                   c['argv'][c['argv'].index('--run-dir')+1:c['argv'].index('--run-dir')+2]==[directory]
+                   for c in task['commands']):
             raise ValueError('native case lacks normal-entry validation command')
     if task['kind'] in ['gate','suite','fault']:
         if not any(c.get('role')=='validate' and c['expect']==0 for c in task['commands']):
             raise ValueError('numerical suite lacks an actual validator invocation')
     if task['kind']=='build':
+        expected=[str(Path(b['source_root'])/'scripts/build'),'--preset',task['preset'],'--ndim',str(task['ndim']),'--ncomp',str(task['ncomp'])]
+        if len(task['commands'])!=1 or task['commands'][0]['argv']!=expected or task['commands'][0]['expect']!=0:
+            raise ValueError('build is not a successful normal-entry build command')
         p=Path(task['build_receipt']);r=read(p)
         if r['source_sha256']!=b['source_sha256'] or (r['ndim'],r['ncomp'],r['preset'])!=(task['ndim'],task['ncomp'],task['preset']):
             raise ValueError('build receipt source/target mismatch')
@@ -267,6 +274,8 @@ def native_checks(task,b):
             pins.append(file_pin(p.parent/name))
         pins.append(file_pin(p))
     if task['kind']=='unit':
+        if len(task['commands'])!=1 or task['commands'][0]['expect']!=0:
+            raise ValueError('permanent tests must actually succeed')
         if task.get('build'):
             build=next(t for t in b['tasks'] if t['id']==task['build'])
             receipt=Path(build['build_receipt']);r=read(receipt)
@@ -352,6 +361,11 @@ def execute_command(argv,cwd,env,log,timeout):
     return dict(argv=argv,returncode=process.returncode,timed_out=timed_out,timeout_seconds=timeout,log=file_pin(log))
 
 
+def check_validation_log(task,command,log):
+    if task['kind'] in ['run','static','performance'] and command.get('role')=='validate':
+        if read(log).get('status')!='pass':raise ValueError('normal validator did not report pass')
+
+
 def run(a):
     b=verify_bundle(a.bundle,require_bound=True);out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     bundle_sha=sha(a.bundle)
@@ -377,6 +391,7 @@ def run(a):
                 row['commands'].append(dict(result,expected=command['expect']))
                 if timed_out:raise ValueError('command timed out; timeout is never an expected result')
                 if result['returncode']!=command['expect']:raise ValueError('native/validator command failed')
+                check_validation_log(task,command,log)
             if source_sha(Path(b['source_root']))!=b['source_sha256']:raise ValueError('source changed during campaign')
             row['artifacts']=native_checks(task,b);row['status']='pass'
         except Exception as error:
@@ -402,6 +417,7 @@ def check(a):
                 if got['argv']!=want['argv'] or got['returncode']!=want['expect'] or got.get('timed_out') or got.get('timeout_seconds')!=want['timeout_seconds']:
                     raise ValueError('actual command/exit/timeout mismatch')
                 checked_pin(got['log'])
+                check_validation_log(task,want,got['log']['path'])
             for pin in row['artifacts']:checked_pin(pin)
             # Re-read native identities/gates, not only a retained pass string.
             if row['artifacts']!=native_checks(task,b):raise ValueError('native evidence changed')
