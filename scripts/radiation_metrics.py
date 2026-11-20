@@ -6,16 +6,52 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'solver/tools/rt'))
 from validate_faces import validate_faces
 
+def checked_integer(value, name, minimum=0):
+    if type(value) is not int or value<minimum:
+        raise ValueError('invalid integer identity '+name)
+    return value
+
+
+def checked_number(value, name):
+    if type(value) not in (int,float) or not math.isfinite(value):
+        raise ValueError('nonfinite/non-numeric '+name)
+    return value
+
+
+def integer_ids(dataset, name):
+    value=dataset[:]
+    if value.dtype.kind not in 'iu' or value.ndim!=1:
+        raise ValueError('invalid integral dataset '+name)
+    if value.size and (np.any(value<0) or np.any(value>np.iinfo(np.int64).max)):
+        raise ValueError('out-of-range integral dataset '+name)
+    return value.astype(np.int64)
+
+
+def stage_identity(record):
+    for key in ('state_version','attempt','stage'):checked_integer(record[key],key)
+    if record['stage'] not in (0,1):raise ValueError('invalid RK stage identity')
+
+
 def stage_fields(path, return_fields=False):
     manifest=json.loads((path/'manifest.json').read_text())
+    stage_identity(manifest)
+    if manifest.get('format')!='map.radiation.rhs.audit.v1':raise ValueError('unsupported radiation RHS format')
     if manifest.get('status')!='success':raise ValueError('uncommitted radiation RHS audit')
     fields={};face_records=[];seen=None;meta=None
     scalar=['rho','internal_energy_cgs','T','chi','B','J','Qabs','Qface','mixing_w','Qrad','Qdiv','material_center_valid']
+    if not isinstance(manifest['shards'],list) or not manifest['shards']:raise ValueError('empty radiation shards')
+    shard_ranks=set();shard_files=set()
     for shard in manifest['shards']:
-        file=path/shard['file']
+        rank=checked_integer(shard['rank'],'radiation shard rank');name=shard['file']
+        if not isinstance(name,str) or pathlib.Path(name).name!=name or name in shard_files or rank in shard_ranks:raise ValueError('unsafe/duplicate radiation shard identity')
+        shard_files.add(name);shard_ranks.add(rank)
+        file=path/name
+        if file.resolve().parent!=path.resolve():raise ValueError('unsafe radiation shard path')
         if hashlib.sha256(file.read_bytes()).hexdigest()!=shard['sha256']:raise ValueError('radiation RHS shard SHA mismatch')
         with h5py.File(file) as f:
             current=json.loads(bytes(f['metadata'][:]))
+            stage_identity(current)
+            if current.get('format')!=manifest['format'] or checked_integer(current['rank'],'radiation metadata rank')!=rank:raise ValueError('radiation shard format/rank mismatch')
             for key in ['state_version','attempt','stage']:
                 if current[key]!=manifest[key]:raise ValueError('radiation RHS stage identity mismatch')
             if meta is None:
@@ -23,22 +59,29 @@ def stage_fields(path, return_fields=False):
             else:
                 for key in ['config','build','shape','augmented_shape','block_shape','lower_cm','upper_cm','periodic_axes']:
                     if current[key]!=meta[key]:raise ValueError('radiation RHS cross-rank identity mismatch')
-            ids=f['global_node_ids'][:].astype(int)
+            ids=integer_ids(f['global_node_ids'],'global_node_ids')
+            if f['Qrad'].dtype.kind!='f' or f['Qrad'].dtype.itemsize!=8:raise ValueError('raw Qrad is not binary64')
             if np.any(ids<0) or np.any(ids>=len(seen)) or len(np.unique(ids))!=len(ids):raise ValueError('invalid RHS node IDs')
             seen[ids]+=1
             for name in scalar+['F']+(['I'] if meta['output_intensity'] else []):
                 value=f[name][:]
                 if not np.isfinite(value).all():raise ValueError('nonfinite RHS field '+name)
+                if name!='I' and value.shape!=((len(ids),3) if name=='F' else (len(ids),)):raise ValueError('RHS field shape mismatch '+name)
                 angular=name=='I'
                 shape=(value.shape[0],len(seen)) if angular else (len(seen),3) if name=='F' else (len(seen),)
                 if name not in fields:fields[name]=np.empty(shape)
                 if angular:fields[name][:,ids]=value
                 else:fields[name][ids]=value
             faces={key:f[key][:] for key in ['face_id','face_anchor_global_id','face_normal','face_owner_rank','face_position_cm','Fface']+(['Iface'] if meta['output_intensity'] else [])}
+            for key in ['face_id','face_anchor_global_id','face_normal','face_owner_rank']:
+                faces[key]=integer_ids(f[key],key)
+            if any(len(faces[key])!=len(faces['face_id']) for key in ['face_anchor_global_id','face_normal','face_owner_rank','Fface','face_position_cm']):raise ValueError('RHS face field coverage mismatch')
+            if not np.isfinite(faces['Fface']).all() or not np.isfinite(faces['face_position_cm']).all():raise ValueError('nonfinite RHS face field')
             if not np.isin(faces['face_anchor_global_id'],ids).all() or np.any(faces['face_owner_rank']!=shard['rank']):raise ValueError('RHS face owner mismatch')
             face_records.append(faces)
             for key in ['angles','weights']:
                 value=f[key][:]
+                if not np.isfinite(value).all():raise ValueError('nonfinite RHS angular field '+key)
                 if key in fields and not np.array_equal(fields[key],value):raise ValueError('RHS angle identity mismatch')
                 fields[key]=value
     if np.any(seen!=1):raise ValueError('RHS ownership missing/duplicate')
@@ -68,15 +111,63 @@ def stage_fields(path, return_fields=False):
         sign=-1 if coord[axis]==0 else 1 if coord[axis]==n[axis]-2 else 0
         flux=sign*faces['Fface'][i]*vol/h[axis];boundary+=flux;absboundary+=abs(flux)
     budgets=dict(volume_source_cgs=source,absolute_source_cgs=absolute,boundary_flux_cgs=boundary,absolute_boundary_flux_cgs=absboundary)
+    if not all(math.isfinite(v) for v in budgets.values()):raise ValueError('nonfinite reconstructed radiation budget')
     return (budgets,fields,meta) if return_fields else budgets
+
+def audit_input_mode(summary):
+    """Recover audit request from the hash-authenticated original solver input."""
+    command=summary.get('command',[])
+    if not isinstance(command,list) or command.count('--input')!=1:raise ValueError('audit mode input identity unavailable')
+    at=command.index('--input')
+    if at+1>=len(command) or not isinstance(command[at+1],str):raise ValueError('audit input path unavailable')
+    path=pathlib.Path(command[at+1])
+    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=summary.get('input_sha256'):
+        raise ValueError('audit mode input hash unavailable/mismatch')
+    options={}
+    for line in path.read_text().splitlines():
+        line=line.split('#',1)[0].strip()
+        if not line:continue
+        if '=' not in line:raise ValueError('malformed audit input')
+        key,value=(x.strip() for x in line.split('=',1))
+        if key in options:raise ValueError('duplicate audit input key')
+        options[key]=value
+    mode=options.get('radiation_audit','none')
+    if mode not in ('none','stages','moments'):raise ValueError('unsupported audit input mode')
+    return mode
+
 
 def audit_radiation(run):
     from radiation_fluid_metrics import read_stage_energy,read_endpoint_energy,weak_wave_allowance
-    run=pathlib.Path(run);rows=[json.loads(line) for line in (run/'radiation_steps.jsonl').read_text().splitlines()]
+    run=pathlib.Path(run);summary=json.loads((run/'run_summary.json').read_text())
+    accepted=checked_integer(summary['new_accepted_steps'],'new_accepted_steps')
+    terminal_step=checked_integer(summary['nstep'],'terminal nstep')
+    terminal_time=checked_number(summary['time'],'terminal time')
+    parent=summary.get('restart_parent')
+    if parent is None:initial_step=0;initial_time=0.
+    elif isinstance(parent,dict):
+        initial_step=checked_integer(parent['nstep'],'restart nstep');initial_time=checked_number(parent['time'],'restart time')
+    else:raise ValueError('malformed restart parent clock')
+    if terminal_step-initial_step!=accepted or terminal_time<initial_time:raise ValueError('accepted summary step/time range mismatch')
+    ledger=run/'radiation_steps.jsonl'
+    rows=[json.loads(line) for line in ledger.read_text().splitlines()] if ledger.exists() else []
+    if len(rows)!=accepted:raise ValueError('accepted radiation ledger coverage mismatch')
+    if not accepted and terminal_time!=initial_time:raise ValueError('zero-step accepted clock mismatch')
+    raw_available=(run/'radiation_audit').is_dir()
+    if accepted and not raw_available and audit_input_mode(summary)!='none':raise ValueError('required accepted radiation raw audits missing')
     worst=0.;stages=0;books=[]
-    summary=json.loads((run/'run_summary.json').read_text())
     previous=None
     for row in rows:
+        checked_integer(row['step'],'accepted step',1);checked_integer(row['attempt'],'accepted attempt')
+        for key in ['dt_solver','dt_seconds','time_start','time_end','gas_delta_cgs','source_integral_cgs','fluid_boundary_integral_solver']:checked_number(row[key],key)
+        c=summary['config']
+        if row['dt_seconds']!=row['dt_solver']*(c['unit_length']/c['unit_velocity']):raise ValueError('RK dt unit mismatch')
+        if row['step']!=initial_step+len(books)+1:raise ValueError('accepted step range mismatch')
+        if row is rows[0] and row['time_start']!=initial_time:raise ValueError('accepted initial clock mismatch')
+        if not isinstance(row['stages'],list):raise ValueError('invalid accepted stages')
+        for entry in row['stages']:
+            stage_identity(entry)
+            for key in ['volume_source_cgs','absolute_source_cgs','boundary_flux_cgs','absolute_boundary_flux_cgs']:checked_number(entry[key],key)
+            if entry['absolute_source_cgs']<0 or entry['absolute_boundary_flux_cgs']<0:raise ValueError('negative absolute RK budget')
         if len(row['stages'])!=2 or [e['stage'] for e in row['stages']] != [0,1]:
             raise ValueError('accepted RK stage order/coverage mismatch')
         if (not math.isfinite(row['dt_solver']) or row['dt_solver']<=0 or
@@ -92,6 +183,7 @@ def audit_radiation(run):
             if (run/'radiation_audit').is_dir():
                 attempt=run/'radiation_audit'/f"step_{entry['state_version']}_attempt_{entry['attempt']}"
                 status=json.loads((attempt/'attempt_status.json').read_text())
+                for key in ['state_version','attempt']:checked_integer(status[key],'attempt status '+key)
                 if status.get('state_version')!=entry['state_version'] or status.get('attempt')!=entry['attempt']: raise ValueError('attempt status identity mismatch')
                 if status['status']!='accepted':raise ValueError('accepted RK book references rejected attempt')
                 folder=attempt/f"stage_{entry['stage']}"
@@ -110,6 +202,7 @@ def audit_radiation(run):
         error=abs(row['source_integral_cgs']-expected_source)/max(absolute,1)
         if error>1e-10:raise ValueError('RK weighted source mismatch')
         books.append(dict(row=row,source=expected_source,absolute=absolute,fluid=fluid_stages,fluid_folders=fluid_folders))
+    if rows and (rows[-1]['step']!=terminal_step or rows[-1]['time_end']!=terminal_time):raise ValueError('accepted terminal ledger clock mismatch')
     branch=[];exact_branch=[];original_failures=[];cumulative_residual=0.;cumulative_limit=0.
     for i,book in enumerate(books):
         row=book['row'];absolute=book['absolute'];source=book['source']
@@ -179,6 +272,8 @@ def audit_radiation(run):
                 weak_wave_arithmetic_branch=branch,
                 original_single_step_failures=original_failures,
                 exact_storage_certificate_branch=exact_branch,
+                evidence_mode='zero_step_no_rhs' if not accepted else 'independent_raw' if raw_available else 'ledger_only',
+                independently_certified_raw_stages=stages,
                 cumulative_storage_allowance_cgs=0.,
                 cumulative_signed_energy_residual_cgs=cumulative_residual,
                 cumulative_accepted_error_bound_cgs=cumulative_limit)

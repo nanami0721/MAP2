@@ -19,6 +19,11 @@ class ExactStorageTest(unittest.TestCase):
   self.assertEqual(r['exact_raw_cgs_residual'],0.)
   with self.assertRaisesRegex(ValueError,'normalization'):
    certify(a,b,e,1.,original_limit_cgs=1e-10*.375,dt_seconds=1.,normalization_cgs=.1)
+ def test_no_narrowed_q_or_endpoint_proof(self):
+  a,b,e=self.fixture();a['raw_Q']=a['raw_Q'].astype('f4')
+  with self.assertRaisesRegex(ValueError,'binary64'):certify(a,b,e,1.)
+  a,b,e=self.fixture()
+  with self.assertRaisesRegex(ValueError,'binary64'):certify(a,b,e.astype('f4'),1.)
  def test_subnormal_and_overflow_scope_fails_closed(self):
   a,b,e=self.fixture();a['raw_Q'][0,0,0]=np.nextafter(0.,1.)
   with self.assertRaisesRegex(ValueError,'subnormal'):certify(a,b,e,1.)
@@ -100,5 +105,87 @@ class RawAuthenticationTest(unittest.TestCase):
  def test_omitted_q_cell(self):
   self.fields['Qrad']=np.zeros(3)
   with self.assertRaises(ValueError):self.read()
+
+class LedgerCompletenessTest(unittest.TestCase):
+ def setUp(self):
+  import tempfile,json,hashlib
+  self.tmp=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.tmp.name)
+  self.input=self.root/'input.ini';self.input.write_text('radiation_audit = none\n')
+  self.summary=dict(new_accepted_steps=1,nstep=1,time=1.,restart_parent=None,config=dict(unit_density=1.,unit_velocity=1.,unit_length=1.,ndim=1),command=['solver','--input',str(self.input)],input_sha256=hashlib.sha256(self.input.read_bytes()).hexdigest())
+  self.row=dict(step=1,attempt=0,time_start=0.,time_end=1.,dt_solver=1.,dt_seconds=1.,gas_delta_cgs=1.,source_integral_cgs=1.,fluid_boundary_integral_solver=0.,stages=[dict(state_version=0,stage=k,attempt=0,volume_source_cgs=1.,absolute_source_cgs=1.,boundary_flux_cgs=0.,absolute_boundary_flux_cgs=0.) for k in (0,1)])
+ def tearDown(self):self.tmp.cleanup()
+ def run_audit(self,rows=None):
+  import json
+  from radiation_metrics import audit_radiation
+  (self.root/'run_summary.json').write_text(json.dumps(self.summary))
+  (self.root/'radiation_steps.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in ([self.row] if rows is None else rows)))
+  return audit_radiation(self.root)
+ def test_explicit_legacy_ledger_only(self):
+  r=self.run_audit();self.assertEqual(r['evidence_mode'],'ledger_only');self.assertEqual(r['raw_RHS_stages'],0);self.assertEqual(r['exact_storage_certificate_branch'],[])
+ def test_missing_required_audit(self):
+  import hashlib
+  self.input.write_text('radiation_audit = moments\n');self.summary['input_sha256']=hashlib.sha256(self.input.read_bytes()).hexdigest()
+  with self.assertRaisesRegex(ValueError,'required.*raw audits'):self.run_audit()
+ def test_missing_or_hash_mismatched_input_no_downgrade(self):
+  self.input.write_text('radiation_audit = stages\n')
+  with self.assertRaisesRegex(ValueError,'hash'):self.run_audit()
+ def test_empty_and_truncated_ledger(self):
+  with self.assertRaisesRegex(ValueError,'coverage'):self.run_audit([])
+  self.summary.update(new_accepted_steps=2,nstep=2,time=2.)
+  with self.assertRaisesRegex(ValueError,'coverage'):self.run_audit()
+ def test_zero_steps_initial_and_restart(self):
+  self.summary.update(new_accepted_steps=0,nstep=0,time=0.)
+  self.assertEqual(self.run_audit([])['evidence_mode'],'zero_step_no_rhs')
+  self.summary.update(nstep=4,time=2.,restart_parent=dict(nstep=4,time=2.))
+  self.assertEqual(self.run_audit([])['accepted_steps'],0)
+ def test_restarted_range(self):
+  self.summary.update(nstep=5,time=3.,restart_parent=dict(nstep=4,time=2.))
+  self.row.update(step=5,time_start=2.,time_end=3.)
+  for stage in self.row['stages']:stage['state_version']=4
+  self.assertEqual(self.run_audit()['accepted_steps'],1)
+ def test_bad_range_and_terminal_clock(self):
+  for field,value in [('step',2),('time_start',.1),('time_end',float('nan'))]:
+   row=copy.deepcopy(self.row);row[field]=value
+   with self.subTest(field=field),self.assertRaises(ValueError):self.run_audit([row])
+ def test_nonfinite_ledger_and_boolean_quantities(self):
+  for key in ['gas_delta_cgs','source_integral_cgs','fluid_boundary_integral_solver','dt_solver','time_start','time_end']:
+   for value in [float('nan'),float('inf'),True]:
+    row=copy.deepcopy(self.row);row[key]=value
+    with self.subTest(key=key,value=value),self.assertRaises(ValueError):self.run_audit([row])
+  for key in ['volume_source_cgs','absolute_source_cgs','boundary_flux_cgs','absolute_boundary_flux_cgs']:
+   row=copy.deepcopy(self.row);row['stages'][0][key]=float('nan')
+   with self.subTest(stage_field=key),self.assertRaises(ValueError):self.run_audit([row])
+ def test_malformed_stage_identity_and_count(self):
+  for key,value in [('stage',False),('state_version',0.),('attempt',True)]:
+   row=copy.deepcopy(self.row);row['stages'][0][key]=value
+   with self.subTest(key=key),self.assertRaises(ValueError):self.run_audit([row])
+  row=copy.deepcopy(self.row);row['stages'].pop()
+  with self.assertRaises(ValueError):self.run_audit([row])
+
+class RadiationShardIdentityTest(unittest.TestCase):
+ def setUp(self):
+  import tempfile
+  self.tmp=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.tmp.name)
+ def tearDown(self):self.tmp.cleanup()
+ def fixture(self,rank=0,ids=None,qdtype='f8',name='rank.h5',format='map.radiation.rhs.audit.v1'):
+  import h5py,json,hashlib
+  meta=dict(state_version=0,stage=0,attempt=0,rank=rank,format=format,config={},augmented_shape=[2,1,1])
+  with h5py.File(self.root/'rank.h5','w') as f:
+   f['metadata']=np.frombuffer(json.dumps(meta).encode(),dtype=np.uint8);f['global_node_ids']=np.array([0,1] if ids is None else ids);f['Qrad']=np.ones(2,dtype=qdtype)
+  manifest=dict(state_version=0,stage=0,attempt=0,format='map.radiation.rhs.audit.v1',status='success',shards=[dict(file=name,rank=0,sha256=hashlib.sha256((self.root/'rank.h5').read_bytes()).hexdigest())])
+  (self.root/'manifest.json').write_text(json.dumps(manifest))
+ def read(self):
+  from radiation_metrics import stage_fields
+  return stage_fields(self.root)
+ def test_rank_format_and_path(self):
+  for kw in [dict(rank=True),dict(rank=1),dict(format='bogus'),dict(name='../rank.h5')]:
+   self.fixture(**kw)
+   with self.subTest(kw=kw),self.assertRaises(ValueError):self.read()
+ def test_fractional_node_ids_rejected(self):
+  self.fixture(ids=[0.,1.5])
+  with self.assertRaisesRegex(ValueError,'integral dataset'):self.read()
+ def test_narrowed_q_rejected(self):
+  self.fixture(qdtype='f4')
+  with self.assertRaisesRegex(ValueError,'binary64'):self.read()
 
 if __name__=='__main__':unittest.main()

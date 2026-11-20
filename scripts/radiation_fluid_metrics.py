@@ -11,10 +11,11 @@ def checked_shards(folder, manifest):
     if not manifest['shards']: raise ValueError('empty fluid shard manifest')
     for shard in manifest['shards']:
         name = shard['file']
-        if Path(name).name != name or shard['rank'] in ranks or name in files:
+        if not isinstance(name,str) or Path(name).name != name or type(shard['rank']) is not int or shard['rank']<0 or shard['rank'] in ranks or name in files:
             raise ValueError('unsafe/duplicate fluid shard identity')
         ranks.add(shard['rank']); files.add(name)
         path = folder/name
+        if path.resolve().parent!=folder.resolve(): raise ValueError('unsafe fluid shard path')
         if hashlib.sha256(path.read_bytes()).hexdigest() != shard['sha256']:
             raise ValueError('fluid energy shard SHA mismatch')
         yield path
@@ -34,7 +35,7 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
     if manifest['status'] != 'success':
         raise ValueError('uncommitted fluid energy audit')
     for key in ('state_version', 'stage', 'attempt'):
-        if manifest[key] != meta[key]:
+        if type(manifest[key]) is not int or type(meta[key]) is not int or manifest[key]<0 or manifest[key] != meta[key]:
             raise ValueError('fluid/radiation stage identity mismatch')
     c = meta['config']; D = c['ndim']; EN = 1+c['ncomp']
     shape = np.array(c['global_shape'], dtype=int)
@@ -48,11 +49,11 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
             if fm.get('format') != manifest['format']: raise ValueError('fluid shard format mismatch')
             if f['U'].dtype.kind!='f' or f['U'].dtype.itemsize!=8: raise ValueError('fluid energy is not binary64')
             shard = next(x for x in manifest['shards'] if x['file'] == path.name)
-            if fm['rank'] != shard['rank']: raise ValueError('fluid shard rank mismatch')
+            if type(fm['rank']) is not int or fm['rank'] != shard['rank']: raise ValueError('fluid shard rank mismatch')
             if f['U'].shape != (len(f['block_ids']), 2+c['ncomp']+(max(0,c['ncomp']-D) if c['physics']=='ideal_mhd' else 0), *block[::-1]):
                 raise ValueError('fluid U shape mismatch')
             for key in ('state_version', 'stage', 'attempt'):
-                if fm[key] != manifest[key]: raise ValueError('fluid shard stage identity mismatch')
+                if type(fm[key]) is not int or fm[key] != manifest[key]: raise ValueError('fluid shard stage identity mismatch')
             if fm['build'] != meta['build']: raise ValueError('fluid/radiation build mismatch')
             if type(fm['hydro_rhs_zero']) is not bool: raise ValueError('invalid hydro RHS identity')
             if fm['hydro_rhs_zero'] != (c['radiation']['mode']=='thermal_only'): raise ValueError('hydro RHS mode/config mismatch')
@@ -62,7 +63,9 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
                 raise ValueError('fluid energy config identity mismatch')
             if fm.get('fluid_reconstruction_mode') != manifest.get('fluid_reconstruction_mode'):
                 raise ValueError('fluid reconstruction mode differs across manifest/shard')
-            for i, bid in enumerate(f['block_ids'][:]):
+            ids=f['block_ids'][:]
+            if ids.dtype.kind not in 'iu' or ids.ndim!=1: raise ValueError('invalid integral fluid block IDs')
+            for i, bid in enumerate(ids):
                 if bid < 0 or bid >= np.prod(shape//block): raise ValueError('invalid fluid block ID')
                 sl = block_slice(bid, shape, block)
                 energy[sl] = f['U'][i, EN]; coverage[sl] += 1
@@ -102,6 +105,7 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
             absolute_boundary += float(np.sum(abs(high))+np.sum(abs(low)))*volume/dx[d]
     # Radiation arrays use augmented node numbering; discard physical endpoints.
     aug = np.array(meta['augmented_shape'])
+    if retain_raw and (rt_fields['Qrad'].dtype.kind!='f' or rt_fields['Qrad'].dtype.itemsize!=8): raise ValueError('raw Qrad proof requires binary64')
     q = rt_fields['Qrad'].reshape(tuple(aug[::-1]))
     cut = tuple(slice(1, -1) if d < D and not meta['periodic_axes'][d] else slice(None)
                 for d in (2, 1, 0))

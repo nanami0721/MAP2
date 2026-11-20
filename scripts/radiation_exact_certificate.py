@@ -39,6 +39,7 @@ def exact_storage_certificate(a, b, end, dt, original_limit_cgs=None, dt_seconds
                 raise ValueError('exact certificate face coverage mismatch')
         if not np.isfinite(s['E']).all() or not np.isfinite(s['raw_Q']).all():
             raise ValueError('exact certificate nonfinite cells')
+    if end.dtype.kind!='f' or end.dtype.itemsize!=8: raise ValueError('exact certificate endpoint requires binary64')
     if end.shape != shape or not np.isfinite(end).all():
         raise ValueError('exact certificate final coverage mismatch')
     def rhs(s, idx):
@@ -52,6 +53,7 @@ def exact_storage_certificate(a, b, end, dt, original_limit_cgs=None, dt_seconds
     tiny=np.finfo(float).tiny
     for s in (a,b):
         for values in [s['E'],s['raw_Q'],*s['raw_flux'].values()]:
+            if values.dtype.kind!='f' or values.dtype.itemsize!=8: raise ValueError('exact certificate raw arrays require binary64')
             if np.any((abs(values)>0)&(abs(values)<tiny)): raise ValueError('exact certificate subnormal raw value unsupported')
     for v in [float(dt),heat,*a['dx'],a['volume'],a['energy_unit']]:
         if not math.isfinite(v) or v<tiny: raise ValueError('exact certificate scale out of range')
