@@ -24,6 +24,9 @@ ADAPTIVE_INPUT_SHA='03bf9cfb258de68ffec7c6fc5fada8fe944e46cba8bc62eb1ddafa0a94bb
 ADAPTIVE_ORIGINAL_INDEX_SHA='99c72f4cec625041ae76811bc905152b75a80618240bd86bdabd0f88fb6634ae'
 ADAPTIVE_FEEDBACK_SHA='93320322bcf64c90775583c2237d5dc175d522a4a87502b420b3723b898eebac'
 ADAPTIVE_GEOMETRY_SHA='d4cb8bce6e35a510e57b0378ec0557ee49df8d466d8daee4b3a4afb83430aa2c'
+ADAPTIVE_PARENT_SHA='c95b69472dee18bcfab25be47f2b9272cf758a87d53293e7a58c16df9e34392c'
+ADAPTIVE_REPLACEMENT_SHA='f82a081853b4f16e9a7a5d48879f86bab855999c8f7e0e6930c4cfbfb99f243d'
+ADAPTIVE_EXPOSURE_SHA='d216dc9a0f16243674f79db907b809610a1418670c4d7c310dd963b22c359c64'
 
 
 def require(ok,message):
@@ -141,6 +144,34 @@ def adaptive_feedback_contract(manifest,epoch,index,original,table,pinner=checke
     require(set(lineage['sources'])==ADAPTIVE_OWNERS and lineage['sources']['adaptive54_new_refinement']['input']['sha256']==ADAPTIVE_INPUT_SHA,'adaptive flat-four production source composition changed')
 
 
+
+def adaptive_parent_contract(manifest,table,pinner=checked_pin):
+    """Require exact1006 old unexposed plus18 replacement composition and exposure."""
+    fields={'adaptive_parent_points':ADAPTIVE_PARENT_SHA,'parent_replacement_points':ADAPTIVE_REPLACEMENT_SHA,'parent_exposure_receipt':ADAPTIVE_EXPOSURE_SHA}
+    documents={}
+    for name,digest in fields.items():
+        require(name in manifest and manifest[name].get('sha256')==digest,'mandatory adaptive parent/exposure pin missing or replaced: '+name)
+        documents[name]=read(pinner(manifest[name]))
+    require(manifest['protected_parent_points']['sha256']=='c1a289537b5a2f550f75f752ef47989a026dae46182f94344ce7dc33222372ca','original parent plan changed')
+    original=read(pinner(manifest['protected_parent_points']));replacement=documents['parent_replacement_points'];parent=documents['adaptive_parent_points'];exposure=documents['parent_exposure_receipt']
+    require(exposure.get('status')=='intentionally_stopped_prior_candidate_independent_partial' and exposure.get('complete_points')==17 and exposure.get('complete_integrals')==153 and len(set(exposure['completed_ids']))==17 and exposure.get('conservatively_treat_next_inflight_id_as_consumed')==567,'prior parent exposure changed')
+    exposed=set(exposure['completed_ids'])|{567};rows=replacement['points'];byold={p['replaces_exposed_id']:p for p in rows}
+    require(len(rows)==len(byold)==18 and set(byold)==exposed and {p['id'] for p in rows}==set(range(1024,1042)),'replacement18 does not cover every consumed parent point')
+    require(replacement.get('candidate_sha256')==manifest['table']['sha256'],'replacement selected on another candidate')
+    for name in ('original_plan_sha256','exposure_sha256'):
+        expected=manifest['protected_parent_points']['sha256'] if name=='original_plan_sha256' else ADAPTIVE_EXPOSURE_SHA
+        require(parent.get(name)==replacement.get(name)==expected,'parent exposure/original binding changed')
+    require(parent.get('replacement_sha256')==ADAPTIVE_REPLACEMENT_SHA and parent.get('status')=='frozen_1006_original_unexposed_plus_18_new','adaptive parent composition not frozen')
+    expected=[byold.get(p['id'],p) for p in original['points']]
+    require(len(expected)==1024 and expected==parent['points'] and len({p['id'] for p in expected})==1024 and len({tuple(p['key']) for p in expected})==1024,'adaptive parent differs from exact1006+18 composition')
+    require(sum(bool(p['independent_integral_and_FD_check']) for p in expected)==32,'adaptive independent32 flags changed')
+    for p in original['points']:
+        if p['id'] not in exposed:continue
+        r=byold[p['id']]
+        require(r['original_cell']==p['original_cell'] and r['stratum']==p['stratum'] and r['y']==p['y'] and r['T']==p['T'] and r['independent_integral_and_FD_check']==p['independent_integral_and_FD_check'] and r['x']!=p['x'] and r['rho']!=p['rho'],'replacement physical stratum or unchanged coordinates invalid')
+    return expected
+
+
 def compute(record,table,pinner=checked_pin):
     manifest=read(pinner(record['coverage_manifest']));require(manifest.get('format')=='map.opacity.composed_random_coverage.v1','unknown composed manifest')
     require(record['table']['sha256']==manifest['table']['sha256'],'coverage candidate table mismatch');pinner(manifest['table'])
@@ -173,6 +204,10 @@ def compute(record,table,pinner=checked_pin):
     allkeys={tuple(p['key']) for source in loaded for p in source['points'].values()};require(not allkeys&training,'random points overlap training/auxiliary')
     require(manifest['protected_parent_points']['sha256']=='c1a289537b5a2f550f75f752ef47989a026dae46182f94344ce7dc33222372ca','parent separation plan replaced')
     parent_keys={tuple(p['key']) for p in read(pinner(manifest['protected_parent_points']))['points']}
+    if adaptive:
+        protected=adaptive_parent_contract(manifest,table,pinner);parent_keys.update(tuple(p['key']) for p in protected)
+        physical={(p['rho'],p['T']) for source in loaded for p in source['points'].values()}
+        require(not physical&{(p['rho'],p['T']) for p in protected},'random physical coordinates overlap composed independent parent points')
     for p in manifest.get('additional_protected_parent_point_sets',[]):
         rows=read(pinner(p));parent_keys.update(tuple(z['key']) for z in rows['points'])
     require(not allkeys&parent_keys,'random points overlap independent parent points')
@@ -261,14 +296,22 @@ def parent32_checks(manifest,protected,source,table,pinner=checked_pin):
 
 def compute_mapped(record,table,pinner,family):
     profile=MAPPED[family];manifest=read(pinner(record['coverage_manifest']))
+    adaptive=manifest.get('profile')==ADAPTIVE_PROFILE
+    if adaptive:
+        require(family=='mapped_parent','adaptive mapped profile only applies to parent1024')
+        profile=dict(profile,input_sha256=ADAPTIVE_PARENT_SHA)
     require(manifest.get('format')=='map.opacity.mapped_reference_coverage.v1' and manifest.get('point_family')==family,'wrong mapped manifest family')
     require(manifest['table']['sha256']==record['table']['sha256'],'mapped candidate table mismatch');pinner(manifest['table'])
     require(manifest['protected_input']['sha256']==profile['input_sha256'],'mapped original protected input replaced')
     protected_input=read(pinner(manifest['protected_input']));protected=protected_input.get('states',protected_input.get('points'))
+    if adaptive:require(protected==adaptive_parent_contract(manifest,table,pinner),'mapped adaptive parent composition changed')
     require(isinstance(protected,list) and len(protected)==profile['count'],'mapped protected point count changed')
     descriptor=manifest['source'];require(descriptor['id']==profile['id'],'mapped source family changed')
     if family=='mapped_targeted':require(descriptor['input']['sha256']==profile['input_sha256'] and descriptor['index']['sha256']==profile['index_sha256'],'targeted675 source identity replaced')
     source=load_source(descriptor,table,pinner)
+    if adaptive:
+        require(source['case'].get('exposure_sha256')==ADAPTIVE_EXPOSURE_SHA and source['case'].get('replacement_sha256')==ADAPTIVE_REPLACEMENT_SHA,'normalized parent source omits exposure binding')
+        require(all(p.get('protected_point_id')==p.get('id') for p in source['points'].values()),'normalized parent source relabelled protected IDs')
     entries=list(map(json.loads,pinner(manifest['coverage_entries']).open()))
     summary,journal=evaluate_mapped(entries,source,protected,table,profile['role'])
     if family=='mapped_parent':summary.update(parent32_checks(manifest,protected,source,table,pinner))

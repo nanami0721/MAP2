@@ -1,0 +1,97 @@
+{
+  "format": "map.opacity.adaptive54_actual_prototype_known_reference_receipt.v1",
+  "status": "known_references_pass_not_final_acceptance",
+  "table": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-flat4-prototype-v1.h5",
+    "sha256": "8e978b6131b3d717fde1066d81e88b781f9588bda454183047ee355b3edfdd86"
+  },
+  "lineage": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-flat4-prototype-v1.lineage.json",
+    "sha256": "ac4a0583e89847bff1bda687e3c8f260d891647e13f0436ca906c49750f66e19"
+  },
+  "assembly": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-flat4-prototype-v1.assembly.json",
+    "sha256": "1b74818a354eee03ca6deab27bcc66e8042ae6ffa010ead58235128cfe6f3c3c"
+  },
+  "known_reference_report": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-known-references-v1/REPORT.json",
+    "sha256": "95adad711922def5ad04f2b70bc46df9a80451f64ad5eaf07cc6c5f802d7cfda"
+  },
+  "families": [
+    {
+      "family": "original30324",
+      "scored_points": 30324,
+      "maximum_mean_relative_error": [
+        8.746151608152175e-05,
+        8.746058916653254e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.018666973948517167,
+          0.49683673211756496
+        ],
+        [
+          0.018666839216793504,
+          0.4419194759507153
+        ]
+      ],
+      "numerical_gates_pass": true,
+      "reference_role": "complete_validation_informed"
+    },
+    {
+      "family": "targeted675",
+      "scored_points": 675,
+      "maximum_mean_relative_error": [
+        1.4925871737236918e-05,
+        1.4489816846374737e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.006777592463720742,
+          0.4705457926265906
+        ],
+        [
+          0.006810129177466813,
+          0.46899968734852304
+        ]
+      ],
+      "numerical_gates_pass": true,
+      "reference_role": "validation_informed_targeted"
+    },
+    {
+      "family": "cached22512",
+      "scored_points": 22512,
+      "maximum_mean_relative_error": [
+        9.927217600536054e-05,
+        9.927230568762546e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.016779180987960243,
+          0.4824190684825127
+        ],
+        [
+          0.016779308280513487,
+          0.38144873147881847
+        ]
+      ],
+      "numerical_gates_pass": true,
+      "reference_role": "validation_informed_cached"
+    }
+  ],
+  "supplement_coordinate_freeze": {
+    "path": "build/rt-stage3-opacity-c1/supplement17324-freeze-adaptive54-v1/FREEZE_REPORT.json",
+    "sha256": "f63df6e9f9a5e786b7f489cac46c84a1f19be233b94814a814878a34f5ffd988"
+  },
+  "supplement_counts": {
+    "points": 17324,
+    "T": 280,
+    "total_slots": 47648,
+    "valid_cells": 11912
+  },
+  "parent_exposure_manifest": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-parent-exposure-contract-manifest-v1.json",
+    "sha256": "ac58d56ecfb0e66a9dfbdac18b1b4231dbabebde9e0a2ef495b8b8e7138989f4"
+  },
+  "scope": "Prototype only; prior failures preserved. All30324 validation-informed. No full fresh17324/parent1024/cutoff/coupled acceptance. Tail and first4 sources separately parent released and running."
+}

@@ -160,3 +160,15 @@ profile does not certify blind status or replace the independent parent gate.
 The original17 complete/18 consumed ledger remains preserved; a new parent
 holdout composition and its independent execution require their separate
 reviewed mapping/receipts. This extension supplies no unseen-point claim.
+
+The adaptive54 profile now requires `adaptive_parent_points`,
+`parent_replacement_points`, and `parent_exposure_receipt` pins. These bind
+exactly 1006 original unexposed points plus 18 replacements: the 17 completed
+prior-candidate IDs and the conservatively consumed inflight ID 567. The old
+1024 plan and stopped evidence remain immutable. Replacement points retain
+physical cell, temperature, stratum and independent32 flag, with new protected
+IDs 1024–1041 and fresh density coordinates. Logical and physical overlap with
+the composed random source is rejected. `mapped_parent` uses the narrow
+`adaptive54_full30324_v1` profile to bind this composed protected plan; the
+historical mapped-parent profile keeps its original contract. Collector-local
+IDs remain dense 0–1023 and `protected_point_id` retains the protected ID.
