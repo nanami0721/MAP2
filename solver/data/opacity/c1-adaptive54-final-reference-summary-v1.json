@@ -1,0 +1,176 @@
+{
+  "format": "map.opacity.adaptive54_final_reference_gate_receipt.v1",
+  "status": "executor_all_final_reference_and_physical_tail_gates_pass_parent_acceptance_pending",
+  "table": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-flat4-prototype-v1.h5",
+    "sha256": "8e978b6131b3d717fde1066d81e88b781f9588bda454183047ee355b3edfdd86"
+  },
+  "lineage": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-flat4-prototype-v1.lineage.json",
+    "sha256": "ac4a0583e89847bff1bda687e3c8f260d891647e13f0436ca906c49750f66e19"
+  },
+  "complete_execution_receipt": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-actual-final-reference-completion-v1.json",
+    "sha256": "bf11ab63b8d41b43005a08b28210f63c4442d687978083a8721b162d46c76c9d"
+  },
+  "all_prior_known_references": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-known-references-v1/REPORT.json",
+    "sha256": "95adad711922def5ad04f2b70bc46df9a80451f64ad5eaf07cc6c5f802d7cfda"
+  },
+  "metrics": {
+    "composed47648": {
+      "status": "full_composed_random_coverage_pass_not_production_acceptance",
+      "scored_points": 47648,
+      "observed_cells": 11912,
+      "reference_role_counts": {
+        "validation_informed": 30324,
+        "new_supplement": 17324
+      },
+      "maximum_mean_relative_error": [
+        8.746151608152175e-05,
+        8.746058916653254e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.018666973948517167,
+          0.49683673211756496
+        ],
+        [
+          0.018666839216793504,
+          0.4419194759507153
+        ]
+      ],
+      "numerical_gates_pass": true
+    },
+    "parent1024_and_independent32": {
+      "status": "full_mapped_parent_coverage_pass_not_production_acceptance",
+      "scored_points": 1024,
+      "observed_cells": 1010,
+      "reference_role_counts": {
+        "independent_parent_holdout": 1024
+      },
+      "maximum_mean_relative_error": [
+        6.113139730179462e-05,
+        6.113169382993e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.014309173998216492,
+          0.3978117237917527
+        ],
+        [
+          0.014307954219741114,
+          0.48740280503514755
+        ]
+      ],
+      "numerical_gates_pass": true,
+      "independent_parent32_points": 32
+    },
+    "target675": {
+      "status": "full_mapped_targeted_coverage_pass_not_production_acceptance",
+      "scored_points": 675,
+      "observed_cells": 622,
+      "reference_role_counts": {
+        "validation_informed_targeted": 675
+      },
+      "maximum_mean_relative_error": [
+        1.4925871737236918e-05,
+        1.4489816846374737e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.006777592463720742,
+          0.4705457926265906
+        ],
+        [
+          0.006810129177466813,
+          0.46899968734852304
+        ]
+      ],
+      "numerical_gates_pass": true
+    },
+    "new_supplement17324": {
+      "status": "full_source_and_interpolation_pass_not_final_acceptance",
+      "scored_points": 17324,
+      "observed_cells": 7858,
+      "reference_role_counts": {
+        "new_supplement_complete": 17324
+      },
+      "maximum_mean_relative_error": [
+        1.5223259136831757e-05,
+        1.522315742008562e-05
+      ],
+      "maximum_derivative_budget_ratio": [
+        [
+          0.014221142038243076,
+          0.48217491951334235
+        ],
+        [
+          0.014221210851679851,
+          0.3984563015616907
+        ]
+      ],
+      "numerical_gates_pass": true
+    }
+  },
+  "full_supplement_source": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-supplement17324-source-raw-v1/index.json",
+    "sha256": "9d6b62adedb37723837857109877e2570c62f47899c320f95859fd6fce3350f1"
+  },
+  "source_identity": {
+    "input_sha256": "c69223d1f86494300ec859a04e0f37d8e2fa53398faec8763f4ec751ad5c5297",
+    "runner_sha256": "5684ad34717a1739775766ce1354c220818b2d77289bc905a798504ddc917111",
+    "authorization_sha256": "94998451e3426de6fc257d174ed988ca95141be06a73a5d9a8f469d3c674a006",
+    "reference_acceptance_sha256": "f18110a7907690f979e9c193ffbb599c20d3e3e3a7ab893f152e9d1c86a20b3b"
+  },
+  "source_counts": {
+    "states": 17324,
+    "T_groups": 280,
+    "mixed_jets": 0
+  },
+  "source_resource": {
+    "elapsed_seconds_cumulative": 3240.563949791016,
+    "peak_RSS_bytes": 7251558400,
+    "max_wall_seconds": 7200,
+    "max_RSS_bytes": 16000000000,
+    "max_disk_bytes": 4000000000,
+    "workers": 1
+  },
+  "physical_tails": {
+    "production_tail": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-production-tail-executor-summary-v1.json",
+      "sha256": "a091423d50ed3e3650bfea204bd7867ac4a6e4539cc2348768690280276a6978"
+    },
+    "parent_tail": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-parent1024-tail-executor-summary-v1.json",
+      "sha256": "fd8707ac50b9f89fe21dbc45001156fec8c003743f81192b9149d26101bd2c62"
+    },
+    "supplement_tail": {
+      "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-supplement17324-tail-executor-summary-v1.json",
+      "sha256": "70a75101a618bcf6285028094fced6e0dd8baf3df2f34e1f827548d2ac20a05e"
+    }
+  },
+  "maximum_observed_shared_opacity_bytes": 20881253117,
+  "shared_storage_cap_bytes": 32000000000,
+  "parent_exposure": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/c1-parent32-independent-T16-v1/STOP_RECEIPT.json",
+    "sha256": "d216dc9a0f16243674f79db907b809610a1418670c4d7c310dd963b22c359c64"
+  },
+  "replacement18": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/C1_ADAPTIVE54_PARENT_REPLACEMENT18.json",
+    "sha256": "f82a081853b4f16e9a7a5d48879f86bab855999c8f7e0e6930c4cfbfb99f243d"
+  },
+  "composed_parent1024": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/C1_ADAPTIVE54_PARENT1024_POINTS.json",
+    "sha256": "c95b69472dee18bcfab25be47f2b9272cf758a87d53293e7a58c16df9e34392c"
+  },
+  "prior_failure": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/C1_ORIGINAL30324_COMPLETE_SCORES_T16.json",
+    "sha256": "93320322bcf64c90775583c2237d5dc175d522a4a87502b420b3723b898eebac"
+  },
+  "executor_bookkeeping_failures": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-executor-bookkeeping-failures-v1.json",
+    "sha256": "35accda45a823bd323090870f0032b2a25d7cef0d423b7ef2cea7da237af8a73"
+  },
+  "scope": "All opacity criteria and physicalmodel unchanged. Exactly30324 validation-informed original references plus17324 new supplement make47648 four-per-cell references. Parent1024 is1006 old unexposed plus18 frozen replacements; independent32 raw nine-integral schema strictly replayed. Cached22512/target675 remain validation-informed. Original8e978b prototype bytes/arrays and prior failures preserved. No native coupled qualification, HDF metadata promotion, accepted-SHA ledger, main merge or push executed by this receipt."
+}
