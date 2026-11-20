@@ -1,0 +1,44 @@
+{
+  "format": "map.opacity.adaptive54_partial_final_reference_receipt.v1",
+  "status": "complete_parent1024_and_new_production_tails_pass_supplement_pending",
+  "prototype_table": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-flat4-prototype-v1.h5",
+    "sha256": "8e978b6131b3d717fde1066d81e88b781f9588bda454183047ee355b3edfdd86"
+  },
+  "complete_parent_source_index": {
+    "path": "/Users/nanami/workspace/2608_MAP/rt-stage3-work/build/rt-stage3-opacity-c1/adaptive54-parent1024-full-source-replay-v1/RAW_INDEX_SNAPSHOT.json",
+    "sha256": "8199b5f9cb1e8fb53b41ff0a93b736d97ee9039827da80f40d0b633865310db9"
+  },
+  "parent_full_source_and_interpolation_report": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-parent1024-full-source-replay-v1/REPORT.json",
+    "sha256": "423310eb7734aa335e3fe9c84ccea2ea77ccb0fb1d35984ef2ff94e1911fb0b9"
+  },
+  "parent_maximum_mean_relative_error": [
+    6.113139730179462e-05,
+    6.113169382993e-05
+  ],
+  "parent_maximum_derivative_budget_ratio": [
+    [
+      0.014309173998216492,
+      0.3978117237917527
+    ],
+    [
+      0.014307954219741114,
+      0.48740280503514755
+    ]
+  ],
+  "production_tail": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-production-tail-executor-summary-v1.json",
+    "sha256": "a091423d50ed3e3650bfea204bd7867ac4a6e4539cc2348768690280276a6978"
+  },
+  "parent_tail": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-parent1024-tail-executor-summary-v1.json",
+    "sha256": "fd8707ac50b9f89fe21dbc45001156fec8c003743f81192b9149d26101bd2c62"
+  },
+  "target675_strict_mapped_report": {
+    "path": "build/rt-stage3-opacity-c1/adaptive54-mapped_targeted-qualification-v1/REPORT.json",
+    "sha256": "599e0e98696dbf7bd95fcacfd4a1032b3deb98b69705c05c9563b220ded2b660"
+  },
+  "source_id_policy": "Parent1024 retains exact1006 unexposed original+18replacement protected IDs and dense local source0..1023 IDs. Prior exposed17+inflight567 preserved.",
+  "scope": "This records completed source/interpolation/cutoff gates only. Supplement17324 fullsource/cutoff, strict composed47648 and parent32 mapping still pending. No final opacity acceptance or production promotion."
+}
