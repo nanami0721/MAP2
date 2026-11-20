@@ -7,8 +7,14 @@ import numpy as np
 
 
 def checked_shards(folder, manifest):
+    ranks = set(); files = set()
+    if not manifest['shards']: raise ValueError('empty fluid shard manifest')
     for shard in manifest['shards']:
-        path = folder/shard['file']
+        name = shard['file']
+        if Path(name).name != name or shard['rank'] in ranks or name in files:
+            raise ValueError('unsafe/duplicate fluid shard identity')
+        ranks.add(shard['rank']); files.add(name)
+        path = folder/name
         if hashlib.sha256(path.read_bytes()).hexdigest() != shard['sha256']:
             raise ValueError('fluid energy shard SHA mismatch')
         yield path
@@ -21,9 +27,10 @@ def block_slice(bid, shape, block, size=None):
     return tuple(slice(start[d], start[d]+size[d]) for d in (2, 1, 0))
 
 
-def read_stage_energy(folder, rt_fields, meta):
+def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
     folder = Path(folder)
     manifest = json.loads((folder/'fluid_manifest.json').read_text())
+    if manifest.get('format') != 'map.radiation.fluid.rhs.audit.v1': raise ValueError('unsupported fluid audit format')
     if manifest['status'] != 'success':
         raise ValueError('uncommitted fluid energy audit')
     for key in ('state_version', 'stage', 'attempt'):
@@ -34,15 +41,29 @@ def read_stage_energy(folder, rt_fields, meta):
     block = np.array(c['block_shape'], dtype=int)
     energy = np.full(tuple(shape[::-1]), np.nan)
     coverage = np.zeros_like(energy, dtype=int)
-    flux = {}
+    flux = {}; hydro_zero = None
     for path in checked_shards(folder, manifest):
         with h5py.File(path) as f:
             fm = json.loads(bytes(f['metadata'][:]))
+            if fm.get('format') != manifest['format']: raise ValueError('fluid shard format mismatch')
+            if f['U'].dtype.kind!='f' or f['U'].dtype.itemsize!=8: raise ValueError('fluid energy is not binary64')
+            shard = next(x for x in manifest['shards'] if x['file'] == path.name)
+            if fm['rank'] != shard['rank']: raise ValueError('fluid shard rank mismatch')
+            if f['U'].shape != (len(f['block_ids']), 2+c['ncomp']+(max(0,c['ncomp']-D) if c['physics']=='ideal_mhd' else 0), *block[::-1]):
+                raise ValueError('fluid U shape mismatch')
+            for key in ('state_version', 'stage', 'attempt'):
+                if fm[key] != manifest[key]: raise ValueError('fluid shard stage identity mismatch')
+            if fm['build'] != meta['build']: raise ValueError('fluid/radiation build mismatch')
+            if type(fm['hydro_rhs_zero']) is not bool: raise ValueError('invalid hydro RHS identity')
+            if fm['hydro_rhs_zero'] != (c['radiation']['mode']=='thermal_only'): raise ValueError('hydro RHS mode/config mismatch')
+            if hydro_zero is None: hydro_zero = fm['hydro_rhs_zero']
+            if hydro_zero != fm['hydro_rhs_zero']: raise ValueError('cross-rank hydro RHS mismatch')
             if fm['config'] != c:
                 raise ValueError('fluid energy config identity mismatch')
             if fm.get('fluid_reconstruction_mode') != manifest.get('fluid_reconstruction_mode'):
                 raise ValueError('fluid reconstruction mode differs across manifest/shard')
             for i, bid in enumerate(f['block_ids'][:]):
+                if bid < 0 or bid >= np.prod(shape//block): raise ValueError('invalid fluid block ID')
                 sl = block_slice(bid, shape, block)
                 energy[sl] = f['U'][i, EN]; coverage[sl] += 1
                 if fm['hydro_rhs_zero']:
@@ -54,13 +75,17 @@ def read_stage_energy(folder, rt_fields, meta):
                         flux[d] = np.full(tuple(full[::-1]), np.nan)
                     target = flux[d]
                     fs = block_slice(bid, shape, block, size)
-                    value = f['fluid_flux_'+'xyz'[d]][i, EN]
+                    dataset=f['fluid_flux_'+'xyz'[d]]
+                    if dataset.dtype.kind!='f' or dataset.dtype.itemsize!=8: raise ValueError('fluid flux is not binary64')
+                    value = dataset[i, EN]
+                    if value.shape != tuple(size[::-1]) or not np.isfinite(value).all(): raise ValueError('invalid fluid flux shape/nonfinite')
                     old = target[fs]; common = np.isfinite(old)
-                    if np.any(common) and not np.allclose(old[common], value[common], rtol=1e-12, atol=1e-14):
+                    if np.any(common) and not np.array_equal(old[common], value[common]):
                         raise ValueError('shared fluid energy flux mismatch')
                     target[fs] = value
     if np.any(coverage != 1) or not np.isfinite(energy).all():
         raise ValueError('fluid energy ownership missing/duplicate/nonfinite')
+    if not hydro_zero and set(flux) != set(range(D)): raise ValueError('missing active flux axis')
     dx = [(c['bounds'][2*d+1]-c['bounds'][2*d])/shape[d] for d in range(D)]
     volume = float(np.prod(dx)); rhs = np.zeros_like(energy)
     boundary = absolute_boundary = 0.
@@ -70,7 +95,7 @@ def read_stage_energy(folder, rt_fields, meta):
         rhs -= np.diff(value, axis=2-d)/dx[d]
         low, high = np.take(value, 0, axis=2-d), np.take(value, -1, axis=2-d)
         if c['boundary'][d] == 'periodic':
-            if not np.allclose(low, high, rtol=1e-12, atol=1e-14):
+            if not np.array_equal(low, high):
                 raise ValueError('periodic fluid energy seam mismatch')
         else:
             boundary += float(np.sum(high)-np.sum(low))*volume/dx[d]
@@ -82,7 +107,11 @@ def read_stage_energy(folder, rt_fields, meta):
                 for d in (2, 1, 0))
     pressure = c['unit_density']*c['unit_velocity']**2
     heatunit = pressure*c['unit_velocity']/c['unit_length']
-    return dict(E=energy, R=rhs, Q=q[cut]/heatunit, volume=volume,
+    if q[cut].shape != energy.shape or not np.isfinite(q[cut]).all(): raise ValueError('raw Q coverage invalid')
+    return dict(raw_rt_volume=float(np.prod([(meta['upper_cm'][d]-meta['lower_cm'][d])/shape[d] for d in range(D)])),
+                raw_flux=flux if retain_raw else None, raw_Q=q[cut].copy() if retain_raw else None, dx=dx, hydro_rhs_zero=hydro_zero,
+                attempt=meta['attempt'], stage=meta['stage'],
+                E=energy, R=rhs, Q=q[cut]/heatunit, volume=volume,
                 boundary=boundary, absolute_boundary=absolute_boundary,
                 energy_unit=pressure*c['unit_length']**D, config=c, build=meta['build'],
                 state_version=meta['state_version'],

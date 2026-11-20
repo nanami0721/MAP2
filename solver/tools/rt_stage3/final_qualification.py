@@ -148,7 +148,8 @@ def catalog(plan, thermal):
                  'solver/tests/rt/final_qualification_test.py','solver/tests/rt/offline_evidence_test.py','solver/tests/rt/composite_lineage_test.py','solver/tests/rt/c1_qualification_replay_test.py','solver/tests/rt/c1_nearzero_plan_test.py','solver/tests/rt/c1_target_freeze_test.py','solver/tests/rt/c1_composed_qualification_replay_test.py','solver/tests/rt/bounded_probe_watchdog_test.py','solver/tools/opacity/tests/test_c1_flat_refinement_assembly.py',
                  'solver/tests/rt/spatial_campaign_test.py','solver/tests/rt/legacy_campaign_test.py',
                  'solver/tests/rt/formal_templates_test.py','solver/tests/rt/suite_helpers_test.py','solver/tests/rt/coupled_aggregate_test.py','solver/tests/rt/wave_flow_campaign_test.py','solver/tests/rt/physical_knot_campaign_test.py',
-                 'solver/tests/rt/real_thermal_audit_test.py']:
+                 'solver/tests/rt/real_thermal_audit_test.py',
+                 'solver/tests/rt/exact_storage_certificate_test.py']:
         add('python:'+Path(name).stem, 'unit', test=name)
     add('python:endpoint_energy_reader_test', 'unit',
         test='solver/tests/rt/endpoint_energy_reader_test.py',
