@@ -1,0 +1,154 @@
+{
+  "format": "map.opacity.qualification_runtime_binding.v1",
+  "status": "qualification_only_runtime_identity_bound",
+  "opacity_qualification": 1,
+  "production_accepted": false,
+  "accepted_ledger": null,
+  "physical_data": {
+    "opacity_table": {
+      "path": "opacity-qualification.h5",
+      "sha256": "1eab184170718ad0654ae043595c5fb320be5f589c20f15dc8413dd5fef579ec"
+    },
+    "eos_table": {
+      "path": "solar-potential-v3.h5",
+      "sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+    },
+    "model_manifest": {
+      "path": "continuum-model-c1-v1.json",
+      "sha256": "5370257def551d700b9404bec249572dc994208418ed8a88be11ddbfd35883a6"
+    },
+    "numerical_schema": {
+      "path": "logbicubic-schema-v1.json",
+      "sha256": "e6c1f1cf95a9f3320923b6f5ea48dd77894d486b5ac162f80dda993794a0c6a3"
+    },
+    "mixed_protocol": {
+      "path": "c1-mixed-protocol-v1.json",
+      "sha256": "01a35c85bf797e42b59a01349b3eaf7b4e50016e547c366fedafbbf4def82bb6"
+    }
+  },
+  "physical_identity": {
+    "abundance_sha256": "b0e8de4a6551560987ba8bf1e4208f8c6724f8b4274986f6f6d00bf48c5a5150",
+    "atomic_sha256": "0a37b33ff48fe67bc9caabcebcf2f23fc16a7a3f115ed6264d6cacac5588047d",
+    "continuum_model_sha256": "6ca53116a0c023df397124d063e0c2112df718ad52afc2d7fd937d1188074f83",
+    "energy_zero": "H2-ground_other-neutral-ground",
+    "eos_table_sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+  },
+  "files": {
+    "runtime_table": {
+      "path": "opacity-qualification.h5",
+      "sha256": "1eab184170718ad0654ae043595c5fb320be5f589c20f15dc8413dd5fef579ec"
+    },
+    "eos_table": {
+      "path": "solar-potential-v3.h5",
+      "sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+    },
+    "offline_original": {
+      "path": "opacity-offline-original.h5",
+      "sha256": "8e978b6131b3d717fde1066d81e88b781f9588bda454183047ee355b3edfdd86"
+    },
+    "offline_parent_decision": {
+      "path": "OFFLINE_PARENT_ACCEPTANCE.md",
+      "sha256": "f6b96886154320dc5d7afe126b4044b2f8bbb2c986fb6ac27d75e6790a24de2a"
+    },
+    "model_manifest": {
+      "path": "continuum-model-c1-v1.json",
+      "sha256": "5370257def551d700b9404bec249572dc994208418ed8a88be11ddbfd35883a6"
+    },
+    "numerical_schema": {
+      "path": "logbicubic-schema-v1.json",
+      "sha256": "e6c1f1cf95a9f3320923b6f5ea48dd77894d486b5ac162f80dda993794a0c6a3"
+    },
+    "mixed_protocol": {
+      "path": "c1-mixed-protocol-v1.json",
+      "sha256": "01a35c85bf797e42b59a01349b3eaf7b4e50016e547c366fedafbbf4def82bb6"
+    },
+    "NORAD_NOTICE.txt": {
+      "path": "NORAD_NOTICE.txt",
+      "sha256": "7bd9ad99a28677ceca81f15a96878cec1233c8ba15eb7f165ee68aa5156497a4"
+    },
+    "VAN_HOOF_LICENSE.txt": {
+      "path": "VAN_HOOF_LICENSE.txt",
+      "sha256": "68a5ea05577479ebae97b9a2c388b305a159dc408fe80c77382b45a9c4579b34"
+    },
+    "verifier": {
+      "path": "verify_runtime_data.py",
+      "sha256": "839fca895e73f19a185b6a45bfde129055d31147f5542c93f768ed23ae817e24"
+    }
+  },
+  "numerical_equality": {
+    "all_numerical_datasets_bitwise_equal": true,
+    "all_other_metadata_equal": true,
+    "changed_metadata": {
+      "qualification_status": [
+        "prototype_only",
+        "parent_frozen_candidate"
+      ]
+    },
+    "datasets": [
+      {
+        "name": "jet_status",
+        "dtype": "|u1",
+        "shape": [
+          64,
+          197
+        ],
+        "bytes_sha256": "79c3685aedbaa5335ab1d279b256d75967da5eb01e3bb0ab72f4abe1bb9306d0",
+        "bytes": 12608
+      },
+      {
+        "name": "logT",
+        "dtype": "<f8",
+        "shape": [
+          197
+        ],
+        "bytes_sha256": "0c3ac7234faf9e396fa76f4b1a4f059a66411ee6105ab3a4b19fa57a02bbd67a",
+        "bytes": 1576
+      },
+      {
+        "name": "log_jets",
+        "dtype": "<f8",
+        "shape": [
+          2,
+          64,
+          197,
+          4
+        ],
+        "bytes_sha256": "aeb533fd4fad64b6958a62711c502778d99723e42931cdfcf24f115657f9a1c1",
+        "bytes": 806912
+      },
+      {
+        "name": "logrho",
+        "dtype": "<f8",
+        "shape": [
+          64
+        ],
+        "bytes_sha256": "acad537957070634c809123b3f21414cb0c267d261ecdade435a1a9321794082",
+        "bytes": 512
+      },
+      {
+        "name": "mask_reason_flags",
+        "dtype": "<u2",
+        "shape": [
+          63,
+          196
+        ],
+        "bytes_sha256": "5a6bfe6417a6ec3b5c3edfece99e8959b26c446ecce4ecdfa26590caee48a4b5",
+        "bytes": 24696
+      },
+      {
+        "name": "valid_cell",
+        "dtype": "|u1",
+        "shape": [
+          63,
+          196
+        ],
+        "bytes_sha256": "29fa29d5b46ad6951deb13cb13ee5c376edc4ba4c26d76494fd96de603b954eb",
+        "bytes": 12348
+      }
+    ],
+    "numerical_payload_sha256": "3ad38e8814ba266c25e5b8ab26953102ad9d08ae82dc576b17d14aac1b33f47d"
+  },
+  "offline_acceptance_scope": "External parent decision names original HDF SHA. This verifier establishes only exact numerical inheritance to runtime HDF; it grants no scientific acceptance.",
+  "promotion_policy": "Qualification-only complete-endpoint/coupling evidence must pin this exact runtime SHA/source/input. Production requires separately reviewed coupled gates and external ledger naming exact runtime SHA/report; no circular or synthetic acceptance.",
+  "source_binding_policy": "Offline historical generator/source identities remain unchanged. Each dynamic result separately pins actual native source/binary/input/table identity."
+}

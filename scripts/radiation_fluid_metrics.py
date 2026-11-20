@@ -21,6 +21,27 @@ def checked_shards(folder, manifest):
         yield path
 
 
+def checked_output_shards(folder,manifest):
+    """Authenticate schema3/4/5 output shards; their schema has no rank key."""
+    from nd_metrics import assemble
+    folder=Path(folder);path=folder/'manifest.json'
+    if json.loads(path.read_text())!=manifest:raise ValueError('detached output manifest')
+    if manifest.get('schema_version') not in (3,4,5):raise ValueError('unsupported output schema')
+    names=set();paths=[]
+    for shard in manifest['shards']:
+        name=shard['file']
+        if not isinstance(name,str) or Path(name).name!=name or name in names:raise ValueError('unsafe/duplicate output shard')
+        names.add(name);p=folder/name
+        if p.resolve().parent!=folder.resolve() or hashlib.sha256(p.read_bytes()).hexdigest()!=shard['sha256']:raise ValueError('output shard SHA/path mismatch')
+        if not isinstance(shard['block_ids'],list) or any(type(x) is not int or x<0 for x in shard['block_ids']):raise ValueError('invalid output manifest block IDs')
+        with h5py.File(p) as f:
+            ids=f['block_ids'][:]
+            if ids.dtype.kind not in 'iu' or ids.ndim!=1:raise ValueError('invalid integral output block IDs')
+        paths.append(p)
+    assemble(path) # actual embedded metadata, SHA, fields and complete ownership
+    yield from paths
+
+
 def block_slice(bid, shape, block, size=None):
     nb = shape//block
     start = np.array([bid % nb[0], bid//nb[0] % nb[1], bid//(nb[0]*nb[1])])*block

@@ -157,7 +157,8 @@ class RawAudits(unittest.TestCase):
             this={**meta,'state_version':0,'attempt':0,'stage':stage};book['stages'].append(dict(state_version=0,attempt=0,stage=stage))
             rho=np.array([1e-7*(1+(-1 if stage==0 else 1)*1e-4),1e-7]);T=np.array([5999. if stage==0 else 6001.,6000.])
             tables[folder]=(None,dict(rho=rho,T=T,chi=rho.copy(),internal_energy_cgs=rho*5,material_center_valid=np.ones(2)),this)
-        folder=d/'radiation_accepted/state_1';folder.mkdir(parents=True);(folder/'manifest.json').write_text('{}');tables[folder]=copy.deepcopy(tables[d/'radiation_audit/step_0_attempt_0/stage_1']);tables[folder][2]['stage']=-1
+        folder=d/'radiation_accepted/state_1';folder.mkdir(parents=True);(folder/'manifest.json').write_text(json.dumps(dict(state_version=1,stage=-1,attempt=0)));tables[folder]=copy.deepcopy(tables[d/'radiation_audit/step_0_attempt_0/stage_1']);tables[folder][2].update(stage=-1,state_version=1)
+        event=d/'event_0001';event.mkdir();(event/'manifest.json').write_text(json.dumps(dict(clock=dict(nstep=1))))
         (d/'radiation_steps.jsonl').write_text(json.dumps(book)+'\n')
         row=dict(id='flow-planck',mean='planck',target=dict(rho=1e-7,T=6000.),required_crossings=['rho','T','joint'])
         return ref,row,source,tables
@@ -165,7 +166,7 @@ class RawAudits(unittest.TestCase):
     def test_actual_stage_queries_and_same_ID_witness(self):
         with tempfile.TemporaryDirectory() as directory:
             d=Path(directory);ref,row,source,tables=self.fixture(d)
-            with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args:tables[p]):result=m.raw_audit(d,row,ref,EOS(),source)
+            with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args,**kwargs:tables[p]):result=m.raw_audit(d,row,ref,EOS(),source)
             self.assertEqual(result['status'],'pass');self.assertEqual(result['counts']['joint'],1);self.assertEqual(result['chi_relative_max'],0)
 
     def test_rejected_attempt_cannot_supply_crossing(self):
@@ -177,14 +178,14 @@ class RawAudits(unittest.TestCase):
                 folder=d/f'radiation_audit/step_0_attempt_1/stage_{stage}';folder.mkdir(parents=True);(folder/'manifest.json').write_text('{}')
                 entry=copy.deepcopy(tables[d/f'radiation_audit/step_0_attempt_0/stage_{stage}']);entry[2]['attempt']=1
                 entry[1]['rho'][:]=1e-7*(1+1e-4);entry[1]['chi']=entry[1]['rho'].copy();entry[1]['T'][:]=6001.;entry[1]['internal_energy_cgs']=entry[1]['rho']*5;tables[folder]=entry
-            with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args:tables[p]):result=m.raw_audit(d,row,ref,EOS(),source)
+            with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args,**kwargs:tables[p]):result=m.raw_audit(d,row,ref,EOS(),source)
             self.assertEqual(result['status'],'unresolved');self.assertEqual(result['counts']['joint'],0)
 
     def test_boundary_nodes_do_not_supply_material_trajectory(self):
         with tempfile.TemporaryDirectory() as directory:
             d=Path(directory);ref,row,source,tables=self.fixture(d)
             for _,fields,_ in tables.values():fields['material_center_valid'][0]=0
-            with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args:tables[p]):result=m.raw_audit(d,row,ref,EOS(),source)
+            with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args,**kwargs:tables[p]):result=m.raw_audit(d,row,ref,EOS(),source)
             self.assertEqual(result['status'],'unresolved');self.assertEqual(result['counts']['joint'],0)
 
     def test_bad_chi_missing_stage_and_wrong_raw_identity_fail(self):
@@ -198,7 +199,7 @@ class RawAudits(unittest.TestCase):
                 if failure=='duplicate_stage':tables[folder][2]['stage']=0
                 if failure=='stage':(folder/'manifest.json').unlink()
                 if failure=='identity':tables[folder][2]['config']['radiation']['opacity_table_sha256']='0'*64
-                with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args:tables[p]):
+                with patch('radiation_metrics.stage_fields',side_effect=lambda p,*args,**kwargs:tables[p]):
                     with self.assertRaises(ValueError):m.raw_audit(d,row,ref,EOS(),source)
 
 

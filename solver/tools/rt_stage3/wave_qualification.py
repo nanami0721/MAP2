@@ -14,7 +14,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(os.environ.get('MAP_DEPENDENCY_ROOT',ROOT/'build/step2'))/'validation-python'))
 sys.path.insert(0, str(ROOT/'scripts'))
-from radiation_fluid_metrics import h5py, np, checked_shards, block_slice
+from radiation_fluid_metrics import h5py, np, checked_output_shards, block_slice
 from wave_estimate import symbol, SIGMA, PI, get_reference
 
 
@@ -23,7 +23,7 @@ def endpoint_density(run,initial=False):
     m,folder = (min if initial else max)(events, key=lambda pair:pair[0]['clock']['time'])
     c = m['config'];shape = np.array(c['global_shape']);block = np.array(c['block_shape'])
     density = np.full(tuple(shape[::-1]), np.nan);coverage = np.zeros_like(density,dtype=int)
-    for path in checked_shards(folder,m):
+    for path in checked_output_shards(folder,m):
         with h5py.File(path) as f:
             for i,bid in enumerate(f['block_ids'][:]):
                 sl=block_slice(bid,shape,block);density[sl]=f['U'][i,0];coverage[sl]+=1

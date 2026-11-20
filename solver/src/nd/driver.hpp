@@ -55,7 +55,7 @@ inline void run(const RunOptions &request) {
   if(m.c.radiation)radiation=std::make_unique<RadiationDriver>(m,o.dir);
   bool thermal_only=m.c.radiation && m.c.radiation_mode=="thermal_only";
   CoupledEnergyWorkspace radiation_energy;
-  if(radiation&&!thermal_only)
+  if(radiation)
     radiation_energy=CoupledEnergyWorkspace(radiation->energy_workspace_extent());
   double radiation_source_budget=0,radiation_boundary_budget=0,
          radiation_absolute_source_budget=0,radiation_absolute_boundary_budget=0;
@@ -139,12 +139,22 @@ inline void run(const RunOptions &request) {
     lastsample = r.step;
   };
 
+  // An event and the max_steps snapshot can publish the same accepted state.
+  // Share its diagnostics and exclusive audit across both output directories.
+  long long last_radiation_output_step = -1;
+  auto publish_state = [&](int event) {
+    if (radiation && last_radiation_output_step != r.step) {
+      radiation->refresh_output(r.step);
+      last_radiation_output_step = r.step;
+    }
+    publish(m, o.dir, event, r, !o.no_vtk);
+  };
+
   if (o.restart.empty() && r.next < int(m.c.outputs.size()) &&
       near(m.c.outputs[r.next], r.time)) {
     int ev = r.next++;
     if (!o.no_output) {
-      if(radiation)radiation->refresh_output(r.step);
-      publish(m, o.dir, ev, r, !o.no_vtk);
+      publish_state(ev);
     }
   }
   record();
@@ -448,15 +458,13 @@ inline void run(const RunOptions &request) {
       record();
     if (event >= 0 && !o.no_output) {
       double t = MPI_Wtime();
-      if(radiation)radiation->refresh_output(r.step);
-      publish(m, o.dir, event, r, !o.no_vtk);
+      publish_state(event);
       output_seconds += MPI_Wtime() - t;
     }
   }
   if (m.c.steps >= 0 && r.step == m.c.steps && !near(r.time, m.c.end) &&
       !o.no_output) {
-    if(radiation)radiation->refresh_output(r.step);
-    publish(m, o.dir, -1, r, !o.no_vtk);
+    publish_state(-1);
   }
   if (o.profile && r.step - startstep <= 20)
     throw std::runtime_error("profile requires >20 newly accepted steps");

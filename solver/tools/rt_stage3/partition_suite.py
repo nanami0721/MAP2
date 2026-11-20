@@ -17,7 +17,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 import numpy as np
 from nd_metrics import assemble,events
 from radiation_metrics import stage_fields
-from radiation_fluid_metrics import checked_shards,block_slice
+from radiation_fluid_metrics import checked_output_shards,block_slice
 
 
 def scaled_difference(actual,reference,label):
@@ -36,7 +36,7 @@ def magnetic_faces(run):
     shape=np.array(c['global_shape']);block=np.array(c['block_shape']);result={}
     for axis in range(c['ndim']):
         full=shape.copy();full[axis]+=1;result['B'+'xyz'[axis]+'Face']=np.full(tuple(full[::-1]),np.nan)
-    for file in checked_shards(path.parent,meta):
+    for file in checked_output_shards(path.parent,meta):
         with h5py.File(file) as f:
             for i,bid in enumerate(f['block_ids'][:]):
                 for axis,name in enumerate(result):
@@ -129,9 +129,12 @@ def compare(actual,reference):
         error=scaled_difference(ab[name],rb[name],name)
         fields[name]=error;worst=max(worst,error)
     # Actual accepted radiation output, reconstructed with global owner IDs.
-    aa=sorted((actual/'radiation_accepted').glob('state_*'),key=lambda p:int(p.name.split('_')[-1]))[-1]
-    rr=sorted((reference/'radiation_accepted').glob('state_*'),key=lambda p:int(p.name.split('_')[-1]))[-1]
-    _,av,_=stage_fields(aa,True);_,rv,_=stage_fields(rr,True)
+    ap=max(events(actual),key=lambda p:read(p)['clock']['time'])
+    rp=max(events(reference),key=lambda p:read(p)['clock']['time'])
+    aa=actual/'radiation_accepted'/f"state_{summaries[0]['nstep']}"
+    rr=reference/'radiation_accepted'/f"state_{summaries[1]['nstep']}"
+    _,av,_=stage_fields(aa,True,accepted_context=ap)
+    _,rv,_=stage_fields(rr,True,accepted_context=rp)
     for name in ['rho','internal_energy_cgs','T','chi','B','J','Qabs','Qface','mixing_w','Qrad','Qdiv','F']:
         if av[name].shape!=rv[name].shape or not np.isfinite(av[name]).all() or not np.isfinite(rv[name]).all():
             raise ValueError('partition/restart RT field shape/nonfinite mismatch')

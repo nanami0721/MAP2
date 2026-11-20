@@ -1,0 +1,138 @@
+{
+  "format": "map.opacity.final_table_disposition.v1",
+  "status": "identity_bridge_verified_production_blocked",
+  "production_accepted": false,
+  "accepted_ledger": null,
+  "offline_original_sha256": "8e978b6131b3d717fde1066d81e88b781f9588bda454183047ee355b3edfdd86",
+  "qualification_runtime_sha256": "1eab184170718ad0654ae043595c5fb320be5f589c20f15dc8413dd5fef579ec",
+  "numerical_payload_sha256": "3ad38e8814ba266c25e5b8ab26953102ad9d08ae82dc576b17d14aac1b33f47d",
+  "bitwise_numerical_payload_verified": true,
+  "metadata_only_change": {
+    "qualification_status": [
+      "prototype_only",
+      "parent_frozen_candidate"
+    ]
+  },
+  "bundle_files": [
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/NORAD_NOTICE.txt",
+      "sha256": "7bd9ad99a28677ceca81f15a96878cec1233c8ba15eb7f165ee68aa5156497a4"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/OFFLINE_PARENT_ACCEPTANCE.md",
+      "sha256": "f6b96886154320dc5d7afe126b4044b2f8bbb2c986fb6ac27d75e6790a24de2a"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/RUNTIME_DATA.json",
+      "sha256": "03995a8896b380a1c074e4a29b7ea1f035c3b29aa0ab223c13f53f7a5e7ed2f4"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/VAN_HOOF_LICENSE.txt",
+      "sha256": "68a5ea05577479ebae97b9a2c388b305a159dc408fe80c77382b45a9c4579b34"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/c1-mixed-protocol-v1.json",
+      "sha256": "01a35c85bf797e42b59a01349b3eaf7b4e50016e547c366fedafbbf4def82bb6"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/continuum-model-c1-v1.json",
+      "sha256": "5370257def551d700b9404bec249572dc994208418ed8a88be11ddbfd35883a6"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/logbicubic-schema-v1.json",
+      "sha256": "e6c1f1cf95a9f3320923b6f5ea48dd77894d486b5ac162f80dda993794a0c6a3"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/opacity-offline-original.h5",
+      "sha256": "8e978b6131b3d717fde1066d81e88b781f9588bda454183047ee355b3edfdd86"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/opacity-qualification.h5",
+      "sha256": "1eab184170718ad0654ae043595c5fb320be5f589c20f15dc8413dd5fef579ec"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/solar-potential-v3.h5",
+      "sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+    },
+    {
+      "path": "rt-stage3-review/final-table/adaptive54-qualification-v1/verify_runtime_data.py",
+      "sha256": "839fca895e73f19a185b6a45bfde129055d31147f5542c93f768ed23ae817e24"
+    }
+  ],
+  "identity_negative_controls": [
+    {
+      "mutated_field": "production_accepted",
+      "rejected": true,
+      "reason": "qualification-only identity bridge cannot assert production acceptance"
+    },
+    {
+      "mutated_field": "opacity_qualification",
+      "rejected": true,
+      "reason": "qualification-only identity bridge cannot assert production acceptance"
+    },
+    {
+      "mutated_field": "accepted_ledger",
+      "rejected": true,
+      "reason": "qualification-only identity bridge cannot assert production acceptance"
+    }
+  ],
+  "production_blockers": [
+    "Three named original cumulative gates remain FAIL; no waiver or cumulative storage allowance.",
+    "User skipped final matrix; there is no completed final acceptance for the corrected source/table tuple.",
+    "No independently authorized accepted-SHA ledger/report names this runtime table for production."
+  ],
+  "retained_cumulative_failures": [
+    {
+      "case": "thermal-planck",
+      "raw_defect_cgs": 0.009603060917333454,
+      "original_limit_cgs": 0.001463542458929583,
+      "status": "FAIL"
+    },
+    {
+      "case": "thermal-rosseland",
+      "raw_defect_cgs": 0.0025569819700264076,
+      "original_limit_cgs": 0.0019671930463825292,
+      "status": "FAIL"
+    },
+    {
+      "case": "near_extremum-planck",
+      "raw_defect_cgs": 0.12182842793464903,
+      "original_limit_cgs": 0.037171962127719164,
+      "status": "FAIL"
+    }
+  ],
+  "new_simulations": 0,
+  "new_source_states": 0,
+  "threshold_changes": false,
+  "runtime_state_corrections": false,
+  "evidence_and_reviewed_policy_pins": [
+    {
+      "path": "rt-stage3-review/ADAPTIVE54_OFFLINE_ACCEPTANCE_20261120.md",
+      "sha256": "f6b96886154320dc5d7afe126b4044b2f8bbb2c986fb6ac27d75e6790a24de2a"
+    },
+    {
+      "path": "rt-stage3-review/thermal-only-butcher-fix-r1/CUMULATIVE_CONSTRAINT_EVIDENCE.md",
+      "sha256": "e93dc488e09659a679320ebe3f2b849a34dc2051dea8bb5372c7b3e18269c40a"
+    },
+    {
+      "path": "rt-stage3-review/thermal-only-butcher-fix-r1/FINAL_HANDOFF.md",
+      "sha256": "6371fee509259e875633d7e7779e8af86af1c1352c529448421694255172edf7"
+    },
+    {
+      "path": "solver/src/rt/load_opacity.hpp",
+      "sha256": "c073c75d59e9147ad0d21b30b2f05c3907fa9af55572f1837770f1c69ffa9e5a"
+    },
+    {
+      "path": "solver/tools/rt_stage3/offline_evidence.py",
+      "sha256": "7b2cc6f95aba003ceefa80c7775a6ceabec43683c3abf557533e86631e4d6042"
+    },
+    {
+      "path": "solver/tools/opacity/c1_evidence_manifest.py",
+      "sha256": "91b366ba23bac2332aa4cd36de796bc63f18ad2516f36354e73dc29c4759bf38"
+    }
+  ],
+  "audit_script": {
+    "path": "rt-stage3-review/final-table/audit_bridge.py",
+    "sha256": "82fca98c037a2813fb9095a50e85eea87514d9f1c55167edd166192a0e5b39bf"
+  }
+}

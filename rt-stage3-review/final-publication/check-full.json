@@ -1,0 +1,32 @@
+{
+  "physical_mass_energy_relative": 1.1329567651868346e-16,
+  "status": "pass",
+  "checks": [
+    "raw_schema_hashes_coverage",
+    "shared_periodic_faces",
+    "raw_positivity",
+    "raw_face_divergence",
+    "online_raw_integrals",
+    "conservation_budget"
+  ],
+  "ndim": 1,
+  "ncomp": 1,
+  "events": 3,
+  "divB_normalized": 0.0,
+  "conservation_relative": 1.1329567651868346e-16,
+  "radiation": {
+    "status": "pass",
+    "accepted_steps": 20,
+    "raw_RHS_stages": 40,
+    "max_single_step_algebraic_defect": 1.702919188219253e-12,
+    "weak_wave_arithmetic_branch": [],
+    "original_single_step_failures": [],
+    "exact_storage_certificate_branch": [],
+    "evidence_mode": "independent_raw",
+    "independently_certified_raw_stages": 40,
+    "authenticated_event_clock_snaps": [],
+    "cumulative_storage_allowance_cgs": 0.0,
+    "cumulative_signed_energy_residual_cgs": -0.0024650096893310547,
+    "cumulative_accepted_error_bound_cgs": 2.3747161886753276
+  }
+}

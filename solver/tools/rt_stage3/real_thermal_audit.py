@@ -138,7 +138,7 @@ def run_identity(case,row,expected_source,eos,opacity,eos_path,opacity_path):
     close(rad['boundary_temperature'],case['T_bath_K'],'bath temperature')
     close(summary['time']*cfg['unit_length']/cfg['unit_velocity'],case['physical_endpoint_seconds'],'endpoint')
     close(rad['fixed_dt']*cfg['unit_length']/cfg['unit_velocity'],case['fixed_dt_seconds'],'fixed step')
-    if rad['wave_mode']!=0 or cfg['perturb_amplitude']!=0 or any(cfg['velocity']):raise ValueError('real thermal uniform stationary initialization changed')
+    if rad['wave_mode']!=0 or cfg['perturb_amplitude']!=0 or any(cfg['velocity'][:cfg['ncomp']]):raise ValueError('real thermal uniform stationary initialization changed')
     steps=[json.loads(x) for x in (run/'radiation_steps.jsonl').read_text().splitlines()]
     count=round(case['physical_endpoint_seconds']/case['fixed_dt_seconds'])
     if (len(steps)!=count or summary['nstep']!=count or summary['new_accepted_steps']!=count or

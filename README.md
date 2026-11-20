@@ -61,7 +61,7 @@ python3 scripts/fetch-eos-data --archive /path/to/solar-lte-v10-runtime-v1.h5.gz
 ## 当前验收范围
 
 - 基础 Euler/MHD 使用固定笛卡尔多块网格，支持六种 D/V、MPI、两种 CT 和检查点续算。
-- 新增 EOS 与静态 RT 已进行 CPU 验收。RT 支持均匀多块、MPI 1/2/4、周期／入射边界组合，以及全方向强度或仅辐射矩输出。当前介质静态给定，物质能量耦合进入阶段 3。
+- 新增 EOS 与静态 RT 已进行 CPU 验收。RT 支持均匀多块、MPI 1/2/4、周期／入射边界组合，以及全方向强度或仅辐射矩输出。阶段 3 的 CPU 主线已接入 EOS、灰不透明度与物质能量更新。太阳不透明度表目前仅支持显式资格模式，数据身份和范围见[阶段 3 交付记录](docs/RT_STAGE3_DELIVERY.md)。
 - 平台顺序为 CPU → NVIDIA → 国产平台。基础 MHD 的既有 GPU 验收与新增物理的 CPU 验收分别记录。
 
 [开发路线](GPU_MHD_DEVELOPMENT_ROADMAP.md) · [EOS 物理模型](solver/docs/EOS_PHYSICS_REPORT_ZH.md) · [RT 阶段 2 独立验收](rt-stage2-review/INDEPENDENT_ACCEPTANCE_REPORT.md) · [角度规则更新验收](rt-quadrature-review/INDEPENDENT_REVIEW.md)

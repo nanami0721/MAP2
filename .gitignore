@@ -103,3 +103,24 @@
 !/rt-stage2-review/mainline-entry/results.json
 !/rt-stage2-review/generate_dense_references.py
 !/rt-stage2-review/DENSE_REPRODUCTION_CHECK.json
+
+# Stage 3 qualification data and selected reproducible review records.
+!/rt-stage3-review/
+/rt-stage3-review/*
+!/rt-stage3-review/AMAX_DYNAMIC_ENDPOINT_REVIEW.md
+!/rt-stage3-review/AMAX_DYNAMIC_96_INDEPENDENT_ACCEPTANCE.json
+!/rt-stage3-review/FLEX_TWO_HOST_ENDPOINTS_PARENT.json
+!/rt-stage3-review/ADAPTIVE54_OFFLINE_ACCEPTANCE_20261120.md
+!/rt-stage3-review/final-table/
+!/rt-stage3-review/final-publication/
+/rt-stage3-review/final-publication/*
+!/rt-stage3-review/final-publication/reproduce.py
+!/rt-stage3-review/final-publication/lifecycle-template.ini
+!/rt-stage3-review/final-publication/check-*.json
+!/rt-stage3-review/final-publication/restart.json
+!/rt-stage3-review/thermal-only-butcher-fix-r1/
+/rt-stage3-review/thermal-only-butcher-fix-r1/*
+!/rt-stage3-review/thermal-only-butcher-fix-r1/*.md
+!/rt-stage3-review/thermal-only-butcher-fix-r1/raw-evidence/
+/rt-stage3-review/thermal-only-butcher-fix-r1/raw-evidence/*
+!/rt-stage3-review/thermal-only-butcher-fix-r1/raw-evidence/PARENT-*.json

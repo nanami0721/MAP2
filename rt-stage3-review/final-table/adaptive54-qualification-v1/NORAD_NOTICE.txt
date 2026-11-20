@@ -1,0 +1,25 @@
+NORAD atomic data attribution and usage notice
+
+Photoionization cross sections: Sultana N. Nahar and NORAD-Atomic-Data,
+The Ohio State University, https://norad.astronomy.osu.edu/ .
+
+HI: Nahar (2021), Atoms 9, 73, n=1 through very high n hydrogenic ions.
+HeI: Nahar (2010), New Astronomy 15, 417-426.
+
+The official NORAD site licenses its data under Creative Commons
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/ .
+Retain this attribution, link to the license, indicate changes, and comply
+with the noncommercial restriction when redistributing input or derived data.
+This notice does not convert those data to the solver code's license.
+
+Changes in the candidate opacity model: Mb converted to cm^2; photon Ry to eV;
+HI nl statistical shell averaging; declared HeII/effective-charge scaling;
+translation to frozen EOS isolated thresholds; LTE stimulated emission;
+Planck/Rosseland averaging and log-coordinate interpolation.
+
+The 2026-11-18 official license-page snapshot SHA256 is
+ba94f2310f90e89a85445195d67cb83607c0edcaa6e383b37fb5af36b5a7ca3f.
+Raw source identity and partial ZIP extraction limitations are in the parent
+source cache H1_PREFIX_EXTRACTION.json. Whole upstream ZIP CRC not verified;
+all n1..40 blocks complete; independent HTTP prefix bytes match.

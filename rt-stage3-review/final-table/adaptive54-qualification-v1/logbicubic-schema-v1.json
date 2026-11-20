@@ -1,0 +1,30 @@
+{
+  "format": "map.opacity.shared_log_hermite.v1",
+  "table_format": "map_continuum_opacity_logbicubic_hermite_v1",
+  "coordinates": "natural_log_rho_T",
+  "means": ["planck", "rosseland"],
+  "jet_order": ["F", "Fx", "Fy", "Fxy"],
+  "jet_definition": "F=ln(kappa); Fx=dF/dlnrho; Fy=dF/dlnT; Fxy=d2F/dlnrho_dlnT",
+  "datasets": {
+    "logrho": {"shape": ["nr"], "type": "float64LE"},
+    "logT": {"shape": ["nt"], "type": "float64LE"},
+    "log_jets": {"shape": [2, "nr", "nt", 4], "type": "float64LE"},
+    "jet_status": {"shape": ["nr", "nt"], "type": "uint8"},
+    "valid_cell": {"shape": ["nr-1", "nt-1"], "type": "uint8"},
+    "mask_reason_flags": {"shape": ["nr-1", "nt-1"], "type": "uint16LE"},
+    "metadata": {"shape": ["json_bytes"], "type": "uint8"}
+  },
+  "jet_status": {
+    "0": "unused: no valid incident cell may consume this node",
+    "1": "all four jets for both means certified under the pinned mixed-jet protocol",
+    "other": "rejected"
+  },
+  "required_metadata": ["numerical_schema_sha256", "mixed_jet_protocol_sha256", "jet_order"],
+  "numerical_schema_sha256": "SHA256 of this exact schema file, pinned by the online loader",
+  "mixed_jet_protocol_sha256": "SHA256 of the independently frozen direct-response, mixed-chain, stencil, uncertainty and holdout protocol; also recorded in the new continuum-model manifest",
+  "polynomial": "tensor cubic Hermite with physical hx/hy factors and one unique nodal jet per mean; returned derivatives differentiate that same polynomial",
+  "knots": "existing bilinear exact-knot right/up-first incident valid-cell policy; no new tolerance or snapping",
+  "mask": "only unchanged physical EOS/source validity; no interpolation, mixed-reference, seam or overshoot numerical failure may create an invalid physical cell",
+  "identity": "new continuum-model manifest hash and new numerical-schema hash; original bilinear identities remain unchanged; EOS, atomic, abundance and energy-zero identities preserved",
+  "acceptance": "unchanged external table-SHA ledger plus independently hashed report; explicit qualification candidate flag does not constitute production acceptance"
+}

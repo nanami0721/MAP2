@@ -666,10 +666,8 @@ public:
     try {
       if(rhs.stage!=stage||stage<0||stage>1)
         throw std::runtime_error("coupled energy stage identity mismatch");
-      if(!thermal_only) {
-        if(stage==0)energy_workspace.begin(rhs.state_version,rhs.attempt,nodes.extent(0));
-        else energy_workspace.require(rhs.state_version,rhs.attempt,nodes.extent(0));
-      }
+      if(stage==0)energy_workspace.begin(rhs.state_version,rhs.attempt,nodes.extent(0));
+      else energy_workspace.require(rhs.state_version,rhs.attempt,nodes.extent(0));
     } catch(const std::exception &error) {workspace_error=error.what();}
     rt::distributed::coordinated(geometry->comm,workspace_error);
     if(thermal_only)
@@ -684,36 +682,27 @@ public:
     auto g=mesh.g;
     auto first_rhs=energy_workspace.first_rhs;
     double heating_unit=mesh.g.eos.units().volumetric_heating();
-    double weight=stage?.5:1;
     Kokkos::parallel_for("SSPRK2_radiation_total_energy",int(nodes.extent(0)),KOKKOS_LAMBDA(int i) {
       auto n=nodes(i);if(!n.center)return;
       auto p=packs(n.pack);
       double source=Q(addresses(i,0),addresses(i,1),addresses(i,2))/heating_unit;
-      if(thermal_only)
-        at(p.u[stage+1],n.slot,EN,n.x)=(stage?.5:0)*at(p.u[0],n.slot,EN,n.x)+
-          weight*(at(p.u[stage],n.slot,EN,n.x)+dt*source);
-      else {
-        // Recompute only the fluid energy divergence, then combine it with
-        // radiation before adding the increment to a large state value.
-        // The radiation-off update path and all other variables stay separate.
-        double fluid_rhs=0;
-        for(int d=0;d<D;++d) {
-          int y[3]={n.x[0],n.x[1],n.x[2]};++y[d];
-          fluid_rhs-=(raw(p.f[d],n.slot,EN,y)-raw(p.f[d],n.slot,EN,n.x))/g.dx[d];
-        }
-        double combined_rhs=fluid_rhs+source;
-        double initial=at(p.u[0],n.slot,EN,n.x);
-        if(stage==0) {
-          first_rhs(i)=combined_rhs; // Every physical center overwritten.
-          at(p.u[1],n.slot,EN,n.x)=coupled_energy_predictor(initial,dt,combined_rhs);
-        } else at(p.u[2],n.slot,EN,n.x)=coupled_energy_corrector(initial,dt,first_rhs(i),combined_rhs);
+      // Both radiation modes retain RHS0. Thermal-only has no fluid flux;
+      // its other conservative and face fields remain copied from U0 above.
+      double fluid_rhs=0;
+      if(!thermal_only)for(int d=0;d<D;++d) {
+        int y[3]={n.x[0],n.x[1],n.x[2]};++y[d];
+        fluid_rhs-=(raw(p.f[d],n.slot,EN,y)-raw(p.f[d],n.slot,EN,n.x))/g.dx[d];
       }
+      double combined_rhs=fluid_rhs+source;
+      double initial=at(p.u[0],n.slot,EN,n.x);
+      if(stage==0) {
+        first_rhs(i)=combined_rhs; // Every physical center overwritten, including retries.
+        at(p.u[1],n.slot,EN,n.x)=coupled_energy_predictor(initial,dt,combined_rhs);
+      } else at(p.u[2],n.slot,EN,n.x)=coupled_energy_corrector(initial,dt,first_rhs(i),combined_rhs);
     });
     Kokkos::fence();
-    if(!thermal_only) {
-      if(stage==0)energy_workspace.ready=true;
-      else energy_workspace.invalidate();
-    }
+    if(stage==0)energy_workspace.ready=true;
+    else energy_workspace.invalidate();
   }
 };
 } // namespace map::nd

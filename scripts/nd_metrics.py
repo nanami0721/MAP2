@@ -141,7 +141,9 @@ def assemble(manifest):
             target_energy=thermal/rho*c['unit_velocity']**2
             if np.max(abs(at_stored_T['e']/target_energy.ravel()-1))>1e-10:
                 raise ValueError('radiation T does not match accepted energy')
-    return dict(U=u,B=B,p=pressure,div=div,metadata=m,divB_normalized=norm,dx=dx)
+    result=dict(U=u,B=B,p=pressure,div=div,metadata=m,divB_normalized=norm,dx=dx)
+    if 'radiation_diagnostics' in arrays:result['radiation_diagnostics']=arrays['radiation_diagnostics']
+    return result
 
 def _audit_raw(run,initial_manifest=None):
     ev=events(run);data=[assemble(p) for p in ev];s=json.loads((pathlib.Path(run)/'run_summary.json').read_text());last=data[-1];c=s['config'];raw=last['U'];rho=raw[0]

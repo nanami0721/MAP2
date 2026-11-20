@@ -133,7 +133,7 @@ def catalog(plan, thermal):
     tasks = []
     def add(id, kind, **fields):
         tasks.append(dict(id=id, kind=kind, commands=[], artifacts=[], **fields))
-    tests = groups['twelve_builds_and_legacy']['permanent_tests']+['rt_opacity_bicubic_test']
+    tests = groups['twelve_builds_and_legacy']['permanent_tests']+['rt_opacity_bicubic_test','rt_thermal_energy_arithmetic_test']
     for preset, (D, V) in itertools.product(PRESETS, DVS):
         build = f'build:{preset}:D{D}V{V}'
         add(build, 'build', preset=preset, ndim=D, ncomp=V)
@@ -149,7 +149,7 @@ def catalog(plan, thermal):
                  'solver/tests/rt/spatial_campaign_test.py','solver/tests/rt/legacy_campaign_test.py',
                  'solver/tests/rt/formal_templates_test.py','solver/tests/rt/suite_helpers_test.py','solver/tests/rt/coupled_aggregate_test.py','solver/tests/rt/wave_flow_campaign_test.py','solver/tests/rt/physical_knot_campaign_test.py',
                  'solver/tests/rt/real_thermal_audit_test.py',
-                 'solver/tests/rt/exact_storage_certificate_test.py']:
+                 'solver/tests/rt/exact_storage_certificate_test.py','solver/tests/rt/thermal_energy_protocol_test.py']:
         add('python:'+Path(name).stem, 'unit', test=name)
     add('python:endpoint_energy_reader_test', 'unit',
         test='solver/tests/rt/endpoint_energy_reader_test.py',

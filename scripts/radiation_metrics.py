@@ -27,14 +27,32 @@ def integer_ids(dataset, name):
     return value.astype(np.int64)
 
 
-def stage_identity(record):
-    for key in ('state_version','attempt','stage'):checked_integer(record[key],key)
-    if record['stage'] not in (0,1):raise ValueError('invalid RK stage identity')
+def stage_identity(record, accepted_output=False):
+    for key in ('state_version','attempt'):checked_integer(record[key],key)
+    allowed=(-1,) if accepted_output else (0,1)
+    if type(record['stage']) is not int or record['stage'] not in allowed:raise ValueError('invalid RK/output stage identity')
 
 
-def stage_fields(path, return_fields=False):
+def accepted_output_context(path,manifest,context):
+    from nd_metrics import assemble
+    if path.name!=f"state_{manifest['state_version']}":raise ValueError('accepted directory/state_version mismatch')
+    if type(manifest['attempt']) is not int or manifest['attempt']!=0:raise ValueError('accepted output attempt must be zero')
+    if context is None:raise ValueError('accepted output needs actual output context')
+    context=pathlib.Path(context);run=path.parent.parent
+    if context.name!='manifest.json' or context.parent.parent.resolve()!=run.resolve() or not (context.parent.name.startswith('event_') or context.parent.name=='snapshot_final'):
+        raise ValueError('accepted output context is not same-run committed output')
+    actual=assemble(context);m=actual['metadata']
+    if type(m['clock']['nstep']) is not int or m['clock']['nstep']!=manifest['state_version']:
+        raise ValueError('accepted context state_version mismatch')
+    return actual
+
+
+def stage_fields(path, return_fields=False, accepted_context=None):
     manifest=json.loads((path/'manifest.json').read_text())
-    stage_identity(manifest)
+    accepted_output=path.parent.name=='radiation_accepted'
+    stage_identity(manifest,accepted_output)
+    output=accepted_output_context(path,manifest,accepted_context) if accepted_output else None
+    if not accepted_output and accepted_context is not None:raise ValueError('RHS cannot take accepted output context')
     if manifest.get('format')!='map.radiation.rhs.audit.v1':raise ValueError('unsupported radiation RHS format')
     if manifest.get('status')!='success':raise ValueError('uncommitted radiation RHS audit')
     fields={};face_records=[];seen=None;meta=None
@@ -50,7 +68,11 @@ def stage_fields(path, return_fields=False):
         if hashlib.sha256(file.read_bytes()).hexdigest()!=shard['sha256']:raise ValueError('radiation RHS shard SHA mismatch')
         with h5py.File(file) as f:
             current=json.loads(bytes(f['metadata'][:]))
-            stage_identity(current)
+            stage_identity(current,accepted_output)
+            if accepted_output:
+                if current.get('accepted_state') is not True or current['attempt']!=0:raise ValueError('accepted output flag/attempt mismatch')
+                if current['config']!=output['metadata']['config'] or current['build']!=output['metadata']['build']:raise ValueError('accepted output config/build mismatch')
+            if not accepted_output and current.get('accepted_state') is True:raise ValueError('RHS audit cannot be an accepted output')
             if current.get('format')!=manifest['format'] or checked_integer(current['rank'],'radiation metadata rank')!=rank:raise ValueError('radiation shard format/rank mismatch')
             for key in ['state_version','attempt','stage']:
                 if current[key]!=manifest[key]:raise ValueError('radiation RHS stage identity mismatch')
@@ -86,6 +108,9 @@ def stage_fields(path, return_fields=False):
                 fields[key]=value
     if np.any(seen!=1):raise ValueError('RHS ownership missing/duplicate')
     fields['faces']={key:np.concatenate([record[key] for record in face_records],axis=1 if key=='Iface' else 0) for key in face_records[0]}
+    if accepted_output:
+        mask=fields['material_center_valid'].astype(bool)
+        if not np.array_equal(fields['T'][mask].reshape(tuple(meta['config']['global_shape'][::-1])),output['radiation_diagnostics'][0]):raise ValueError('accepted output T differs from actual same-version output')
     d=meta['config']['ndim'];c=dict(ndim=d,shape=meta['shape'][:d],periodic_axes=meta['periodic_axes'][:d],lower_cm=meta['lower_cm'][:d],upper_cm=meta['upper_cm'][:d])
     s=dict(augmented_shape=meta['augmented_shape'],output_intensity=meta['output_intensity'])
     checks=validate_faces(c,s,fields)
@@ -155,7 +180,7 @@ def audit_radiation(run):
     raw_available=(run/'radiation_audit').is_dir()
     if accepted and not raw_available and audit_input_mode(summary)!='none':raise ValueError('required accepted radiation raw audits missing')
     worst=0.;stages=0;books=[]
-    previous=None
+    previous=None;snap_proofs=[]
     for row in rows:
         checked_integer(row['step'],'accepted step',1);checked_integer(row['attempt'],'accepted attempt')
         for key in ['dt_solver','dt_seconds','time_start','time_end','gas_delta_cgs','source_integral_cgs','fluid_boundary_integral_solver']:checked_number(row[key],key)
@@ -174,10 +199,13 @@ def audit_radiation(run):
             not math.isfinite(row['dt_seconds']) or row['dt_seconds']<=0 or
             any(e['state_version']!=row['step']-1 or e['attempt']!=row['attempt'] for e in row['stages'])):
             raise ValueError('accepted RK ledger identity mismatch')
-        if previous is not None and (row['step']!=previous['step']+1 or row['time_start']!=previous['time_end']):
-            raise ValueError('accepted RK trajectory gap')
+        if previous is not None:
+            if row['step']!=previous['step']+1:raise ValueError('accepted RK trajectory gap')
+            if row['time_start']!=previous['time_end']:
+                from radiation_clock import event_snap
+                snap_proofs.append(event_snap(run,summary,previous,row['time_start']))
         previous=row
-        if not math.isclose(row['time_end']-row['time_start'],row['dt_solver'],rel_tol=32*np.finfo(float).eps,abs_tol=32*np.finfo(float).eps*max(abs(row['time_end']),abs(row['time_start']),row['dt_solver'])): raise ValueError('RK accepted clock interval mismatch')
+        if row['time_end']!=row['time_start']+row['dt_solver']:raise ValueError('RK accepted clock is not actual pre-snap dt sum')
         expected_source=0.;absolute=0.;expected_boundary=0.;fluid_stages=[];fluid_folders=[]
         for entry in row['stages']:
             if (run/'radiation_audit').is_dir():
@@ -195,14 +223,18 @@ def audit_radiation(run):
                 scale=max(raw['absolute_source_cgs']+raw['absolute_boundary_flux_cgs'],1)
                 for key,value in raw.items():
                     if abs(value-entry[key])>1e-10*scale:raise ValueError('raw RK stage budget mismatch '+key)
-                if meta['config']['radiation']['mode']=='coupled':
+                if meta['config']['radiation']['mode'] in ('coupled','thermal_only'):
                     fluid_stages.append(read_stage_energy(folder,fields,meta));fluid_folders.append(folder)
             else:raw=entry
             weight=.5*row['dt_seconds'];expected_source+=weight*raw['volume_source_cgs'];absolute+=weight*raw['absolute_source_cgs'];expected_boundary+=weight*raw['boundary_flux_cgs']
         error=abs(row['source_integral_cgs']-expected_source)/max(absolute,1)
         if error>1e-10:raise ValueError('RK weighted source mismatch')
         books.append(dict(row=row,source=expected_source,absolute=absolute,fluid=fluid_stages,fluid_folders=fluid_folders))
-    if rows and (rows[-1]['step']!=terminal_step or rows[-1]['time_end']!=terminal_time):raise ValueError('accepted terminal ledger clock mismatch')
+    if rows:
+        if rows[-1]['step']!=terminal_step:raise ValueError('accepted terminal step mismatch')
+        if rows[-1]['time_end']!=terminal_time:
+            from radiation_clock import event_snap
+            snap_proofs.append(event_snap(run,summary,rows[-1],terminal_time))
     branch=[];exact_branch=[];original_failures=[];cumulative_residual=0.;cumulative_limit=0.
     for i,book in enumerate(books):
         row=book['row'];absolute=book['absolute'];source=book['source']
@@ -219,7 +251,10 @@ def audit_radiation(run):
                 nxt=books[i+1]['fluid'][0]
                 if nxt['config']!=a['config'] or nxt['build']!=a['build'] or nxt['state_version']!=a['state_version']+1: raise ValueError('accepted endpoint link identity mismatch')
                 end=nxt['E']
-            else: end=read_endpoint_energy(run,a,row['time_end'])
+            else: end=read_endpoint_energy(run,a,terminal_time)
+            for proof in snap_proofs:
+                state=a['E'] if proof['state_version']==a['state_version'] else end if proof['state_version']==row['step'] else None
+                if state is not None and hashlib.sha256(state.tobytes()).hexdigest()!=proof['energy_sha256']:raise ValueError('event snap raw energy is not the same accepted state')
             gas=float(np.sum(end-a['E']))*a['volume']*scale
             delta_scale=float(np.sum(abs(end)+abs(a['E'])))*a['volume']*scale
             if abs(gas-row['gas_delta_cgs'])>8*np.finfo(float).eps*delta_scale:
@@ -274,6 +309,7 @@ def audit_radiation(run):
                 exact_storage_certificate_branch=exact_branch,
                 evidence_mode='zero_step_no_rhs' if not accepted else 'independent_raw' if raw_available else 'ledger_only',
                 independently_certified_raw_stages=stages,
+                authenticated_event_clock_snaps=snap_proofs,
                 cumulative_storage_allowance_cgs=0.,
                 cumulative_signed_energy_residual_cgs=cumulative_residual,
                 cumulative_accepted_error_bound_cgs=cumulative_limit)

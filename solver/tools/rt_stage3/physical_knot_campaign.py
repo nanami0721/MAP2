@@ -262,8 +262,11 @@ def raw_audit(run,row,ref,eos,source,summary=None):
     books=[json.loads(line) for line in (run/'radiation_steps.jsonl').read_text().splitlines()]
     expected={(s['state_version'],s['attempt'],s['stage']) for book in books for s in book['stages']}
     seen=set();accepted_seen=set()
+    from nd_metrics import events
+    output_context={read(p)['clock']['nstep']:p for p in events(run)}
     for manifest in stages+accepted:
-        _,fields,meta=stage_fields(manifest.parent,True)
+        context=output_context.get(read(manifest)['state_version']) if manifest in accepted else None
+        _,fields,meta=stage_fields(manifest.parent,True,accepted_context=context)
         if meta['build']['source_sha256']!=source:raise ValueError('raw stage source mismatch')
         if summary is not None and meta['config']!=summary['config']:raise ValueError('raw stage config differs from actual run summary')
         rad=meta['config']['radiation']
