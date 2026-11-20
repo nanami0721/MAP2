@@ -1,0 +1,45 @@
+{
+  "status": "pass",
+  "metric_function": "mainline coupled_aggregate.performance_metrics",
+  "medians": {
+    "thermal-analytic-perf": {
+      "compute_seconds": 0.15948631900000004,
+      "initialization_seconds": 0.018444251,
+      "io_seconds": 0.028205961000000057,
+      "loop_seconds": 0.228111935,
+      "accepted_attempt_seconds": 0.159469877,
+      "rejected_attempt_seconds": 0.0,
+      "EOS_material_adapter_seconds": 0.001495268000000008,
+      "opacity_query_seconds": 0.00013970400000007377,
+      "RHS_total_seconds": 0.22010868899999997,
+      "center_sweep_seconds": 0.18224041,
+      "shared_face_seconds": 0.027248386000000003,
+      "periodic_closure_seconds": 0.141055382,
+      "MPI_wait_seconds": 0.0015678379999999803,
+      "MPI_reduction_seconds": 0.0025395049999998773,
+      "medium_exchange_seconds": 0.023704364,
+      "peak_process_memory_bytes": 30982144.0
+    },
+    "thermal-solar-perf": {
+      "compute_seconds": 4.838927798,
+      "initialization_seconds": 0.161935047,
+      "io_seconds": 0.039110661999999685,
+      "loop_seconds": 4.946408394,
+      "accepted_attempt_seconds": 4.838660334999997,
+      "rejected_attempt_seconds": 0.0,
+      "EOS_material_adapter_seconds": 0.6186072320000008,
+      "opacity_query_seconds": 0.01657507800000152,
+      "RHS_total_seconds": 2.6367540719999996,
+      "center_sweep_seconds": 1.5726012390000008,
+      "shared_face_seconds": 0.328924233,
+      "periodic_closure_seconds": 1.1146487899999997,
+      "MPI_wait_seconds": 0.012596966999998824,
+      "MPI_reduction_seconds": 0.009015804000000169,
+      "medium_exchange_seconds": 0.3163601470000001,
+      "peak_process_memory_bytes": 33796096.0
+    }
+  },
+  "ten_validators": "pass",
+  "actual_post_exec_affinity": "CPU2 all ten",
+  "complete_final_bundle_audit": "not invoked: this is the performance lane only"
+}

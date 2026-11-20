@@ -12,6 +12,7 @@ try:
   else:
    import numpy as np
    orders=[float(np.log(x['rho_L1']/y['rho_L1'])/np.log(y['n']/x['n'])) for x,y in zip(cases,cases[1:])];result=dict(status='pass' if min(orders)>1.5 else 'fail',cases=cases,observed_orders=orders)
+ elif a.suite=='performance':result=audit(a.run_dir,a.initial_manifest,performance=True)
  elif a.suite in ['basic','diagnostics']:result=audit(a.run_dir,a.initial_manifest)
  else:raise ValueError('schema3 suite requires its explicit evidence driver: '+a.suite)
  print(json.dumps(result,indent=2))

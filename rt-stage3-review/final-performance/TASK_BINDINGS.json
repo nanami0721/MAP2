@@ -1,0 +1,456 @@
+{
+  "status": "actual_ten_performance_task_bindings",
+  "scope": "performance-only; not the all-gates final campaign bundle",
+  "tasks": [
+    {
+      "id": "performance:thermal-analytic-perf:repeat1",
+      "kind": "performance",
+      "case": "thermal-analytic-perf",
+      "repeat": 1,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "sha256": "b8f1628de41f6fcbd00e9defe89c091041b822befd554f6d07413e4ffe3aa2ac"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-1/run_summary.json",
+      "run_summary_sha256": "2899a64582e38d65920059d68f8ad274ddbc68ae8e27449983d748e124a1e5f1",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat1-validate-performance.log",
+        "sha256": "2c498f3f4f00707900d3027b8b5dff3b82e645976fc9ca0e5126d3c234b9cc86"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat1.log.affinity.json",
+        "sha256": "d56e88e4ae25e34393813a34421b8817718d39b09b697adfceaac95f0549211e"
+      },
+      "nstep": 3,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-1",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-analytic-perf:repeat2",
+      "kind": "performance",
+      "case": "thermal-analytic-perf",
+      "repeat": 2,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "sha256": "b8f1628de41f6fcbd00e9defe89c091041b822befd554f6d07413e4ffe3aa2ac"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-2/run_summary.json",
+      "run_summary_sha256": "65570506b9260a15b360c3774a5373d7ad968ab073099081764a17a5d6fc4f78",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat2-validate-performance.log",
+        "sha256": "2c498f3f4f00707900d3027b8b5dff3b82e645976fc9ca0e5126d3c234b9cc86"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat2.log.affinity.json",
+        "sha256": "6f6acba65c1701295e6dee023ad467f0cf1d0a410b27658adb6d827e9c6a24a0"
+      },
+      "nstep": 3,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-2",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-analytic-perf:repeat3",
+      "kind": "performance",
+      "case": "thermal-analytic-perf",
+      "repeat": 3,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "sha256": "b8f1628de41f6fcbd00e9defe89c091041b822befd554f6d07413e4ffe3aa2ac"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-3/run_summary.json",
+      "run_summary_sha256": "88915bbaec39454d582aef463f77d2b3f4dd4cd9416e14ac4ad6860c9baa7b51",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat3-validate-performance.log",
+        "sha256": "2c498f3f4f00707900d3027b8b5dff3b82e645976fc9ca0e5126d3c234b9cc86"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat3.log.affinity.json",
+        "sha256": "645bf6df7b0cbb2114f6d0bef86a7738d4dc46f15508a7e5135863758b155473"
+      },
+      "nstep": 3,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-3",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-analytic-perf:repeat4",
+      "kind": "performance",
+      "case": "thermal-analytic-perf",
+      "repeat": 4,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "sha256": "b8f1628de41f6fcbd00e9defe89c091041b822befd554f6d07413e4ffe3aa2ac"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-4/run_summary.json",
+      "run_summary_sha256": "563e5d5a57fe2c7dabb691405d2175902780c0f6e128f2df30aec8fd502275a0",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat4-validate-performance.log",
+        "sha256": "2c498f3f4f00707900d3027b8b5dff3b82e645976fc9ca0e5126d3c234b9cc86"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat4.log.affinity.json",
+        "sha256": "d604ad7400f69f20fdc5a9b85a93d1f5abf609c15fc593eff692c088df0dee94"
+      },
+      "nstep": 3,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-4",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-analytic-perf:repeat5",
+      "kind": "performance",
+      "case": "thermal-analytic-perf",
+      "repeat": 5,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "sha256": "b8f1628de41f6fcbd00e9defe89c091041b822befd554f6d07413e4ffe3aa2ac"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-5/run_summary.json",
+      "run_summary_sha256": "c619bbd3b8cc5a821989222cb739094f7a4f216c9f4137298baf7eaeb42fd526",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat5-validate-performance.log",
+        "sha256": "2c498f3f4f00707900d3027b8b5dff3b82e645976fc9ca0e5126d3c234b9cc86"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-analytic-perf-repeat5.log.affinity.json",
+        "sha256": "141266a4d3aa42fc6b6e4dbdc1766d38b054859a01f6596f27ecd7ab7d35a995"
+      },
+      "nstep": 3,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-analytic-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-analytic-perf/repeat-5",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-solar-perf:repeat1",
+      "kind": "performance",
+      "case": "thermal-solar-perf",
+      "repeat": 1,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "sha256": "adc7ac7bc028821c93526d9029c17e5c27435b8bbeb6745b8582fd36e3be5c5d"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-1/run_summary.json",
+      "run_summary_sha256": "b9a36d6e41608bdd0c277ec5d2082a11342e5f6c4bef16997068079ba72215b6",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat1-validate-performance.log",
+        "sha256": "0d973087ce2ac3cfa986caaf58a7971b419765dbaf32667fffdc8484f977ec2d"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat1.log.affinity.json",
+        "sha256": "1888c581b93e6625c59a1ce015edb3404eb6b9e516edb513e38360665e00912d"
+      },
+      "nstep": 51,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-1",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-solar-perf:repeat2",
+      "kind": "performance",
+      "case": "thermal-solar-perf",
+      "repeat": 2,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "sha256": "adc7ac7bc028821c93526d9029c17e5c27435b8bbeb6745b8582fd36e3be5c5d"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-2/run_summary.json",
+      "run_summary_sha256": "aa71e46f198282e21058344a6ff5e2447f00879fea3ef133e4f7cff754fa6133",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat2-validate-performance.log",
+        "sha256": "0d973087ce2ac3cfa986caaf58a7971b419765dbaf32667fffdc8484f977ec2d"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat2.log.affinity.json",
+        "sha256": "fcdd5715b47f13cf06f9fbab7547a008a32b41103265b667916f8da273e3cc55"
+      },
+      "nstep": 51,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-2",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-solar-perf:repeat3",
+      "kind": "performance",
+      "case": "thermal-solar-perf",
+      "repeat": 3,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "sha256": "adc7ac7bc028821c93526d9029c17e5c27435b8bbeb6745b8582fd36e3be5c5d"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-3/run_summary.json",
+      "run_summary_sha256": "a9a05566b1fe950bdd585e24cc59e6e3cb2d3dda839dc927535e5891949fa7c6",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat3-validate-performance.log",
+        "sha256": "0d973087ce2ac3cfa986caaf58a7971b419765dbaf32667fffdc8484f977ec2d"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat3.log.affinity.json",
+        "sha256": "fd06f990714e8e846229be446ab0a82d98702509285d44f4706e731bec92b890"
+      },
+      "nstep": 51,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-3",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-solar-perf:repeat4",
+      "kind": "performance",
+      "case": "thermal-solar-perf",
+      "repeat": 4,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "sha256": "adc7ac7bc028821c93526d9029c17e5c27435b8bbeb6745b8582fd36e3be5c5d"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-4/run_summary.json",
+      "run_summary_sha256": "0fbdb4346fed249074baa522ee90a2e00ac5accc4c69bba738aa5b8831056ce4",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat4-validate-performance.log",
+        "sha256": "0d973087ce2ac3cfa986caaf58a7971b419765dbaf32667fffdc8484f977ec2d"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat4.log.affinity.json",
+        "sha256": "c5306db28827fc8370112bd4e72336f42bd7474ef154362caf8831ba7e89e15e"
+      },
+      "nstep": 51,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-4",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    },
+    {
+      "id": "performance:thermal-solar-perf:repeat5",
+      "kind": "performance",
+      "case": "thermal-solar-perf",
+      "repeat": 5,
+      "source_sha256": "53a9d16b3efc9d3a9fc34aa72c1517275ad8f900966ae69b830301023b2a0e0b",
+      "binary_sha256": "af9f50c946d6f51dbb0f08a7a1934125f0b195e1173d374e3fcb813bf967c017",
+      "input": {
+        "path": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "sha256": "adc7ac7bc028821c93526d9029c17e5c27435b8bbeb6745b8582fd36e3be5c5d"
+      },
+      "run_summary": "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-5/run_summary.json",
+      "run_summary_sha256": "9c98918901560a479def6778660f8d5da497b8bd97e24cccc99f9890eb53cc84",
+      "validator": {
+        "suite": "performance",
+        "status": "pass",
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat5-validate-performance.log",
+        "sha256": "0d973087ce2ac3cfa986caaf58a7971b419765dbaf32667fffdc8484f977ec2d"
+      },
+      "affinity": {
+        "local_path": "/Users/nanami/workspace/2608_MAP/rt-stage3-review/final-performance/logs/thermal-solar-perf-repeat5.log.affinity.json",
+        "sha256": "dbdf610f47bea82295f3953e4db335772788eca9ccda890ebeae5186482cf4b3"
+      },
+      "nstep": 51,
+      "rejected_attempts": 0,
+      "command": [
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/scripts/run",
+        "--binary",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/source/build/step2/cpu-serial-release/map_solver",
+        "--preset",
+        "cpu-serial-release",
+        "--ndim",
+        "2",
+        "--ncomp",
+        "3",
+        "--ranks",
+        "1",
+        "--input",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/inputs/thermal-solar-perf.ini",
+        "--run-dir",
+        "/home/nanami/map-stage3-cpu-20261120/final-performance-r0/runs/thermal-solar-perf/repeat-5",
+        "--no-vtk",
+        "--benchmark-quiet"
+      ]
+    }
+  ]
+}

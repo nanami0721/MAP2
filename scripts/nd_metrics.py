@@ -243,14 +243,17 @@ def restart_initial_check(run, initial_manifest=None):
     return dict(manifest_sha256=sha(checkpoint),initial_time=clock['time'],initial_nstep=clock['nstep'],initial_integrals='pass')
 
 
-def audit(run,initial_manifest=None):
+def audit(run,initial_manifest=None,*,performance=False):
     result=_audit_raw(run,initial_manifest);s=json.loads((pathlib.Path(run)/'run_summary.json').read_text())
     for p in events(run):
         m=json.loads(pathlib.Path(p).read_text())
         for k in ['source_sha256','dependency_sha256','binary_sha256','input_sha256']:
             if m.get(k)!=s.get(k):raise ValueError('event/run execution identity mismatch '+k)
         if m.get('build',{}).get('backend')!=s['backend'] or m.get('build',{}).get('ndim')!=s['ndim'] or m.get('build',{}).get('ncomp')!=s['ncomp']:raise ValueError('compiled runtime identity mismatch')
-    if 'radiation' in s['config']:
+    if performance:
+        from radiation_metrics import audit_quiet_endpoint
+        result['radiation'] = audit_quiet_endpoint(pathlib.Path(run), s, events(run)[-1])
+    elif 'radiation' in s['config']:
         from radiation_metrics import audit_radiation
         result['radiation']=audit_radiation(run)
     if initial_manifest is not None or s.get('restart_parent') is not None:

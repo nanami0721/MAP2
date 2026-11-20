@@ -22,3 +22,14 @@ PYTHONPATH=build/step2/validation-python python3 rt-stage3-review/final-publicat
 ```
 
 本轮依用户决定跳过最终同源码科学与并行全矩阵。既有终点、时间精度和跨节点证据分别保留其实际源码身份。默认生产加载继续要求绑定表与独立报告的 accepted-SHA 记录。
+
+## AMAX CPU 性能
+
+两个冻结模板各独占物理核 2 串行运行五次。环境为 Kokkos Serial、D2V3 Release、单 MPI rank、32×32 周期网格，模拟物理时间 0.1 s。每次均核对输入、二进制、终点和核绑定。主线程从十份原始 run_summary 复算以下中位数。[逐次性能记录](../rt-stage3-review/final-performance/PERFORMANCE.json) · [主线程复算](../rt-stage3-review/final-performance/PARENT_RECOMPUTATION.json)
+
+| 热演化模板 | 接受步数 | 重试 | 主循环中位时间 | 进程峰值内存中位数 |
+|---|---:|---:|---:|---:|
+| 理想气体与常数不透明度 | 3 | 0 | 0.228112 s | 29.55 MiB |
+| 太阳 EOS 与 Planck 资格表 | 51 | 0 | 4.946408 s | 32.23 MiB |
+
+总耗时包含两个算例各自的物理步数；两者的 CT、密度归一化和物理输入也有差异，因此这些耗时不能单独量出查表开销。性能模式关闭逐步审计。专用入口 `scripts/validate --suite performance` 检查实际输出原场、终点、累计账目、输入审计模式和时钟。两个模板另有开启阶段审计的预跑和中点重启。初次用普通诊断检查静默输出时因缺少逐步账目返回失败，该记录已保留；普通诊断继续要求其原有证据。

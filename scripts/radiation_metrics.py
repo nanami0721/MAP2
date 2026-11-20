@@ -161,6 +161,29 @@ def audit_input_mode(summary):
     return mode
 
 
+def audit_quiet_endpoint(run, summary, final_manifest):
+    """Check the saved energy budget in an explicitly requested timing run."""
+    if ('radiation' not in summary['config'] or
+        '--benchmark-quiet' not in summary['command'] or
+        summary.get('radiation_scalar_trace') != 'off_benchmark_quiet' or
+        audit_input_mode(summary) != 'none'):
+        raise ValueError('performance validation requires quiet radiation with audit=none')
+    for name in ('radiation_steps.jsonl', 'radiation_audit', 'radiation_accepted'):
+        if (run / name).exists():
+            raise ValueError('unexpected trace in quiet timing output: ' + name)
+    clock = json.loads(pathlib.Path(final_manifest).read_text())['clock']
+    budget = json.loads((run / 'radiation_budget.json').read_text())
+    if (clock['nstep'] != summary['nstep'] or budget['accepted_steps'] != clock['nstep']
+        or budget['time'] != clock['time'] or budget['rejected_attempts'] != summary['rejected_attempts']):
+        raise ValueError('quiet endpoint budget clock mismatch')
+    for key in ('source_cgs', 'absolute_source_cgs', 'boundary_cgs', 'absolute_boundary_cgs'):
+        value = checked_number(budget[key], key)
+        if value != clock['radiation_budget'][key] or value != summary['radiation_cumulative_budget'][key]:
+            raise ValueError('quiet endpoint radiation budget mismatch: ' + key)
+    return dict(status='pass', evidence_mode='quiet_endpoint_only', endpoint_step=clock['nstep'],
+                independently_certified_raw_stages=0, per_step_energy_checked=False)
+
+
 def audit_radiation(run):
     from radiation_fluid_metrics import read_stage_energy,read_endpoint_energy,weak_wave_allowance
     run=pathlib.Path(run);summary=json.loads((run/'run_summary.json').read_text())

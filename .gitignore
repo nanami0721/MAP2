@@ -124,3 +124,11 @@
 !/rt-stage3-review/thermal-only-butcher-fix-r1/raw-evidence/
 /rt-stage3-review/thermal-only-butcher-fix-r1/raw-evidence/*
 !/rt-stage3-review/thermal-only-butcher-fix-r1/raw-evidence/PARENT-*.json
+!/rt-stage3-review/final-performance/
+/rt-stage3-review/final-performance/*
+!/rt-stage3-review/final-performance/PERFORMANCE.json
+!/rt-stage3-review/final-performance/PARENT_RECOMPUTATION.json
+!/rt-stage3-review/final-performance/templates/
+!/rt-stage3-review/final-performance/REPORT.md
+!/rt-stage3-review/final-performance/TASK_BINDINGS.json
+!/rt-stage3-review/final-performance/MEDIANS_RECOMPUTED.json
