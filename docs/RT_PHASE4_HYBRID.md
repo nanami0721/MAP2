@@ -196,3 +196,45 @@ optically thin correction was below 0.035%. A +25% warm profile centered
 near −200 km failed the role-domain gate. These short runs are
 trial input evidence. The v1 table pair has unresolved held-out
 interpolation errors and is not a production dependency.
+
+## Integrated CPU trial with the v2c opacity pair
+
+The integrated CPU build used solver source SHA256
+`003f71ad7d23c4d1e06bc4be12d5e5e4c847bce9b46d804366042969b654e30c`.
+The v2c input used the absorption digest
+`87578a8b596d144386a77e6f696943cd9b476492ad0820ae3372158937680c9a`
+and transport digest
+`c78e213006e877330ac367b747b755ae07127d2fbb24d24d5d180024e2b23a98`.
+The 2 s trajectories test the solver and the matching procedure. Opacity
+source qualification is a separate acceptance requirement.
+
+- The −275 km cut had maximum native SC–diffusion flux differences of
+  3.901%, 1.848%, and 0.8995% at 64, 128, and 256 cells. At −150 km,
+  the corresponding 64 and 128 cell results were 6.649% and 3.034%.
+- At 128 cells and the −275 km cut, the maximum terminal temperature
+  differences relative to the 0.05 s cap were `8.53e-6` and `4.89e-5`
+  for the 0.10 and 0.20 s caps. With a +2% Gaussian temperature
+  perturbation centered at +100 km and width 90 km, the differences
+  were `8.23e-6` and `4.74e-5`. The +25% warm perturbation near the cut
+  was rejected at startup by the declared opacity domain.
+- The flux-divergence closure after accounting for the SC correction was
+  within `1.46e-16` of the integrated absolute source plus boundary
+  scales. The absolute SC correction was below 0.0347% on the same
+  scale. All in-domain trajectories passed the stage-wise audits.
+- The baseline MPI 1, 2, and 4 runs agreed bitwise in the terminal
+  conservative fields. Both the baseline and +2% warm run restarted
+  at 1 s on four ranks from two-rank checkpoints and reproduced the
+  terminal conservative fields bitwise. The cumulative radiative
+  quantities agreed within `3.31e-16` relative.
+- The CPU manufactured suite passed in 1D, 2D, and 3D on 1, 2, and 4
+  ranks. The 2D normal-entry isothermal case passed the independent
+  audit of all 40 accepted radiation stages and the disk-center
+  diagnostic. The existing adaptive gray hydro and magnetic runs
+  also passed independently on the integrated build.
+
+Run artifacts are in `runs/integration` of the integrated checkout.
+`provenance.json` records the solver and input digests, `inputs/`
+contains the exact recipes, and each accepted run preserves its
+`command.txt` and raw audits. `matrix-v2c.csv` and `matrix-audit.json`
+contain the numerical results. Build and run statements apply to
+this specific short-duration test matrix.
