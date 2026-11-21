@@ -278,9 +278,23 @@ def restart_initial_check(run, initial_manifest=None):
         if canonical_eos_config(s['config'])[key]!=canonical_eos_config(c)[key]:raise ValueError('restart initial configuration mismatch '+key)
     if s['config'].get('solar_column') != c.get('solar_column'):
         raise ValueError('restart initial solar configuration mismatch')
-    volume=np.prod(initial['dx'][:c['ndim']]);u=initial['U'];values=list(u.reshape(u.shape[0],-1).sum(axis=1)*volume)
-    if c['physics']=='ideal_mhd':values+=list(initial['B'].reshape(c['ncomp'],-1).sum(axis=1)*volume)+[float(.5*np.sum(initial['B']**2)*volume)]
-    if not np.allclose(values,s['initial_integrals'],rtol=3e-12,atol=3e-13 if c.get('eos','ideal_gas')=='ideal_gas' else 0):raise ValueError('restart initial integrals disagree with referenced checkpoint')
+    volume = np.prod(initial['dx'][:c['ndim']])
+    u = initial['U'].reshape(initial['U'].shape[0], -1)
+    values = list(u.sum(axis=1) * volume)
+    absolute_totals = list(np.abs(u).sum(axis=1) * volume)
+    if c['physics'] == 'ideal_mhd':
+        b = initial['B'].reshape(c['ncomp'], -1)
+        magnetic_energy = float(.5 * np.sum(b**2) * volume)
+        values.extend([*(b.sum(axis=1) * volume), magnetic_energy])
+        absolute_totals.extend([*(np.abs(b).sum(axis=1) * volume), magnetic_energy])
+    # Raw and repartitioned arrays have different summation orders. For signed
+    # integrals, cancellation can make the net result much smaller than the
+    # absolute field integral that sets floating-point roundoff.
+    roundoff = 16 * np.finfo(np.float64).eps * np.asarray(absolute_totals)
+    if c.get('eos', 'ideal_gas') == 'ideal_gas':
+        roundoff += 3e-13
+    if not np.allclose(values, s['initial_integrals'], rtol=3e-12, atol=roundoff):
+        raise ValueError('restart initial integrals disagree with referenced checkpoint')
     return dict(manifest_sha256=sha(checkpoint),initial_time=clock['time'],initial_nstep=clock['nstep'],initial_integrals='pass')
 
 
