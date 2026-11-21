@@ -56,6 +56,7 @@ public:
     options.output_intensity=m.c.radiation_audit&&m.c.radiation_audit_intensity;
     options.packs_per_rank=m.c.packs;
     options.angle_batch_size=m.c.radiation_batch;
+    options.formal_scheme=rt::parse_formal_scheme(m.c.radiation_formal_scheme);
     std::vector<int> shape, blocks;
     std::vector<double> lower,upper;
     std::vector<bool> periodic;
@@ -204,24 +205,27 @@ public:
     material_failures(invalid,"opacity",rhs);
     opacity_seconds+=MPI_Wtime()-phase_started;opacity_queries+=nodes.extent(0);
     phase_started=MPI_Wtime();
-    double maxima[3]{};
-    for(int which=0;which<3;++which) {
-      double maximum=0;
-      Kokkos::parallel_reduce("radiation_sensitivity_max",int(nodes.extent(0)),
-        KOKKOS_LAMBDA(int i,double &v) {
-          auto m=material(i);
-          double value=which==0?m.source_energy_sensitivity:
-                       which==1?m.logchi_energy_sensitivity:m.B;
-          if(value>v)v=value;
-        },Kokkos::Max<double>(maximum));
-      maxima[which]=maximum;
-    }
-    if(boundary_kind==1)maxima[2]=std::max(maxima[2],rt::sigma_sb/rt::pi*std::pow(boundary_T,4));
-    MPI_Allreduce(MPI_IN_PLACE,maxima,3,MPI_DOUBLE,MPI_MAX,geometry->comm);
+    const bool linear_response_bound = geometry->options.formal_scheme == rt::FormalScheme::linear;
     rt::RadiationResponseBound bound;
-    bound.source_sensitivity=maxima[0];bound.opacity_sensitivity=maxima[1];bound.intensity_max=maxima[2];
-    double hmax=hmax_cgs;
-    bound.face_rate=2*bound.intensity_sensitivity()*face_geometric;
+    const double hmax = hmax_cgs;
+    if (linear_response_bound) {
+      double maxima[3]{};
+      for(int which=0;which<3;++which) {
+        double maximum=0;
+        Kokkos::parallel_reduce("radiation_sensitivity_max",int(nodes.extent(0)),
+          KOKKOS_LAMBDA(int i,double &v) {
+            auto m=material(i);
+            double value=which==0?m.source_energy_sensitivity:
+                         which==1?m.logchi_energy_sensitivity:m.B;
+            if(value>v)v=value;
+          },Kokkos::Max<double>(maximum));
+        maxima[which]=maximum;
+      }
+      if(boundary_kind==1)maxima[2]=std::max(maxima[2],rt::sigma_sb/rt::pi*std::pow(boundary_T,4));
+      MPI_Allreduce(MPI_IN_PLACE,maxima,3,MPI_DOUBLE,MPI_MAX,geometry->comm);
+      bound.source_sensitivity=maxima[0];bound.opacity_sensitivity=maxima[1];bound.intensity_max=maxima[2];
+      bound.face_rate=2*bound.intensity_sensitivity()*face_geometric;
+    }
     if(inject&&injection_kind=="RT"&&!geometry->ids.empty()) {
       Kokkos::parallel_for("inject_ranklocal_RT_invalid_chi",1,KOKKOS_LAMBDA(int) {
         chi(addresses(0,0),addresses(0,1),addresses(0,2))=-1;
@@ -265,7 +269,9 @@ public:
       KOKKOS_LAMBDA(int i,double &v) {
         if(!nodes(i).center)return;
         int p=addresses(i,0),b=addresses(i,1),n=addresses(i,2);
-        double value=bound.timestep_cgs(material(i),J(p,b,n),Qabs(p,b,n),Qface(p,b,n),Qrad(p,b,n),hmax,safety);
+        double value = linear_response_bound
+            ? bound.timestep_cgs(material(i),J(p,b,n),Qabs(p,b,n),Qface(p,b,n),Qrad(p,b,n),hmax,safety)
+            : rt::radiation_fraction_timestep(material(i),Qrad(p,b,n),safety);
         if(value<v)v=value;
       },Kokkos::Min<double>(dt));
     MPI_Allreduce(MPI_IN_PLACE,&dt,1,MPI_DOUBLE,MPI_MIN,geometry->comm);
@@ -484,6 +490,9 @@ public:
         {"periodic_residual_rhs",rhs.transfer->residual_rhs},
         {"periodic_residual_history",rhs.transfer->residual_history},
         {"output_intensity",mesh.c.radiation_audit_intensity},
+        {"formal_scheme",mesh.c.radiation_formal_scheme},
+        {"timestep_policy",mesh.c.radiation_formal_scheme=="linear"?
+          "linear_response_and_thermal_fraction":"fixed_cap_and_thermal_fraction"},
         {"output_mode",mesh.c.radiation_audit_intensity?"full_intensity":"moments_faces"},
         {"material_boundary","convex rho and recovered internal-energy density from same-stage fluid ghosts"}};
       if(output_failure("shard",rhs.state_version,rhs.attempt,rhs.stage))throw std::runtime_error("injected radiation shard write failure");

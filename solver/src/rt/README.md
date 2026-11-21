@@ -176,3 +176,11 @@ and the vertical incident axis has four centers plus two physical endpoints.
 Set `output_intensity` to false to retain moments and seam diagnostics while
 omitting I from the rank shards. Existing fixture/output directories are
 rejected so reproduction cannot overwrite evidence.
+
+## Opt-in quadratic Bézier formal solution
+
+Set `"formal_scheme": "bezier2"` in static v1 or v2 input. The default is
+`linear`. Use v2 with `shared_face_heating=true` for actual ray intensities
+at shared faces. The fluid input uses `radiation_formal_scheme=bezier2` plus
+a positive `radiation_fixed_dt`. The fixed cap applies to both thermal-only
+and coupled gray feedback. See [Stage 4A.1 qualification](../../../docs/RT_STAGE4A1_SPEC.md).

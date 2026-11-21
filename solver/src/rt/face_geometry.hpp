@@ -8,7 +8,9 @@ struct FaceGeometry {
   int normal = 0, upstream_axis = -1;
   Id anchor = -1;
   std::array<double, 3> position{};
-  Stencil upstream;
+  Stencil upstream, downstream;
+  std::array<Id, 2> outer_target{};
+  double target_span = 0;
   std::array<Link, 2> target{};
   int target_count = 0;
   bool incoming = false;
@@ -28,45 +30,6 @@ inline bool face_anchor(const Geometry &g, Id id, int normal) {
       return false;
   }
   return true;
-}
-struct FaceBracket {
-  int low = 0, high = 0;
-  double upper_weight = 0;
-};
-inline int wrap_face_index(int i, int n) { return (i % n + n) % n; }
-inline FaceBracket face_bracket(const Geometry &g, int d, double x) {
-  if (d >= dimensions)
-    return {};
-  if (g.periodic[d]) {
-    double u = (x - g.lower[d]) / g.dx[d] - .5;
-    int low = int(std::floor(u));
-    double f = u - low;
-    if (f == 0)
-      return {wrap_face_index(low, g.n[d]), wrap_face_index(low, g.n[d]), 0};
-    return {wrap_face_index(low, g.n[d]), wrap_face_index(low + 1, g.n[d]), f};
-  }
-  if (x < g.lower[d] || x > g.upper[d]) {
-    // Roundoff at an endpoint must be bounded, never broad extrapolation.
-    double scale = std::max({1.0, std::abs(g.lower[d]), std::abs(g.upper[d])});
-    if (x < g.lower[d] - 8 * std::numeric_limits<double>::epsilon() * scale ||
-        x > g.upper[d] + 8 * std::numeric_limits<double>::epsilon() * scale)
-      throw std::runtime_error("face interpolation outside physical domain");
-    x = std::max(g.lower[d], std::min(g.upper[d], x));
-  }
-  int lo = 0, hi = g.n[d] - 1;
-  while (hi - lo > 1) {
-    int mid = (lo + hi) / 2;
-    if (g.coordinate(d, mid) <= x)
-      lo = mid;
-    else
-      hi = mid;
-  }
-  if (x == g.coordinate(d, lo))
-    return {lo, lo, 0};
-  if (x == g.coordinate(d, hi))
-    return {hi, hi, 0};
-  return {lo, hi, (x - g.coordinate(d, lo)) /
-                      (g.coordinate(d, hi) - g.coordinate(d, lo))};
 }
 inline FaceGeometry make_face_geometry(const Geometry &g, Id anchor, int normal,
                                        const std::array<double, 3> &direction) {
@@ -137,6 +100,31 @@ inline FaceGeometry make_face_geometry(const Geometry &g, Id anchor, int normal,
   if (f.upstream_axis < 0)
     throw std::runtime_error("face has no active upstream plane");
   f.upstream.ds = distance;
+  if (g.options.formal_scheme == FormalScheme::bezier2) {
+    auto next = v;
+    for (int d = 0; d < dimensions; ++d)
+      next[d] += direction[d] < 0 ? -1 : 1;
+    if (direction[normal] != 0) {
+      if (lower)
+        next[normal] = -1;
+      else if (upper)
+        next[normal] = g.n[normal];
+      else
+        next[normal] = v[normal] + (direction[normal] > 0 ? 1 : 0);
+    }
+    f.downstream = downstream_material_stencil(g, f.position, next, direction);
+    if (f.target_count == 2 && (!g.periodic[normal] || g.n[normal] >= 3)) {
+      auto outer = v;
+      outer[normal] = g.periodic[normal] ? wrap_face_index(v[normal] - 1, g.n[normal])
+                                        : v[normal] - 1;
+      f.outer_target[0] = g.index(outer);
+      outer[normal] = g.periodic[normal] ? wrap_face_index(v[normal] + 2, g.n[normal])
+                                        : v[normal] + 2;
+      f.outer_target[1] = g.index(outer);
+      f.target_span = g.dx[normal];
+
+    }
+  }
   std::array<FaceBracket, 3> brackets{};
   for (int d = 0; d < dimensions; ++d) {
     if (d == f.upstream_axis) {

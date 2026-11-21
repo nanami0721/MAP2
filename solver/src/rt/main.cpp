@@ -140,6 +140,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
                const json &command) {
   namespace dist = rt::distributed;
   dist::Options options;
+  options.formal_scheme = rt::parse_formal_scheme(c.value("formal_scheme", "linear"));
   options.packs_per_rank = c.value("packs_per_rank", 4);
   options.angle_batch_size = c.value("angle_batch_size", 4);
   options.output_intensity = c.value("output_intensity", true);
@@ -510,6 +511,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           {"packs_per_rank", options.packs_per_rank},
           {"angle_batch_size", options.angle_batch_size},
           {"output_intensity", options.output_intensity},
+          {"formal_scheme", c.value("formal_scheme", "linear")},
           {"shared_face_heating", options.shared_face_heating},
           {"periodic_relative_tolerance", options.periodic_relative_tolerance},
           {"periodic_max_matvec", options.periodic_max_matvec},
@@ -560,11 +562,13 @@ int execute(int argc, char **argv) {
   MPI_Comm_size(MPI_COMM_WORLD, &ranks);
 
   fs::path input, dir;
-  bool coeff = false;
+  bool coeff = false, bezier_coeff = false;
   for (int i = 1; i < argc; ++i) {
     std::string s = argv[i];
     if (s == "--coefficients")
       coeff = true;
+    else if (s == "--bezier-coefficients")
+      bezier_coeff = true;
     else if (s == "--input" && i + 1 < argc)
       input = argv[++i];
     else if (s == "--run-dir" && i + 1 < argc)
@@ -572,15 +576,21 @@ int execute(int argc, char **argv) {
     else
       throw std::runtime_error("unknown or incomplete argument: " + s);
   }
-  if (coeff) {
+  if (coeff || bezier_coeff) {
     std::cout.precision(17);
     double t;
     while (std::cin >> t) {
       if (!std::isfinite(t) || t < 0)
         throw std::runtime_error("invalid optical depth");
-      auto c = rt::coefficients(t);
-      std::cout << t << ' ' << c.attenuation << ' ' << c.upstream << ' '
-                << c.downstream << '\n';
+      if (bezier_coeff) {
+        auto c = rt::bezier_weights(t);
+        std::cout << t << ' ' << c.attenuation << ' ' << c.upstream << ' '
+                  << c.control << ' ' << c.downstream << '\n';
+      } else {
+        auto c = rt::coefficients(t);
+        std::cout << t << ' ' << c.attenuation << ' ' << c.upstream << ' '
+                  << c.downstream << '\n';
+      }
     }
     return 0;
   }
@@ -663,7 +673,8 @@ int execute(int argc, char **argv) {
     Kokkos::deep_copy(b.incoming, hb);
   }
   const double initialization = init.seconds();
-  auto r = rt::solve(g, m, a, b);
+  const auto formal_name = c.value("formal_scheme", "linear");
+  auto r = rt::solve(g, m, a, b, rt::parse_formal_scheme(formal_name));
   Kokkos::Timer io;
   auto hi =
       Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), r.intensity);
@@ -770,6 +781,7 @@ int execute(int argc, char **argv) {
         {"ncomp", MAP_NCOMP},
         {"ranks", ranks},
         {"blocks", 1},
+        {"formal_scheme", formal_name},
         {"quadrature",
          {{"rule", rule},
           {"requested_rule", requested_rule},

@@ -13,6 +13,14 @@ SIGMA = 5.670374419e-05
 BSTAR = SIGMA * 6000.0 ** 4 / PI
 L = 100000000.0
 
+def validate_formal_scheme(config, summary):
+    requested = config.get("formal_scheme", "linear")
+    # Records produced before Stage 4A.1 did not contain either key.
+    implicit = "linear" if "formal_scheme" not in config else None
+    if requested not in ("linear", "bezier2") or summary.get("formal_scheme", implicit) != requested:
+        raise ValueError("formal_scheme metadata/input mismatch")
+
+
 def canonical_rule(rule):
     if rule == 'A4':
         return 'LSE_S4'

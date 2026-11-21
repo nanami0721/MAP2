@@ -54,7 +54,8 @@ struct Config {
   std::string opacity_table,opacity_table_sha256,opacity_model_sha256,
               opacity_acceptance,opacity_acceptance_sha256,opacity_acceptance_report_sha256;
   std::string radiation_mode="thermal_only", opacity_model="constant", opacity_mean="planck",
-              radiation_boundary="material", radiation_quadrature="LSE_S4";
+              radiation_boundary="material", radiation_quadrature="LSE_S4",
+              radiation_formal_scheme="linear";
   double opacity_kappa=1, opacity_rho_ref=1, opacity_T_ref=1,
          opacity_rho_power=0, opacity_T_power=0, radiation_mu=0,
          radiation_boundary_temperature=6000, radiation_safety=.1,
@@ -156,7 +157,7 @@ inline Config read_config(const std::string &path) {
   for (const auto *key : {"radiation", "radiation_mode", "opacity_model", "opacity_mean",
        "opacity_kappa", "opacity_rho_ref", "opacity_T_ref", "opacity_rho_power",
        "opacity_T_power", "radiation_mu", "radiation_boundary", "radiation_boundary_temperature",
-       "radiation_quadrature", "radiation_polar", "radiation_batch", "radiation_safety",
+       "radiation_quadrature", "radiation_formal_scheme", "radiation_polar", "radiation_batch", "radiation_safety",
        "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase", "radiation_audit", "opacity_table", "opacity_table_sha256", "opacity_model_sha256", "opacity_acceptance", "opacity_acceptance_sha256", "opacity_qualification", "radiation_density", "radiation_right_density", "radiation_right_temperature", "radiation_right_velocity_x", "radiation_wave_velocity_real", "radiation_wave_velocity_imag", "radiation_wave_temperature_real", "radiation_wave_temperature_imag"})
     keys.insert(key);
   while (std::getline(f, line)) {
@@ -303,11 +304,16 @@ inline Config read_config(const std::string &path) {
   c.radiation_boundary = str("radiation_boundary", "material");
   c.radiation_boundary_temperature = number("radiation_boundary_temperature", 6000);
   c.radiation_quadrature = str("radiation_quadrature", "LSE_S4");
+  c.radiation_formal_scheme = str("radiation_formal_scheme", "linear");
+  if (c.radiation_formal_scheme != "linear" && c.radiation_formal_scheme != "bezier2")
+    throw std::runtime_error("unknown radiation_formal_scheme: " + c.radiation_formal_scheme);
   c.radiation_polar = integer("radiation_polar", 4);
   c.radiation_batch = integer("radiation_batch", 4);
   c.radiation_wave_mode = integer("radiation_wave_mode", 1);
   c.radiation_safety = number("radiation_safety", .1);
   c.radiation_fixed_dt = number("radiation_fixed_dt", 0);
+  if (c.radiation && c.radiation_formal_scheme == "bezier2" && c.radiation_fixed_dt <= 0)
+    throw std::runtime_error("bezier2 radiation feedback requires positive radiation_fixed_dt");
   c.radiation_temperature = number("radiation_temperature", 6000);
   c.radiation_phase = number("radiation_phase", 0);
   c.radiation_density=number("radiation_density",1);

@@ -210,6 +210,9 @@ inline Json config_record(const Mesh &m) {
     {"right_velocity_x",c.radiation_right_velocity_x},
     {"wave_velocity_coefficient",{c.radiation_wave_velocity_real,c.radiation_wave_velocity_imag}},
     {"wave_temperature_coefficient",{c.radiation_wave_temperature_real,c.radiation_wave_temperature_imag}}};
+  // The missing field denotes linear transport in existing schema-5 checkpoints.
+  if(c.radiation && c.radiation_formal_scheme!="linear")
+    result["radiation"]["formal_scheme"]=c.radiation_formal_scheme;
   if(c.radiation&&c.opacity_model=="continuum_table") {
     result["radiation"]["opacity_table_sha256"]=c.opacity_table_sha256;
     result["radiation"]["opacity_model_sha256"]=c.opacity_model_sha256;

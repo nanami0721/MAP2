@@ -5,7 +5,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 deps = pathlib.Path(os.environ.get('MAP_DEPENDENCY_ROOT', root / 'build' / 'step2'))
 sys.path.insert(0, str(deps / 'validation-python'))
 sys.path.insert(0, str(root / 'solver' / 'tools' / 'rt'))
-from reference import np, h5py, norms, PI, SIGMA, canonical_rule, angles
+from reference import np, h5py, norms, PI, SIGMA, canonical_rule, angles, validate_formal_scheme
 p = argparse.ArgumentParser()
 p.add_argument('directory', nargs='?')
 p.add_argument('--run-dir')
@@ -24,6 +24,7 @@ try:
         raise ValueError('output SHA256 mismatch')
     if hashlib.sha256((run / 'input.json').read_bytes()).hexdigest() != s['config_sha256']:
         raise ValueError('config SHA256 mismatch')
+    validate_formal_scheme(c, s)
     with h5py.File(run / 'rt.h5', 'r') as f:
         I = f['I'][:]
         J = f['J'][:]
@@ -40,6 +41,7 @@ try:
         if np.any(I < 0) or np.any(chi < 0) or np.any(T <= 0):
             raise ValueError('positivity violation')
         checks = {
+            'formal_scheme_metadata': True,
             'J': np.allclose(J, np.einsum('a,a...->...', w, I) / (4 * PI), rtol=5e-13, atol=1e-15),
             'F': np.allclose(F, np.einsum('a,ad,a...->...d', w, n, I), rtol=5e-13, atol=np.max(B) * 1e-13),
             'Qabs': np.allclose(Q, 4 * PI * chi * (J - B), rtol=5e-13, atol=np.max(B) * np.max(chi) * 1e-12),

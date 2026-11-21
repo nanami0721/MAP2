@@ -18,6 +18,7 @@ struct Options {
   int periodic_krylov_restart = 80;
   bool output_intensity = true, shared_face_heating = false;
   double periodic_relative_tolerance = 1e-10;
+  FormalScheme formal_scheme = FormalScheme::linear;
 };
 inline void checkmpi(int error, MPI_Comm communicator) {
   if (error != MPI_SUCCESS) {
@@ -122,7 +123,7 @@ struct Geometry {
             double(options.periodic_max_matvec),
             double(options.periodic_krylov_restart),
             double(options.output_intensity), double(options.shared_face_heating),
-            options.periodic_relative_tolerance})
+            options.periodic_relative_tolerance, double(options.formal_scheme)})
         metadata = mix(metadata, value);
       consistent(comm, metadata, "RT geometry/options");
       int total = nb[0] * nb[1] * nb[2], base = total / size,
@@ -300,8 +301,92 @@ struct Stencil {
   std::array<Link, 4> links{};
   int count = 0;
   bool inflow = false;
-  double ds = 0, tau = 0, bu = 0;
+  double ds = 0, tau = 0;
 };
+struct FaceBracket {
+  int low = 0, high = 0;
+  double upper_weight = 0;
+};
+inline int wrap_face_index(int i, int n) { return (i % n + n) % n; }
+inline FaceBracket face_bracket(const Geometry &g, int d, double x) {
+  if (d >= dimensions)
+    return {};
+  if (g.periodic[d]) {
+    double u = (x - g.lower[d]) / g.dx[d] - .5;
+    int low = int(std::floor(u));
+    double f = u - low;
+    if (f == 0)
+      return {wrap_face_index(low, g.n[d]), wrap_face_index(low, g.n[d]), 0};
+    return {wrap_face_index(low, g.n[d]), wrap_face_index(low + 1, g.n[d]), f};
+  }
+  if (x < g.lower[d] || x > g.upper[d]) {
+    // Roundoff at an endpoint must be bounded, never broad extrapolation.
+    double scale = std::max({1.0, std::abs(g.lower[d]), std::abs(g.upper[d])});
+    if (x < g.lower[d] - 8 * std::numeric_limits<double>::epsilon() * scale ||
+        x > g.upper[d] + 8 * std::numeric_limits<double>::epsilon() * scale)
+      throw std::runtime_error("face interpolation outside physical domain");
+    x = std::max(g.lower[d], std::min(g.upper[d], x));
+  }
+  int lo = 0, hi = g.n[d] - 1;
+  while (hi - lo > 1) {
+    int mid = (lo + hi) / 2;
+    if (g.coordinate(d, mid) <= x)
+      lo = mid;
+    else
+      hi = mid;
+  }
+  if (x == g.coordinate(d, lo))
+    return {lo, lo, 0};
+  if (x == g.coordinate(d, hi))
+    return {hi, hi, 0};
+  return {lo, hi, (x - g.coordinate(d, lo)) /
+                      (g.coordinate(d, hi) - g.coordinate(d, lo))};
+}
+// Find the first strictly downstream material plane. Plane indices are
+// topological; periodic candidates are kept unwrapped until sampling.
+inline Stencil downstream_material_stencil(const Geometry &g,
+    const std::array<double, 3> &position, const std::array<int, 3> &next,
+    const std::array<double, 3> &direction) {
+  Stencil material;
+  double distance = std::numeric_limits<double>::infinity();
+  int plane = -1;
+  for (int d = 0; d < dimensions; ++d) {
+    if (direction[d] == 0)
+      continue;
+    if (!g.periodic[d] && (next[d] < 0 || next[d] >= g.n[d]))
+      return material; // The ray leaves the physical domain at the target.
+    const double coordinate = g.periodic[d]
+        ? g.lower[d] + (next[d] + .5) * g.dx[d] : g.coordinate(d, next[d]);
+    const double step = (coordinate - position[d]) / direction[d];
+    if (step < distance) {
+      distance = step;
+      plane = d;
+    }
+  }
+  if (plane < 0 || distance <= 0 || !std::isfinite(distance))
+    return material;
+  material.ds = distance;
+  std::array<FaceBracket, 3> brackets{};
+  for (int d = 0; d < dimensions; ++d) {
+    if (d == plane) {
+      const int index = g.periodic[d] ? wrap_face_index(next[d], g.n[d]) : next[d];
+      brackets[d] = {index, index, 0};
+    } else
+      brackets[d] = face_bracket(g, d, position[d] + distance * direction[d]);
+  }
+  for (int mask = 0; mask < (1 << dimensions); ++mask) {
+    std::array<int, 3> node{};
+    double weight = 1;
+    for (int d = 0; d < dimensions; ++d) {
+      const bool upper = mask & (1 << d);
+      node[d] = upper ? brackets[d].high : brackets[d].low;
+      weight *= upper ? brackets[d].upper_weight : 1 - brackets[d].upper_weight;
+    }
+    if (weight > 0)
+      material.links[material.count++] = {g.index(node), weight, false};
+  }
+  return material;
+}
 struct Exchange {
   const Geometry &g;
   MPI_Comm comm = MPI_COMM_NULL;
@@ -439,14 +524,19 @@ struct CommunicationPlan {
   const Geometry &g;
   std::array<double, 3> direction;
   std::vector<Stencil> stencil;
+  std::vector<Stencil> downstream_material;
   std::vector<int> node_order;
   std::vector<std::vector<int>> waves;
   std::set<Id> needed, seam_ids;
   std::vector<int> seam_local;
-  std::unique_ptr<Exchange> exchange;
+  std::unique_ptr<Exchange> exchange, material_exchange;
   CommunicationPlan(const Geometry &geom, const std::array<double, 3> &dir)
       : g(geom), direction(dir), stencil(g.ids.size()) {
     std::vector<std::pair<int, int>> keys;
+    std::set<Id> material_needed;
+    const bool bezier = g.options.formal_scheme == FormalScheme::bezier2;
+    if (bezier)
+      downstream_material.resize(g.ids.size());
     for (size_t i = 0; i < g.ids.size(); ++i) {
       auto v = g.coord(g.ids[i]);
       auto &s = stencil[i];
@@ -522,12 +612,26 @@ struct CommunicationPlan {
         if (wrap)
           seam_ids.insert(id);
       }
+      if (bezier) {
+        std::array<double, 3> position{};
+        auto next = v;
+        for (int d = 0; d < dimensions; ++d) {
+          position[d] = g.coordinate(d, v[d]);
+          next[d] += dir[d] < 0 ? -1 : 1;
+        }
+        auto &down = downstream_material[i];
+        down = downstream_material_stencil(g, position, next, dir);
+        for (int j = 0; j < down.count; ++j)
+          material_needed.insert(down.links[j].id);
+      }
     }
     std::sort(keys.begin(), keys.end());
     for (auto key : keys)
       node_order.push_back(key.second);
     // Distribute seam ownership without gathering radiation or medium fields.
     exchange = std::make_unique<Exchange>(g, needed);
+    if (bezier)
+      material_exchange = std::make_unique<Exchange>(g, material_needed);
     std::vector<int> mark(g.ids.size());
     for (Id id : seam_ids)
       if (g.owner(id) == g.rank)
@@ -640,7 +744,10 @@ struct KernelStencil {
   KernelLink links[4];
   int count;
   bool inflow;
-  double attenuation, loss, u, d, bu, source;
+  double attenuation, loss, u, d, source;
+  // Bézier source integration is precomputed per medium update. For linear
+  // transport this stores the interpolated upstream source, as before.
+  double upstream_source_or_emission;
 };
 struct DirectionSolver {
   const Geometry &g;
@@ -682,6 +789,17 @@ struct DirectionSolver {
     auto sh = plan.exchange->halo;
     plan.exchange->all([&](Id id) { return chi[g.local_index.at(id)]; },
                        epoch++);
+    std::map<Id, double> downstream_sources;
+    if (plan.material_exchange) {
+      auto &exchange = *plan.material_exchange;
+      const auto before_messages = exchange.messages;
+      const auto before_wait = exchange.wait_seconds;
+      exchange.all([&](Id id) { return source[g.local_index.at(id)]; }, 0);
+      downstream_sources = exchange.halo;
+      exchange.all([&](Id id) { return chi[g.local_index.at(id)]; }, 1);
+      result.messages += exchange.messages - before_messages;
+      result.wait_seconds += exchange.wait_seconds - before_wait;
+    }
     for (const auto &v : plan.exchange->halo) {
       halo_index[v.first] = halo_ids.size();
       halo_ids.push_back(v.first);
@@ -695,7 +813,6 @@ struct DirectionSolver {
       KernelStencil k{};
       k.count = s.count;
       k.inflow = s.inflow;
-      k.source = source[i];
       for (int l = 0; l < s.count; ++l) {
         auto link = s.links[l];
         auto it = g.local_index.find(link.id);
@@ -709,14 +826,31 @@ struct DirectionSolver {
                                                 : it->second,
                       link.weight, link.wrap};
       }
-      s.tau = .5 * (chi[i] + cu) * s.ds;
-      s.bu = bu;
-      auto coeff = coefficients(s.tau);
-      k.attenuation = coeff.attenuation;
+      if (plan.material_exchange && !s.inflow) {
+        const RayMaterial up{bu, cu}, here{source[i], chi[i]};
+        const auto &down = plan.downstream_material[i];
+        RayMaterial after;
+        for (int l = 0; l < down.count; ++l) {
+          auto link = down.links[l];
+          auto it = g.local_index.find(link.id);
+          auto local = it != g.local_index.end();
+          after.source += link.weight * (local ? source[it->second] : downstream_sources.at(link.id));
+          after.chi += link.weight * (local ? chi[it->second] : plan.material_exchange->halo.at(link.id));
+        }
+        auto segment = bezier_segment(up, here, after, s.ds, down.ds);
+        s.tau = segment.depth;
+        k.attenuation = segment.attenuation;
+        k.upstream_source_or_emission = segment.emission;
+      } else {
+        s.tau = .5 * (chi[i] + cu) * s.ds;
+        auto coeff = coefficients(s.tau);
+        k.attenuation = coeff.attenuation;
+        k.u = coeff.upstream;
+        k.d = coeff.downstream;
+        k.upstream_source_or_emission = bu;
+        k.source = source[i];
+      }
       k.loss = -std::expm1(-s.tau);
-      k.u = coeff.upstream;
-      k.d = coeff.downstream;
-      k.bu = bu;
       if (!std::isfinite(s.tau) || s.tau < 0)
         error = "invalid optical depth";
       h(i) = k;
@@ -954,6 +1088,7 @@ struct BatchSolver {
       }
       auto handles = wave_handles[wave];
       int width = wave_width[wave];
+      const bool bezier = g.options.formal_scheme == FormalScheme::bezier2;
       Kokkos::Timer kernel_timer;
       Kokkos::parallel_for(
           "rt_sign_direction_block_batch",
@@ -982,10 +1117,12 @@ struct BatchSolver {
                 iu += a.weight * value;
               }
               d.values(i) =
-                  mode == 2
-                      ? iu + k.loss * (1 - iu)
-                      : k.attenuation * iu +
-                            (mode == 0 ? k.u * k.bu + k.d * k.source : 0.);
+                  mode == 2 ? iu + k.loss * (1 - iu)
+                            : k.attenuation * iu +
+                                  (mode == 0
+                                       ? (bezier ? k.upstream_source_or_emission
+                                                 : k.u * k.upstream_source_or_emission + k.d * k.source)
+                                       : 0.);
             }
           });
       Kokkos::fence();

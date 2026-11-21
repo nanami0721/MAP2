@@ -5,11 +5,22 @@ struct FaceTemplate {
   int upstream[4][3]{},target[2][3]{},count=0,targets=0,incoming=0;
   double weight[4]{},target_weight[2]{},distance=0;
 };
+struct BezierFaceTemplate {
+  int downstream[4][3]{}, outer_target[2][3]{}, count = 0;
+  double weights[4]{}, forward = 0, target_span = 0;
+};
 struct FaceGrid {
   int n[3]{};
   bool periodic[3]{};
+  KOKKOS_INLINE_FUNCTION int axis_index(Id anchor, int axis) const {
+    if (axis == 0)
+      return anchor % n[0];
+    if (axis == 1)
+      return anchor / n[0] % n[1];
+    return anchor / (Id(n[0]) * n[1]);
+  }
   KOKKOS_INLINE_FUNCTION Id offset(Id anchor,const int *delta) const {
-    int v[3]={int(anchor%n[0]),int(anchor/n[0]%n[1]),int(anchor/(Id(n[0])*n[1]))};
+    int v[3] = {axis_index(anchor, 0), axis_index(anchor, 1), axis_index(anchor, 2)};
     for(int d=0;d<3;++d) {
       v[d]+=delta[d];
       if(periodic[d])v[d]=(v[d]%n[d]+n[d])%n[d];
@@ -22,12 +33,13 @@ struct FacePlan {
   const Geometry &g;
   static constexpr int category_count=216; // six position classes per axis
   FaceGrid grid;
-  std::vector<Id> anchors,halo_ids,divergence_halo_ids;
+  std::vector<Id> anchors,halo_ids,material_halo_ids,divergence_halo_ids;
   std::vector<int> normals;
   std::vector<double> positions;
   std::map<Id,int> combined_index;
-  std::unique_ptr<Exchange> stencil_exchange,divergence_exchange;
+  std::unique_ptr<Exchange> stencil_exchange,material_exchange,divergence_exchange;
   Kokkos::View<FaceTemplate **,Kokkos::LayoutRight> kernels;
+  Kokkos::View<BezierFaceTemplate **,Kokkos::LayoutRight> bezier_kernels;
   Kokkos::View<Id *> anchor_ids;
   Kokkos::View<int *> normal_indices,face_categories,global_lookup;
   Kokkos::View<double *> source,chi,intensity;
@@ -82,6 +94,12 @@ struct FacePlan {
     auto n=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),a.direction);
     kernels=decltype(kernels)("rt_face_geometry_templates",a.size(),dimensions*category_count);
     auto hk=Kokkos::create_mirror_view(kernels);
+    const bool bezier = g.options.formal_scheme == FormalScheme::bezier2;
+    if (bezier)
+      bezier_kernels = decltype(bezier_kernels)("rt_bezier_face_templates", a.size(),
+                                                dimensions * category_count);
+    auto hb = Kokkos::create_mirror_view(bezier_kernels);
+    std::vector<std::set<std::array<int,3>>> material_offsets(category_count);
     std::vector<std::set<std::array<int,3>>> needed_offsets(category_count);
     for(int q=0;q<a.size();++q)for(int d=0;d<dimensions;++d)for(int c=0;c<category_count;++c) {
       Id id=representatives[d*category_count+c];
@@ -101,6 +119,26 @@ struct FacePlan {
         for(int e=0;e<3;++e)k.target[j][e]=offset[e];
         k.target_weight[j]=f.target[j].weight;
       }
+      if (bezier && !f.incoming) {
+        auto &b = hb(q,d*category_count+c);
+        b.count = f.downstream.count;
+        b.forward = f.downstream.ds;
+        b.target_span = f.target_span;
+        for (int j = 0; j < b.count; ++j) {
+          auto offset = relative(f.downstream.links[j].id, id);
+          material_offsets[c].insert(offset);
+          for (int e = 0; e < 3; ++e)
+            b.downstream[j][e] = offset[e];
+          b.weights[j] = f.downstream.links[j].weight;
+        }
+        if (b.target_span > 0)
+          for (int j = 0; j < 2; ++j) {
+            auto offset = relative(f.outer_target[j], id);
+            material_offsets[c].insert(offset);
+            for (int e = 0; e < 3; ++e)
+              b.outer_target[j][e] = offset[e];
+          }
+      }
     }
     Kokkos::deep_copy(kernels,hk);
     std::set<Id> need;
@@ -112,6 +150,24 @@ struct FacePlan {
     stencil_exchange=std::make_unique<Exchange>(g,need);
     for(const auto &rank:stencil_exchange->receive)for(Id id:rank) {
       combined_index[id]=g.ids.size()+halo_ids.size();halo_ids.push_back(id);
+    }
+    if (bezier) {
+      Kokkos::deep_copy(bezier_kernels, hb);
+      need.clear();
+      for (Id id : g.ids)
+        for (const auto &offset : material_offsets[category(g.coord(id))]) {
+          Id target = grid.offset(id, offset.data());
+          if (target < 0)
+            throw std::runtime_error("Bézier face material template crosses nonperiodic domain");
+          if (!combined_index.count(target))
+            need.insert(target);
+        }
+      material_exchange = std::make_unique<Exchange>(g, need);
+      for (const auto &rank : material_exchange->receive)
+        for (Id id : rank) {
+          combined_index[id] = g.ids.size() + halo_ids.size() + material_halo_ids.size();
+          material_halo_ids.push_back(id);
+        }
     }
     global_lookup=Kokkos::View<int *>("rt_face_global_id_index",Id(g.n[0])*g.n[1]*g.n[2]);
     auto hl=Kokkos::create_mirror_view(global_lookup);
@@ -126,8 +182,8 @@ struct FacePlan {
     for(size_t i=0;i<normals.size();++i){hn(i)=normals[i];hc(i)=categories[i];hi(i)=anchors[i];}
     Kokkos::deep_copy(normal_indices,hn);Kokkos::deep_copy(face_categories,hc);Kokkos::deep_copy(anchor_ids,hi);
     int combined=g.ids.size()+halo_ids.size();
-    source=Kokkos::View<double *>("rt_face_source",combined);
-    chi=Kokkos::View<double *>("rt_face_chi",combined);
+    source=Kokkos::View<double *>("rt_face_source",combined + material_halo_ids.size());
+    chi=Kokkos::View<double *>("rt_face_chi",combined + material_halo_ids.size());
     intensity=Kokkos::View<double *>("rt_face_center_intensity",combined);
     addresses=decltype(addresses)("rt_face_owned_addresses",g.ids.size());
     auto ha=Kokkos::create_mirror_view(addresses);
@@ -160,7 +216,7 @@ struct FacePlan {
     Kokkos::deep_copy(minus_node,hm);
   }
   void fill_combined(Kokkos::View<double *> own, Kokkos::View<double *> combined,
-                     int epoch) {
+                     int epoch, bool material = false) {
     stencil_exchange->all_view(own, epoch);
     // Owned centers remain in execution memory; MPI stages halo values only.
     Kokkos::parallel_for("rt_face_copy_owned", int(g.ids.size()),
@@ -174,6 +230,18 @@ struct FacePlan {
     Kokkos::parallel_for("rt_face_copy_halo", int(halo_ids.size()),
                         KOKKOS_LAMBDA(int i) { combined(offset + i) = halo(i); });
     Kokkos::fence();
+    if (material && material_exchange) {
+      material_exchange->all_view(own, epoch);
+      auto extra = Kokkos::View<double *>("rt_face_received_material", material_halo_ids.size());
+      auto values = Kokkos::create_mirror_view(extra);
+      for (size_t i = 0; i < material_halo_ids.size(); ++i)
+        values(i) = material_exchange->halo.at(material_halo_ids[i]);
+      Kokkos::deep_copy(extra, values);
+      const int start = offset + halo_ids.size();
+      Kokkos::parallel_for("rt_face_copy_material_halo", int(extra.extent(0)),
+                          KOKKOS_LAMBDA(int i) { combined(start + i) = extra(i); });
+      Kokkos::fence();
+    }
   }
   void initialize(const Medium &m, const Angles &a, Results &r) {
     Kokkos::Timer timer;
@@ -186,12 +254,18 @@ struct FacePlan {
       own(i) = B(addresses(i, 0), addresses(i, 1), addresses(i, 2));
     });
     Kokkos::fence();
-    fill_combined(own, source, 0);
+    const auto material_messages = material_exchange ? material_exchange->messages : 0;
+    const auto material_wait = material_exchange ? material_exchange->wait_seconds : 0;
+    fill_combined(own, source, 0, true);
     Kokkos::parallel_for("rt_face_pack_chi", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
       own(i) = c(addresses(i, 0), addresses(i, 1), addresses(i, 2));
     });
     Kokkos::fence();
-    fill_combined(own, chi, 1);
+    fill_combined(own, chi, 1, true);
+    if (material_exchange) {
+      r.messages += material_exchange->messages - material_messages;
+      r.wait_seconds += material_exchange->wait_seconds - material_wait;
+    }
     r.face_anchors = anchors;
     r.face_normals = normals;
     r.face_positions = positions;
@@ -211,6 +285,8 @@ struct FacePlan {
     Kokkos::Timer timer;
     fill_combined(centers, intensity, q + 2);
     auto kernels = this->kernels;
+    auto bezier_kernels = this->bezier_kernels;
+    const bool bezier = g.options.formal_scheme == FormalScheme::bezier2;
     auto categories=face_categories;
     auto anchor_ids=this->anchor_ids;
     auto lookup=global_lookup;
@@ -222,7 +298,8 @@ struct FacePlan {
     auto directions = a.direction;
     bool keep = g.options.output_intensity;
     Kokkos::parallel_for("rt_face_formal", int(anchors.size()), KOKKOS_LAMBDA(int f) {
-      auto k = kernels(q,normals_view(f)*category_count+categories(f));
+      const int template_index = normals_view(f) * category_count + categories(f);
+      auto k = kernels(q, template_index);
       Id anchor=anchor_ids(f);
       double value = 0;
       if (k.incoming) {
@@ -244,7 +321,37 @@ struct FacePlan {
           bf += k.target_weight[j] * (at>=0?B(at):NAN);
           cf += k.target_weight[j] * (at>=0?c(at):NAN);
         }
-        value = face_formal_solution(iu, bu, cu, bf, cf, k.distance);
+        if (bezier) {
+          auto b = bezier_kernels(q, template_index);
+          if (b.target_span > 0) {
+            const int lower = lookup(grid.offset(anchor, k.target[0]));
+            const int upper = lookup(grid.offset(anchor, k.target[1]));
+            const int outer_lower = lookup(grid.offset(anchor, b.outer_target[0]));
+            const int outer_upper = lookup(grid.offset(anchor, b.outer_target[1]));
+            // A template category can contain both the last interior face and
+            // other interior faces, so get boundary half spacings from the anchor.
+            const int normal = normals_view(f);
+            const int index = grid.axis_index(anchor, normal);
+            const double left = !grid.periodic[normal] && index == 1
+                                    ? .5 * b.target_span : b.target_span;
+            const double right = !grid.periodic[normal] && index == grid.n[normal] - 3
+                                     ? .5 * b.target_span : b.target_span;
+            bf = midpoint_from_neighbors(B(lower), B(upper), B(outer_lower), B(outer_upper),
+                                         left, right, b.target_span);
+            cf = midpoint_from_neighbors(c(lower), c(upper), c(outer_lower), c(outer_upper),
+                                         left, right, b.target_span);
+          }
+          RayMaterial after;
+          for (int j = 0; j < b.count; ++j) {
+            const int at = lookup(grid.offset(anchor, b.downstream[j]));
+            after.source += b.weights[j] * B(at);
+            after.chi += b.weights[j] * c(at);
+          }
+          value = bezier_segment({bu, cu}, {bf, cf}, after, k.distance, b.forward)
+                      .propagate(iu);
+        } else {
+          value = face_formal_solution(iu, bu, cu, bf, cf, k.distance);
+        }
       }
       F(f) += weights(q) * directions(q, normals_view(f)) * value;
       if (keep)

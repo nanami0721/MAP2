@@ -1,5 +1,5 @@
 #pragma once
-#include <Kokkos_Core.hpp>
+#include "formal.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -16,39 +16,6 @@ using Scalar = Kokkos::View<double **, Kokkos::LayoutRight>; // [block=1,node]
 using Intensity =
     Kokkos::View<double ***, Kokkos::LayoutRight>; // [angle,block=1,node]
 using Vectors = Kokkos::View<double **, Kokkos::LayoutRight>;
-struct Coefficients {
-  double attenuation, upstream, downstream;
-};
-KOKKOS_INLINE_FUNCTION Coefficients coefficients(double t) {
-  if (t == 0)
-    return {1, 0, 0};
-  const double e = Kokkos::exp(-t);
-  double u, d;
-  if (t < 0.01) {
-    // Alternating Taylor sums avoid cancellation of O(t) source weights.
-    u = t *
-        (0.5 +
-         t * (-1.0 / 3 +
-              t * (1.0 / 8 +
-                   t * (-1.0 / 30 +
-                        t * (1.0 / 144 +
-                             t * (-1.0 / 840 +
-                                  t * (1.0 / 5760 + t * (-1.0 / 45360))))))));
-    d = t *
-        (0.5 +
-         t * (-1.0 / 6 +
-              t * (1.0 / 24 +
-                   t * (-1.0 / 120 +
-                        t * (1.0 / 720 +
-                             t * (-1.0 / 5040 +
-                                  t * (1.0 / 40320 + t * (-1.0 / 362880))))))));
-  } else {
-    const double f = -Kokkos::expm1(-t) / t;
-    u = f - e;
-    d = 1 - f;
-  }
-  return {e, u, d};
-}
 struct Geometry {
   int n[3] = {1, 1, 1};
   double lower[3] = {0, 0, 0}, upper[3] = {1, 1, 1};
@@ -227,7 +194,8 @@ inline void validate_medium(Medium &m) {
   Kokkos::deep_copy(m.source, b);
 }
 inline void sweep_direction(const Geometry &g, const Medium &m, const Angles &a,
-                            const Boundary &boundary, int q, Results &r) {
+                            const Boundary &boundary, int q, Results &r,
+                            FormalScheme scheme = FormalScheme::linear) {
   auto hn =
       Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), a.direction);
   int sign[3] = {1, 1, 1};
@@ -329,6 +297,61 @@ inline void sweep_direction(const Geometry &g, const Medium &m, const Angles &a,
             bu += wt * B(0, up);
             cu += wt * chi(0, up);
           }
+          if (scheme == FormalScheme::bezier2) {
+            double forward = std::numeric_limits<double>::max();
+            int next_plane = -1;
+            for (int d = 0; d < dimensions; ++d) {
+              if (n(q, d) == 0)
+                continue;
+              const int next = idx[d] + sgn[d];
+              if (next < 0 || next >= nn[d]) {
+                next_plane = -1;
+                break;
+              }
+              const double step = (coords(d, next) - coords(d, idx[d])) / n(q, d);
+              if (step < forward) {
+                forward = step;
+                next_plane = d;
+              }
+            }
+            RayMaterial after;
+            if (next_plane < 0)
+              forward = 0;
+            else {
+              for (int d = 0; d < dimensions; ++d) {
+                frac[d] = n(q, d) == 0 ? 0 :
+                    Kokkos::min(1., n(q, d) * forward /
+                        (coords(d, idx[d] + sgn[d]) - coords(d, idx[d])));
+              }
+              for (int mask = 0; mask < (1 << dimensions); ++mask) {
+                double weight = 1;
+                int v[3] = {idx[0], idx[1], idx[2]};
+                for (int d = 0; d < dimensions; ++d) {
+                  if (d == next_plane) {
+                    if (mask & (1 << d))
+                      weight = 0;
+                    v[d] += sgn[d];
+                  } else if (mask & (1 << d)) {
+                    weight *= frac[d];
+                    v[d] += sgn[d];
+                  } else
+                    weight *= 1 - frac[d];
+                }
+                if (weight > 0) {
+                  const int down = (v[2] * ny + v[1]) * nx + v[0];
+                  after.source += weight * B(0, down);
+                  after.chi += weight * chi(0, down);
+                }
+              }
+            }
+            auto segment = bezier_segment({bu, cu}, {B(0, p), chi(0, p)}, after, ds, forward);
+            if (!Kokkos::isfinite(segment.depth) || segment.depth < 0) {
+              Kokkos::atomic_inc(&errors(0));
+              return;
+            }
+            I(q, 0, p) = segment.propagate(iu);
+            return;
+          }
           double tau = (0.5 * cu + 0.5 * chi(0, p)) * ds;
           if (!Kokkos::isfinite(tau) || tau < 0) {
             Kokkos::atomic_inc(&errors(0));
@@ -398,7 +421,8 @@ inline void moments(const Geometry &g, const Medium &m, const Angles &a,
   Kokkos::fence();
 }
 inline Results solve(const Geometry &g, Medium &m, const Angles &a,
-                     const Boundary &boundary) {
+                     const Boundary &boundary,
+                     FormalScheme scheme = FormalScheme::linear) {
   Kokkos::Timer initialization_timer;
   if (a.direction.extent(0) != a.weight.extent(0) ||
       a.direction.extent(1) != 3 || a.size() < 1)
@@ -437,7 +461,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
   r.initialization_seconds = initialization_timer.seconds();
   Kokkos::Timer timer;
   for (int q = 0; q < a.size(); ++q)
-    sweep_direction(g, m, a, boundary, q, r);
+    sweep_direction(g, m, a, boundary, q, r, scheme);
   r.sweep_seconds = timer.seconds();
   timer.reset();
   moments(g, m, a, r);

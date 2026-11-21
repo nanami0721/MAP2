@@ -1,7 +1,8 @@
 """Offline validation of all distributed shards, without importing solver code."""
 
 import hashlib, json, pathlib, math
-from reference import np, h5py, PI, SIGMA, BSTAR, L, angles, canonical_rule
+from reference import (np, h5py, PI, SIGMA, BSTAR, L, angles, canonical_rule,
+                       validate_formal_scheme)
 
 
 def load(run):
@@ -15,6 +16,7 @@ def load(run):
         != s["config_sha256"]
     ):
         raise ValueError("config SHA256 mismatch")
+    validate_formal_scheme(c, s)
 
     def finite_metadata(value):
         if isinstance(value, float) and not math.isfinite(value):
@@ -302,7 +304,7 @@ def validate(run):
     Q = f["Qabs"]
     weights = f["weights"]
     directions = f["angles"]
-    checks = {}
+    checks = {"formal_scheme_metadata": True}
     if c.get("shared_face_heating", False):
         from validate_faces import validate_faces
         checks.update(validate_faces(c, s, f))

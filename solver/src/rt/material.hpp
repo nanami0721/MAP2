@@ -91,6 +91,10 @@ struct MaterialAdapter {
     return from_internal(rho, internal);
   }
 };
+KOKKOS_INLINE_FUNCTION double radiation_fraction_timestep(const MaterialResult &m,
+                                                           double qrad, double safety) {
+  return qrad != 0 ? safety * m.C * m.T / Kokkos::abs(qrad) : INFINITY;
+}
 struct RadiationResponseBound {
   double source_sensitivity = 0, opacity_sensitivity = 0,
          intensity_max = 0, face_rate = 0;
@@ -115,7 +119,7 @@ struct RadiationResponseBound {
                                             double hmax, double safety=.1) const {
     double rate=local_rate(m,J,qabs,qface,hmax);
     double relaxation=rate>0 ? safety/rate : INFINITY;
-    double fraction=qrad!=0 ? safety*m.C*m.T/Kokkos::abs(qrad) : INFINITY;
+    double fraction=radiation_fraction_timestep(m,qrad,safety);
     return relaxation<fraction ? relaxation:fraction;
   }
 };
