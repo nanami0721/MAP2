@@ -119,8 +119,8 @@ the same policy and numerical cap, including when the MPI layout changes.
 ## Experimental inputs and recorded fields
 
 Set `radiation=gray_lte` with the usual coupling and quadrature keys.
-At present this candidate uses linear formal and linear upstream schemes
-and supports moments audit. Required matching controls are
+At present this candidate uses linear formal and linear upstream schemes.
+Required matching controls are
 `radiation_hybrid_cut_cells` and `radiation_hybrid_overlap_cells`.
 Use `radiation_absorption_table` and `radiation_transport_table`
 with their respective `_sha256` keys for EOS-bound sources. The
@@ -132,6 +132,15 @@ or `prescribed_flux`. In the latter mode
 `radiation_hybrid_match_tolerance` override the documented thresholds.
 Checkpoint compatibility fixes cut, width, thresholds, bottom, and
 whether a role-bearing table or constant supplies opacity.
+
+Use `radiation_audit=events` to save moments and shared faces once per
+stored accepted state in `radiation_accepted/state_*`. Convection statistics
+consume these snapshots. The normal radiation and solar step ledgers still
+record each accepted step. For independent reconstruction of RK radiation
+and fluid stages, use `radiation_audit=moments`. The event audit verifies the
+snapshot shards and applies the scalar ledger checks. An exact storage
+roundoff certificate requires raw RK fields. Audit mode can change at
+checkpoint restart. Each run records the SHA-256 of its own input file.
 
 Moment shards include total merged face flux, native SC flux,
 native diffusion flux, face weight, and the explicit upper SC defect. The

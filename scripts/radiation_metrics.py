@@ -1,4 +1,4 @@
-"""Recompute accepted radiation RK books from immutable stage-field shards."""
+"""Validate radiation ledgers, raw RK stages, and accepted output fields."""
 import hashlib,json,math,pathlib,sys
 import h5py
 import numpy as np
@@ -190,8 +190,34 @@ def audit_input_mode(summary):
         if key in options:raise ValueError('duplicate audit input key')
         options[key]=value
     mode=options.get('radiation_audit','none')
-    if mode not in ('none','stages','moments'):raise ValueError('unsupported audit input mode')
+    if mode not in ('none','stages','moments','events'):raise ValueError('unsupported audit input mode')
+    if summary.get('radiation_audit_mode',mode)!=mode:raise ValueError('radiation audit mode disagrees with input')
     return mode
+
+
+def audit_accepted_events(run, summary):
+    from nd_metrics import events
+    manifests = {}
+    for event in events(run):
+        context = json.loads(event.read_text())
+        if context['config']!=summary['config'] or context['build']!=summary['build']:
+            raise ValueError('accepted radiation event/run config/build mismatch')
+        if context['input_sha256']!=summary['input_sha256']:
+            raise ValueError('accepted radiation event/run input mismatch')
+        step = checked_integer(context['clock']['nstep'],'accepted event nstep')
+        manifests.setdefault(f'state_{step}',event)
+    root = run/'radiation_accepted'
+    if not root.is_dir() or {item.name for item in root.iterdir()}!=manifests.keys():
+        raise ValueError('accepted radiation event coverage mismatch')
+    for name,event in manifests.items():
+        directory = root/name
+        manifest = json.loads((directory/'manifest.json').read_text())
+        if manifest.get('output_mode')!='moments_faces':
+            raise ValueError('accepted radiation event requires moments and faces')
+        _, _, meta = stage_fields(directory, return_fields=True, accepted_context=event)
+        if meta['output_intensity'] is not False:
+            raise ValueError('unexpected angular intensity in accepted radiation event')
+    return len(manifests)
 
 
 def audit_quiet_endpoint(run, summary, final_manifest):
@@ -238,7 +264,16 @@ def audit_radiation(run):
         from solar_metrics import accepted_solar_steps
         solar_rows = {row['step']:row for row in accepted_solar_steps(run, summary)}
     raw_available=(run/'radiation_audit').is_dir()
-    if accepted and not raw_available and audit_input_mode(summary)!='none':raise ValueError('required accepted radiation raw audits missing')
+    mode = None
+    if 'radiation_audit_mode' in summary or (accepted and not raw_available):
+        mode = audit_input_mode(summary)
+    accepted_events = 0
+    if mode == 'events':
+        if (run/'radiation_audit').exists():
+            raise ValueError('unexpected radiation RK stage audits in events mode')
+        accepted_events = audit_accepted_events(run,summary)
+    elif accepted and not raw_available and mode != 'none':
+        raise ValueError('required accepted radiation raw audits missing')
     worst=0.;stages=0;books=[]
     previous=None;snap_proofs=[]
     for row in rows:
@@ -271,7 +306,7 @@ def audit_radiation(run):
         if row['time_end']!=row['time_start']+row['dt_solver']:raise ValueError('RK accepted clock is not actual pre-snap dt sum')
         expected_source=0.;absolute=0.;expected_boundary=0.;fluid_stages=[];fluid_folders=[]
         for entry in row['stages']:
-            if (run/'radiation_audit').is_dir():
+            if raw_available:
                 attempt=run/'radiation_audit'/f"step_{entry['state_version']}_attempt_{entry['attempt']}"
                 status=json.loads((attempt/'attempt_status.json').read_text())
                 for key in ['state_version','attempt']:checked_integer(status[key],'attempt status '+key)
@@ -389,12 +424,15 @@ def audit_radiation(run):
                               absolute_residual_cgs=residual,ratio_to_accepted_bound=residual/limit)
     if abs(cumulative_residual)>cumulative_limit:
         raise ValueError('cumulative actual gas/fluid/RK source defect')
+    evidence = 'accepted_events_and_ledger' if mode == 'events' else (
+        'zero_step_no_rhs' if not accepted else 'independent_raw' if raw_available else 'ledger_only')
     return dict(status='pass',accepted_steps=len(rows),raw_RHS_stages=stages,
+                authenticated_radiation_events=accepted_events,
                 max_single_step_algebraic_defect=worst,
                 weak_wave_arithmetic_branch=branch,
                 original_single_step_failures=original_failures,
                 exact_storage_certificate_branch=exact_branch,
-                evidence_mode='zero_step_no_rhs' if not accepted else 'independent_raw' if raw_available else 'ledger_only',
+                evidence_mode=evidence,
                 independently_certified_raw_stages=stages,
                 authenticated_event_clock_snaps=snap_proofs,
                 cumulative_storage_allowance_cgs=0.,

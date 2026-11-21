@@ -50,7 +50,11 @@ struct Config {
           "141cc1a327f048d8f3bc6ef03aa7baa20cb67c52b3de20f0f442bb65b0016c52",
       eos_abundance_sha256 = "none", eos_energy_zero = "neutral-H-ground";
   double unit_density = 1, unit_length = 1, unit_velocity = 1;
-  bool radiation = false, radiation_audit = false, radiation_audit_intensity=true, opacity_qualification=false;
+  bool radiation = false, opacity_qualification=false;
+  std::string radiation_audit = "none";
+  bool audit_radiation_events() const { return radiation_audit != "none"; }
+  bool audit_radiation_stages() const { return radiation_audit == "moments" || radiation_audit == "stages"; }
+  bool audit_radiation_intensity() const { return radiation_audit == "stages"; }
   std::string opacity_table,opacity_table_sha256,opacity_model_sha256,
               opacity_acceptance,opacity_acceptance_sha256,opacity_acceptance_report_sha256;
   std::string radiation_mode="thermal_only", opacity_model="constant", opacity_mean="planck",
@@ -302,10 +306,10 @@ inline Config read_config(const std::string &path) {
   if (radiation != "off" && radiation != "gray_lte")
     throw std::runtime_error("unknown radiation model");
   c.radiation = radiation == "gray_lte";
-  auto radiation_audit=str("radiation_audit","none");
-  if(radiation_audit!="none"&&radiation_audit!="stages"&&radiation_audit!="moments")throw std::runtime_error("unknown radiation audit mode");
-  c.radiation_audit=radiation_audit!="none";
-  c.radiation_audit_intensity=radiation_audit!="moments";
+  c.radiation_audit=str("radiation_audit","none");
+  if(c.radiation_audit!="none" && c.radiation_audit!="stages" &&
+     c.radiation_audit!="moments" && c.radiation_audit!="events")
+    throw std::runtime_error("unknown radiation audit mode");
   c.radiation_mode = str("radiation_mode", "thermal_only");
   c.opacity_model = str("opacity_model", "constant");
   c.opacity_table=str("opacity_table","");c.opacity_table_sha256=str("opacity_table_sha256","");
@@ -418,7 +422,7 @@ inline Config read_config(const std::string &path) {
          c.radiation_diffusion_bottom_boundary != "one_sided_gradient") ||
         (c.radiation_diffusion_bottom_boundary == "one_sided_gradient" &&
          m.count("radiation_diffusion_bottom_flux")) ||
-        (c.radiation_audit && c.radiation_audit_intensity))
+        c.audit_radiation_intensity())
       throw std::runtime_error("invalid experimental hybrid radiation configuration");
     for (auto *locator: {&c.radiation_absorption_table, &c.radiation_transport_table})
       if (!locator->empty() && std::filesystem::path(*locator).is_relative())

@@ -732,6 +732,7 @@ inline void run(const RunOptions &request) {
          {"boundary_flux_budget", budget},
          {"radiation_source_budget_solver",radiation_source_solver},
          {"radiation_cumulative_budget",r.radiation_budget},
+         {"radiation_audit_mode",m.c.radiation_audit},
          {"radiation_scalar_trace",scalar_radiation_trace?"accepted_steps":"off_benchmark_quiet"},
          {"divB_normalized", normalized_div(stats, m.g)},
          {"integral_names", integral_names(m.g.magnetic)},

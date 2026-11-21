@@ -95,7 +95,7 @@ public:
     namespace dist=rt::distributed;
     dist::Options options;
     options.shared_face_heating=true;
-    options.output_intensity=m.c.radiation_audit&&m.c.radiation_audit_intensity;
+    options.output_intensity=m.c.audit_radiation_intensity();
     options.packs_per_rank=m.c.packs;
     options.angle_batch_size=m.c.radiation_batch;
     options.formal_scheme=rt::parse_formal_scheme(m.c.radiation_formal_scheme);
@@ -248,7 +248,7 @@ public:
       rhs.boundary_flux = h.lower_flux + h.upper_flux;
       rhs.absolute_boundary_flux = h.absolute_boundary;
       transfer_seconds += MPI_Wtime()-phase_started;
-      if (mesh.c.radiation_audit && stage >= 0)
+      if (mesh.c.audit_radiation_stages() && stage >= 0)
         write_audit(rhs);
       return rhs;
     }
@@ -454,7 +454,7 @@ public:
     rhs.boundary_flux=budgets[2];rhs.absolute_boundary_flux=budgets[3];
     rhs.lower_boundary_flux=budgets[4];rhs.upper_boundary_flux=budgets[5];
     budget_seconds+=MPI_Wtime()-phase_started;
-    if(mesh.c.radiation_audit&&stage>=0)write_audit(rhs);
+    if(mesh.c.audit_radiation_stages()&&stage>=0)write_audit(rhs);
     return rhs;
   }
   void reset_performance() {
@@ -652,12 +652,12 @@ public:
         {"periodic_matvecs",rhs.transfer->matvecs},{"periodic_residual_I",rhs.transfer->residual_I},
         {"periodic_residual_rhs",rhs.transfer->residual_rhs},
         {"periodic_residual_history",rhs.transfer->residual_history},
-        {"output_intensity",mesh.c.radiation_audit_intensity},
+        {"output_intensity",mesh.c.audit_radiation_intensity()},
         {"formal_scheme",mesh.c.radiation_formal_scheme},
         {"upstream_scheme",mesh.c.radiation_upstream_scheme},
         {"timestep_policy",mesh.c.radiation_formal_scheme=="linear"&&mesh.c.radiation_upstream_scheme=="linear"?
           "linear_response_and_thermal_fraction":"fixed_cap_and_thermal_fraction"},
-        {"output_mode",mesh.c.radiation_audit_intensity?"full_intensity":"moments_faces"},
+        {"output_mode",mesh.c.audit_radiation_intensity()?"full_intensity":"moments_faces"},
         {"material_boundary","convex rho and recovered internal-energy density from same-stage fluid ghosts"}};
       if (rhs.hybrid) {
         metadata["hybrid"] = rhs.hybrid_budget();
@@ -707,7 +707,7 @@ public:
       for(size_t i=0;i<count;++i) {
         auto a=geometry->address[i];for(int d=0;d<3;++d)F[3*i+d]=hf(a[0],a[1],a[2],d);
       }
-      if(mesh.c.radiation_audit_intensity) {
+      if(mesh.c.audit_radiation_intensity()) {
         auto hi=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),rhs.transfer->intensity);
         std::vector<double> I(angles.size()*count);
         for(size_t i=0;i<count;++i) {
@@ -740,7 +740,7 @@ public:
         dataset(file,"hybrid_cut_B_chi_gradB_cgs",{cut.extent(0),5},
             H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,cut.data());
       }
-      if(mesh.c.radiation_audit_intensity) {
+      if(mesh.c.audit_radiation_intensity()) {
         auto faceI=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),result.Iface);
         dataset(file,"Iface",{hsize_t(angles.size()),nf},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,faceI.data());
       }
@@ -758,14 +758,14 @@ public:
       if(output_failure(accepted_state?"accepted_manifest":"manifest",rhs.state_version,rhs.attempt,rhs.stage))
         throw std::runtime_error("injected radiation manifest publication failure");
       write_json(directory/"manifest.json",{{"format","map.radiation.rhs.audit.v1"},
-       {"status","success"},{"output_mode",mesh.c.radiation_audit_intensity?"full_intensity":"moments_faces"},
+       {"status","success"},{"output_mode",mesh.c.audit_radiation_intensity()?"full_intensity":"moments_faces"},
        {"state_version",rhs.state_version},{"attempt",rhs.attempt},{"stage",rhs.stage},{"shards",shards}});
     }catch(const std::exception &e){error=e.what();}
     dist::coordinated(geometry->comm,error);
     MPI_Barrier(geometry->comm);
   }
   void write_fluid_audit(int stage,long long version,int attempt,bool thermal_only,bool safety_retry) {
-    if(!mesh.c.radiation_audit)return;
+    if(!mesh.c.audit_radiation_stages())return;
     WallAccumulator io_wall(audit_seconds);
     fs::path directory=fs::path(run_directory)/"radiation_audit"/
       ("step_"+std::to_string(version)+"_attempt_"+std::to_string(attempt))/("stage_"+std::to_string(stage));
@@ -827,7 +827,7 @@ public:
     rt::distributed::coordinated(geometry->comm,error);
   }
   void finalize_attempt(long long version,int attempt,bool accepted) {
-    if(!mesh.c.radiation_audit)return;
+    if(!mesh.c.audit_radiation_stages())return;
     WallAccumulator io_wall(audit_seconds);
     fs::path directory=fs::path(run_directory)/"radiation_audit"/
       ("step_"+std::to_string(version)+"_attempt_"+std::to_string(attempt));
@@ -841,7 +841,7 @@ public:
   }
   void refresh_output(long long version) {
     auto rhs=evaluate(0,version,0,-1);
-    if(mesh.c.radiation_audit)write_audit(rhs,true);
+    if(mesh.c.audit_radiation_events())write_audit(rhs,true);
     if(mesh.radiation_diagnostics.empty())
       for(auto &p:mesh.packs)mesh.radiation_diagnostics.emplace_back(
         "accepted_radiation_diagnostics",p.d.count,10,mesh.g.n[2],mesh.g.n[1],mesh.g.n[0]);
