@@ -553,7 +553,8 @@ struct Mesh {
         int z[3] = {g.n[0], g.n[1], g.n[2]};
         ++z[a];
         v.f[a] = alloc("face_flux", v.count, nv, z[2], z[1], z[0]);
-        if (g.magnetic && g.contact) {
+        if (g.magnetic && (g.contact ||
+                          (c.problem == "solar_column" && a == Grid::vertical))) {
           int z2[3] = {n[0], n[1], n[2]};
           ++z2[a];
           v.aux[a] = alloc("face_induction_flux_velocity", v.count, CT_NVAR,

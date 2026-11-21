@@ -143,6 +143,8 @@ def assemble(manifest):
                 raise ValueError('radiation T does not match accepted energy')
     result=dict(U=u,B=B,p=pressure,div=div,metadata=m,divB_normalized=norm,dx=dx)
     if 'radiation_diagnostics' in arrays:result['radiation_diagnostics']=arrays['radiation_diagnostics']
+    if mag and 'solar_column' in c:
+        result['B_faces'] = [arrays['B'+'xyz'[axis]+'Face'][0] for axis in range(d)]
     return result
 
 def _audit_raw(run,initial_manifest=None):
@@ -177,6 +179,9 @@ def _audit_raw(run,initial_manifest=None):
         if 'solar_column' in c:
             from solar_metrics import solar_endpoint_budget
             solar_budget = solar_endpoint_budget(run, initial_data, last, s)
+            if c['physics'] == 'ideal_mhd':
+                from solar_metrics import verify_vertical_magnetic_flux
+                solar_budget['vertical_magnetic_flux'] = verify_vertical_magnetic_flux(initial_data, data, c)
             raw_residual[indices] = [solar_budget['mass'], solar_budget['gas']]
         relative_mass_energy=float(np.max(np.abs(raw_residual[indices])/physical_scale))
         if np.max(np.abs(raw_initial[indices]-initial[indices])/physical_scale)>1e-12:raise ValueError('initial raw/online physical integral mismatch')

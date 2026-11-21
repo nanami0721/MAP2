@@ -248,7 +248,11 @@ inline void run(const RunOptions &request) {
           bool local_timestep_only=false;
           try {
             radiation_rhs=radiation->evaluate(stage,r.step,retry,stage);
-            if(stage==0)dt=std::min(dt,radiation_rhs.timestep);
+            if (stage == 0) {
+              const double guard = solar && m.c.radiation_fixed_dt == 0.
+                  ? Config::solar_radiation_predictor_headroom : 1.;
+              dt = std::min(dt, guard * radiation_rhs.timestep);
+            }
             else if(dt>radiation_rhs.timestep*(1+1e-12)) {
               radiation_error="radiation_stage2_timestep_violation";
               local_timestep_only=true;

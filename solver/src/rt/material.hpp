@@ -97,9 +97,9 @@ KOKKOS_INLINE_FUNCTION double radiation_fraction_timestep(const MaterialResult &
 }
 struct RadiationResponseBound {
   double source_sensitivity = 0, opacity_sensitivity = 0,
-         intensity_max = 0, face_rate = 0;
+         intensity_max = 0, face_rate = 0, incoming_sensitivity = 0;
   KOKKOS_INLINE_FUNCTION double intensity_sensitivity() const {
-    return source_sensitivity + 2*intensity_max*opacity_sensitivity;
+    return maxd(source_sensitivity, incoming_sensitivity) + 2*intensity_max*opacity_sensitivity;
   }
   KOKKOS_INLINE_FUNCTION double local_rate(const MaterialResult &m, double J,
                                           double qabs, double qface, double hmax) const {

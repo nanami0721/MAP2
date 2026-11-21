@@ -129,7 +129,9 @@ inline void write_solar_profile(Mesh &m, const fs::path &directory, long long st
   for (size_t k = 0; k < m.packs.size(); ++k) {
     const auto &p = m.packs[k];
     const auto u = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{}, p.d.u[0]);
-    Array::HostMirror rt;
+    Array::HostMirror rt, normal_field;
+    if (g.magnetic)
+      normal_field = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{}, p.d.b[0][0]);
     if (m.c.radiation)
       rt = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{}, m.radiation_diagnostics[k]);
     for (const auto &b : p.blocks)
@@ -141,7 +143,18 @@ inline void write_solar_profile(Mesh &m, const fs::path &directory, long long st
           const double component = u(b.slot, MOM + a, 0, 0, i + G) / rho;
           speed2 += component * component;
         }
-        const auto th = g.eos.from_rho_e(rho, u(b.slot, EN, 0, 0, i + G) / rho - .5 * speed2);
+        double field2 = 0.;
+        if (g.magnetic) {
+          const double normal = .5 * (normal_field(b.slot, 0, 0, 0, i + G) +
+                                      normal_field(b.slot, 0, 0, 0, i + G + 1));
+          field2 = normal * normal;
+          for (int a = 1; a < V; ++a) {
+            const double field = u(b.slot, CB + a - D, 0, 0, i + G);
+            field2 += field * field;
+          }
+        }
+        const auto th = g.eos.from_rho_e(rho, u(b.slot, EN, 0, 0, i + G) / rho -
+                                            .5 * (speed2 + field2 / rho));
         auto *row = profile.data() + count * (b.start[0] + i);
         row[0] = rho * g.eos.units().density;
         row[1] = th.p * g.eos.units().pressure();

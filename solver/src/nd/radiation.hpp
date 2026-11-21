@@ -10,6 +10,26 @@ struct RadiationNode {
   int pack=0, slot=0, x[3]{}, boundary_offset[3]{};
   bool center=false;
 };
+KOKKOS_INLINE_FUNCTION double radiation_thermal_density(const DevicePack &pack,
+    int state, int slot, const int *x, double rho, bool magnetic) {
+  double thermal = at(pack.u[state], slot, EN, x);
+  for (int d = 0; d < V; ++d) {
+    const double momentum = at(pack.u[state], slot, MOM + d, x);
+    thermal -= .5 * momentum * momentum / rho;
+    if (magnetic) {
+      double field = 0.;
+      if (d < D) {
+        int y[3] = {x[0], x[1], x[2]};
+        ++y[d];
+        field = .5 * (at(pack.b[state][d], slot, 0, x) +
+                      at(pack.b[state][d], slot, 0, y));
+      } else
+        field = at(pack.u[state], slot, CB + d - D, x);
+      thermal -= .5 * field * field;
+    }
+  }
+  return thermal;
+}
 struct RadiationRhs {
   std::shared_ptr<rt::distributed::Results> transfer;
   double timestep=INFINITY, volume_source=0, absolute_source=0,
@@ -46,6 +66,7 @@ class RadiationDriver {
   Kokkos::View<rt::MaterialResult *> material;
   Kokkos::View<int *[3]> rt_addresses;
   Kokkos::View<double *> boundary_factors;
+  Kokkos::View<double *[2]> diffusion_response;
   double face_geometric=0,hmax_cgs=0,cell_volume_cgs=1;
 public:
   size_t energy_workspace_extent() const { return nodes.extent(0); }
@@ -95,6 +116,8 @@ public:
     nodes=decltype(nodes)("fluid_to_rt_nodes",geometry->ids.size());
     material=decltype(material)("rt_material_stage",geometry->ids.size());
     rt_addresses=decltype(rt_addresses)("rt_stage_addresses",geometry->ids.size());
+    if (m.c.radiation_boundary == "solar_diffusion_vacuum" && m.c.radiation_fixed_dt == 0)
+      diffusion_response = decltype(diffusion_response)("solar_diffusion_response", geometry->ids.size());
     auto hn=Kokkos::create_mirror_view(nodes);
     auto ha=Kokkos::create_mirror_view(rt_addresses);
     for(size_t i=0;i<geometry->ids.size();++i) {
@@ -168,20 +191,8 @@ public:
             } else if((mask>>d)&1)weight=0;
           }
           if(weight==0)continue;
-          double r=at(fluid_pack.u[state],node.slot,RHO,x);
-          double e=at(fluid_pack.u[state],node.slot,EN,x);
-          for(int d=0;d<V;++d) {
-            double momentum=at(fluid_pack.u[state],node.slot,MOM+d,x);
-            e-=.5*momentum*momentum/r;
-            if(magnetic) {
-              double B=0;
-              if(d<D) {
-                int y[3]={x[0],x[1],x[2]};++y[d];
-                B=.5*(at(fluid_pack.b[state][d],node.slot,0,x)+at(fluid_pack.b[state][d],node.slot,0,y));
-              } else B=at(fluid_pack.u[state],node.slot,CB+d-D,x);
-              e-=.5*B*B;
-            }
-          }
+          const double r = at(fluid_pack.u[state],node.slot,RHO,x);
+          const double e = radiation_thermal_density(fluid_pack,state,node.slot,x,r,magnetic);
           rho+=weight*r;thermal+=weight*e;
         }
         auto value=adapter.from_internal(rho,inject_illegal?-1:thermal,false);
@@ -207,6 +218,8 @@ public:
     material_failures(invalid,"opacity",rhs);
     opacity_seconds+=MPI_Wtime()-phase_started;opacity_queries+=nodes.extent(0);
     phase_started=MPI_Wtime();
+    const bool diffusion_adaptive = boundary_kind == 3 && mesh.c.radiation_fixed_dt == 0.;
+    const auto response = diffusion_response;
     if (boundary_kind == 3) {
       const auto directions = angles.direction;
       const double dz = geometry->dx[Grid::vertical];
@@ -215,24 +228,23 @@ public:
         KOKKOS_LAMBDA(int i, int &bad) {
           constexpr int z = Grid::vertical;
           const auto node = nodes(i);
+          if (diffusion_adaptive)
+            response(i,0) = response(i,1) = 0.;
           if (node.boundary_offset[z] != -1)
             return;
           const auto pack = packs(node.pack);
           const auto u = pack.u[state];
-          double planck[2]{};
+          double planck[2]{}, source_sensitivity[2]{};
           for (int k = 0; k < 2; ++k) {
             int x[3] = {node.x[0], node.x[1], node.x[2]};
             x[z] += k;
             const double r = at(u, node.slot, RHO, x);
-            double e = at(u, node.slot, EN, x);
-            for (int a = 0; a < V; ++a) {
-              const double mom = at(u, node.slot, MOM + a, x);
-              e -= .5 * mom * mom / r;
-            }
+            const double e = radiation_thermal_density(pack,state,node.slot,x,r,magnetic);
             const auto a = adapter.from_internal(r, e, false);
             if (a.status != rt::MaterialStatus::ok)
               ++bad;
             planck[k] = a.B;
+            source_sensitivity[k] = a.source_energy_sensitivity;
           }
           const double extinction = material(i).opacity.chi;
           if (!(extinction > 0)) {
@@ -250,6 +262,19 @@ public:
             if (!finite(intensity) || intensity < 0)
               ++bad;
             incoming(q,p,b,n) = intensity;
+            if (diffusion_adaptive) {
+              // I = (1.5 + a) B0 - (0.5 + a) B1, a = mu/(chi*dz).
+              // Bound the perturbation induced by each Planck function and
+              // by the temperature sensitivity of the boundary opacity.
+              const double a = mu / (extinction * dz);
+              const double sensitivity = (1.5 + a) * source_sensitivity[0] +
+                  (.5 + a) * source_sensitivity[1] +
+                  a * absd(planck[0] - planck[1]) * material(i).logchi_energy_sensitivity;
+              if (!finite(sensitivity))
+                ++bad;
+              response(i,0) = maxd(response(i,0), sensitivity);
+              response(i,1) = maxd(response(i,1), intensity);
+            }
           }
         }, bad_boundary);
       MPI_Allreduce(MPI_IN_PLACE, &bad_boundary, 1, MPI_INT, MPI_SUM, geometry->comm);
@@ -257,12 +282,12 @@ public:
         throw std::runtime_error("solar diffusion lower boundary returned inadmissible incident intensity");
     }
     const bool linear_response_bound =
-        boundary_kind != 3 && geometry->options.formal_scheme == rt::FormalScheme::linear &&
+        (boundary_kind != 3 || diffusion_adaptive) && geometry->options.formal_scheme == rt::FormalScheme::linear &&
         geometry->options.upstream_scheme == rt::UpstreamScheme::linear;
     rt::RadiationResponseBound bound;
     const double hmax = hmax_cgs;
     if (linear_response_bound) {
-      double maxima[3]{};
+      double maxima[4]{};
       for(int which=0;which<3;++which) {
         double maximum=0;
         Kokkos::parallel_reduce("radiation_sensitivity_max",int(nodes.extent(0)),
@@ -270,12 +295,19 @@ public:
             auto m=material(i);
             double value=which==0?m.source_energy_sensitivity:
                          which==1?m.logchi_energy_sensitivity:m.B;
+            if (diffusion_adaptive && which == 2)
+              value = maxd(value, response(i,1));
             if(value>v)v=value;
           },Kokkos::Max<double>(maximum));
         maxima[which]=maximum;
       }
       if(boundary_kind==1)maxima[2]=std::max(maxima[2],rt::sigma_sb/rt::pi*std::pow(boundary_T,4));
-      MPI_Allreduce(MPI_IN_PLACE,maxima,3,MPI_DOUBLE,MPI_MAX,geometry->comm);
+      if (diffusion_adaptive)
+        Kokkos::parallel_reduce("solar_diffusion_sensitivity_max", int(nodes.extent(0)),
+          KOKKOS_LAMBDA(int i, double &v) { v = maxd(v, response(i,0)); },
+          Kokkos::Max<double>(maxima[3]));
+      MPI_Allreduce(MPI_IN_PLACE,maxima,diffusion_adaptive ? 4 : 3,MPI_DOUBLE,MPI_MAX,geometry->comm);
+      bound.incoming_sensitivity=maxima[3];
       bound.source_sensitivity=maxima[0];bound.opacity_sensitivity=maxima[1];bound.intensity_max=maxima[2];
       bound.face_rate=2*bound.intensity_sensitivity()*face_geometric;
     }

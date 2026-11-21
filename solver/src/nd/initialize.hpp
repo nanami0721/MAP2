@@ -257,7 +257,10 @@ inline void initialize(Mesh &m) {
             for (int d = 0; d < 3; ++d)
               lower[d] = g.lo[d] + (block.start[d] + x[d]) * g.dx[d];
             double v = 0;
-            if (m.c.problem == "field_loop" && a < 2) {
+            if (g.gravity != 0) {
+              const double field[3] = {m.c.magnetic_x, m.c.magnetic_y, m.c.magnetic_z};
+              v = field[a];
+            } else if (m.c.problem == "field_loop" && a < 2) {
               v = a == 0 ? (potential(lower[0], lower[1] + g.dx[1]) -
                             potential(lower[0], lower[1])) /
                                g.dx[1]
@@ -300,11 +303,30 @@ inline void initialize(Mesh &m) {
           const int i = block.start[z] + x[z];
           const auto ref = g.solar_cells(i);
           const double phase = (i + .5) / g.global[z];
-          const double v = m.c.solar_velocity_amplitude *
-                           std::exp(-64 * (phase - .5) * (phase - .5));
+          const double pulse = m.c.solar_velocity_amplitude *
+                               std::exp(-64 * (phase - .5) * (phase - .5));
+          double velocity[V]{};
+          if (m.c.solar_perturbation == "vertical_pulse")
+            velocity[z] = pulse;
+          else if (m.c.solar_perturbation == "alfven_pulse")
+            velocity[0] = pulse;
+          else {
+            constexpr double pi = 3.14159265358979323846;
+            for (int a = 0; a < z; ++a) {
+              const double horizontal_phase = (block.start[a] + x[a] + .5) / g.global[a];
+              velocity[a] = m.c.solar_velocity_amplitude * std::sin(2. * pi * horizontal_phase);
+            }
+          }
           avg[RHO] = ref.rho;
-          avg[MOM + z] = ref.rho * v;
-          avg[EN] = ref.thermal + .5 * ref.rho * v * v;
+          avg[EN] = ref.thermal;
+          for (int a = 0; a < V; ++a) {
+            avg[MOM + a] = ref.rho * velocity[a];
+            avg[EN] += .5 * ref.rho * velocity[a] * velocity[a];
+          }
+          if (g.magnetic) {
+            const double field[3] = {m.c.magnetic_x, m.c.magnetic_y, m.c.magnetic_z};
+            avg[EN] += .5 * field[z] * field[z];
+          }
         } else if (!g.magnetic && m.c.problem != "khi_periodic_smooth_v1" &&
             m.c.problem != "sound_wave") {
           double center[3] = {lower[0], lower[1], lower[2]};

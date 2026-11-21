@@ -43,6 +43,24 @@ def accepted_solar_steps(run, summary):
     return rows
 
 
+def verify_vertical_magnetic_flux(initial, outputs, config):
+    vertical = config["solar_column"]["vertical_axis"]
+    axis = 2 - vertical
+    horizontal = tuple(i for i in range(3) if i != axis)
+    area = np.prod(initial["dx"][:config["ndim"]]) / initial["dx"][vertical]
+    b0 = initial["B_faces"][vertical]
+    reference = float(np.sum(np.take(b0, 0, axis=axis)) * area)
+    scale = float(np.max(np.sum(np.abs(b0), axis=horizontal)) * area)
+    worst = 0.
+    for output in [initial, *outputs]:
+        flux = np.sum(output["B_faces"][vertical], axis=horizontal) * area
+        worst = max(worst, float(np.max(np.abs(flux - reference))))
+    relative = worst / scale if scale else (0. if worst == 0. else float("inf"))
+    if relative > 1e-12:
+        raise ValueError("solar vertical CT plane flux is not conserved")
+    return {"plane_flux_solver": reference, "max_relative_error": relative}
+
+
 def solar_endpoint_budget(run, initial, final, summary):
     c = summary["config"]
     clock = final["metadata"]["clock"]

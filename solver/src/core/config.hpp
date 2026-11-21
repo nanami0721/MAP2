@@ -65,11 +65,13 @@ struct Config {
          radiation_wave_temperature_real=2./3,radiation_wave_temperature_imag=0;
   int radiation_polar=4, radiation_batch=4, radiation_wave_mode=1;
   static constexpr double solar_gravity_cgs = -27400.;
+  static constexpr double solar_radiation_predictor_headroom = .9;
   double solar_bottom_density = 10., solar_bottom_temperature = 9900.,
          solar_top_temperature = 4700., solar_inflow_entropy = 0.,
          solar_velocity_amplitude = 0.;
   std::string solar_lower = "closed", solar_upper = "closed",
-              solar_initial_profile = "hydrostatic", solar_temperature_table,
+              solar_initial_profile = "hydrostatic", solar_perturbation = "vertical_pulse",
+              solar_temperature_table,
               solar_temperature_table_sha256;
   std::string bcz = "periodic";
   std::string physics = "euler", wave_direction = "x", ct = "uct_hll";
@@ -169,7 +171,7 @@ inline Config read_config(const std::string &path) {
     keys.insert(key);
   for (const auto *key : {"solar_bottom_density", "solar_bottom_temperature",
        "solar_top_temperature", "solar_inflow_entropy", "solar_lower",
-       "solar_upper", "solar_velocity_amplitude", "solar_initial_profile",
+       "solar_upper", "solar_velocity_amplitude", "solar_initial_profile", "solar_perturbation",
        "solar_temperature_table", "solar_temperature_table_sha256"})
     keys.insert(key);
   while (std::getline(f, line)) {
@@ -366,6 +368,7 @@ inline Config read_config(const std::string &path) {
     c.solar_lower = str("solar_lower", c.solar_lower);
     c.solar_upper = str("solar_upper", c.solar_upper);
     c.solar_initial_profile = str("solar_initial_profile", c.solar_initial_profile);
+    c.solar_perturbation = str("solar_perturbation", c.solar_perturbation);
     c.solar_temperature_table = str("solar_temperature_table", "");
     c.solar_temperature_table_sha256 = str("solar_temperature_table_sha256", "");
     if (!c.solar_temperature_table.empty()) {
@@ -382,19 +385,27 @@ inline Config read_config(const std::string &path) {
     for (int d = 0; d < nd::D - 1; ++d)
       if (bc[d] != "periodic")
         throw std::runtime_error("solar_column requires periodic horizontal boundaries");
-    if (c.physics != "euler" || c.eos != "solar_free_energy_table" ||
+    const bool magnetic = c.physics == "ideal_mhd";
+    const double fields[3] = {c.magnetic_x, c.magnetic_y, c.magnetic_z};
+    if (magnetic)
+      for (int a = 0; a < nd::V; ++a)
+        if (a != nd::D - 1 && fields[a] != 0.)
+          throw std::runtime_error("solar_column requires a purely vertical initial magnetic field");
+    if (c.eos != "solar_free_energy_table" ||
         bc[nd::D - 1] != "outflow" ||
         c.solar_bottom_density <= 0 || c.solar_bottom_temperature <= 0 ||
         c.solar_top_temperature <= 0 ||
         (c.solar_lower != "closed" && c.solar_lower != "entropy") ||
         (c.solar_upper != "closed" && c.solar_upper != "transmitting") ||
         (c.solar_initial_profile != "hydrostatic" && c.solar_initial_profile != "uniform_free_fall") ||
+        (c.solar_perturbation != "vertical_pulse" &&
+         (!magnetic || nd::D < 2 ||
+          (c.solar_perturbation != "footpoint" && c.solar_perturbation != "alfven_pulse"))) ||
         (c.solar_initial_profile == "uniform_free_fall" &&
-         (c.radiation || c.solar_lower != "closed" || c.solar_upper != "closed" ||
+         (magnetic || c.radiation || c.solar_lower != "closed" || c.solar_upper != "closed" ||
           !c.solar_temperature_table.empty() || c.solar_velocity_amplitude != 0.)) ||
         (c.radiation && (c.radiation_mode != "coupled" ||
-                         (c.radiation_boundary != "solar_diffusion_vacuum" ||
-                          c.radiation_fixed_dt <= 0))))
+                         c.radiation_boundary != "solar_diffusion_vacuum")))
       throw std::runtime_error("invalid solar_column configuration");
   } else {
     for (const auto &entry : m)
@@ -429,7 +440,7 @@ inline Config read_config(const std::string &path) {
   if (c.physics == "ideal_mhd") {
     if (c.bcx == "reflecting" || c.bcy == "reflecting" || c.bcz == "reflecting")
       throw std::runtime_error("MHD reflecting boundary not implemented");
-    if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
+    if (c.problem != "solar_column" && c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
         c.problem != "brio_wu" && c.problem != "orszag_tang" &&
         c.problem != "field_loop" && c.problem != "mhd_khi" &&
         c.problem != "mhd_entropy" && c.problem != "mhd_abc" &&

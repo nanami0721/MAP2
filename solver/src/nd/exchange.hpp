@@ -77,6 +77,7 @@ struct Exchange {
           bool interior = true;
           int glob[3], source_axis[3], sx[3];
           int refl[3] = {0, 0, 0};
+          bool solar_reflected = false;
           for (int a = 0; a < 3; ++a) {
             x[a] += lo[a];
             interior &= x[a] >= 0 && x[a] < g.n[a] + face[a];
@@ -87,7 +88,16 @@ struct Exchange {
               continue;
             }
             int n = g.global[a];
-            if (g.bc[a] == 0)
+            const bool solar_wall = g.gravity != 0 && g.magnetic && halo &&
+                                   a == Grid::vertical;
+            if (solar_wall && (glob[a] < 0 || glob[a] >= n + face[a])) {
+              const bool lower = glob[a] < 0;
+              const int stagger = face[a] ? 0 : 1;
+              glob[a] = lower ? -glob[a] - stagger : 2 * n - glob[a] - stagger;
+              solar_reflected = true;
+              if (lower ? g.lower_closed : g.upper_closed)
+                refl[a] = 1;
+            } else if (g.bc[a] == 0)
               glob[a] = (glob[a] % n + n) % n;
             else if (g.bc[a] == 1)
               glob[a] = std::max(0, std::min(n - 1 + face[a], glob[a]));
@@ -123,6 +133,9 @@ struct Exchange {
             for (int d = 0; d < D; ++d)
               if (refl[d] && v == 1 + d && f == 0)
                 b.sign = -b.sign;
+            if (solar_reflected &&
+                ((f > 0 && f < 10 && f != 1 + Grid::vertical) || (f == 0 && v >= CB)))
+              b.sign = -b.sign;
             if (src.owner == m.rank && dst.owner == m.rank)
               loc.push_back({a, b});
             else {

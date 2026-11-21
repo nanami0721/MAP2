@@ -197,6 +197,10 @@ inline Json config_record(const Mesh &m) {
       {"lower_entropy_cgs", m.g.lower_entropy},
       {"lower", c.solar_lower}, {"upper", c.solar_upper},
       {"velocity_amplitude_solver", c.solar_velocity_amplitude}};
+  if (m.g.gravity != 0 && m.g.magnetic) {
+    result["solar_column"]["magnetic_vertical_boundary"] = "odd_tangential_even_normal_ct_v1";
+    result["solar_column"]["perturbation"] = c.solar_perturbation;
+  }
   // These initial conditions also define radiation-off control runs.
   // Other problem records remain byte-compatible with older schemas.
   if(c.problem=="radiation_wave" || c.problem=="radiation_shock" ||
@@ -228,6 +232,8 @@ inline Json config_record(const Mesh &m) {
     result["radiation"]["formal_scheme"]=c.radiation_formal_scheme;
   if(c.radiation && c.radiation_upstream_scheme!="linear")
     result["radiation"]["upstream_scheme"]=c.radiation_upstream_scheme;
+  if (c.radiation && m.g.gravity != 0 && c.radiation_fixed_dt == 0.)
+    result["radiation"]["adaptive_predictor_headroom"] = Config::solar_radiation_predictor_headroom;
   if(c.radiation&&c.opacity_model=="continuum_table") {
     result["radiation"]["opacity_table_sha256"]=c.opacity_table_sha256;
     result["radiation"]["opacity_model_sha256"]=c.opacity_model_sha256;

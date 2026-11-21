@@ -112,7 +112,9 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                            bool inject_reconstruction = false) {
   int n[3] = {g.n[0], g.n[1], g.n[2]}, lo[3] = {0, 0, 0};
   ++n[d];
-  if (g.contact && g.magnetic)
+  const bool uses_face_aux = g.magnetic &&
+                             (g.contact || (g.gravity != 0 && d == Grid::vertical));
+  if (uses_face_aux)
     for (int a = 0; a < D; ++a)
       if (a != d) {
         n[a] += 2;
@@ -183,6 +185,7 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
               qr[MOM + z] = -ql[MOM + z];
             } else {
               const double cs = solar_face.sound_speed;
+              qr = ql;
               if (ql[MOM + z] < cs) {
                 // Keep the outgoing acoustic mode and extrapolate the
                 // entropy mode for outflow. Incoming perturbations are zero.
@@ -196,17 +199,25 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                 qr[EN] = solar_face.pressure + impedance * qr[MOM + z];
                 qr[RHO] = solar_face.rho + advected_density +
                           (qr[EN] - solar_face.pressure) / (cs * cs);
-                if (outgoing <= 0)
+                // The vertical-field magnetic wall preserves footpoint
+                // velocities even when the normal acoustic perturbation
+                // changes sign. Its Alfvénic response is reflective.
+                if (outgoing <= 0 && !g.magnetic)
                   for (int a = 0; a < V; ++a)
                     if (a != z) qr[MOM + a] = 0;
                 ql = qr;
-              } else
-                qr = ql;
+              }
             }
           }
         }
+        const bool solar_vertical_boundary = g.gravity != 0 && d == z &&
+            (global_face == 0 || global_face == g.global[z]);
         if (g.magnetic) {
           ql[QB + d] = qr[QB + d] = at(p.b[s][d], b, 0, x);
+          if (solar_vertical_boundary)
+            for (int a = 0; a < V; ++a)
+              if (a != d)
+                ql[QB + a] = qr[QB + a] = 0.;
         }
         if (rec_fallback || g.gravity != 0 ? (!legal(ql, g.eos) || !legal(qr, g.eos))
                                          : (g.magnetic && !finite(at(p.b[s][d], b, 0, x))))
@@ -218,13 +229,16 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                                   &signal_scale, g.hlld, reasons)
                   : riemann<d, 0>(ql, qr, d, g.eos, false, first, fb, bad,
                                   nullptr, false, reasons, g.hlle, !g.davis);
+        if (g.magnetic && solar_vertical_boundary)
+          for (int a = 0; a < V; ++a)
+            if (a != d) f[QB + a] = -ql[MOM + a] * ql[QB + d];
         if (closed) {
           f[RHO] = f[EN] = 0.;
           for (int a = 0; a < V; ++a)
             if (a != d) f[MOM + a] = 0.;
         }
         if constexpr (d == z) {
-          if (g.gravity != 0 && (global_face == 0 || global_face == g.global[z])) {
+          if (interior && solar_vertical_boundary) {
             int slot[3] = {x[0], x[1], x[2]};
             slot[z] = global_face > 0;
             double enthalpy = 0., kinetic = 0., inflow_entropy_error = 0.;
@@ -253,7 +267,7 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
               ++bad;
           }
         }
-        if (g.contact && g.magnetic) {
+        if (uses_face_aux) {
           for (int v = 0; v < D; ++v)
             if (v != d) {
               at(p.aux[d], b, ct_slot(d, v), x) = f[QB + v];
@@ -342,9 +356,23 @@ inline void edges_axis(DevicePack p, int s, Grid g, bool first,
           bool first_order = first;
           const GeneralEos &eos = g.eos;
           constexpr int a = (e + 1) % 3, b = (e + 2) % 3;
+          constexpr int z_axis = Grid::vertical;
+          const int height = p.starts(bl, z_axis) + x[z_axis];
           double result = 0;
           long long fb = 0, bad = 0;
-          if constexpr (Contact) {
+          const bool solar_wall = g.gravity != 0 && z_axis != e &&
+                                 (height == 0 || height == g.global[z_axis]);
+          if (solar_wall) {
+            constexpr int tangent = z_axis == a ? b : a;
+            int lower[3] = {x[0], x[1], x[2]};
+            --lower[tangent];
+            const int component = ct_slot(z_axis, tangent);
+            const double f_low = at(p.aux[z_axis], bl, component, lower);
+            const double f_high = at(p.aux[z_axis], bl, component, x);
+            // Both sides of an edge use the same vertical-face closure. A
+            // moving footpoint transports Bn along the wall through this EMF.
+            result = -.5 * eps(z_axis, tangent, e) * (f_low + f_high);
+          } else if constexpr (Contact) {
             double xf[2], yf[2], vx[2], vy[2], cc[4];
             for (int k = 0; k < 2; ++k) {
               int y[3] = {x[0], x[1], x[2]};
@@ -404,9 +432,25 @@ inline void edges_axis(DevicePack p, int s, Grid g, bool first,
                 q[k][v] = at(q_view, bl, v, z) +
                           (ia ? -.5 : .5) * at(p.slope[a], bl, v, z) +
                           (ib ? -.5 : .5) * at(p.slope[b], bl, v, z);
+              double rho_ref = 0., p_ref = 0.;
+              if (g.gravity != 0) {
+                if constexpr (z_axis == a || z_axis == b) {
+                  const auto ref = g.solar_faces(height);
+                  rho_ref = ref.rho;
+                  p_ref = ref.pressure;
+                } else {
+                  const auto ref = g.solar_cells(height);
+                  rho_ref = ref.rho;
+                  p_ref = ref.pressure;
+                }
+                q[k][RHO] += rho_ref;
+                q[k][EN] += p_ref;
+              }
               if (!legal(q[k], eos)) {
                 for (int v = 0; v < NQ; ++v)
                   q[k][v] = at(q_view, bl, v, z);
+                q[k][RHO] += rho_ref;
+                q[k][EN] += p_ref;
                 ++fb;
               }
               q[k][QB + a] = ba[ib];
