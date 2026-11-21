@@ -126,9 +126,31 @@ def assemble(manifest):
         hmax=max(dx[:d])*c['unit_length'];x=(chi*hmax/.1)**2
         qscale=max(float(np.max(abs(Qabs))),float(np.max(abs(Qface))),1e-300)
         if not qabs_identity_consistent(Qabs,chi,J,Bsource,qscale):raise ValueError('radiation Qabs diagnostic mismatch')
-        if not np.allclose(w,np.exp(-x),rtol=1e-12,atol=1e-300):raise ValueError('radiation mixing diagnostic mismatch')
-        expected=np.exp(-x)*Qabs+(-np.expm1(-x))*Qface;expected[chi==0]=0
-        if not np.allclose(Qrad,expected,rtol=1e-12,atol=qscale*1e-12):raise ValueError('radiation mixed diagnostic mismatch')
+        hybrid = config.get('hybrid')
+        expected_w = np.exp(-x)
+        if hybrid is None:
+            expected = expected_w*Qabs+(-np.expm1(-x))*Qface
+            expected[chi==0] = 0
+            if not np.allclose(Qrad,expected,rtol=1e-12,atol=qscale*1e-12):
+                raise ValueError('radiation mixed diagnostic mismatch')
+        else:
+            vertical = c['ndim'] - 1
+            layers = c['global_shape'][vertical]
+            cut, overlap = hybrid['cut_cells'], hybrid['overlap_cells']
+            if not 0 < cut < cut+overlap <= layers:
+                raise ValueError('invalid hybrid SC geometry')
+            shape = [1,1,1]
+            shape[2-vertical] = layers
+            level = np.arange(layers).reshape(shape)
+            active = np.broadcast_to(level >= cut, chi.shape)
+            if np.any(chi[active]<=0) or np.any(chi[~active]!=0) or np.any(J[~active]!=0):
+                raise ValueError('hybrid true-absorption coverage mismatch')
+            blend = np.clip((level+.5-cut)/overlap,0.,1.)
+            expected_w *= blend*blend*(3-2*blend)
+            if not np.allclose(Qrad[~active],Qface[~active],rtol=1e-12,atol=qscale*1e-12):
+                raise ValueError('hybrid deep diffusion heating mismatch')
+        if not np.allclose(w,expected_w,rtol=1e-12,atol=1e-300):
+            raise ValueError('radiation mixing diagnostic mismatch')
         if c['eos']=='ideal_gas':
             cv=1.380649e-16/(config['ideal_mu']*1.6735575e-24*(c['gamma']-1))
             actualT=thermal/rho*c['unit_velocity']**2/cv

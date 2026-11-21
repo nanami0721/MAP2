@@ -55,7 +55,8 @@ def stage_fields(path, return_fields=False, accepted_context=None):
     if not accepted_output and accepted_context is not None:raise ValueError('RHS cannot take accepted output context')
     if manifest.get('format')!='map.radiation.rhs.audit.v1':raise ValueError('unsupported radiation RHS format')
     if manifest.get('status')!='success':raise ValueError('uncommitted radiation RHS audit')
-    fields={};face_records=[];seen=None;meta=None
+    fields={};face_records=[];cut_records=[];seen=None;meta=None
+    hybrid=None
     scalar=['rho','internal_energy_cgs','T','chi','B','J','Qabs','Qface','mixing_w','Qrad','Qdiv','material_center_valid']
     if not isinstance(manifest['shards'],list) or not manifest['shards']:raise ValueError('empty radiation shards')
     shard_ranks=set();shard_files=set()
@@ -78,6 +79,9 @@ def stage_fields(path, return_fields=False, accepted_context=None):
                 if current[key]!=manifest[key]:raise ValueError('radiation RHS stage identity mismatch')
             if meta is None:
                 meta=current;count=math.prod(meta['augmented_shape']);seen=np.zeros(count,dtype=int)
+                hybrid=meta['config']['radiation'].get('hybrid')
+                if hybrid is not None:
+                    scalar.append('Q_SC_defect')
             else:
                 for key in ['config','build','shape','augmented_shape','block_shape','lower_cm','upper_cm','periodic_axes']:
                     if current[key]!=meta[key]:raise ValueError('radiation RHS cross-rank identity mismatch')
@@ -100,6 +104,21 @@ def stage_fields(path, return_fields=False, accepted_context=None):
             if any(len(faces[key])!=len(faces['face_id']) for key in ['face_anchor_global_id','face_normal','face_owner_rank','Fface','face_position_cm']):raise ValueError('RHS face field coverage mismatch')
             if not np.isfinite(faces['Fface']).all() or not np.isfinite(faces['face_position_cm']).all():raise ValueError('nonfinite RHS face field')
             if not np.isin(faces['face_anchor_global_id'],ids).all() or np.any(faces['face_owner_rank']!=shard['rank']):raise ValueError('RHS face owner mismatch')
+            if hybrid is not None:
+                for key in ('Fface_native_SC','Fface_native_diffusion','Fface_weight_SC'):
+                    value=f[key][:]
+                    if value.shape != (len(faces['face_id']),) or not np.isfinite(value).all():
+                        raise ValueError('invalid hybrid face field '+key)
+                    faces[key]=value
+                cut_keys = ('hybrid_cut_anchor_global_id','hybrid_cut_B_chi_gradB_cgs')
+                if accepted_output or any(key in f for key in cut_keys):
+                    cut_ids = integer_ids(f[cut_keys[0]],cut_keys[0])
+                    cut_data=f[cut_keys[1]][:]
+                    stride=math.prod(meta['augmented_shape'][:meta['config']['ndim']-1])
+                    if (cut_data.shape!=(len(cut_ids),5) or not np.isfinite(cut_data).all() or
+                            np.any(cut_data[:,:2]<=0.) or not np.isin(cut_ids+stride,ids).all()):
+                        raise ValueError('invalid hybrid photospheric cut material')
+                    cut_records.append((cut_ids,cut_data))
             face_records.append(faces)
             for key in ['angles','weights']:
                 value=f[key][:]
@@ -108,23 +127,37 @@ def stage_fields(path, return_fields=False, accepted_context=None):
                 fields[key]=value
     if np.any(seen!=1):raise ValueError('RHS ownership missing/duplicate')
     fields['faces']={key:np.concatenate([record[key] for record in face_records],axis=1 if key=='Iface' else 0) for key in face_records[0]}
+    if cut_records:
+        cut_ids = np.concatenate([item[0] for item in cut_records])
+        cut_data = np.concatenate([item[1] for item in cut_records])
+        order = np.argsort(cut_ids)
+        cut = hybrid['cut_cells']
+        expected = np.arange(cut*stride,(cut+1)*stride)
+        if not np.array_equal(cut_ids[order],expected):
+            raise ValueError('hybrid photospheric cut ownership missing/duplicate')
+        fields['hybrid_cut_anchor_global_id']=cut_ids[order]
+        fields['hybrid_cut_B_chi_gradB_cgs']=cut_data[order]
     if accepted_output:
         mask=fields['material_center_valid'].astype(bool)
         if not np.array_equal(fields['T'][mask].reshape(tuple(meta['config']['global_shape'][::-1])),output['radiation_diagnostics'][0]):raise ValueError('accepted output T differs from actual same-version output')
     d=meta['config']['ndim'];c=dict(ndim=d,shape=meta['shape'][:d],periodic_axes=meta['periodic_axes'][:d],lower_cm=meta['lower_cm'][:d],upper_cm=meta['upper_cm'][:d])
-    s=dict(augmented_shape=meta['augmented_shape'],output_intensity=meta['output_intensity'])
+    s=dict(augmented_shape=meta['augmented_shape'],output_intensity=meta['output_intensity'],hybrid=hybrid)
     checks=validate_faces(c,s,fields)
     if not all(checks.values()):raise ValueError('RHS shared-face reconstruction failed '+str(checks))
     B=5.670374419e-5/np.pi*fields['T']**4
-    scale=max(float(np.max(abs(B))),1e-300)
-    if not np.allclose(B,fields['B'],rtol=1e-12,atol=scale*1e-13):raise ValueError('RHS Planck source mismatch')
+    source_nodes = np.ones(B.shape,dtype=bool) if hybrid is None else fields['chi'] > 0.
+    scale=max(float(np.max(abs(B[source_nodes]))),1e-300)
+    if not np.allclose(B[source_nodes],fields['B'][source_nodes],rtol=1e-12,atol=scale*1e-13):
+        raise ValueError('RHS Planck source mismatch')
     J=fields['J']
     if 'I' in fields:
         J=fields['weights']@fields['I']/(4*np.pi)
         F=np.einsum('a,ad,an->nd',fields['weights'],fields['angles'],fields['I'])
         if not np.allclose(J,fields['J'],rtol=1e-12,atol=scale*1e-13) or not np.allclose(F,fields['F'],rtol=1e-12,atol=scale*1e-12):raise ValueError('RHS intensity moments mismatch')
     q=4*np.pi*fields['chi']*(J-B);qscale=max(float(np.max(abs(q))),scale*max(float(np.max(fields['chi'])),1e-300))
-    if not np.allclose(q,fields['Qabs'],rtol=1e-11,atol=qscale*1e-12):raise ValueError('RHS absorption heating mismatch')
+    material = np.ones(q.shape,dtype=bool) if hybrid is None else fields['material_center_valid'].astype(bool)
+    if not np.allclose(q[material],fields['Qabs'][material],rtol=1e-11,atol=qscale*1e-12):
+        raise ValueError('RHS absorption heating mismatch')
     h=[(c['upper_cm'][i]-c['lower_cm'][i])/c['shape'][i] for i in range(d)];vol=math.prod(h)
     mask=fields['material_center_valid'].astype(bool)
     source=float(np.sum(fields['Qrad'][mask])*vol);absolute=float(np.sum(abs(fields['Qrad'][mask]))*vol)

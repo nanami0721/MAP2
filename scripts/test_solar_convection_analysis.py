@@ -9,7 +9,9 @@ from pathlib import Path
 import numpy as np
 
 from solar_convection_analysis import (
-    SIGMA_SB, calibrate, interval_weights, normal_emergent_intensity, optical_interpolate,
+    SIGMA_SB, calibrate, centered_merged_vertical_flux, interval_weights,
+    layered_normal_intensity, normal_emergent_intensity, optical_interpolate,
+    photospheric_optical_depth,
 )
 
 
@@ -31,6 +33,35 @@ class ConvectionAnalysisTest(unittest.TestCase):
         chi = np.full((6,3),.015)
         planck = np.broadcast_to([1.,2.,3.],chi.shape)
         np.testing.assert_allclose(normal_emergent_intensity(chi,planck,1.),planck[-1],rtol=2e-15)
+
+    def test_layered_normal_ray_uses_cut_incident(self):
+        nx,nz,cut,dz = 2,5,2,1.
+        kappa = np.array([3.,7.])
+        b0, gradient = np.array([2.,3.]), np.array([.17,-.08])
+        positions = np.r_[np.arange(nz-cut)+.5,nz-cut]*dz
+        planck = np.vstack((np.full((cut+1,nx),-1e6),b0+positions[:,None]*gradient))
+        chi = np.vstack((np.zeros((cut+1,nx)),np.tile(kappa,(nz-cut+1,1))))
+        fields = {"B":planck.ravel(),"chi":chi.ravel(),
+                  "hybrid_cut_B_chi_gradB_cgs":np.column_stack(
+                      (b0,kappa,[0.,0.],gradient,[0.,0.]))}
+        expected = b0 + (nz-cut)*dz*gradient-gradient/kappa
+        np.testing.assert_allclose(layered_normal_intensity(fields,nx,nz,cut,dz),
+                                   expected,rtol=2e-15)
+        # Adjusting the recorded matched incoming value leaves only its
+        # exponentially attenuated contribution at the upper face.
+        fields["hybrid_cut_B_chi_gradB_cgs"][:,3] -= kappa
+        np.testing.assert_allclose(layered_normal_intensity(fields,nx,nz,cut,dz),
+                                   expected+np.exp(-kappa*(nz-cut)*dz),rtol=2e-15)
+
+    def test_layered_optical_depth_and_merged_flux(self):
+        tau = photospheric_optical_depth(np.array([[0.,0.],[0.,0.],[1.,3.],[1.,3.]]),1.,2)
+        np.testing.assert_array_equal(tau,[[1.5,4.5],[.5,1.5]])
+        _, coverage = optical_interpolate(tau,np.ones_like(tau),np.array([.2,1.,4.,8.]))
+        np.testing.assert_array_equal(coverage,[0.,.5,.5,0.])
+        faces={"face_normal":np.r_[np.ones(6),np.zeros(2)],
+               "face_anchor_global_id":np.r_[np.arange(5,-1,-1),[0,1]],
+               "Fface":np.r_[np.arange(5,-1,-1),[999.,999.]]}
+        np.testing.assert_array_equal(centered_merged_vertical_flux(faces,2,2),[[1.,2.],[3.,4.]])
 
     def test_bracket_interpolates_flux(self):
         # Unit-normalized synthetic rates isolate the calibration arithmetic.

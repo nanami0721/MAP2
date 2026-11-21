@@ -91,7 +91,7 @@ def boundary_statistics(run, summary, start, stop):
     } for side,values in zip(("lower","upper"), rates)}
 
 
-def optical_interpolate(tau, field, sample):
+def optical_interpolate(tau, field, sample, transform=None):
     _, nx = tau.shape
     rows = np.full((len(sample), nx), np.nan)
     for x in range(nx):
@@ -104,19 +104,30 @@ def optical_interpolate(tau, field, sample):
         increasing = np.r_[True, np.diff(raw) > 0.]
         rows[:,x] = np.interp(np.log(sample), np.log(raw[increasing]),
                               values[increasing], left=np.nan, right=np.nan)
-    count = np.count_nonzero(np.isfinite(rows), axis=1)
+    present = np.isfinite(rows)
+    if transform is not None:
+        rows = np.where(present, transform(rows), np.nan)
+    count = np.count_nonzero(present, axis=1)
     value = np.divide(np.nansum(rows, axis=1), count, out=np.full(len(sample), np.nan),
                       where=count > 0)
     return value, count/nx
 
 
-def normal_emergent_intensity(chi, planck, dz):
-    """Synthesize mu_z=1 independently through the same linear gray columns."""
-    if chi.shape != planck.shape or chi.shape[0] < 4 or np.any(chi[0]<=0.) or dz<=0.:
+def normal_emergent_intensity(chi, planck, dz, incident=None):
+    """Synthesize mu_z=1 through the linear gray slab from its lower face."""
+    if (chi.shape != planck.shape or chi.shape[0] < 3 or dz <= 0. or
+            not np.isfinite(chi).all() or not np.isfinite(planck).all() or
+            np.any(chi<0.) or np.any(planck<=0.)):
         raise ValueError("invalid linear gray column for normal intensity")
-    first, second = planck[1:3]
-    factor = 1. / (chi[0]*dz)
-    intensity = (1.5+factor)*first-(.5+factor)*second
+    if incident is None:
+        if chi.shape[0]<4 or np.any(chi[0]<=0.):
+            raise ValueError("invalid full-column diffusion boundary")
+        first, second = planck[1:3]
+        factor = 1. / (chi[0]*dz)
+        incident = (1.5+factor)*first-(.5+factor)*second
+    intensity = np.asarray(incident)
+    if intensity.shape != chi.shape[1:]:
+        raise ValueError("invalid normal intensity cut-face coverage")
     if np.any(intensity<0.) or not np.isfinite(intensity).all():
         raise ValueError("nonphysical synthesized mu=1 diffusion intensity")
     for k in range(len(planck)-1):
@@ -135,6 +146,32 @@ def normal_emergent_intensity(chi, planck, dz):
     return intensity
 
 
+def layered_normal_intensity(fields, nx, nz, cut, dz):
+    cut_state = fields["hybrid_cut_B_chi_gradB_cgs"]
+    if cut_state.shape != (nx,5) or not 0 < cut < nz:
+        raise ValueError("incomplete authenticated photospheric cut")
+    chi = fields["chi"].reshape(nz+2,nx)[cut+1:]
+    planck = fields["B"].reshape(nz+2,nx)[cut+1:]
+    if np.any(chi<=0.):
+        raise ValueError("photospheric slab requires positive true absorption")
+    b_face, chi_face, grad_z = cut_state[:,0], cut_state[:,1], cut_state[:,3]
+    if np.any(chi_face<=0.):
+        raise ValueError("cut face requires positive true absorption")
+    incident = b_face-grad_z/chi_face
+    return normal_emergent_intensity(np.vstack((chi_face,chi)),
+                                    np.vstack((b_face,planck)),dz,incident)
+
+
+def centered_merged_vertical_flux(faces, nx, nz):
+    vertical = faces["face_normal"]==1
+    anchors = faces["face_anchor_global_id"][vertical]
+    values = faces["Fface"][vertical]
+    if not np.array_equal(np.sort(anchors),np.arange(nx*(nz+1))):
+        raise ValueError("hybrid merged vertical-face coverage mismatch")
+    normal_faces = values[np.argsort(anchors)].reshape(nz+1,nx)
+    return .5*(normal_faces[1:]+normal_faces[:-1])
+
+
 def gray_snapshot(run, manifest, data):
     clock = data["metadata"]["clock"]
     directory = run/"radiation_accepted"/f"state_{clock['nstep']}"
@@ -144,8 +181,11 @@ def gray_snapshot(run, manifest, data):
     axis = 1
     nx, nz, _ = meta["config"]["global_shape"]
     centers = fields["material_center_valid"].astype(bool)
-    vertical = fields["F"][centers,axis].reshape(nz,nx)
     faces = fields["faces"]
+    radiation = meta["config"]["radiation"]
+    hybrid = radiation.get("hybrid")
+    vertical = (fields["F"][centers,axis].reshape(nz,nx) if hybrid is None else
+                centered_merged_vertical_flux(faces,nx,nz))
     points = faces["face_position_cm"]
     top = (faces["face_normal"] == axis) & np.isclose(points[:,axis], meta["upper_cm"][axis],
                                                     rtol=0., atol=1e-5)
@@ -167,19 +207,32 @@ def gray_snapshot(run, manifest, data):
             angular_top_intensity_rms_contrast=np.divide(
                 np.std(intensity,axis=1),average,out=np.full_like(average,np.nan),where=average>0.),
         )
-    radiation = meta["config"]["radiation"]
-    if (radiation["boundary"]=="solar_diffusion_vacuum" and
-            radiation.get("formal_scheme","linear")=="linear" and
+    intensity = None
+    if (radiation.get("formal_scheme","linear")=="linear" and
             meta["augmented_shape"]==[nx,nz+2,1]):
         dz = (meta["upper_cm"][axis]-meta["lower_cm"][axis])/nz
-        intensity = normal_emergent_intensity(fields["chi"].reshape(nz+2,nx),
-                                               fields["B"].reshape(nz+2,nx),dz)
+        if hybrid is not None:
+            intensity = layered_normal_intensity(fields,nx,nz,hybrid["cut_cells"],dz)
+        elif radiation["boundary"]=="solar_diffusion_vacuum":
+            intensity = normal_emergent_intensity(fields["chi"].reshape(nz+2,nx),
+                                                  fields["B"].reshape(nz+2,nx),dz)
+    if intensity is not None and np.mean(intensity)>0.:
         mean = np.mean(intensity)
-        if mean>0.:
-            surface.update(disk_center_intensity_erg_cm2_s_sr=mean,
-                           disk_center_intensity_rms_contrast=np.std(intensity)/mean,
-                           disk_center_horizontal_profile_erg_cm2_s_sr=intensity)
+        surface.update(disk_center_intensity_erg_cm2_s_sr=mean,
+                       disk_center_intensity_rms_contrast=np.std(intensity)/mean,
+                       disk_center_horizontal_profile_erg_cm2_s_sr=intensity)
     return vertical, faces["Fface"][top][order], surface
+
+
+def photospheric_optical_depth(chi, dz, cut):
+    """Absorption depth from the physical top, over SC center samples only."""
+    if not 0 <= cut < chi.shape[0] or dz <= 0.:
+        raise ValueError("invalid gray optical-depth support")
+    active = chi[cut:]
+    if not np.isfinite(active).all() or np.any(active<0.) or (cut and np.any(active<=0.)):
+        raise ValueError("invalid photospheric gray absorption")
+    d_tau = dz * active
+    return np.cumsum(d_tau[::-1],axis=0)[::-1]-.5*d_tau
 
 
 def snapshot_statistics(run, manifest, data, tau_grid):
@@ -220,13 +273,18 @@ def snapshot_statistics(run, manifest, data, tau_grid):
               for key, field in cells.items()}
     optical, surface = {}, {}
     if "radiation_diagnostics" in data:
+        hybrid = config["radiation"].get("hybrid")
+        cut = 0 if hybrid is None else hybrid["cut_cells"]
         chi = data["radiation_diagnostics"][1,0]
-        d_tau = chi * (data["dx"][1]*length)
-        tau = np.cumsum(d_tau[::-1], axis=0)[::-1]-.5*d_tau
-        for key in ("temperature_K", "rho_g_cm3", "vertical_velocity_cm_s",
-                    "vertical_speed_squared_cm2_s2", "upflow_fraction"):
+        tau = photospheric_optical_depth(chi,data["dx"][1]*length,cut)
+        for key in ("temperature_K", "rho_g_cm3", "vertical_velocity_cm_s"):
             optical[key], optical["column_coverage_fraction"] = optical_interpolate(
-                tau, cells[key], tau_grid)
+                tau, cells[key][cut:], tau_grid)
+        vertical_on_grid = cells["vertical_velocity_cm_s"][cut:]
+        optical["vertical_speed_squared_cm2_s2"], _ = optical_interpolate(
+            tau,vertical_on_grid,tau_grid,transform=np.square)
+        optical["upflow_fraction"], _ = optical_interpolate(
+            tau,vertical_on_grid,tau_grid,transform=lambda velocity: velocity > 0.)
         flux, top, directional = gray_snapshot(run, manifest, data)
         if flux is not None:
             height["vertical_radiation_flux_erg_cm2_s"] = flux.mean(axis=1)
@@ -309,6 +367,12 @@ def average_snapshots(run, start, stop, tau_grid):
         gray_tau=tau_grid.tolist() if config.get("radiation") else [],
         run_config=config,
     )
+    hybrid = config.get("radiation",{}).get("hybrid")
+    if hybrid is not None:
+        active_bottom = (z0 + hybrid["cut_cells"]*(z1-z0)/nz) * length
+        result["gray_absorption_support_cm"] = [active_bottom,z1*length]
+        result["disk_center_lower_boundary"] = "matched_SC_face_diffusion_incident_radiance"
+        result["vertical_radiation_flux_source"] = "merged_flux_at_bracketing_faces"
     result["outward_boundary_flux"] = boundary_statistics(run,summary,start,stop)
     if config.get("radiation"):
         result["outgoing_flux"] = flux_series(run,summary,start,stop,
