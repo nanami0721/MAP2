@@ -310,7 +310,7 @@ inline void initialize(Mesh &m) {
             velocity[z] = pulse;
           else if (m.c.solar_perturbation == "alfven_pulse")
             velocity[0] = pulse;
-          else {
+          else if (m.c.solar_perturbation == "footpoint") {
             constexpr double pi = 3.14159265358979323846;
             for (int a = 0; a < z; ++a) {
               const double horizontal_phase = (block.start[a] + x[a] + .5) / g.global[a];
@@ -319,9 +319,27 @@ inline void initialize(Mesh &m) {
           }
           avg[RHO] = ref.rho;
           avg[EN] = ref.thermal;
+          if (m.c.solar_perturbation == "isobaric") {
+            constexpr double pi = 3.14159265358979323846;
+            const double horizontal_phase = 2. * pi *
+                (block.start[0] + x[0] + .5) / g.global[0];
+            const double envelope = std::sin(pi * phase);
+            // Freeze physical Fourier modes, phases, and amplitudes, using
+            // global cell coordinates across all MPI and pack layouts.
+            const double pattern =
+                .40 * std::sin(3. * horizontal_phase + .17) +
+                .28 * std::sin(5. * horizontal_phase + 1.11) +
+                .20 * std::sin(7. * horizontal_phase + 2.37) +
+                .12 * std::sin(11. * horizontal_phase + .53);
+            avg[RHO] *= 1. + m.c.solar_density_amplitude * envelope * envelope * pattern;
+            const auto th = g.eos.from_rho_p(avg[RHO], ref.pressure);
+            if (th.status != GeneralStatus::ok)
+              throw std::runtime_error("isobaric solar seed left the admitted EOS domain");
+            avg[EN] = avg[RHO] * th.e;
+          }
           for (int a = 0; a < V; ++a) {
-            avg[MOM + a] = ref.rho * velocity[a];
-            avg[EN] += .5 * ref.rho * velocity[a] * velocity[a];
+            avg[MOM + a] = avg[RHO] * velocity[a];
+            avg[EN] += .5 * avg[RHO] * velocity[a] * velocity[a];
           }
           if (g.magnetic) {
             const double field[3] = {m.c.magnetic_x, m.c.magnetic_y, m.c.magnetic_z};

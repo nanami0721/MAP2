@@ -197,9 +197,14 @@ inline Json config_record(const Mesh &m) {
       {"lower_entropy_cgs", m.g.lower_entropy},
       {"lower", c.solar_lower}, {"upper", c.solar_upper},
       {"velocity_amplitude_solver", c.solar_velocity_amplitude}};
+  if (m.g.gravity != 0 && c.solar_perturbation == "isobaric") {
+    result["solar_column"]["perturbation"] = "isobaric_fourier_v1";
+    result["solar_column"]["density_amplitude"] = c.solar_density_amplitude;
+  }
   if (m.g.gravity != 0 && m.g.magnetic) {
     result["solar_column"]["magnetic_vertical_boundary"] = "odd_tangential_even_normal_ct_v1";
-    result["solar_column"]["perturbation"] = c.solar_perturbation;
+    if (c.solar_perturbation != "isobaric")
+      result["solar_column"]["perturbation"] = c.solar_perturbation;
   }
   // These initial conditions also define radiation-off control runs.
   // Other problem records remain byte-compatible with older schemas.

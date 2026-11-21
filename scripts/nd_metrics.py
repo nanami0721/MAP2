@@ -143,6 +143,8 @@ def assemble(manifest):
                 raise ValueError('radiation T does not match accepted energy')
     result=dict(U=u,B=B,p=pressure,div=div,metadata=m,divB_normalized=norm,dx=dx)
     if 'radiation_diagnostics' in arrays:result['radiation_diagnostics']=arrays['radiation_diagnostics']
+    if c['eos'] == 'solar_free_energy_table' and 'solar_column' in c:
+        result['temperature_K'] = thermo['T']
     if mag and 'solar_column' in c:
         result['B_faces'] = [arrays['B'+'xyz'[axis]+'Face'][0] for axis in range(d)]
     return result

@@ -68,7 +68,7 @@ struct Config {
   static constexpr double solar_radiation_predictor_headroom = .9;
   double solar_bottom_density = 10., solar_bottom_temperature = 9900.,
          solar_top_temperature = 4700., solar_inflow_entropy = 0.,
-         solar_velocity_amplitude = 0.;
+         solar_velocity_amplitude = 0., solar_density_amplitude = 0.;
   std::string solar_lower = "closed", solar_upper = "closed",
               solar_initial_profile = "hydrostatic", solar_perturbation = "vertical_pulse",
               solar_temperature_table,
@@ -171,7 +171,8 @@ inline Config read_config(const std::string &path) {
     keys.insert(key);
   for (const auto *key : {"solar_bottom_density", "solar_bottom_temperature",
        "solar_top_temperature", "solar_inflow_entropy", "solar_lower",
-       "solar_upper", "solar_velocity_amplitude", "solar_initial_profile", "solar_perturbation",
+       "solar_upper", "solar_velocity_amplitude", "solar_density_amplitude",
+       "solar_initial_profile", "solar_perturbation",
        "solar_temperature_table", "solar_temperature_table_sha256"})
     keys.insert(key);
   while (std::getline(f, line)) {
@@ -365,6 +366,7 @@ inline Config read_config(const std::string &path) {
     c.solar_top_temperature = number("solar_top_temperature", c.solar_top_temperature);
     c.solar_inflow_entropy = number("solar_inflow_entropy", c.solar_inflow_entropy);
     c.solar_velocity_amplitude = number("solar_velocity_amplitude", c.solar_velocity_amplitude);
+    c.solar_density_amplitude = number("solar_density_amplitude", c.solar_density_amplitude);
     c.solar_lower = str("solar_lower", c.solar_lower);
     c.solar_upper = str("solar_upper", c.solar_upper);
     c.solar_initial_profile = str("solar_initial_profile", c.solar_initial_profile);
@@ -398,9 +400,14 @@ inline Config read_config(const std::string &path) {
         (c.solar_lower != "closed" && c.solar_lower != "entropy") ||
         (c.solar_upper != "closed" && c.solar_upper != "transmitting") ||
         (c.solar_initial_profile != "hydrostatic" && c.solar_initial_profile != "uniform_free_fall") ||
-        (c.solar_perturbation != "vertical_pulse" &&
+        (c.solar_perturbation != "vertical_pulse" && c.solar_perturbation != "isobaric" &&
          (!magnetic || nd::D < 2 ||
           (c.solar_perturbation != "footpoint" && c.solar_perturbation != "alfven_pulse"))) ||
+        (c.solar_perturbation == "isobaric" &&
+         (nd::D != 2 || c.solar_initial_profile != "hydrostatic" ||
+          c.solar_velocity_amplitude != 0. || c.solar_density_amplitude <= 0. ||
+          c.solar_density_amplitude >= 1.)) ||
+        (c.solar_perturbation != "isobaric" && c.solar_density_amplitude != 0.) ||
         (c.solar_initial_profile == "uniform_free_fall" &&
          (magnetic || c.radiation || c.solar_lower != "closed" || c.solar_upper != "closed" ||
           !c.solar_temperature_table.empty() || c.solar_velocity_amplitude != 0.)) ||
