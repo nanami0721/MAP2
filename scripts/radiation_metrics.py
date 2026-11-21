@@ -200,6 +200,10 @@ def audit_radiation(run):
     rows=[json.loads(line) for line in ledger.read_text().splitlines()] if ledger.exists() else []
     if len(rows)!=accepted:raise ValueError('accepted radiation ledger coverage mismatch')
     if not accepted and terminal_time!=initial_time:raise ValueError('zero-step accepted clock mismatch')
+    solar_rows = None
+    if 'solar_column' in summary['config']:
+        from solar_metrics import accepted_solar_steps
+        solar_rows = {row['step']:row for row in accepted_solar_steps(run, summary)}
     raw_available=(run/'radiation_audit').is_dir()
     if accepted and not raw_available and audit_input_mode(summary)!='none':raise ValueError('required accepted radiation raw audits missing')
     worst=0.;stages=0;books=[]
@@ -208,6 +212,9 @@ def audit_radiation(run):
         checked_integer(row['step'],'accepted step',1);checked_integer(row['attempt'],'accepted attempt')
         for key in ['dt_solver','dt_seconds','time_start','time_end','gas_delta_cgs','source_integral_cgs','fluid_boundary_integral_solver']:checked_number(row[key],key)
         c=summary['config']
+        solar = None if solar_rows is None else solar_rows[row['step']]
+        if solar is not None and any(solar[key]!=row[key] for key in ('attempt','dt_solver','time_start')):
+            raise ValueError('solar/radiation accepted stage identity mismatch')
         if row['dt_seconds']!=row['dt_solver']*(c['unit_length']/c['unit_velocity']):raise ValueError('RK dt unit mismatch')
         if row['step']!=initial_step+len(books)+1:raise ValueError('accepted step range mismatch')
         if row is rows[0] and row['time_start']!=initial_time:raise ValueError('accepted initial clock mismatch')
@@ -247,9 +254,30 @@ def audit_radiation(run):
                 for key,value in raw.items():
                     if abs(value-entry[key])>1e-10*scale:raise ValueError('raw RK stage budget mismatch '+key)
                 if meta['config']['radiation']['mode'] in ('coupled','thermal_only'):
-                    fluid_stages.append(read_stage_energy(folder,fields,meta));fluid_folders.append(folder)
+                    stage_fluid = read_stage_energy(folder,fields,meta)
+                    if solar is not None:
+                        stage_solar = solar['stages'][entry['stage']]
+                        work_scale = max(stage_fluid['absolute_gravity_work'], 1e-300)
+                        if abs(stage_solar['gravity_work']-stage_fluid['gravity_work']) > 1e-11 * work_scale:
+                            raise ValueError('raw solar gravity-work stage mismatch')
+                        for i, side in enumerate(('lower','upper')):
+                            for key, values in [('mass',stage_fluid['solar_mass']),
+                                                ('potential',stage_fluid['solar_potential'])]:
+                                expected = values[i]
+                                actual = stage_solar[key+'_'+side]
+                                if abs(expected-actual)>1e-11*max(abs(expected),abs(actual),1.):
+                                    raise ValueError('raw solar '+key+' stage mismatch')
+                    fluid_stages.append(stage_fluid);fluid_folders.append(folder)
             else:raw=entry
             weight=.5*row['dt_seconds'];expected_source+=weight*raw['volume_source_cgs'];absolute+=weight*raw['absolute_source_cgs'];expected_boundary+=weight*raw['boundary_flux_cgs']
+        if solar is not None:
+            energy_unit = (c['unit_density'] * c['unit_velocity']**2 * c['unit_length']**c['ndim'])
+            solar_integrals = solar['integrals']
+            if abs(solar_integrals['radiation_heating']*energy_unit-expected_source) > 1e-10*max(absolute,1.):
+                raise ValueError('solar and radiation RK heating ledgers disagree')
+            outward = (solar_integrals['radiation_lower']+solar_integrals['radiation_upper'])*energy_unit
+            if abs(outward-expected_boundary) > 1e-10*max(absolute,abs(expected_boundary),1.):
+                raise ValueError('solar and radiation RK boundary ledgers disagree')
         error=abs(row['source_integral_cgs']-expected_source)/max(absolute,1)
         if error>1e-10:raise ValueError('RK weighted source mismatch')
         books.append(dict(row=row,source=expected_source,absolute=absolute,fluid=fluid_stages,fluid_folders=fluid_folders))
@@ -261,13 +289,14 @@ def audit_radiation(run):
     branch=[];exact_branch=[];original_failures=[];cumulative_residual=0.;cumulative_limit=0.
     for i,book in enumerate(books):
         row=book['row'];absolute=book['absolute'];source=book['source']
-        allowance=0.;absfluid=0.;fluid_cgs=0.;gas=row['gas_delta_cgs']
+        allowance=0.;absfluid=0.;fluid_cgs=0.;gravity_cgs=0.;gas=row['gas_delta_cgs']
         if book['fluid']:
             a,b=book['fluid'];dt=row['dt_solver'];scale=a['energy_unit']
             if 'fluid_reconstruction_mode' in row and any(s['reconstruction_mode']!=row['fluid_reconstruction_mode'] for s in [a,b]):
                 raise ValueError('accepted ledger fluid reconstruction mode mismatch')
             fluid_cgs=.5*dt*(a['boundary']+b['boundary'])*scale
             absfluid=.5*dt*(a['absolute_boundary']+b['absolute_boundary'])*scale
+            gravity_cgs=.5*dt*(a['gravity_work']+b['gravity_work'])*scale
             if abs(fluid_cgs-row['fluid_boundary_integral_solver']*scale)>1e-12*max(absfluid,1.):
                 raise ValueError('raw fluid boundary ledger mismatch')
             if i+1<len(books):
@@ -291,7 +320,9 @@ def audit_radiation(run):
             c=json.loads((run/'run_summary.json').read_text())['config']
             scale=c['unit_density']*c['unit_velocity']**2*c['unit_length']**c['ndim']
             fluid_cgs=row.get('fluid_boundary_integral_solver',0)*scale
-        residual=abs(gas+fluid_cgs-source)
+            if solar_rows is not None:
+                gravity_cgs=solar_rows[row['step']]['integrals']['gravity_work']*scale
+        residual=abs(gas+fluid_cgs-source-gravity_cgs)
         relative=residual/max(absolute+absfluid,1e-300)
         worst=max(worst,relative)
         limit=1e-10*((absolute+absfluid) if allowance else max(absolute+absfluid,1.))+allowance
@@ -319,7 +350,7 @@ def audit_radiation(run):
             exact_branch.append(detail)
             if residual>accepted_limit:
                 raise ValueError('single-step original FAIL exceeds exact storage bound '+str(detail))
-        cumulative_residual+=gas+fluid_cgs-source;cumulative_limit+=limit
+        cumulative_residual+=gas+fluid_cgs-source-gravity_cgs;cumulative_limit+=limit
         if allowance:
             branch[-1].update(unfloored_source_relative_error=residual/max(absolute,1e-300),
                               absolute_residual_cgs=residual,ratio_to_accepted_bound=residual/limit)

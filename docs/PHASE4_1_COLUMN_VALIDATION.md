@@ -23,3 +23,30 @@ The stage ledger uses outward-positive boundary fluxes and solver units. It keep
 - C1 gray qualification at 64 and 128 cells with `radiation_fixed_dt=0.0001` and a 0.4 s endpoint. Require all accepted EOS/opacity queries, top optical depth below 0.1 and bottom total optical depth above 1, resolved heating and cooling, positive upper escaping radiation and lower incident net radiation, and energy closure using the measured heating below `1e-11` in solver units. Separately require the radiation heating-plus-boundary defect below `1e-3` of cumulative absolute radiation heating. Save an intentionally out-of-domain hot-column run and its recorded stage and location.
 
 The linear shallow column is the mechanical and gray qualification test. The tabulated deep EOS-only column spans `-0.8..0.6 Mm`, using the Spruit (1974) deep stratification constraint and the Fontenla, Avrett & Loeser (1993) model C upper temperature profile. The lower anchor uses `rho = 1.6024612176183435e-6 g cm^-3`; the table provides `T = 13816.92915 K` there. Its initial hot/dense states can exceed the C1 gray table's admitted domain.
+
+## Reproduction
+
+Build with `scripts/build --preset cpu-serial-release --ndim 1 --ncomp 1`.
+Use `scripts/run --preset cpu-serial-release --ndim 1 --ncomp 1 --ranks 1 --input solver/inputs/phase4/solar-column-closed.ini --run-dir <fresh-run-directory> --no-vtk`.
+The other supplied inputs cover open acoustics, free fall, the sourced deep column, and the gray qualification case. All table paths are resolved from their input file, and the EOS, opacity and tabulated solar profile are checksum-pinned. The gray input expects the archived Phase 3 C1 table in `rt-stage3-review/final-table/adaptive54-qualification-v1`.
+
+The raw validation archive is `runs/phase41-validation-final`. It contains the input variants, stdout, rank HDF5 output, per-step and cumulative ledgers, and build fingerprints. The independent checker `scripts/audit_solar_column.py` uses the existing raw HDF5 assembly and independent EOS reference and can be pointed at that archive. It checks mass and gas-plus-potential balances, saved RK stage quadrature, acoustic reflection signal, full conservative HDF5 fields across rank layouts and restart, and the radiative structure and expected failure case.
+
+## Local CPU acceptance
+
+Mac Studio, Kokkos Serial and Open MPI. The normal-entry build and final run source SHA256 is
+`ff4b5e79c215ae5bf9761c2514387cbdcb288d4c15705bc139712b944782731d`.
+The independent report and normal `scripts/validate` results are in the archive.
+
+| Check | Result |
+| --- | --- |
+| Closed hydrostatic column for 1000 s | Maximum endpoint `abs(v_z)` at 32/64/128 cells was 0, 3.51e−8 and 3.03e−8 cm/s. The startup pressure profile converged toward the independent continuous-HSE reference at approximately second order. |
+| Sourced deep EOS-only column | 128 cells, 1000 s, zero endpoint vertical velocity. The tuned continuous and discrete pressure profiles agree to a maximum relative 2.88e−3 at startup. |
+| Uniform free fall | Central reference `v = g t = −54800 cm/s` after 2 s, relative velocity error 2.22e−16 and no specific internal-energy change. |
+| Finite acoustic pulse | At 55 and 75 s the reflected upper-third characteristic RMS for the transmitting boundary was 0.126 and 0.153 times the corresponding closed-wall RMS. |
+| MPI, restart and rejection | Full open-column conservative fields agree bitwise across MPI1, MPI2, and MPI1-to-MPI2 restart. The gray case also passed cross-layout restart. Stage-2 corruption or opacity failure left accepted fields and the associated cumulative budgets unchanged before retry. |
+| C1 qualification, 64/128 cells | Gray bottom optical depth was 8.19 at startup and 8.11 after 0.4 s. The peak cooling lay at gray optical depth 0.67–0.76. The radiation heating/flux defect fell from 2.76e−4 to 1.59e−5 of integrated absolute radiative heating. The endpoint gas-plus-potential source balance was within 1e−15 in solver units. |
+| Extended qualification | The 64-cell, 400-step case reached 4 s with no domain rejection. Endpoint temperatures were 4709.75–6295.60 K and total gray optical depth was 7.55. A deliberately hot initial profile triggered 40 masked opacity queries despite successful EOS queries. The rejection recorded the first affected node, rank, time level, and domain status. |
+| Ordinary validation | Phase 3 coupled-radiation and fresh thermal-only regression checks passed. The 2D2V periodic-horizontal, MPI2 solar hydro smoke passed. |
+
+The archived 500 nm diagnostic is an independent monochromatic integration over the accepted column states. At 64/128 cells it places the initial unity surface at 161.93/161.89 km above the lower face and the 0.4 s surface at 159.66/159.70 km. These are separate from the gray depths used by the solver.

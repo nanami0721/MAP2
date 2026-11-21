@@ -64,6 +64,13 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
     energy = np.full(tuple(shape[::-1]), np.nan)
     coverage = np.zeros_like(energy, dtype=int)
     flux = {}; hydro_zero = None
+    solar = c.get('solar_column')
+    vertical = None if solar is None else solar['vertical_axis']
+    mass_faces = None
+    if solar is not None:
+        face_shape = shape.copy()
+        face_shape[vertical] += 1
+        mass_faces = np.full(tuple(face_shape[::-1]), np.nan)
     for path in checked_shards(folder, manifest):
         with h5py.File(path) as f:
             fm = json.loads(bytes(f['metadata'][:]))
@@ -107,6 +114,15 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
                     if np.any(common) and not np.array_equal(old[common], value[common]):
                         raise ValueError('shared fluid energy flux mismatch')
                     target[fs] = value
+                    if d == vertical:
+                        mass = dataset[i, 0]
+                        if mass.shape != tuple(size[::-1]) or not np.isfinite(mass).all():
+                            raise ValueError('invalid vertical mass face flux')
+                        old = mass_faces[fs]
+                        common = np.isfinite(old)
+                        if np.any(common) and not np.array_equal(old[common], mass[common]):
+                            raise ValueError('shared fluid mass flux mismatch')
+                        mass_faces[fs] = mass
     if np.any(coverage != 1) or not np.isfinite(energy).all():
         raise ValueError('fluid energy ownership missing/duplicate/nonfinite')
     if not hydro_zero and set(flux) != set(range(D)): raise ValueError('missing active flux axis')
@@ -124,6 +140,24 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
         else:
             boundary += float(np.sum(high)-np.sum(low))*volume/dx[d]
             absolute_boundary += float(np.sum(abs(high))+np.sum(abs(low)))*volume/dx[d]
+    gravity_work = absolute_gravity_work = 0.
+    solar_mass = solar_potential = None
+    if mass_faces is not None:
+        from solar_metrics import gravity_solver
+        if not np.isfinite(mass_faces).all():
+            raise ValueError('missing vertical mass face flux')
+        axis = 2 - vertical
+        lower = np.take(mass_faces, range(shape[vertical]), axis=axis)
+        upper = np.take(mass_faces, range(1, shape[vertical] + 1), axis=axis)
+        g = gravity_solver(c)
+        work = .5 * g * (lower + upper)
+        rhs += work
+        gravity_work = float(np.sum(work)) * volume
+        absolute_gravity_work = float(np.sum(np.abs(work))) * volume
+        area = volume / dx[vertical]
+        solar_mass = [-float(np.sum(np.take(mass_faces, 0, axis=axis))) * area,
+                      float(np.sum(np.take(mass_faces, -1, axis=axis))) * area]
+        solar_potential = [0., -g * dx[vertical] * shape[vertical] * solar_mass[1]]
     # Radiation arrays use augmented node numbering; discard physical endpoints.
     aug = np.array(meta['augmented_shape'])
     if retain_raw and (rt_fields['Qrad'].dtype.kind!='f' or rt_fields['Qrad'].dtype.itemsize!=8): raise ValueError('raw Qrad proof requires binary64')
@@ -138,6 +172,9 @@ def read_stage_energy(folder, rt_fields, meta, retain_raw=False):
                 attempt=meta['attempt'], stage=meta['stage'],
                 E=energy, R=rhs, Q=q[cut]/heatunit, volume=volume,
                 boundary=boundary, absolute_boundary=absolute_boundary,
+                gravity_work=gravity_work, absolute_gravity_work=absolute_gravity_work,
+                solar_mass=solar_mass, solar_potential=solar_potential,
+                raw_mass_flux=mass_faces if retain_raw else None,
                 energy_unit=pressure*c['unit_length']**D, config=c, build=meta['build'],
                 state_version=meta['state_version'],
                 reconstruction_mode=manifest.get('fluid_reconstruction_mode'))

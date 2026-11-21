@@ -27,6 +27,13 @@ def exact_storage_certificate(a, b, end, dt, original_limit_cgs=None, dt_seconds
     if not math.isfinite(heat) or heat <= 0:
         raise ValueError('exact certificate invalid heat unit')
     shape = tuple(c['global_shape'][::-1])
+    solar = c.get('solar_column')
+    vertical = None if solar is None else solar['vertical_axis']
+    if solar is not None:
+        from solar_metrics import gravity_solver
+        gravity = F(gravity_solver(c))
+        mass_shape = list(shape)
+        mass_shape[2-vertical] += 1
     for s in (a, b):
         if s['E'].shape != shape or s['raw_Q'].shape != shape:
             raise ValueError('exact certificate cell coverage mismatch')
@@ -39,6 +46,10 @@ def exact_storage_certificate(a, b, end, dt, original_limit_cgs=None, dt_seconds
                 raise ValueError('exact certificate face coverage mismatch')
         if not np.isfinite(s['E']).all() or not np.isfinite(s['raw_Q']).all():
             raise ValueError('exact certificate nonfinite cells')
+        if solar is not None:
+            mass = s['raw_mass_flux']
+            if mass is None or mass.shape != tuple(mass_shape) or not np.isfinite(mass).all():
+                raise ValueError('exact certificate vertical mass flux coverage mismatch')
     if end.dtype.kind!='f' or end.dtype.itemsize!=8: raise ValueError('exact certificate endpoint requires binary64')
     if end.shape != shape or not np.isfinite(end).all():
         raise ValueError('exact certificate final coverage mismatch')
@@ -47,12 +58,20 @@ def exact_storage_certificate(a, b, end, dt, original_limit_cgs=None, dt_seconds
         for d, flux in s['raw_flux'].items():
             hi = list(idx); hi[2-d] += 1
             result -= (F(float(flux[tuple(hi)]))-F(float(flux[idx])))/F(float(s['dx'][d]))
+        if solar is not None:
+            mass = s['raw_mass_flux']
+            hi = list(idx)
+            hi[2-vertical] += 1
+            result += gravity * (F(float(mass[idx])) + F(float(mass[tuple(hi)]))) / 2
         return result
     # Restrict the candidate proof to finite normal stored arithmetic.
     # IEEE subnormal/overflow cases need a separately qualified contract.
     tiny=np.finfo(float).tiny
     for s in (a,b):
-        for values in [s['E'],s['raw_Q'],*s['raw_flux'].values()]:
+        arrays = [s['E'],s['raw_Q'],*s['raw_flux'].values()]
+        if solar is not None:
+            arrays.append(s['raw_mass_flux'])
+        for values in arrays:
             if values.dtype.kind!='f' or values.dtype.itemsize!=8: raise ValueError('exact certificate raw arrays require binary64')
             if np.any((abs(values)>0)&(abs(values)<tiny)): raise ValueError('exact certificate subnormal raw value unsupported')
     for v in [float(dt),heat,*a['dx'],a['volume'],a['energy_unit']]:
@@ -79,12 +98,19 @@ def exact_storage_certificate(a, b, end, dt, original_limit_cgs=None, dt_seconds
     raw_cgs_residual=None
     if dt_seconds is not None:
         if not math.isfinite(dt_seconds) or dt_seconds<=0: raise ValueError('exact cgs dt invalid')
-        source=F(0); boundary=F(0); norm=F(0)
+        source=F(0); boundary=F(0); norm=F(0); gravity_work=F(0)
         for s in (a,b):
             qsum=sum((F(float(v)) for v in s['raw_Q'].flat),F(0))
             qabs=sum((abs(F(float(v))) for v in s['raw_Q'].flat),F(0))
             source+=F(float(dt_seconds))*qsum*F(s['raw_rt_volume'])/2
             norm+=F(float(dt_seconds))*qabs*F(s['raw_rt_volume'])/2
+            if solar is not None:
+                mass = s['raw_mass_flux']
+                lower = np.take(mass, range(shape[2-vertical]), axis=2-vertical)
+                upper = np.take(mass, range(1, shape[2-vertical]+1), axis=2-vertical)
+                rates = sum((F(float(lo))+F(float(hi)) for lo, hi in
+                             zip(lower.flat, upper.flat)), F(0))
+                gravity_work += dt * rates * gravity * conversion / 4
             for d,flux in s['raw_flux'].items():
                 if c['boundary'][d]=='periodic': continue
                 low=np.take(flux,0,axis=2-d);high=np.take(flux,-1,axis=2-d)
@@ -94,7 +120,7 @@ def exact_storage_certificate(a, b, end, dt, original_limit_cgs=None, dt_seconds
                 boundary+=dt*signed*area*F(float(s['energy_unit']))/2
                 norm+=dt*absolute*area*F(float(s['energy_unit']))/2
         delta=sum((F(float(end[idx]))-F(float(a['E'][idx])) for idx in np.ndindex(shape)),F(0))*conversion
-        raw_cgs_residual=delta+boundary-source
+        raw_cgs_residual=delta+boundary-source-gravity_work
         if normalization_cgs is None or abs(float(norm)-normalization_cgs)>1e-12*max(float(norm),1e-300):
             raise ValueError('exact cgs raw normalization mismatch')
         if original_limit_cgs is None or abs(raw_cgs_residual)>F(float(original_limit_cgs))+bound:

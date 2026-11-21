@@ -157,6 +157,7 @@ def _audit_raw(run,initial_manifest=None):
     if np.max(np.abs(residual)/scale)>2e-11:raise ValueError('conservation budget residual')
     physical=c.get('eos','ideal_gas')!='ideal_gas'
     relative_mass_energy=None
+    solar_budget = None
     if physical:
         indices=[0,1+c['ncomp']]
         initial=np.asarray(s['initial_integrals']);boundary=np.asarray(s['boundary_flux_budget'])
@@ -168,15 +169,23 @@ def _audit_raw(run,initial_manifest=None):
         elif s.get('restart_parent'):
             parent=s['restart_parent'];checkpoint=pathlib.Path(initial_manifest or parent['manifest']) if isinstance(parent,dict) and 'manifest' in parent else None
             if checkpoint is None or not checkpoint.exists():raise ValueError('independent restart source checkpoint required')
-            raw_source=assemble(checkpoint)['U'];raw_initial=raw_source.reshape(raw.shape[0],-1).sum(axis=1)*volume
+            initial_data=assemble(checkpoint)
+            raw_initial=initial_data['U'].reshape(raw.shape[0],-1).sum(axis=1)*volume
         else:raise ValueError('initial raw fields required for independent physical budget')
         raw_residual=sums-raw_initial+boundary[:len(sums)]
         if 'radiation' in c:raw_residual[1+c['ncomp']]-=s['radiation_source_budget_solver']
+        if 'solar_column' in c:
+            from solar_metrics import solar_endpoint_budget
+            solar_budget = solar_endpoint_budget(run, initial_data, last, s)
+            raw_residual[indices] = [solar_budget['mass'], solar_budget['gas']]
         relative_mass_energy=float(np.max(np.abs(raw_residual[indices])/physical_scale))
         if np.max(np.abs(raw_initial[indices]-initial[indices])/physical_scale)>1e-12:raise ValueError('initial raw/online physical integral mismatch')
         if np.max(np.abs(sums[indices]-np.asarray(s['final_integrals'])[indices])/physical_scale)>1e-12:raise ValueError('final raw/online physical integral mismatch')
         if relative_mass_energy>1e-10:raise ValueError('physical relative mass/energy conservation failure')
-    return dict(physical_mass_energy_relative=relative_mass_energy,status='pass',checks=['raw_schema_hashes_coverage','shared_periodic_faces','raw_positivity','raw_face_divergence','online_raw_integrals','conservation_budget'],ndim=c['ndim'],ncomp=c['ncomp'],events=len(ev),divB_normalized=last['divB_normalized'],conservation_relative=float(np.max(np.abs(residual)/scale)))
+    result = dict(physical_mass_energy_relative=relative_mass_energy,status='pass',checks=['raw_schema_hashes_coverage','shared_periodic_faces','raw_positivity','raw_face_divergence','online_raw_integrals','conservation_budget'],ndim=c['ndim'],ncomp=c['ncomp'],events=len(ev),divB_normalized=last['divB_normalized'],conservation_relative=float(np.max(np.abs(residual)/scale)))
+    if solar_budget is not None:
+        result['solar_budget'] = solar_budget
+    return result
 
 def entropy_error(run):
     a=assemble(events(run)[-1]);m=a['metadata'];c=m['config'];d=c['ndim'];nx,ny,nz=c['global_shape'];coords=[]
@@ -196,6 +205,7 @@ def _compare_fields(run,reference,kind='compare'):
         default=EOS_DEFAULTS.get(k,'none')
         if ca.get(k,default)!=cb.get(k,default):raise ValueError('comparison config mismatch '+k)
     if ca.get('radiation')!=cb.get('radiation'):raise ValueError('comparison radiation config mismatch')
+    if ca.get('solar_column')!=cb.get('solar_column'):raise ValueError('comparison solar config mismatch')
     if abs(a['metadata']['clock']['time']-b['metadata']['clock']['time'])>1e-13:raise ValueError('comparison time mismatch')
     if kind=='backend':
         sa=json.loads((pathlib.Path(run)/'run_summary.json').read_text());sb=json.loads((pathlib.Path(reference)/'run_summary.json').read_text())
@@ -237,6 +247,8 @@ def restart_initial_check(run, initial_manifest=None):
     if not chain or chain[-1]!=parent:raise ValueError('restart origin chain does not end at actual parent')
     for key in ['ndim','ncomp','global_shape','bounds','physics','ct','gamma','cfl','problem',*EOS_DEFAULTS]:
         if canonical_eos_config(s['config'])[key]!=canonical_eos_config(c)[key]:raise ValueError('restart initial configuration mismatch '+key)
+    if s['config'].get('solar_column') != c.get('solar_column'):
+        raise ValueError('restart initial solar configuration mismatch')
     volume=np.prod(initial['dx'][:c['ndim']]);u=initial['U'];values=list(u.reshape(u.shape[0],-1).sum(axis=1)*volume)
     if c['physics']=='ideal_mhd':values+=list(initial['B'].reshape(c['ncomp'],-1).sum(axis=1)*volume)+[float(.5*np.sum(initial['B']**2)*volume)]
     if not np.allclose(values,s['initial_integrals'],rtol=3e-12,atol=3e-13 if c.get('eos','ideal_gas')=='ideal_gas' else 0):raise ValueError('restart initial integrals disagree with referenced checkpoint')
