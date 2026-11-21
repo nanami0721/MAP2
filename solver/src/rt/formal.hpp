@@ -90,6 +90,10 @@ KOKKOS_INLINE_FUNCTION double bounded_control(double previous, double middle,
   const double left = middle - previous, right = next - middle;
   if ((left > 0 && right <= 0) || (left < 0 && right >= 0) || left == 0)
     return middle;
+  // Same-sign secants take the clipped one-sided limit at zero forward
+  // optical depth. With fixed endpoint sources this matches forward > 0.
+  if (forward == 0)
+    return previous;
   const double ratio = back / forward;
   const double forward_share = ratio <= 1 ? ratio / (1 + ratio)
                                            : 1 / (1 + forward / back);
@@ -144,7 +148,7 @@ KOKKOS_INLINE_FUNCTION FormalSegment bezier_segment(RayMaterial up,
                                                  forward, distance);
   const double forward_depth = bezier_depth(here.chi, forward_control, down.chi,
                                             forward);
-  if (forward_depth <= 0 || !Kokkos::isfinite(forward_depth)) {
+  if (!Kokkos::isfinite(forward_depth)) {
     auto c = coefficients(depth);
     return {depth, c.attenuation, c.upstream * up.source + c.downstream * here.source};
   }

@@ -19,6 +19,8 @@ struct Options {
   bool output_intensity = true, shared_face_heating = false;
   double periodic_relative_tolerance = 1e-10;
   FormalScheme formal_scheme = FormalScheme::linear;
+  UpstreamScheme upstream_scheme = UpstreamScheme::linear;
+  int periodic_max_limiter_updates = 32;
 };
 inline void checkmpi(int error, MPI_Comm communicator) {
   if (error != MPI_SUCCESS) {
@@ -80,6 +82,7 @@ struct Geometry {
           lo.size() != dimensions || hi.size() != dimensions ||
           p.size() != dimensions || op.packs_per_rank < 1 ||
           op.angle_batch_size < 1 || op.periodic_max_matvec < 1 ||
+          op.periodic_max_limiter_updates < 1 ||
           op.periodic_krylov_restart < 1 || op.periodic_krylov_restart > 80 ||
           !std::isfinite(op.periodic_relative_tolerance) ||
           op.periodic_relative_tolerance <= 0)
@@ -123,7 +126,8 @@ struct Geometry {
             double(options.periodic_max_matvec),
             double(options.periodic_krylov_restart),
             double(options.output_intensity), double(options.shared_face_heating),
-            options.periodic_relative_tolerance, double(options.formal_scheme)})
+            options.periodic_relative_tolerance, double(options.formal_scheme),
+            double(options.upstream_scheme), double(options.periodic_max_limiter_updates)})
         metadata = mix(metadata, value);
       consistent(comm, metadata, "RT geometry/options");
       int total = nb[0] * nb[1] * nb[2], base = total / size,
@@ -234,6 +238,8 @@ struct Results {
   double face_seconds = 0, center_sweep_seconds = 0;
   Kokkos::View<double ****, Kokkos::LayoutRight> F;
   std::vector<double> residual_I, residual_rhs, periodic_rhs_scales, periodic_I_scales, periodic_mean_losses;
+  std::vector<InterpolationCounts> center_interpolation, face_interpolation;
+  std::vector<std::vector<std::array<double, 4>>> limiter_history;
   std::string periodic_preconditioner="none";
   std::vector<std::vector<Id>> seam_ids;
   std::vector<std::vector<double>> seam_fluctuations;
@@ -259,7 +265,8 @@ struct Results {
         mixing_w("rt_mixing_w", g.options.packs_per_rank, g.slots, g.capacity),
         Qrad("rt_Qrad", g.options.packs_per_rank, g.slots, g.capacity),
         F("rt_F", g.options.packs_per_rank, g.slots, g.capacity, 3),
-        residual_I(angles), residual_rhs(angles), periodic_rhs_scales(angles), periodic_I_scales(angles), periodic_mean_losses(angles), seam_ids(angles),
+        residual_I(angles), residual_rhs(angles), periodic_rhs_scales(angles), periodic_I_scales(angles), periodic_mean_losses(angles), center_interpolation(angles), face_interpolation(angles),
+        limiter_history(angles), seam_ids(angles),
         seam_fluctuations(angles), seam_constants(angles),
         residual_history(angles), direction_sweeps(angles), matvecs(angles) {
     working_intensity_bytes = intensity.size() * sizeof(double);
@@ -268,12 +275,12 @@ struct Results {
   }
 };
 struct PeriodicFailure : std::runtime_error {
-  std::vector<std::vector<std::array<double,4>>> history;
+  std::vector<std::vector<std::array<double,4>>> history, limiter_history;
   std::vector<int> matvecs;
   std::vector<double> rhs_scales,I_scales,mean_losses;
   std::string preconditioner;
   PeriodicFailure(const std::string &message,const Results &r):std::runtime_error(message),
-    history(r.residual_history),matvecs(r.matvecs),rhs_scales(r.periodic_rhs_scales),I_scales(r.periodic_I_scales),
+    history(r.residual_history),limiter_history(r.limiter_history),matvecs(r.matvecs),rhs_scales(r.periodic_rhs_scales),I_scales(r.periodic_I_scales),
     mean_losses(r.periodic_mean_losses),preconditioner(r.periodic_preconditioner){}
 };
 inline void timed_reduce(const void *send, void *receive, int count,
@@ -303,6 +310,68 @@ struct Stencil {
   bool inflow = false;
   double ds = 0, tau = 0;
 };
+struct TransverseIndex {
+  int index[3]{};
+  TransverseAxis axis;
+};
+struct UpstreamInterpolation {
+  Link donors[9]{};
+  TransverseShape shape;
+};
+
+inline double coordinate_unwrapped(const Geometry &g, int axis, int index) {
+  return g.periodic[axis] ? g.lower[axis] + (index + .5) * g.dx[axis]
+                          : g.coordinate(axis, index);
+}
+
+inline TransverseIndex transverse_index(const Geometry &g, int axis,
+                                        int up, int down, double fraction, int sign) {
+  TransverseIndex choice;
+  choice.index[0] = fraction == 1 ? down : up;
+  if (fraction == 0 || fraction == 1)
+    return choice;
+  choice.index[1] = down;
+  choice.axis.size = 2;
+  choice.axis.fraction = fraction;
+  int outer = up - sign;
+  if (g.periodic[axis] ? g.n[axis] < 3 : outer < 0 || outer >= g.n[axis])
+    return choice;
+  const double inner = g.periodic[axis] ? g.dx[axis] :
+      std::abs(g.coordinate(axis, down) - g.coordinate(axis, up));
+  const double extension = g.periodic[axis] ? g.dx[axis] :
+      std::abs(g.coordinate(axis, up) - g.coordinate(axis, outer));
+  if (inner > 0 && extension > 0) {
+    choice.index[2] = outer;
+    choice.axis = {3, fraction, extension / inner};
+  }
+  return choice;
+}
+
+inline UpstreamInterpolation transverse_stencil(const Geometry &g,
+    const std::array<TransverseIndex, 3> &choice, int plane) {
+  UpstreamInterpolation result;
+  int axes[2] = {-1, -1}, count = 0;
+  for (int d = 0; d < dimensions; ++d)
+    if (d != plane) {
+      axes[count] = d;
+      result.shape.axis[count++] = choice[d].axis;
+    }
+  for (int j = 0; j < result.shape.axis[1].size; ++j)
+    for (int i = 0; i < result.shape.axis[0].size; ++i) {
+      std::array<int, 3> nodes{};
+      bool wrap = false;
+      for (int d = 0; d < dimensions; ++d) {
+        int index = choice[d].index[d == axes[0] ? i : (d == axes[1] ? j : 0)];
+        if (g.periodic[d] && (index < 0 || index >= g.n[d])) {
+          index = (index % g.n[d] + g.n[d]) % g.n[d];
+          wrap = true;
+        }
+        nodes[d] = index;
+      }
+      result.donors[3*j+i] = {g.index(nodes), 0, wrap};
+    }
+  return result;
+}
 struct FaceBracket {
   int low = 0, high = 0;
   double upper_weight = 0;
@@ -355,8 +424,7 @@ inline Stencil downstream_material_stencil(const Geometry &g,
       continue;
     if (!g.periodic[d] && (next[d] < 0 || next[d] >= g.n[d]))
       return material; // The ray leaves the physical domain at the target.
-    const double coordinate = g.periodic[d]
-        ? g.lower[d] + (next[d] + .5) * g.dx[d] : g.coordinate(d, next[d]);
+    const double coordinate = coordinate_unwrapped(g, d, next[d]);
     const double step = (coordinate - position[d]) / direction[d];
     if (step < distance) {
       distance = step;
@@ -525,6 +593,7 @@ struct CommunicationPlan {
   std::array<double, 3> direction;
   std::vector<Stencil> stencil;
   std::vector<Stencil> downstream_material;
+  std::vector<UpstreamInterpolation> upstream_intensity;
   std::vector<int> node_order;
   std::vector<std::vector<int>> waves;
   std::set<Id> needed, seam_ids;
@@ -537,6 +606,9 @@ struct CommunicationPlan {
     const bool bezier = g.options.formal_scheme == FormalScheme::bezier2;
     if (bezier)
       downstream_material.resize(g.ids.size());
+    const bool quadratic = g.options.upstream_scheme == UpstreamScheme::limited_quadratic;
+    if (quadratic)
+      upstream_intensity.resize(g.ids.size());
     for (size_t i = 0; i < g.ids.size(); ++i) {
       auto v = g.coord(g.ids[i]);
       auto &s = stencil[i];
@@ -611,6 +683,24 @@ struct CommunicationPlan {
         needed.insert(id);
         if (wrap)
           seam_ids.insert(id);
+      }
+      if (quadratic) {
+        std::array<TransverseIndex, 3> choice{};
+        for (int d = 0; d < dimensions; ++d) {
+          const int sign = dir[d] < 0 ? -1 : 1;
+          choice[d].index[0] = base[d];
+          if (d != plane && frac[d] > 0)
+            choice[d] = transverse_index(g, d, v[d] - sign, v[d], 1 - frac[d], sign);
+        }
+        auto &stencil = upstream_intensity[i];
+        stencil = transverse_stencil(g, choice, plane);
+        for (int j = 0; j < stencil.shape.axis[1].size; ++j)
+          for (int k = 0; k < stencil.shape.axis[0].size; ++k) {
+            auto link = stencil.donors[3*j+k];
+            needed.insert(link.id);
+            if (link.wrap)
+              seam_ids.insert(link.id);
+          }
       }
       if (bezier) {
         std::array<double, 3> position{};
@@ -749,6 +839,11 @@ struct KernelStencil {
   // transport this stores the interpolated upstream source, as before.
   double upstream_source_or_emission;
 };
+struct QuadraticKernel {
+  int donor[9]{};
+  bool wrap[9]{};
+  TransverseShape shape;
+};
 struct DirectionSolver {
   const Geometry &g;
   CommunicationPlan &plan;
@@ -758,6 +853,9 @@ struct DirectionSolver {
   Results &result;
   std::vector<double> source, chi, bc;
   Kokkos::View<KernelStencil *> kernels;
+  Kokkos::View<QuadraticKernel *> quadratic_kernels;
+  Kokkos::View<TransverseWeights *> transverse_weights, trial_weights;
+  Kokkos::View<InterpolationCounts *> interpolation_counts;
   Kokkos::View<int *> order, offsets;
   std::vector<int> block_slot;
   std::vector<Id> halo_ids;
@@ -857,6 +955,32 @@ struct DirectionSolver {
     }
     coordinated(g.comm, error);
     Kokkos::deep_copy(kernels, h);
+    if (!plan.upstream_intensity.empty()) {
+      quadratic_kernels = decltype(quadratic_kernels)("rt_upstream_intensity_donors", g.ids.size());
+      transverse_weights = decltype(transverse_weights)("rt_upstream_frozen_weights", g.ids.size());
+      trial_weights = decltype(trial_weights)("rt_upstream_trial_weights", g.ids.size());
+      interpolation_counts = decltype(interpolation_counts)("rt_upstream_fallbacks", g.ids.size());
+      auto donors = Kokkos::create_mirror_view(quadratic_kernels);
+      auto weights = Kokkos::create_mirror_view(transverse_weights);
+      for (size_t i = 0; i < g.ids.size(); ++i) {
+        if (plan.stencil[i].inflow)
+          continue;
+        const auto &stencil = plan.upstream_intensity[i];
+        auto &dest = donors(i);
+        dest.shape = stencil.shape;
+        weights(i) = linear_transverse_weights(stencil.shape);
+        for (int j = 0; j < stencil.shape.axis[1].size; ++j)
+          for (int k = 0; k < stencil.shape.axis[0].size; ++k) {
+            const int slot = 3*j+k;
+            const auto link = stencil.donors[slot];
+            auto it = g.local_index.find(link.id);
+            dest.donor[slot] = it == g.local_index.end() ? -1 - halo_index.at(link.id) : it->second;
+            dest.wrap[slot] = link.wrap;
+          }
+      }
+      Kokkos::deep_copy(quadratic_kernels, donors);
+      Kokkos::deep_copy(transverse_weights, weights);
+    }
     result.medium_exchange_seconds += timer.seconds();
     std::vector<std::vector<int>> byblock(g.local_blocks.size());
     for (size_t b = 0; b < g.local_blocks.size(); ++b)
@@ -977,6 +1101,9 @@ struct DirectionSolver {
 
 struct BatchDevice {
   Kokkos::View<KernelStencil *> kernels;
+  Kokkos::View<QuadraticKernel *> quadratic_kernels;
+  Kokkos::View<TransverseWeights *> transverse_weights, trial_weights;
+  Kokkos::View<InterpolationCounts *> interpolation_counts;
   Kokkos::View<int *> order, offsets, blocks;
   Kokkos::View<double *> values, seed, ghost, seamghost, incoming, seam_values;
   Kokkos::View<int *> seam_indices;
@@ -990,6 +1117,24 @@ struct PlanCache {
   std::map<int, std::shared_ptr<CommunicationPlan>> plans;
   explicit PlanCache(const Geometry &g) : geometry(&g) {}
 };
+enum class LimiterPass { frozen, physical, trial_update, trial_frozen };
+
+KOKKOS_INLINE_FUNCTION void gather_transverse_sample(const BatchDevice &d,
+    const QuadraticKernel &stencil, bool full_stencil, double *sample) {
+  const int rows = full_stencil ? stencil.shape.axis[1].size
+                                : Kokkos::min(2, stencil.shape.axis[1].size);
+  const int cols = full_stencil ? stencil.shape.axis[0].size
+                                : Kokkos::min(2, stencil.shape.axis[0].size);
+  for (int row = 0; row < rows; ++row)
+    for (int col = 0; col < cols; ++col) {
+      const int slot = 3*row+col;
+      const int donor = stencil.donor[slot];
+      const bool wrap = stencil.wrap[slot];
+      sample[slot] = donor >= 0 ? (wrap ? d.seed(donor) : d.values(donor))
+                                : (wrap ? d.seamghost(-1-donor) : d.ghost(-1-donor));
+    }
+}
+
 struct BatchSolver {
   const Geometry &g;
   Results &result;
@@ -1033,8 +1178,14 @@ struct BatchSolver {
       int width = 0;
       for (size_t q = 0; q < qs.size(); ++q) {
         auto &s = *solvers[q];
-        BatchDevice d{s.kernels, s.order, s.offsets,   {},        s.values,
-                      s.seed,    s.ghost, s.seamghost, s.incoming};
+        BatchDevice d;
+        d.kernels = s.kernels;
+        d.quadratic_kernels = s.quadratic_kernels;
+        d.transverse_weights = s.transverse_weights;
+        d.trial_weights = s.trial_weights;
+        d.interpolation_counts = s.interpolation_counts;
+        d.order = s.order; d.offsets = s.offsets; d.values = s.values;
+        d.seed = s.seed; d.ghost = s.ghost; d.seamghost = s.seamghost; d.incoming = s.incoming;
         if (wave < s.wave_blocks.size())
           d.blocks = s.wave_blocks[wave];
         width = std::max(width, int(d.blocks.extent(0)));
@@ -1046,7 +1197,11 @@ struct BatchSolver {
     }
   }
   void sweep(const std::vector<std::vector<double>> &seams, int mode,
-             const std::vector<bool> &active) {
+             const std::vector<bool> &active, LimiterPass limiter = LimiterPass::frozen) {
+    const bool update_limiter = limiter == LimiterPass::physical ||
+                                limiter == LimiterPass::trial_update;
+    const bool use_trial = limiter == LimiterPass::trial_update ||
+                           limiter == LimiterPass::trial_frozen;
     Kokkos::Timer transport_timer;
     for (size_t q = 0; q < active.size(); ++q)
       if (active[q])
@@ -1107,14 +1262,27 @@ struct BatchSolver {
                 continue;
               }
               double iu = 0;
-              for (int l = 0; l < k.count; ++l) {
-                auto a = k.links[l];
-                double value =
-                    a.donor >= 0
-                        ? (a.wrap ? d.seed(a.donor) : d.values(a.donor))
-                        : (a.wrap ? d.seamghost(-1 - a.donor)
-                                  : d.ghost(-1 - a.donor));
-                iu += a.weight * value;
+              if (d.quadratic_kernels.extent(0)) {
+                const auto &stencil = d.quadratic_kernels(i);
+                double sample[9]{};
+                gather_transverse_sample(d, stencil, update_limiter, sample);
+                auto weights = use_trial ? d.trial_weights : d.transverse_weights;
+                if (update_limiter) {
+                  InterpolationCounts counters;
+                  weights(i) = limited_transverse_weights(sample, stencil.shape, counters);
+                  d.interpolation_counts(i) = counters;
+                }
+                iu = transverse_value(sample, weights(i));
+              } else {
+                for (int l = 0; l < k.count; ++l) {
+                  auto a = k.links[l];
+                  double value =
+                      a.donor >= 0
+                          ? (a.wrap ? d.seed(a.donor) : d.values(a.donor))
+                          : (a.wrap ? d.seamghost(-1 - a.donor)
+                                    : d.ghost(-1 - a.donor));
+                  iu += a.weight * value;
+                }
               }
               d.values(i) =
                   mode == 2 ? iu + k.loss * (1 - iu)
@@ -1136,37 +1304,44 @@ struct BatchSolver {
       out.push_back(s->extract());
     return out;
   }
-  void physical() {
-    int count = solvers.size();
-    std::vector<long long> totals(count), local(count);
-    std::vector<bool> all(count, true), periodic(count), done(count);
-    std::vector<std::vector<double>> x(count), zero(count);
-    for (int q = 0; q < count; ++q) {
-      local[q] = plans[q]->seam_local.size();
-      x[q].assign(local[q], 0);
-      zero[q] = x[q];
+  using SeamVectors = std::vector<std::vector<double>>;
+  struct SeamState {
+    SeamVectors fluctuation;
+    std::vector<double> constant;
+    SeamVectors physical() const {
+      auto values = fluctuation;
+      for (size_t q = 0; q < values.size(); ++q)
+        for (auto &value : values[q])
+          value += constant[q];
+      return values;
     }
-    timed_reduce(local.data(), totals.data(), count, MPI_LONG_LONG, MPI_SUM, g,
-                 result);
-    bool hasperiodic = false;
-    for (int q = 0; q < count; ++q) {
-      periodic[q] = totals[q] > 0;
-      done[q] = !periodic[q];
-      hasperiodic = hasperiodic || periodic[q];
-    }
-    if (!hasperiodic) {
-      sweep(zero, 0, all);
-      return;
-    }
-    Kokkos::Timer timer;
+  };
+
+  void record_seam(const SeamState &seam, const std::vector<bool> &periodic) {
+    for (size_t q = 0; q < solvers.size(); ++q)
+      if (periodic[q]) {
+        const int angle = angles[q];
+        result.seam_constants[angle] = seam.constant[q];
+        result.seam_fluctuations[angle] = seam.fluctuation[q];
+        for (int local : plans[q]->seam_local)
+          result.seam_ids[angle].push_back(g.ids[local]);
+      }
+  }
+
+  SeamState frozen_closure(const std::vector<long long> &totals,
+                           const std::vector<bool> &periodic,
+                           const std::vector<bool> &all, const SeamVectors &zero,
+                           SeamState seam, bool warm_start) {
+    const int count = solvers.size();
+    auto &x = seam.fluctuation;
+    auto &constant = seam.constant;
+    std::vector<bool> done(count);
     for (int q = 0; q < count; ++q)
-      if (periodic[q])
-        solvers[q]->uniqueness();
+      done[q] = !periodic[q];
     sweep(zero, 0, all);
     auto b = extract();
     sweep(zero, 2, periodic);
     auto loss = extract();
-    std::vector<double> constant(count, 0.);
     auto means = [&](const std::vector<std::vector<double>> &v) {
       std::vector<double> local(count), global(count);
       for (int q = 0; q < count; ++q)
@@ -1226,7 +1401,7 @@ struct BatchSolver {
                         : (global[q]/totals[q])*(loss[q][i]/mean_loss[q]));
       return output;
     };
-    for (int warm = 0; warm < 8; ++warm) {
+    for (int warm = 0; warm_start && warm < 8; ++warm) {
       auto ax = A(x, periodic, true);
       for (int q = 0; q < count; ++q)
         if (periodic[q]) {
@@ -1254,7 +1429,8 @@ struct BatchSolver {
         rhs_scale[q] = solvers[q]->bscale;
       result.periodic_rhs_scales[angles[q]]=rhs_scale[q];
     }
-    double tolerance = g.options.periodic_relative_tolerance;
+    const bool limited = g.options.upstream_scheme == UpstreamScheme::limited_quadratic;
+    const double tolerance = g.options.periodic_relative_tolerance * (limited ? .01 : 1.);
     const int restart = g.options.periodic_krylov_restart;
     struct Krylov {
       std::vector<std::vector<double>> v;
@@ -1388,19 +1564,8 @@ struct BatchSolver {
         }
     }
     recenter();
-    for (int q = 0; q < count; ++q)
-      if (periodic[q]) {
-        int angle = angles[q];
-        result.seam_constants[angle] = constant[q];
-        result.seam_fluctuations[angle] = x[q];
-        for (int local : plans[q]->seam_local)
-          result.seam_ids[angle].push_back(g.ids[local]);
-      }
     auto ax = A(x, periodic, true);
-    auto physical_seam = x;
-    for (int q = 0; q < count; ++q)
-      for (double &v : physical_seam[q])
-        v += constant[q];
+    auto physical_seam = seam.physical();
     sweep(physical_seam, 0, all);
     for (int q = 0; q < count; ++q)
       if (periodic[q]) {
@@ -1426,8 +1591,163 @@ struct BatchSolver {
                                    std::to_string(angles[q]),result);
         result.matvecs[angles[q]] = s.calls;
       }
+    return seam;
+  }
+
+  void refresh_frozen_weights(const std::vector<bool> &periodic,
+                              const std::vector<double> &relaxation) {
+    // At entry the most recent sweep is the complete frozen physical solve.
+    // Exchange that field before updating any weights. Wrapped donors keep
+    // using the seam seeds from that very solve, including outer support.
+    auto handles = wave_handles.front();
+    auto h = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), handles);
+    for (size_t q = 0; q < solvers.size(); ++q)
+      if (periodic[q]) {
+        auto &s = *solvers[q];
+        auto &exchange = *plans[q]->exchange;
+        exchange.all_view(s.values, s.epoch++);
+        auto ghost = Kokkos::create_mirror_view(s.ghost);
+        for (size_t i = 0; i < s.halo_ids.size(); ++i)
+          ghost(i) = exchange.halo.at(s.halo_ids[i]);
+        Kokkos::deep_copy(s.ghost, ghost);
+        auto d = h(q);
+        const double fraction = relaxation[q];
+        Kokkos::parallel_for("rt_refresh_frozen_upstream_weights", int(g.ids.size()),
+            KOKKOS_LAMBDA(int i) {
+              if (d.kernels(i).inflow)
+                return;
+              const auto &stencil = d.quadratic_kernels(i);
+              double sample[9]{};
+              gather_transverse_sample(d, stencil, true, sample);
+              InterpolationCounts counts;
+              auto next = limited_transverse_weights(sample, stencil.shape, counts);
+              if (fraction != 1) {
+                const auto prev = d.transverse_weights(i);
+                next.x[0] = prev.x[0] + fraction*(next.x[0]-prev.x[0]);
+                next.x[1] = prev.x[1] + fraction*(next.x[1]-prev.x[1]);
+                next.y = prev.y + fraction*(next.y-prev.y);
+              }
+              d.transverse_weights(i) = next;
+            });
+        Kokkos::fence();
+      }
+  }
+
+  bool evaluate_full_limiter(const std::vector<bool> &periodic,
+                             const SeamVectors &zero, const SeamState &seam,
+                             int outer) {
+    const auto physical_seam = seam.physical();
+    sweep(physical_seam, 0, periodic, LimiterPass::trial_update);
+    auto direct = extract();
+    std::vector<double> scale(solvers.size()), errors(solvers.size());
+    for (size_t q = 0; q < solvers.size(); ++q)
+      if (periodic[q]) {
+        auto &s = *solvers[q];
+        scale[q] = std::max(s.physical_maximum(), s.bscale);
+        for (size_t i = 0; i < direct[q].size(); ++i)
+          direct[q][i] = physical_seam[q][i] - direct[q][i];
+        errors[q] = s.maximum(direct[q]);
+      }
+
+    // At this trial state only, the freshly recomputed weights reproduce the
+    // full nonlinear map. Separate its constant-mode loss in thin rings.
+    sweep(zero, 0, periodic, LimiterPass::trial_frozen);
+    const auto b = extract();
+    sweep(zero, 2, periodic, LimiterPass::trial_frozen);
+    const auto loss = extract();
+    sweep(seam.fluctuation, 1, periodic, LimiterPass::trial_frozen);
+    const auto mapped = extract();
+    bool accepted = true;
+    const auto tolerance = .1 * g.options.periodic_relative_tolerance;
+    for (size_t q = 0; q < solvers.size(); ++q)
+      if (periodic[q]) {
+        auto &s = *solvers[q];
+        const int angle = angles[q];
+        auto error = seam.fluctuation[q];
+        for (size_t i = 0; i < error.size(); ++i)
+          error[i] = error[i] - mapped[q][i] + seam.constant[q]*loss[q][i] - b[q][i];
+        const double residual = s.maximum(error);
+        const double rhs = s.maximum(b[q]);
+        const double rhs_scale = rhs > 0 ? rhs : s.bscale;
+        if (!(scale[q] > 0 && rhs_scale > 0 && std::isfinite(scale[q]) &&
+              std::isfinite(rhs_scale) && std::isfinite(residual) && std::isfinite(errors[q])))
+          throw PeriodicFailure("periodic_nonfinite_limiter_residual direction=" +
+                                 std::to_string(angle), result);
+        const double direct_over_I = errors[q]/scale[q];
+        const double residual_over_I = residual/scale[q];
+        const double residual_over_rhs = residual/rhs_scale;
+        result.limiter_history[angle].push_back(
+            {double(outer), direct_over_I, residual_over_I, residual_over_rhs});
+        result.periodic_I_scales[angle] = scale[q];
+        result.periodic_rhs_scales[angle] = rhs_scale;
+        result.residual_I[angle] = std::max(direct_over_I, residual_over_I);
+        result.residual_rhs[angle] = residual_over_rhs;
+        accepted = accepted && result.residual_I[angle] <= tolerance &&
+                               result.residual_rhs[angle] <= tolerance;
+      }
+    return accepted;
+  }
+
+  void physical() {
+    const int count = solvers.size();
+    std::vector<long long> local(count), totals(count);
+    std::vector<bool> all(count, true), periodic(count);
+    SeamVectors zero(count);
+    for (int q = 0; q < count; ++q) {
+      local[q] = plans[q]->seam_local.size();
+      zero[q].resize(local[q]);
+    }
+    timed_reduce(local.data(), totals.data(), count, MPI_LONG_LONG, MPI_SUM, g, result);
+    bool has_periodic = false;
+    for (int q = 0; q < count; ++q) {
+      periodic[q] = totals[q] > 0;
+      has_periodic = has_periodic || periodic[q];
+    }
+    const bool limited = g.options.upstream_scheme == UpstreamScheme::limited_quadratic;
+    if (!has_periodic) {
+      sweep(zero, 0, all, limited ? LimiterPass::physical : LimiterPass::frozen);
+      return;
+    }
+    Kokkos::Timer timer;
+    for (int q = 0; q < count; ++q)
+      if (periodic[q])
+        solvers[q]->uniqueness();
+    SeamState seam{zero, std::vector<double>(count)};
+    if (!limited) {
+      seam = frozen_closure(totals, periodic, all, zero, std::move(seam), true);
+      record_seam(seam, periodic);
+    } else {
+      bool accepted = false;
+      std::vector<double> relaxation(count, 1.);
+      std::vector<int> last_relaxation(count);
+      for (int outer = 1; outer <= g.options.periodic_max_limiter_updates; ++outer) {
+        seam = frozen_closure(totals, periodic, periodic, zero, std::move(seam), outer == 1);
+        for (int q = 0; q < count; ++q) {
+          const auto &history = result.limiter_history[angles[q]];
+          const auto size = history.size();
+          if (!periodic[q] || size < 3 || outer - last_relaxation[q] < 4 || relaxation[q] <= .25)
+            continue;
+          const double current = history.back()[3], previous = history[size-2][3];
+          if (current > .1*g.options.periodic_relative_tolerance &&
+              current > .8*previous && previous > .8*history[size-3][3]) {
+            relaxation[q] *= .5;
+            last_relaxation[q] = outer;
+          }
+        }
+        refresh_frozen_weights(periodic, relaxation);
+        if (evaluate_full_limiter(periodic, zero, seam, outer)) {
+          // Publish centers from the full map. Both checks above used the
+          // same seeding and the same current limiter support, including seams.
+          sweep(seam.physical(), 0, all, LimiterPass::physical);
+          record_seam(seam, periodic);
+          accepted = true;
+          break;
+        }
+      }
+      if (!accepted)
+        throw PeriodicFailure("periodic_limiter_max_updates", result);
+    }
     result.closure_seconds += timer.seconds();
-    return;
   }
 };
 } // namespace map::rt::distributed
@@ -1595,6 +1915,9 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
         });
     Kokkos::fence();
     for (size_t q = 0; q < batch.plans.size(); ++q) {
+      if (g.options.upstream_scheme == UpstreamScheme::limited_quadratic)
+        result.center_interpolation[qs[q]] =
+            sum_interpolation_counts(batch.solvers[q]->interpolation_counts);
       result.messages +=
           batch.plans[q]->exchange->messages - batch.initial_messages[q];
       result.wait_seconds +=

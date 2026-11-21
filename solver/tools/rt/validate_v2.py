@@ -2,7 +2,8 @@
 
 import hashlib, json, pathlib, math
 from reference import (np, h5py, PI, SIGMA, BSTAR, L, angles, canonical_rule,
-                       validate_formal_scheme)
+                       validate_formal_scheme, validate_upstream_scheme,
+                       validate_interpolation_counts)
 
 
 def load(run):
@@ -17,6 +18,10 @@ def load(run):
     ):
         raise ValueError("config SHA256 mismatch")
     validate_formal_scheme(c, s)
+    validate_upstream_scheme(c, s)
+    max_updates = c.get("periodic_max_limiter_updates", 32)
+    if s.get("periodic_max_limiter_updates", 32) != max_updates:
+        raise ValueError("manifest option/input mismatch: periodic_max_limiter_updates")
 
     def finite_metadata(value):
         if isinstance(value, float) and not math.isfinite(value):
@@ -109,6 +114,29 @@ def load(run):
             or np.any(calls > c.get("periodic_max_matvec", 1000))
         ):
             raise ValueError("invalid periodic operator count")
+        if c.get("upstream_scheme") == "limited_quadratic":
+            validate_interpolation_counts(shard, a, ["center_upstream_interpolation",
+                                                     "face_upstream_interpolation"])
+            limiter_columns = ["outer", "direct_over_I", "residual_over_I", "residual_over_rhs"]
+            if shard.get("periodic_limiter_history_columns") != limiter_columns:
+                raise ValueError("unknown periodic limiter history columns")
+            history = shard["periodic_limiter_history"]
+            if len(history) != a:
+                raise ValueError("periodic limiter history/ray count mismatch")
+            for q, entries in enumerate(history):
+                if calls[q] == 0:
+                    if entries:
+                        raise ValueError("unexpected limiter iterations on open ray")
+                    continue
+                values = np.asarray(entries, dtype=float)
+                if (not 1 <= len(entries) <= max_updates
+                    or values.shape != (len(entries), len(limiter_columns))
+                    or not np.isfinite(values).all() or np.any(values < 0)
+                    or not np.array_equal(values[:, 0], np.arange(1, len(entries)+1))
+                    or max(values[-1, 1:]) > tolerance
+                    or max(values[-1, 1:3]) != shard["periodic_residual_I"][q]
+                    or values[-1, 3] != shard["periodic_residual_rhs"][q]):
+                    raise ValueError("invalid final true limiter residual")
         if any(
             not np.isfinite(value) or value < 0
             for value in shard["timing_seconds"].values()
@@ -304,7 +332,7 @@ def validate(run):
     Q = f["Qabs"]
     weights = f["weights"]
     directions = f["angles"]
-    checks = {"formal_scheme_metadata": True}
+    checks = {"formal_scheme_metadata": True, "upstream_scheme_metadata": True}
     if c.get("shared_face_heating", False):
         from validate_faces import validate_faces
         checks.update(validate_faces(c, s, f))

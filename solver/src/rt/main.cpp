@@ -141,6 +141,9 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
   namespace dist = rt::distributed;
   dist::Options options;
   options.formal_scheme = rt::parse_formal_scheme(c.value("formal_scheme", "linear"));
+  options.upstream_scheme = rt::parse_upstream_scheme(c.value("upstream_scheme", "linear"));
+  options.periodic_max_limiter_updates =
+      c.value("periodic_max_limiter_updates", options.periodic_max_limiter_updates);
   options.packs_per_rank = c.value("packs_per_rank", 4);
   options.angle_batch_size = c.value("angle_batch_size", 4);
   options.output_intensity = c.value("output_intensity", true);
@@ -232,7 +235,18 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
     if (g.rank == std::atoi(inject) && !g.ids.empty())
       dist::at(medium.chi, g, 0) = -1;
   const double initialization = init.seconds();
-  auto result = dist::solve(g, medium, angles, boundary);
+  auto result = [&]() {
+    try {
+      return dist::solve(g, medium, angles, boundary);
+    } catch (const dist::PeriodicFailure &failure) {
+      if (g.rank == 0 && options.upstream_scheme == rt::UpstreamScheme::limited_quadratic)
+        std::cerr << json{{"status", "failure"}, {"reason", failure.what()},
+                          {"periodic_matvecs", failure.matvecs},
+                          {"frozen_history", failure.history},
+                          {"limiter_history", failure.limiter_history}}.dump() << '\n';
+      throw;
+    }
+  }();
   double local_energy[6] = {}, global_energy[6] = {};
   double volume = 1;
   for (int d = 0; d < rt::dimensions; ++d)
@@ -453,6 +467,14 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           {"wait", result.wait_seconds},
           {"reduce", result.reduce_seconds},
           {"io", io.seconds()}}}};
+    if (options.upstream_scheme == rt::UpstreamScheme::limited_quadratic) {
+      metadata["upstream_interpolation_columns"] = {"applied", "missing", "extrema", "bounds"};
+      metadata["center_upstream_interpolation"] = rt::interpolation_record(result.center_interpolation);
+      metadata["face_upstream_interpolation"] = rt::interpolation_record(result.face_interpolation);
+      metadata["periodic_limiter_history_columns"] = {"outer", "direct_over_I", "residual_over_I",
+                                                        "residual_over_rhs"};
+      metadata["periodic_limiter_history"] = result.limiter_history;
+    }
     validate_json_finite(metadata);
   } catch (const std::exception &e) {
     error = e.what();
@@ -512,6 +534,8 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           {"angle_batch_size", options.angle_batch_size},
           {"output_intensity", options.output_intensity},
           {"formal_scheme", c.value("formal_scheme", "linear")},
+          {"upstream_scheme", c.value("upstream_scheme", "linear")},
+          {"periodic_max_limiter_updates", options.periodic_max_limiter_updates},
           {"shared_face_heating", options.shared_face_heating},
           {"periodic_relative_tolerance", options.periodic_relative_tolerance},
           {"periodic_max_matvec", options.periodic_max_matvec},
@@ -674,7 +698,9 @@ int execute(int argc, char **argv) {
   }
   const double initialization = init.seconds();
   const auto formal_name = c.value("formal_scheme", "linear");
-  auto r = rt::solve(g, m, a, b, rt::parse_formal_scheme(formal_name));
+  const auto upstream_name = c.value("upstream_scheme", "linear");
+  const auto upstream_scheme = rt::parse_upstream_scheme(upstream_name);
+  auto r = rt::solve(g, m, a, b, rt::parse_formal_scheme(formal_name), upstream_scheme);
   Kokkos::Timer io;
   auto hi =
       Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), r.intensity);
@@ -782,6 +808,7 @@ int execute(int argc, char **argv) {
         {"ranks", ranks},
         {"blocks", 1},
         {"formal_scheme", formal_name},
+        {"upstream_scheme", upstream_name},
         {"quadrature",
          {{"rule", rule},
           {"requested_rule", requested_rule},
@@ -839,6 +866,10 @@ int execute(int argc, char **argv) {
           {"io", io.seconds()}}},
         {"cell_directions_per_second",
          double(g.nodes()) * a.size() / r.sweep_seconds}};
+    if (upstream_scheme == rt::UpstreamScheme::limited_quadratic) {
+      summary["upstream_interpolation_columns"] = {"applied", "missing", "extrema", "bounds"};
+      summary["center_upstream_interpolation"] = rt::interpolation_record(r.upstream_interpolation);
+    }
     fs::copy_file(input, dir / "input.json");
     dump_json(dir / "summary.pending.json", summary);
     fs::rename(dir / "summary.pending.json", dir / "summary.json");

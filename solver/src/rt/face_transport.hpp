@@ -9,6 +9,10 @@ struct BezierFaceTemplate {
   int downstream[4][3]{}, outer_target[2][3]{}, count = 0;
   double weights[4]{}, forward = 0, target_span = 0;
 };
+struct QuadraticFaceTemplate {
+  int donor[9][3]{};
+  TransverseShape shape;
+};
 struct FaceGrid {
   int n[3]{};
   bool periodic[3]{};
@@ -31,7 +35,7 @@ struct FaceGrid {
 };
 struct FacePlan {
   const Geometry &g;
-  static constexpr int category_count=216; // six position classes per axis
+  const int category_count; // six legacy or eight quadratic position classes per axis
   FaceGrid grid;
   std::vector<Id> anchors,halo_ids,material_halo_ids,divergence_halo_ids;
   std::vector<int> normals;
@@ -40,6 +44,8 @@ struct FacePlan {
   std::unique_ptr<Exchange> stencil_exchange,material_exchange,divergence_exchange;
   Kokkos::View<FaceTemplate **,Kokkos::LayoutRight> kernels;
   Kokkos::View<BezierFaceTemplate **,Kokkos::LayoutRight> bezier_kernels;
+  Kokkos::View<QuadraticFaceTemplate **,Kokkos::LayoutRight> quadratic_kernels;
+  Kokkos::View<InterpolationCounts *> interpolation_counts;
   Kokkos::View<Id *> anchor_ids;
   Kokkos::View<int *> normal_indices,face_categories,global_lookup;
   Kokkos::View<double *> source,chi,intensity;
@@ -49,6 +55,8 @@ struct FacePlan {
   double initial_wait=0;
   int category(const std::array<int,3> &v) const {
     int code=0,multiplier=1;
+    const bool quadratic = category_count == 512;
+    const int radix = quadratic ? 8 : 6;
     for(int d=0;d<3;++d) {
       int c=0;
       if(d<dimensions) {
@@ -58,9 +66,11 @@ struct FacePlan {
         else if(g.shape[d]==1)c=1;
         else if(v[d]==1)c=2;
         else if(v[d]==g.n[d]-2)c=4;
+        else if(quadratic && v[d]==2)c=6;
+        else if(quadratic && v[d]==g.n[d]-3)c=7;
         else c=3;
       }
-      code+=c*multiplier;multiplier*=6;
+      code+=c*multiplier;multiplier*=radix;
     }
     return code;
   }
@@ -76,7 +86,8 @@ struct FacePlan {
     }
     return offset;
   }
-  explicit FacePlan(const Geometry &geom,const Angles &a):g(geom) {
+  explicit FacePlan(const Geometry &geom,const Angles &a)
+      : g(geom), category_count(g.options.upstream_scheme == UpstreamScheme::limited_quadratic ? 512 : 216) {
     for(int d=0;d<3;++d){grid.n[d]=g.n[d];grid.periodic[d]=g.periodic[d];}
     std::vector<Id> representatives(dimensions*category_count,-1);
     std::vector<int> categories;
@@ -99,6 +110,13 @@ struct FacePlan {
       bezier_kernels = decltype(bezier_kernels)("rt_bezier_face_templates", a.size(),
                                                 dimensions * category_count);
     auto hb = Kokkos::create_mirror_view(bezier_kernels);
+    const bool quadratic = g.options.upstream_scheme == UpstreamScheme::limited_quadratic;
+    if (quadratic) {
+      quadratic_kernels = decltype(quadratic_kernels)("rt_quadratic_face_templates", a.size(),
+                                                      dimensions*category_count);
+      interpolation_counts = decltype(interpolation_counts)("rt_face_upstream_counts", anchors.size());
+    }
+    auto hq = Kokkos::create_mirror_view(quadratic_kernels);
     std::vector<std::set<std::array<int,3>>> material_offsets(category_count);
     std::vector<std::set<std::array<int,3>>> needed_offsets(category_count);
     for(int q=0;q<a.size();++q)for(int d=0;d<dimensions;++d)for(int c=0;c<category_count;++c) {
@@ -118,6 +136,19 @@ struct FacePlan {
         needed_offsets[c].insert(offset);
         for(int e=0;e<3;++e)k.target[j][e]=offset[e];
         k.target_weight[j]=f.target[j].weight;
+      }
+      if (quadratic && !f.incoming) {
+        auto &dest = hq(q,d*category_count+c);
+        const auto &sample = f.upstream_intensity;
+        dest.shape = sample.shape;
+        for (int j = 0; j < sample.shape.axis[1].size; ++j)
+          for (int i = 0; i < sample.shape.axis[0].size; ++i) {
+            const int slot = 3*j+i;
+            auto offset = relative(sample.donors[slot].id, id);
+            needed_offsets[c].insert(offset);
+            for (int e = 0; e < 3; ++e)
+              dest.donor[slot][e] = offset[e];
+          }
       }
       if (bezier && !f.incoming) {
         auto &b = hb(q,d*category_count+c);
@@ -141,6 +172,8 @@ struct FacePlan {
       }
     }
     Kokkos::deep_copy(kernels,hk);
+    if (quadratic)
+      Kokkos::deep_copy(quadratic_kernels, hq);
     std::set<Id> need;
     for(Id id:g.ids)for(const auto &offset:needed_offsets[category(g.coord(id))]) {
       Id target=grid.offset(id,offset.data());
@@ -286,6 +319,9 @@ struct FacePlan {
     fill_combined(centers, intensity, q + 2);
     auto kernels = this->kernels;
     auto bezier_kernels = this->bezier_kernels;
+    auto quadratic_kernels = this->quadratic_kernels;
+    auto interpolation_counts = this->interpolation_counts;
+    const bool quadratic = g.options.upstream_scheme == UpstreamScheme::limited_quadratic;
     const bool bezier = g.options.formal_scheme == FormalScheme::bezier2;
     auto categories=face_categories;
     auto anchor_ids=this->anchor_ids;
@@ -297,11 +333,13 @@ struct FacePlan {
     auto weights = a.weight;
     auto directions = a.direction;
     bool keep = g.options.output_intensity;
+    const int category_count = this->category_count;
     Kokkos::parallel_for("rt_face_formal", int(anchors.size()), KOKKOS_LAMBDA(int f) {
       const int template_index = normals_view(f) * category_count + categories(f);
       auto k = kernels(q, template_index);
       Id anchor=anchor_ids(f);
       double value = 0;
+      InterpolationCounts counts;
       if (k.incoming) {
         Id id=grid.offset(anchor,k.target[0]);
         value=id>=0&&lookup(id)>=0?I(lookup(id)):NAN;
@@ -311,9 +349,22 @@ struct FacePlan {
         for (int j = 0; j < k.count; ++j) {
           Id id=grid.offset(anchor,k.upstream[j]);
           int at=id>=0?lookup(id):-1;
-          iu += k.weight[j] * (at>=0?I(at):NAN);
+          if (!quadratic)
+            iu += k.weight[j] * (at>=0?I(at):NAN);
           bu += k.weight[j] * (at>=0?B(at):NAN);
           cu += k.weight[j] * (at>=0?c(at):NAN);
+        }
+        if (quadratic) {
+          const auto &stencil = quadratic_kernels(q, template_index);
+          double sample[9]{};
+          for (int j = 0; j < stencil.shape.axis[1].size; ++j)
+            for (int i = 0; i < stencil.shape.axis[0].size; ++i) {
+              const int slot = 3*j+i;
+              const auto id = grid.offset(anchor, stencil.donor[slot]);
+              const int at = id >= 0 ? lookup(id) : -1;
+              sample[slot] = at >= 0 ? I(at) : NAN;
+            }
+          iu = transverse_value(sample, limited_transverse_weights(sample, stencil.shape, counts));
         }
         for (int j = 0; j < k.targets; ++j) {
           Id id=grid.offset(anchor,k.target[j]);
@@ -353,11 +404,15 @@ struct FacePlan {
           value = face_formal_solution(iu, bu, cu, bf, cf, k.distance);
         }
       }
+      if (quadratic)
+        interpolation_counts(f) = counts;
       F(f) += weights(q) * directions(q, normals_view(f)) * value;
       if (keep)
         Iface(q, f) = value;
     });
     Kokkos::fence();
+    if (quadratic)
+      r.face_interpolation[q] = sum_interpolation_counts(interpolation_counts);
     r.face_seconds += timer.seconds();
   }
   void finish(const Medium &m, Results &r) {

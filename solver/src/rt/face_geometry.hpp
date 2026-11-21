@@ -9,6 +9,7 @@ struct FaceGeometry {
   Id anchor = -1;
   std::array<double, 3> position{};
   Stencil upstream, downstream;
+  UpstreamInterpolation upstream_intensity;
   std::array<Id, 2> outer_target{};
   double target_span = 0;
   std::array<Link, 2> target{};
@@ -147,6 +148,20 @@ inline FaceGeometry make_face_geometry(const Geometry &g, Id anchor, int normal,
         throw std::runtime_error("face stencil overflow");
       f.upstream.links[f.upstream.count++] = {g.index(u), weight, false};
     }
+  }
+  if (g.options.upstream_scheme == UpstreamScheme::limited_quadratic) {
+    std::array<TransverseIndex, 3> choice{};
+    for (int d = 0; d < dimensions; ++d) {
+      const auto bracket = brackets[d];
+      choice[d].index[0] = bracket.low;
+      if (d == f.upstream_axis || bracket.low == bracket.high)
+        continue;
+      const int sign = direction[d] < 0 ? -1 : 1;
+      choice[d] = sign > 0
+          ? transverse_index(g, d, bracket.low, bracket.high, bracket.upper_weight, sign)
+          : transverse_index(g, d, bracket.high, bracket.low, 1 - bracket.upper_weight, sign);
+    }
+    f.upstream_intensity = transverse_stencil(g, choice, f.upstream_axis);
   }
   double sum = 0;
   for (int k = 0; k < f.upstream.count; ++k)

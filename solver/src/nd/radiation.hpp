@@ -30,8 +30,8 @@ class RadiationDriver {
   double center_sweep_seconds=0,face_seconds=0,periodic_closure_seconds=0,
          transport_wait_seconds=0,transport_reduce_seconds=0,medium_exchange_seconds=0;
   long long rhs_calls=0,eos_queries=0,opacity_queries=0;
-  long long successful_periodic_operator_calls=0;
-  int peak_successful_periodic_operator_calls=0;
+  long long successful_periodic_operator_calls=0, successful_limiter_updates=0;
+  int peak_successful_periodic_operator_calls=0, peak_successful_limiter_updates=0;
   std::vector<double> last_periodic_mean_losses;
   std::string last_periodic_preconditioner="none";
   Mesh &mesh;
@@ -57,6 +57,7 @@ public:
     options.packs_per_rank=m.c.packs;
     options.angle_batch_size=m.c.radiation_batch;
     options.formal_scheme=rt::parse_formal_scheme(m.c.radiation_formal_scheme);
+    options.upstream_scheme=rt::parse_upstream_scheme(m.c.radiation_upstream_scheme);
     std::vector<int> shape, blocks;
     std::vector<double> lower,upper;
     std::vector<bool> periodic;
@@ -205,7 +206,9 @@ public:
     material_failures(invalid,"opacity",rhs);
     opacity_seconds+=MPI_Wtime()-phase_started;opacity_queries+=nodes.extent(0);
     phase_started=MPI_Wtime();
-    const bool linear_response_bound = geometry->options.formal_scheme == rt::FormalScheme::linear;
+    const bool linear_response_bound =
+        geometry->options.formal_scheme == rt::FormalScheme::linear &&
+        geometry->options.upstream_scheme == rt::UpstreamScheme::linear;
     rt::RadiationResponseBound bound;
     const double hmax = hmax_cgs;
     if (linear_response_bound) {
@@ -237,12 +240,14 @@ public:
     try {
       rhs.transfer=std::make_shared<dist::Results>(dist::solve(*geometry,*medium,angles,*boundary,cache.get()));
     } catch(const dist::PeriodicFailure &error) {
-      transport_failure(error.what(),rhs,{{"residual_history_columns",{"operator_calls","kind_0warm_1Arnoldi_2true_3final","residual_over_I","residual_over_rhs"}},
+      auto metadata = static_replay_transport();
+      metadata.update({{"residual_history_columns",{"operator_calls","kind_0warm_1Arnoldi_2true_3final","residual_over_I","residual_over_rhs"}},
         {"residual_history",error.history},{"matvecs",error.matvecs},
         {"rhs_scales",error.rhs_scales},{"I_scales",error.I_scales},
         {"preconditioner",error.preconditioner},{"mean_losses",error.mean_losses},
-        {"relative_tolerance",geometry->options.periodic_relative_tolerance},{"max_matvec",geometry->options.periodic_max_matvec},
-        {"krylov_restart",geometry->options.periodic_krylov_restart}});
+        {"limiter_history_columns",{"outer","direct_over_I","residual_over_I","residual_over_rhs"}},
+        {"limiter_history",error.limiter_history}});
+      transport_failure(error.what(),rhs,metadata);
       throw;
     } catch(const std::exception &error) {
       transport_failure(error.what(),rhs);
@@ -254,6 +259,11 @@ public:
     for(int calls:rhs.transfer->matvecs) {
       successful_periodic_operator_calls+=calls;
       peak_successful_periodic_operator_calls=std::max(peak_successful_periodic_operator_calls,calls);
+    }
+    for(const auto &history:rhs.transfer->limiter_history) {
+      const int steps=history.size();
+      successful_limiter_updates+=steps;
+      peak_successful_limiter_updates=std::max(peak_successful_limiter_updates,steps);
     }
     center_sweep_seconds+=rhs.transfer->center_sweep_seconds;
     face_seconds+=rhs.transfer->face_seconds;
@@ -317,6 +327,7 @@ public:
     center_sweep_seconds=face_seconds=periodic_closure_seconds=transport_wait_seconds=transport_reduce_seconds=medium_exchange_seconds=0;
     rhs_calls=eos_queries=opacity_queries=0;
     successful_periodic_operator_calls=peak_successful_periodic_operator_calls=0;
+    successful_limiter_updates=peak_successful_limiter_updates=0;
     last_periodic_mean_losses.clear();last_periodic_preconditioner="none";
   }
   Json performance_record() const {
@@ -329,6 +340,10 @@ public:
         {"krylov_restart",geometry->options.periodic_krylov_restart},
         {"relative_tolerance",geometry->options.periodic_relative_tolerance},
         {"max_matvec",geometry->options.periodic_max_matvec},
+        {"max_limiter_updates",geometry->options.periodic_max_limiter_updates},
+        {"upstream_scheme",mesh.c.radiation_upstream_scheme},
+        {"total_successful_limiter_updates",successful_limiter_updates},
+        {"peak_successful_limiter_updates_one_direction",peak_successful_limiter_updates},
         {"last_successful_evaluation_mean_losses",last_periodic_mean_losses},
         {"successful_operator_calls",successful_periodic_operator_calls},
         {"peak_successful_calls_one_direction",peak_successful_periodic_operator_calls}}},
@@ -339,6 +354,17 @@ public:
         {"MPI_wait_seconds",transport_wait_seconds},{"MPI_reduction_seconds",transport_reduce_seconds},
         {"medium_exchange_seconds",medium_exchange_seconds}}},
       {"timing_semantics","rank-local wall seconds; transport diagnostics are inclusive and overlap; do not sum inclusive breakdown. RHS total includes its own raw audit, but fluid audit and attempt publication are outside RHS."}};
+  }
+  Json static_replay_transport() const {
+    const auto &o = geometry->options;
+    return {{"formal_scheme",mesh.c.radiation_formal_scheme},
+            {"upstream_scheme",mesh.c.radiation_upstream_scheme},
+            {"packs_per_rank",o.packs_per_rank},{"angle_batch_size",o.angle_batch_size},
+            {"output_intensity",o.output_intensity},{"shared_face_heating",o.shared_face_heating},
+            {"periodic_relative_tolerance",o.periodic_relative_tolerance},
+            {"periodic_max_matvec",o.periodic_max_matvec},
+            {"periodic_krylov_restart",o.periodic_krylov_restart},
+            {"periodic_max_limiter_updates",o.periodic_max_limiter_updates}};
   }
   void transport_failure(const std::string &error,const RadiationRhs &rhs,const Json &periodic=Json(nullptr)) {
     auto addresses=rt_addresses;auto T=medium->temperature,chi=medium->chi;
@@ -392,7 +418,7 @@ public:
         {"attempt",rhs.attempt},{"stage",rhs.stage},{"rank",mesh.rank},{"config",config_record(mesh)},
         {"build",build_record()},{"shape",geometry->shape},{"augmented_shape",geometry->n},
         {"block_shape",geometry->block_shape},{"lower_cm",geometry->lower},{"upper_cm",geometry->upper},
-        {"periodic_axes",geometry->periodic}};
+        {"periodic_axes",geometry->periodic},{"static_replay_transport",static_replay_transport()}};
       std::string filename="rank_"+std::to_string(mesh.rank)+".h5";
       hid_t file=H5Fcreate((directory/filename).c_str(),H5F_ACC_EXCL,H5P_DEFAULT,H5P_DEFAULT);
       if(file<0)throw std::runtime_error("cannot preserve failed radiation medium");
@@ -491,10 +517,18 @@ public:
         {"periodic_residual_history",rhs.transfer->residual_history},
         {"output_intensity",mesh.c.radiation_audit_intensity},
         {"formal_scheme",mesh.c.radiation_formal_scheme},
-        {"timestep_policy",mesh.c.radiation_formal_scheme=="linear"?
+        {"upstream_scheme",mesh.c.radiation_upstream_scheme},
+        {"timestep_policy",mesh.c.radiation_formal_scheme=="linear"&&mesh.c.radiation_upstream_scheme=="linear"?
           "linear_response_and_thermal_fraction":"fixed_cap_and_thermal_fraction"},
         {"output_mode",mesh.c.radiation_audit_intensity?"full_intensity":"moments_faces"},
         {"material_boundary","convex rho and recovered internal-energy density from same-stage fluid ghosts"}};
+      if(mesh.c.radiation_upstream_scheme=="limited_quadratic") {
+        metadata["upstream_interpolation_columns"]={"applied","missing","extrema","bounds"};
+        metadata["center_upstream_interpolation"]=rt::interpolation_record(rhs.transfer->center_interpolation);
+        metadata["face_upstream_interpolation"]=rt::interpolation_record(rhs.transfer->face_interpolation);
+        metadata["periodic_limiter_history_columns"]={"outer","direct_over_I","residual_over_I","residual_over_rhs"};
+        metadata["periodic_limiter_history"]=rhs.transfer->limiter_history;
+      }
       if(output_failure("shard",rhs.state_version,rhs.attempt,rhs.stage))throw std::runtime_error("injected radiation shard write failure");
       std::string filename="rank_"+std::to_string(mesh.rank)+".h5";
       hid_t file=H5Fcreate((directory/filename).c_str(),H5F_ACC_EXCL,H5P_DEFAULT,H5P_DEFAULT);

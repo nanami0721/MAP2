@@ -1,5 +1,6 @@
 #pragma once
 #include "formal.hpp"
+#include "upstream.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -73,6 +74,7 @@ struct Boundary {
 };
 struct Results {
   Intensity intensity;
+  std::vector<InterpolationCounts> upstream_interpolation;
   Scalar J, Qabs, Qdiv;
   Vectors F;
   double initialization_seconds = 0, sweep_seconds = 0, moment_seconds = 0,
@@ -195,7 +197,8 @@ inline void validate_medium(Medium &m) {
 }
 inline void sweep_direction(const Geometry &g, const Medium &m, const Angles &a,
                             const Boundary &boundary, int q, Results &r,
-                            FormalScheme scheme = FormalScheme::linear) {
+                            FormalScheme scheme = FormalScheme::linear,
+                            UpstreamScheme upstream_scheme = UpstreamScheme::linear) {
   auto hn =
       Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), a.direction);
   int sign[3] = {1, 1, 1};
@@ -223,6 +226,10 @@ inline void sweep_direction(const Geometry &g, const Medium &m, const Angles &a,
   Kokkos::deep_copy(ids, hi);
   Kokkos::View<int *> errors("rt_sweep_errors", 1);
   Kokkos::deep_copy(errors, 0);
+  const bool quadratic = upstream_scheme == UpstreamScheme::limited_quadratic;
+  Kokkos::View<InterpolationCounts *> interpolation_counts;
+  if (quadratic)
+    interpolation_counts = decltype(interpolation_counts)("rt_upstream_counts", g.nodes());
   auto coords = g.coordinates;
   auto chi = m.chi;
   auto B = m.source;
@@ -293,9 +300,48 @@ inline void sweep_direction(const Geometry &g, const Medium &m, const Angles &a,
             if (wt == 0)
               continue;
             int up = (v[2] * ny + v[1]) * nx + v[0];
-            iu += wt * I(q, 0, up);
+            if (!quadratic)
+              iu += wt * I(q, 0, up);
             bu += wt * B(0, up);
             cu += wt * chi(0, up);
+          }
+          if (quadratic) {
+            TransverseShape shape;
+            int donor[3][3]{};
+            int transverse[2] = {-1, -1}, count = 0;
+            for (int d = 0; d < dimensions; ++d) {
+              donor[d][0] = base[d];
+              if (d == plane)
+                continue;
+              transverse[count] = d;
+              auto &axis = shape.axis[count++];
+              if (frac[d] <= 0)
+                continue;
+              donor[d][0] = idx[d] - sgn[d];
+              if (frac[d] >= 1)
+                continue;
+              donor[d][1] = idx[d];
+              axis = {2, 1-frac[d], 0};
+              const int outer = donor[d][0] - sgn[d];
+              if (outer < 0 || outer >= nn[d])
+                continue;
+              donor[d][2] = outer;
+              const double h = coords(d, donor[d][1]) - coords(d, donor[d][0]);
+              const double extension = coords(d, donor[d][0]) - coords(d, outer);
+              axis = {3, axis.fraction, extension / h};
+            }
+            double sample[9]{};
+            for (int j = 0; j < shape.axis[1].size; ++j)
+              for (int i = 0; i < shape.axis[0].size; ++i) {
+                int v[3]{};
+                for (int d = 0; d < dimensions; ++d)
+                  v[d] = donor[d][d == transverse[0] ? i : (d == transverse[1] ? j : 0)];
+                const int up = (v[2] * ny + v[1]) * nx + v[0];
+                sample[3*j+i] = I(q, 0, up);
+              }
+            InterpolationCounts counts;
+            iu = transverse_value(sample, limited_transverse_weights(sample, shape, counts));
+            interpolation_counts(p) = counts;
           }
           if (scheme == FormalScheme::bezier2) {
             double forward = std::numeric_limits<double>::max();
@@ -367,6 +413,10 @@ inline void sweep_direction(const Geometry &g, const Medium &m, const Angles &a,
   auto he = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), errors);
   if (he(0))
     throw std::runtime_error("invalid SC geometry, convexity or optical depth");
+  if (quadratic) {
+    r.upstream_interpolation.resize(a.size());
+    r.upstream_interpolation[q] = sum_interpolation_counts(interpolation_counts);
+  }
 }
 inline void moments(const Geometry &g, const Medium &m, const Angles &a,
                     Results &r) {
@@ -422,7 +472,8 @@ inline void moments(const Geometry &g, const Medium &m, const Angles &a,
 }
 inline Results solve(const Geometry &g, Medium &m, const Angles &a,
                      const Boundary &boundary,
-                     FormalScheme scheme = FormalScheme::linear) {
+                     FormalScheme scheme = FormalScheme::linear,
+                     UpstreamScheme upstream_scheme = UpstreamScheme::linear) {
   Kokkos::Timer initialization_timer;
   if (a.direction.extent(0) != a.weight.extent(0) ||
       a.direction.extent(1) != 3 || a.size() < 1)
@@ -461,7 +512,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
   r.initialization_seconds = initialization_timer.seconds();
   Kokkos::Timer timer;
   for (int q = 0; q < a.size(); ++q)
-    sweep_direction(g, m, a, boundary, q, r, scheme);
+    sweep_direction(g, m, a, boundary, q, r, scheme, upstream_scheme);
   r.sweep_seconds = timer.seconds();
   timer.reset();
   moments(g, m, a, r);

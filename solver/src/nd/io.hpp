@@ -213,6 +213,8 @@ inline Json config_record(const Mesh &m) {
   // The missing field denotes linear transport in existing schema-5 checkpoints.
   if(c.radiation && c.radiation_formal_scheme!="linear")
     result["radiation"]["formal_scheme"]=c.radiation_formal_scheme;
+  if(c.radiation && c.radiation_upstream_scheme!="linear")
+    result["radiation"]["upstream_scheme"]=c.radiation_upstream_scheme;
   if(c.radiation&&c.opacity_model=="continuum_table") {
     result["radiation"]["opacity_table_sha256"]=c.opacity_table_sha256;
     result["radiation"]["opacity_model_sha256"]=c.opacity_model_sha256;

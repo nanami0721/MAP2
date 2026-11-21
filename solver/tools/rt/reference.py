@@ -21,6 +21,23 @@ def validate_formal_scheme(config, summary):
         raise ValueError("formal_scheme metadata/input mismatch")
 
 
+def validate_upstream_scheme(config, summary):
+    requested = config.get("upstream_scheme", "linear")
+    implicit = "linear" if "upstream_scheme" not in config else None
+    if requested not in ("linear", "limited_quadratic") or summary.get("upstream_scheme", implicit) != requested:
+        raise ValueError("upstream_scheme metadata/input mismatch")
+
+
+def validate_interpolation_counts(metadata, count, fields):
+    expected = ["applied", "missing", "extrema", "bounds"]
+    if metadata.get("upstream_interpolation_columns") != expected:
+        raise ValueError("unknown upstream interpolation columns")
+    for field in fields:
+        rows = np.asarray(metadata[field])
+        if rows.shape != (count, len(expected)) or rows.dtype.kind not in "iu" or np.any(rows < 0):
+            raise ValueError("invalid upstream interpolation counts: " + field)
+
+
 def canonical_rule(rule):
     if rule == 'A4':
         return 'LSE_S4'

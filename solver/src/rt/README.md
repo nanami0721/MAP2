@@ -184,3 +184,10 @@ Set `"formal_scheme": "bezier2"` in static v1 or v2 input. The default is
 at shared faces. The fluid input uses `radiation_formal_scheme=bezier2` plus
 a positive `radiation_fixed_dt`. The fixed cap applies to both thermal-only
 and coupled gray feedback. See [Stage 4A.1 qualification](../../../docs/RT_STAGE4A1_SPEC.md).
+
+Set `"upstream_scheme": "limited_quadratic"` independently to enable
+monotone, strictly causal quadratic interpolation of upstream intensity.
+The fluid option is `radiation_upstream_scheme=limited_quadratic`.
+It also requires a positive fixed radiation step cap. Periodic v2 runs
+report outer limiter updates and separately verified full-map residuals.
+See [Stage 4A.2 and 4A.3](../../../docs/RT_STAGE4A23_SPEC.md).

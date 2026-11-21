@@ -16,6 +16,27 @@ int main(int argc, char **argv) {
           std::abs(c.attenuation + c.upstream + c.downstream - 1) > 5e-15)
         throw std::runtime_error("coefficient positivity/partition");
     }
+    // Hold all endpoint sources fixed while the forward extinction tends to zero.
+    for (double forward_source : {1., 3.}) {
+      auto transparent = rt::bezier_segment({1., 1.}, {2., 0.}, {forward_source, 0.}, 1., 1.);
+      for (double chi : {1e-9, 1e-12, 1e-15}) {
+        auto nearly_transparent = rt::bezier_segment(
+            {1., 1.}, {2., chi}, {forward_source, chi}, 1., 1.);
+        if (std::abs(nearly_transparent.emission-transparent.emission) > 5*chi)
+          throw std::runtime_error("jump at vanishing forward optical depth");
+      }
+    }
+    rt::InterpolationCounts counts;
+    auto nonuniform = rt::TransverseAxis{3, .25, 1.};
+    const double monotone[] = {1., 4., 0.};
+    const double extremum[] = {9., 2., 0.};
+    const double out_of_bounds[] = {9., 10., 0.};
+    auto theta = rt::limited_fraction(monotone, nonuniform, counts);
+    if (theta != .1875 || rt::limited_fraction(extremum, nonuniform, counts) != .25 ||
+        rt::limited_fraction(out_of_bounds, {3, .75, 1.}, counts) != .75 ||
+        rt::limited_fraction(monotone, {2, .25, 0.}, counts) != .25 ||
+        counts.applied != 1 || counts.extrema != 1 || counts.bounds != 1 || counts.missing != 1)
+      throw std::runtime_error("causal quadratic interpolation/fallback gates");
     rt::Geometry g(std::vector<int>(rt::dimensions, 2),
                    std::vector<double>(rt::dimensions, 0),
                    std::vector<double>(rt::dimensions, 1e8));
