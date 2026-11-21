@@ -94,6 +94,15 @@ inline void run(const RunOptions &request) {
     } else r.radiation_budget={{"source_cgs",0.},{"absolute_source_cgs",0.},
                               {"boundary_cgs",0.},{"absolute_boundary_cgs",0.}};
   }
+  const bool hybrid_radiation = m.c.radiation_hybrid_cut_cells > 0;
+  double sc_defect_integral = 0, absolute_sc_defect_integral = 0;
+  if (hybrid_radiation) {
+    sc_defect_integral = r.radiation_budget.value("sc_defect_cgs", 0.);
+    absolute_sc_defect_integral = r.radiation_budget.value("absolute_sc_defect_cgs", 0.);
+    r.radiation_budget["sc_defect_cgs"] = sc_defect_integral;
+    r.radiation_budget["absolute_sc_defect_cgs"] = absolute_sc_defect_integral;
+  }
+  const double initial_sc_defect_integral = sc_defect_integral;
   double initial_radiation_source_budget=radiation_source_budget;
   bool audit_radiation_rollback=std::getenv("MAP_RT_AUDIT_ROLLBACK")!=nullptr;
   if (o.inject_rank >= 0) {
@@ -237,7 +246,7 @@ inline void run(const RunOptions &request) {
       bool failed = false, timestep_only_rejection=false;
       Stats check;
       std::array<double, NU> attempt_budget{};
-      double attempt_radiation[4]{};
+      double attempt_radiation[6]{};
       SolarBudget attempt_solar{};
       Json solar_stages = Json::array();
       Json radiation_stages=Json::array();
@@ -279,11 +288,17 @@ inline void run(const RunOptions &request) {
             {"attempt",retry},{"timestep_limit_solver",std::isfinite(radiation_rhs.timestep)?Json(radiation_rhs.timestep):Json(nullptr)},
             {"volume_source_cgs",radiation_rhs.volume_source},{"absolute_source_cgs",radiation_rhs.absolute_source},
             {"boundary_flux_cgs",radiation_rhs.boundary_flux},{"absolute_boundary_flux_cgs",radiation_rhs.absolute_boundary_flux}});
+          if (radiation_rhs.hybrid)
+            radiation_stages.back()["hybrid"] = radiation_rhs.hybrid_budget();
           double weight=.5*dt*m.g.eos.units().time();
           attempt_radiation[0]+=weight*radiation_rhs.volume_source;
           attempt_radiation[1]+=weight*radiation_rhs.absolute_source;
           attempt_radiation[2]+=weight*radiation_rhs.boundary_flux;
           attempt_radiation[3]+=weight*radiation_rhs.absolute_boundary_flux;
+          if (radiation_rhs.hybrid) {
+            attempt_radiation[4] += weight * radiation_rhs.hybrid->correction_source;
+            attempt_radiation[5] += weight * radiation_rhs.hybrid->absolute_correction;
+          }
         }
         if(!thermal_only)for (auto &p : m.packs) {
           reconstruct(p.d, stage, m.g, fluid_safety_retry);
@@ -442,7 +457,7 @@ inline void run(const RunOptions &request) {
         int ledger_failure=0;
         if(radiation && scalar_radiation_trace && m.rank==0) {
           double scale=m.g.eos.units().pressure()*std::pow(m.c.unit_length,D);
-          radiation_steps<<Json({{"step",r.step+1},{"time_start",r.time},{"time_end",r.time+dt},
+          Json step_record={{"step",r.step+1},{"time_start",r.time},{"time_end",r.time+dt},
             {"dt_solver",dt},{"dt_seconds",dt*m.g.eos.units().time()},
             {"requested_fixed_dt",m.c.radiation_fixed_dt},{"attempt",retry},
             {"fluid_reconstruction_mode",thermal_only?"not_applicable_thermal":fluid_safety_retry?"first_order_safety_retry":"mc_plm"},
@@ -450,7 +465,14 @@ inline void run(const RunOptions &request) {
             {"fluid_boundary_integral_solver",attempt_budget[EN]},
             {"source_integral_cgs",attempt_radiation[0]},
             {"boundary_integral_cgs",attempt_radiation[2]},
-            {"stages",radiation_stages}}).dump()<<'\n';
+            {"stages",radiation_stages}};
+          if (hybrid_radiation) {
+            step_record["sc_defect_integral_cgs"] = attempt_radiation[4];
+            step_record["absolute_sc_defect_integral_cgs"] = attempt_radiation[5];
+            step_record["merged_flux_closure_cgs"] =
+                attempt_radiation[0] + attempt_radiation[2] - attempt_radiation[4];
+          }
+          radiation_steps<<step_record.dump()<<'\n';
           if(const char *fail=std::getenv("MAP_RADIATION_FAIL_STEP_LOG"))
             if(r.step==std::atoll(fail))radiation_steps.setstate(std::ios::badbit);
           radiation_steps.flush();ledger_failure=!radiation_steps;
@@ -501,6 +523,12 @@ inline void run(const RunOptions &request) {
           {"absolute_source_cgs",radiation_absolute_source_budget},
           {"boundary_cgs",radiation_boundary_budget},
           {"absolute_boundary_cgs",radiation_absolute_boundary_budget}};
+        if (hybrid_radiation) {
+          sc_defect_integral += attempt_radiation[4];
+          absolute_sc_defect_integral += attempt_radiation[5];
+          r.radiation_budget["sc_defect_cgs"] = sc_defect_integral;
+          r.radiation_budget["absolute_sc_defect_cgs"] = absolute_sc_defect_integral;
+        }
         break;
       }
       if (o.inject_rank >= 0 || (radiation && audit_radiation_rollback))
@@ -542,13 +570,21 @@ inline void run(const RunOptions &request) {
   if (o.profile && r.step - startstep <= 20)
     throw std::runtime_error("profile requires >20 newly accepted steps");
   Kokkos::fence();
-  if(radiation && m.rank==0)write_json(fs::path(o.dir)/"radiation_budget.json",
-    {{"source_cgs",radiation_source_budget},{"boundary_cgs",radiation_boundary_budget},
+  if(radiation && m.rank==0) {
+    Json radiation_summary={{"source_cgs",radiation_source_budget},{"boundary_cgs",radiation_boundary_budget},
      {"absolute_source_cgs",radiation_absolute_source_budget},
      {"absolute_boundary_cgs",radiation_absolute_boundary_budget},
      {"physical_defect_cgs",radiation_source_budget+radiation_boundary_budget},
      {"energy_units",D==1?"erg cm^-2":D==2?"erg cm^-1":"erg"},
-     {"time",r.time},{"accepted_steps",r.step},{"rejected_attempts",r.rejected}});
+     {"time",r.time},{"accepted_steps",r.step},{"rejected_attempts",r.rejected}};
+    if (hybrid_radiation) {
+      radiation_summary["sc_defect_cgs"] = sc_defect_integral;
+      radiation_summary["absolute_sc_defect_cgs"] = absolute_sc_defect_integral;
+      radiation_summary["merged_flux_closure_cgs"] =
+          radiation_source_budget + radiation_boundary_budget - sc_defect_integral;
+    }
+    write_json(fs::path(o.dir)/"radiation_budget.json", radiation_summary);
+  }
   double elapsed = MPI_Wtime() - start;
   stats = statistics(m, 0);
   if (!valid(stats, m.g))
@@ -580,8 +616,7 @@ inline void run(const RunOptions &request) {
     residual[MOM + Grid::vertical] -= segment[solar_gravity_force];
     std::string error;
     if (m.rank == 0) try {
-      write_json(fs::path(o.dir) / "solar_budget.json",
-        {{"budget_units", "solver"}, {"segment", solar_budget_record(segment)},
+      Json solar_summary={{"budget_units", "solver"}, {"segment", solar_budget_record(segment)},
          {"cumulative", r.solar_budget}, {"gas_energy_change", gas_change},
          {"potential_energy_change", potential_change},
          {"max_vertical_velocity_cm_s", final[1] * m.c.unit_velocity},
@@ -590,7 +625,15 @@ inline void run(const RunOptions &request) {
          {"gas_plus_potential_source_residual", gas_residual + potential_residual},
          {"radiation_heating_plus_boundary", heating + radiative_boundary},
          {"gas_plus_potential_boundary_residual",
-          gas_change + potential_change + fluid_boundary + potential_boundary + radiative_boundary}});
+          gas_change + potential_change + fluid_boundary + potential_boundary + radiative_boundary}};
+      if (hybrid_radiation) {
+        const double energy_scale = m.g.eos.units().pressure()*std::pow(m.c.unit_length,D);
+        const double correction = (sc_defect_integral - initial_sc_defect_integral) / energy_scale;
+        solar_summary["hybrid_sc_defect"] = correction;
+        solar_summary["gas_plus_potential_boundary_after_sc_defect"] =
+            gas_change + potential_change + fluid_boundary + potential_boundary + radiative_boundary - correction;
+      }
+      write_json(fs::path(o.dir) / "solar_budget.json", solar_summary);
     } catch (const std::exception &e) { error = e.what(); }
     rt::distributed::coordinated(MPI_COMM_WORLD, error);
   }

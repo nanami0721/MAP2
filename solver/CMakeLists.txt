@@ -169,3 +169,8 @@ target_link_libraries(rt_opacity_file_test PRIVATE Kokkos::kokkos ${HDF5_LIBRARI
 add_executable(rt_thermal_energy_arithmetic_test tests/rt/thermal_energy_arithmetic_test.cpp)
 target_include_directories(rt_thermal_energy_arithmetic_test PRIVATE src)
 target_link_libraries(rt_thermal_energy_arithmetic_test PRIVATE Kokkos::kokkos)
+
+add_executable(rt_hybrid_diffusion_test tests/rt/hybrid_diffusion_test.cpp)
+target_include_directories(rt_hybrid_diffusion_test PRIVATE src third_party ${HDF5_INCLUDE_DIRS})
+target_compile_definitions(rt_hybrid_diffusion_test PRIVATE MAP_NDIM=${MAP_NDIM} MAP_NCOMP=${MAP_NCOMP})
+target_link_libraries(rt_hybrid_diffusion_test PRIVATE Kokkos::kokkos MPI::MPI_CXX ${HDF5_LIBRARIES})

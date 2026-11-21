@@ -4,6 +4,7 @@
 #include "nd/io.hpp"
 #include "rt/distributed.hpp"
 #include "rt/material.hpp"
+#include "hybrid_radiation.hpp"
 #include <memory>
 namespace map::nd {
 struct RadiationNode {
@@ -32,6 +33,25 @@ KOKKOS_INLINE_FUNCTION double radiation_thermal_density(const DevicePack &pack,
 }
 struct RadiationRhs {
   std::shared_ptr<rt::distributed::Results> transfer;
+  std::shared_ptr<HybridEvaluation> hybrid;
+  Json hybrid_budget() const {
+    if (!hybrid)
+      return nullptr;
+    return {{"diffusion_dt_cgs",std::isfinite(hybrid->diffusion_timestep_cgs)
+                  ? Json(hybrid->diffusion_timestep_cgs) : Json(nullptr)},
+            {"sc_response_dt_cgs",std::isfinite(hybrid->sc_response_timestep_cgs)
+                  ? Json(hybrid->sc_response_timestep_cgs) : Json(nullptr)},
+            {"thermal_fraction_dt_cgs",std::isfinite(hybrid->thermal_fraction_timestep_cgs)
+                  ? Json(hybrid->thermal_fraction_timestep_cgs) : Json(nullptr)},
+            {"min_overlap_absorption_tau",hybrid->absorption_depth},
+            {"max_diffusion_knudsen",hybrid->max_knudsen},
+            {"max_overlap_native_flux_error",hybrid->max_overlap_flux_error},
+            {"max_overlap_native_flux_error_axis",hybrid->max_overlap_flux_error_axis},
+            {"max_overlap_opacity_asymptote_error",hybrid->max_overlap_opacity_error},
+            {"sc_defect_cgs",hybrid->correction_source},
+            {"absolute_sc_defect_cgs",hybrid->absolute_correction},
+            {"merged_flux_closure_cgs",volume_source-hybrid->correction_source+boundary_flux}};
+  }
   double timestep=INFINITY, volume_source=0, absolute_source=0,
          boundary_flux=0, absolute_boundary_flux=0, lower_boundary_flux=0, upper_boundary_flux=0;
   long long state_version=0;
@@ -62,6 +82,7 @@ class RadiationDriver {
   std::unique_ptr<rt::distributed::Boundary> boundary;
   rt::Angles angles;
   rt::MaterialAdapter adapter;
+  std::unique_ptr<HybridRadiation> hybrid;
   Kokkos::View<RadiationNode *> nodes;
   Kokkos::View<rt::MaterialResult *> material;
   Kokkos::View<int *[3]> rt_addresses;
@@ -97,6 +118,8 @@ public:
       face_geometric+=wd/geometry->dx[d];hmax_cgs=std::max(hmax_cgs,geometry->dx[d]);
       cell_volume_cgs*=geometry->dx[d];
     }
+    if (m.c.radiation_hybrid_cut_cells > 0)
+      hybrid = std::make_unique<HybridRadiation>(*geometry, angles, m.c, cell_volume_cgs);
     cache=std::make_unique<dist::PlanCache>(*geometry);
     medium=std::make_unique<dist::Medium>(*geometry);
     boundary=std::make_unique<dist::Boundary>(*geometry,angles.size());
@@ -208,6 +231,27 @@ public:
     material_failures(invalid,"EOS_or_internal_energy",rhs);
     eos_seconds+=MPI_Wtime()-phase_started;eos_queries+=nodes.extent(0);
     phase_started=MPI_Wtime();
+    if (hybrid) {
+      try {
+        rhs.hybrid = std::make_shared<HybridEvaluation>(
+            hybrid->evaluate(material, *medium, inject && injection_kind == "opacity",
+                             inject && injection_kind == "RT"));
+      } catch(const std::exception &error) {
+        transport_failure(error.what(),rhs);
+        throw;
+      }
+      const auto &h = *rhs.hybrid;
+      rhs.transfer = h.result;
+      rhs.timestep = h.timestep_cgs / mesh.g.eos.units().time();
+      rhs.volume_source = h.volume_source; rhs.absolute_source = h.absolute_source;
+      rhs.lower_boundary_flux = h.lower_flux; rhs.upper_boundary_flux = h.upper_flux;
+      rhs.boundary_flux = h.lower_flux + h.upper_flux;
+      rhs.absolute_boundary_flux = h.absolute_boundary;
+      transfer_seconds += MPI_Wtime()-phase_started;
+      if (mesh.c.radiation_audit && stage >= 0)
+        write_audit(rhs);
+      return rhs;
+    }
     invalid=0;
     Kokkos::parallel_reduce("radiation_stage_opacity_query",int(nodes.extent(0)),KOKKOS_LAMBDA(int i,int &bad) {
       auto value=adapter.finish_opacity(material(i));material(i)=value;
@@ -615,6 +659,15 @@ public:
           "linear_response_and_thermal_fraction":"fixed_cap_and_thermal_fraction"},
         {"output_mode",mesh.c.radiation_audit_intensity?"full_intensity":"moments_faces"},
         {"material_boundary","convex rho and recovered internal-energy density from same-stage fluid ghosts"}};
+      if (rhs.hybrid) {
+        metadata["hybrid"] = rhs.hybrid_budget();
+        metadata["hybrid"]["sc_coverage"] = "layer coordinates above cut; deep SC moments have zero placeholders";
+        metadata["hybrid"]["cut_boundary_columns"] =
+            {"B_face","chi_abs_face","dB_dx","dB_dy","dB_dz"};
+        metadata["timestep_policy"] = mesh.c.radiation_hybrid_sc_timestep == "fixed_cap"
+            ? "explicit_SC_cap_nonlinear_diffusion_response_and_thermal_fraction"
+            : "hybrid_branches_stage_response_and_thermal_fraction";
+      }
       if(mesh.c.radiation_upstream_scheme=="limited_quadratic") {
         metadata["upstream_interpolation_columns"]={"applied","missing","extrema","bounds"};
         metadata["center_upstream_interpolation"]=rt::interpolation_record(rhs.transfer->center_interpolation);
@@ -673,6 +726,20 @@ public:
       auto faceflux=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),result.Fface);
 
       dataset(file,"Fface",{nf},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,faceflux.data());
+      if (rhs.hybrid) {
+        const auto &h = *rhs.hybrid;
+        for (auto item : std::vector<std::pair<const char *,Kokkos::View<double *>>>{
+               {"Fface_native_SC",h.native_sc},{"Fface_native_diffusion",h.native_diffusion},
+               {"Fface_weight_SC",h.face_weight},{"Q_SC_defect",h.correction}}) {
+          auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),item.second);
+          dataset(file,item.first,{host.size()},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,host.data());
+        }
+        auto cut = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),h.cut_boundary);
+        dataset(file,"hybrid_cut_anchor_global_id",{h.cut_boundary_anchors.size()},
+            H5T_STD_I64LE,H5T_NATIVE_LLONG,h.cut_boundary_anchors.data());
+        dataset(file,"hybrid_cut_B_chi_gradB_cgs",{cut.extent(0),5},
+            H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,cut.data());
+      }
       if(mesh.c.radiation_audit_intensity) {
         auto faceI=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),result.Iface);
         dataset(file,"Iface",{hsize_t(angles.size()),nf},H5T_IEEE_F64LE,H5T_NATIVE_DOUBLE,faceI.data());

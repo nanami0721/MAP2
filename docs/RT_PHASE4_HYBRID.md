@@ -1,0 +1,198 @@
+# Experimental Phase 4.1 short-characteristics and diffusion match
+
+The opt-in candidate uses pure-absorption LTE short characteristics in an
+upper slab and Rosseland transport diffusion at depth. The legacy radiation
+configuration keeps its existing behavior. This candidate requires a
+qualified opacity pair before a solar production run.
+
+## Geometry and opacity
+
+The cut identifies a physical vertical face above an integer number of
+full fluid blocks. The lower opaque zone remains in the fluid grid and
+never enters the short-characteristics geometry. The upper slab inherits
+its blocks' full-grid MPI owners, including layouts where some ranks
+contain only deep cells. Horizontal axes must be periodic and the vertical
+axis bounded.
+
+A fixed overlap extends upward a configurable number of cell widths from
+the cut. Its cubic weight \(w=3u^2-2u^3\) uses normalized height \(u\).
+Both vertical and tangential faces evaluate the same function at the face
+position. The cut has \(w=0\). At the overlap top \(w=1\). The cut and
+width stay fixed for a given input and restart identity.
+
+The short-characteristics solver only evaluates the true-absorption
+table in its active slab. The artificial-bottom source is interpolated from the two neighboring
+cell centers and density is interpolated in log space. The resulting
+face state must pass the absorption mask. The deep-side center
+contributes only EOS material to this reconstruction. The diffusion lookup only evaluates
+its measured transport coefficient in the deep and overlapping cells.
+Both tables have separate pinned identities and their respective loaders
+check EOS compatibility and roles. The alternative constant opacity inputs
+are for manufactured comparisons.
+
+At each SSPRK2 stage, every column must have sufficient absorption optical
+depth measured from the physical top to the upper overlap face. The
+default minimum is 10. Every contributing diffusion face also checks the
+per-mean-free-path logarithmic changes of its adjacent temperature,
+density, and transport extinction. In the overlap the check additionally
+includes the true-absorption extinction. Their default maximum is 0.1.
+These matter both along vertical rays and on faces normal to horizontal
+directions. A face with significant native flux must satisfy the relative
+flux match in its own normal direction. The gate also directly compares
+the thick-limit coefficient \(1/\chi\) of each branch in the overlap.
+Both relative tolerances default to 0.1. The absolute floor for tiny
+normal flux comparisons is \(10^{-10}\pi B\), where the larger source of
+the two adjacent cells sets the scale. Source qualification, diffusion
+admission, and native flux agreement take place before feedback.
+
+Artificial-bottom upward rays receive
+\(I=B-\hat n\cdot\nabla B/\chi_{\rm abs}\). The normal derivative uses the same two half-cells as the diffusion flux,
+so the upward input and the outward formal solution approach the same
+gradient at the shared cut. The tangential derivative uses the adjacent
+tangential centers of the first active layer. The
+latter approximates the bottom tangential derivative with an offset of
+half a normal cell. The individual face, angular-intensity positivity,
+and cut-shift gates provide independent checks on this approximation.
+The physical solar top has zero incident radiation. A fixed or
+material-temperature top remains available for manufactured comparisons.
+
+At the **physical** lower boundary the table-driven default is a one-sided
+temperature gradient from the first two physical cells, using their
+own opacity and thermodynamic derivative. Constant-opacity manufacture
+can instead prescribe lower face flux. The bottom thermal flux is an
+independent term in the energy ledger, separate from the fluid enthalpy
+flux set by the entropy reservoir.
+
+## Face flux and gas heating
+
+For an interior face with normal spacing \(h\), the finite-volume
+diffusion branch uses two half-cell resistances in series.
+
+$$
+F^{\rm diff}_f
+  =-\frac{4\sigma}{3}\frac{2}{\chi_{\rm L}+\chi_{\rm R}}
+        \frac{T_{\rm R}^{4}-T_{\rm L}^{4}}{h},
+\qquad
+\chi_{\rm L,R}=\rho_{\rm L,R}\kappa^{\rm transport}_{R,\rm L,R}.
+$$
+
+The lower-coordinate cell owns each oriented physical face, using the
+existing periodic wrap convention. It forms one merged normal flux
+\(F^*_f=w_f F^{\rm SC}_f+(1-w_f)F^{\rm diff}_f\).
+The assembled value is exported to the other owner when the face crosses
+an MPI partition. Dedicated cut-plane exchange carries the SC boundary
+flux for the native flux comparison. The same \(F^*_f\) enters adjacent
+cells with opposite signs.
+
+$$
+Q_i=-\nabla_h\cdot F_i^*
+  + w_i\left(Q^{\rm SC,legacy}_i-Q^{\rm SC,face}_i\right).
+$$
+
+The legacy optically thin correction is retained above the cut and tapered
+through the overlap. The deep correction is zero. In particular, the
+model has one diffusion flux and one upper transfer contribution in a
+stage. The source function uses true absorption and the transport table
+never creates emission. The correction is a separately integrated term
+of known sign per cell. The merged-flux divergence telescopes independently
+of that term. The trace, checkpoint budget, and terminal solar gas plus
+potential energy budgets keep the correction distinct.
+
+The default timestep uses both branches' recomputed stage response bounds. For
+diffusion it differentiates the face conductivity and \(T^4\) with respect
+to the energies on both sides, using the actual \(C=\rho c_v\) and
+\(d\log\chi/d\log T\). The row bound sums absolute face derivative
+contributions divided by cell widths. The separately guarded absorption
+response includes the artificial-boundary source and gradient sensitivity.
+The local energy fraction cap uses absolute merged divergence plus
+absolute SC correction. Stage 2 can reject an oversized step and reuse the
+existing rollback/retry logic.
+
+The explicitly selected `radiation_hybrid_sc_timestep=fixed_cap` uses
+a positive `radiation_fixed_dt` cap for short characteristics. It still
+enforces the recomputed nonlinear diffusion response and local thermal
+fraction and records the original conservative SC response for comparison.
+This capped branch supports empirical step refinement. Its physical
+stability is limited to the tested cap and trajectories. Restart requires
+the same policy and numerical cap, including when the MPI layout changes.
+
+## Experimental inputs and recorded fields
+
+Set `radiation=gray_lte` with the usual coupling and quadrature keys.
+At present this candidate uses linear formal and linear upstream schemes
+and supports moments audit. Required matching controls are
+`radiation_hybrid_cut_cells` and `radiation_hybrid_overlap_cells`.
+Use `radiation_absorption_table` and `radiation_transport_table`
+with their respective `_sha256` keys for EOS-bound sources. The
+constant test path takes `opacity_kappa` and `radiation_diffusion_kappa`.
+`radiation_diffusion_bottom_boundary` accepts `one_sided_gradient`
+or `prescribed_flux`. In the latter mode
+`radiation_diffusion_bottom_flux` is oriented upward and in cgs units.
+`radiation_hybrid_min_tau`, `radiation_hybrid_max_kn` and
+`radiation_hybrid_match_tolerance` override the documented thresholds.
+Checkpoint compatibility fixes cut, width, thresholds, bottom, and
+whether a role-bearing table or constant supplies opacity.
+
+Moment shards include total merged face flux, native SC flux,
+native diffusion flux, face weight, and the explicit upper SC defect. The
+cut-face anchor and raw face reconstructions are stored as
+`hybrid_cut_anchor_global_id` and `hybrid_cut_B_chi_gradB_cgs`, with
+columns `B_face, chi_abs_face, dB_dx, dB_dy, dB_dz`. These allow
+evaluation of the vertical disk-center lower incident intensity as
+`B_face - dB_dz / chi_abs_face`.
+SC-only quantities in deep rows are storage zeros beyond the SC coverage.
+The stage ledger includes the minimum overlap absorption depth, peak
+diffusion Knudsen number, total and per-axis native mismatch, the
+opacity-limit discrepancy, and integrated correction. The cumulative
+volume-level and physical-face closure can be calculated directly as
+`source_cgs + boundary_cgs - sc_defect_cgs`.
+
+## Qualification scope
+
+The manufactured reference chooses the same positive opacity for both
+branches. A quadratic source function in inward optical depth tests the
+sign of the local flux and the nonzero diffusion volume heating. Change
+the cut without changing the reference material to separate cut sensitivity
+from physics. A deliberate 1.44 diffusion-to-absorption opacity ratio
+is an incompatible thick-limit control and must be rejected. A deliberately
+shallow transition must also be rejected. A manufactured low-density
+surface skin exposes the retained optically thin SC correction and its
+grid sensitivity. A multidimensional reference includes a horizontal
+temperature modulation to exercise the tangential faces and the oblique
+artificial-boundary inflow.
+
+These checks concern the numerical method. A line-inclusive or
+continuum-only solar closure still requires its own source consistency,
+material coverage, native flux match, energy ledger, and trajectory tests.
+
+## Results on the isolated candidate
+
+CPU Serial runs used Kokkos 4.5.01 and local Open MPI at 1, 2, and 4 ranks
+for each dimension. Both directions of the linear flux matched within
+1.3e−11 relative error. The manufactured diffusion timestep changed by a
+factor of 4.00346 for factor-of-two refinement in every active dimension.
+Every case enforced a normalized merged-face telescoping residual below
+1e−12. The deliberately shallow and 1.44 opacity-ratio fixtures failed
+the appropriate gates. The fine-grid manufactured thin-skin correction
+was 0.441% in 1D and 0.212% in 2D and 3D, expressed as the sum of local
+absolute correction against the source and boundary budget magnitudes.
+The 1D thermal-only normal entry point passed a forced stage-2 MPI
+failure and a restart from 2 to 4 ranks.
+
+A provisional solar run used a same-source line-inclusive ATLAS9/GS98
+trial pair, absorption SHA256
+`8fd912139595c72411927d38f3ded5648b62732747ac68134bf7da517719bbd6`
+and transport SHA256
+`41684bb117c273c48f07e13e94e239ef7b8af8510b32af5b7c1aca1276726a33`.
+At the −275 km cut, 1D native overlap mismatches on 64, 128, and 256
+cells were 3.90%, 1.85%, and 0.90%. Moving the cut to −150 km gave
+6.65% and 3.03% on 64 and 128 cells. Over a two-second 128-cell trial,
+0.20 and 0.10 s caps gave maximum temperature differences of
+4.89e−5 and 8.54e−6 relative to the 0.05 s cap. A separate +2% warm
+Gaussian temperature profile centered at +100 km with a 90 km width
+gave 4.74e−5 and 8.23e−6 with the same cap comparisons. The merged
+flux closure was within 1.36e−16 normalized and the explicitly tracked
+optically thin correction was below 0.035%. A +25% warm profile centered
+near −200 km failed the role-domain gate. These short runs are
+trial input evidence. The v1 table pair has unresolved held-out
+interpolation errors and is not a production dependency.

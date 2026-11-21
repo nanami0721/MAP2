@@ -70,7 +70,8 @@ struct Geometry {
   int slots = 0, capacity = 0;
   Geometry(const std::vector<int> &s, const std::vector<int> &bs,
            const std::vector<double> &lo, const std::vector<double> &hi,
-           const std::vector<bool> &p, Options op, MPI_Comm caller)
+           const std::vector<bool> &p, Options op, MPI_Comm caller,
+           const std::vector<int> &block_owners = {})
       : options(op) {
     checkmpi(MPI_Comm_dup(caller, &comm), caller);
     try {
@@ -129,8 +130,16 @@ struct Geometry {
             options.periodic_relative_tolerance, double(options.formal_scheme),
             double(options.upstream_scheme), double(options.periodic_max_limiter_updates)})
         metadata = mix(metadata, value);
+      for (int owner : block_owners)
+        metadata = mix(metadata, owner);
       consistent(comm, metadata, "RT geometry/options");
-      int total = nb[0] * nb[1] * nb[2], base = total / size,
+      const int total = nb[0] * nb[1] * nb[2];
+      if (!block_owners.empty() &&
+          (block_owners.size() != size_t(total) ||
+           std::any_of(block_owners.begin(), block_owners.end(),
+                       [&](int owner) { return owner < 0 || owner >= size; })))
+        throw std::runtime_error("invalid explicit RT block ownership");
+      int base = total / size,
           extra = total % size;
       std::vector<int> count(size), slots_per_pack(op.packs_per_rank);
       for (int id = 0; id < total; ++id) {
@@ -139,6 +148,8 @@ struct Geometry {
         b.owner = id < (base + 1) * extra
                       ? id / (base + 1)
                       : extra + (id - (base + 1) * extra) / base;
+        if (!block_owners.empty())
+          b.owner = block_owners[id];
         b.pack = count[b.owner]++ % op.packs_per_rank;
         b.slot = b.owner == rank ? slots_per_pack[b.pack]++ : 0;
         int v[3] = {id % nb[0], id / nb[0] % nb[1], id / (nb[0] * nb[1])};

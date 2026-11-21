@@ -232,6 +232,19 @@ inline Json config_record(const Mesh &m) {
     {"right_velocity_x",c.radiation_right_velocity_x},
     {"wave_velocity_coefficient",{c.radiation_wave_velocity_real,c.radiation_wave_velocity_imag}},
     {"wave_temperature_coefficient",{c.radiation_wave_temperature_real,c.radiation_wave_temperature_imag}}};
+  if(c.radiation_hybrid_cut_cells > 0) {
+    auto &record = result["radiation"];
+    record["model"] = "experimental_sc_diffusion_shared_faces_v1";
+    record["hybrid"] = {{"cut_cells",c.radiation_hybrid_cut_cells},
+      {"overlap_cells",c.radiation_hybrid_overlap_cells},{"min_absorption_tau",c.radiation_hybrid_min_tau},
+      {"max_knudsen",c.radiation_hybrid_max_kn},{"flux_match_tolerance",c.radiation_hybrid_match_tolerance},
+      {"constant_diffusion_kappa",c.radiation_diffusion_kappa},
+      {"diffusion_bottom_boundary",c.radiation_diffusion_bottom_boundary},
+      {"sc_timestep_policy",c.radiation_hybrid_sc_timestep},
+      {"bottom_flux_cgs",c.radiation_diffusion_bottom_flux},
+      {"sc_absorption_table_sha256",c.radiation_absorption_table_sha256},
+      {"diffusion_transport_table_sha256",c.radiation_transport_table_sha256}};
+  }
   // The missing field denotes linear transport in existing schema-5 checkpoints.
   if(c.radiation && c.radiation_formal_scheme!="linear")
     result["radiation"]["formal_scheme"]=c.radiation_formal_scheme;
@@ -592,6 +605,10 @@ inline Clock restore(Mesh &m, const std::string &path) {
       double value=r.radiation_budget.at(key);
       if(!std::isfinite(value))throw std::runtime_error("nonfinite radiation checkpoint budget");
     }
+    if (m.c.radiation_hybrid_cut_cells > 0)
+      for (const auto *key : {"sc_defect_cgs", "absolute_sc_defect_cgs"})
+        if (!std::isfinite(r.radiation_budget.at(key).get<double>()))
+          throw std::runtime_error("nonfinite hybrid radiation checkpoint budget");
   }
   r.time = rc.at("time");
   r.dt = rc.at("dt");

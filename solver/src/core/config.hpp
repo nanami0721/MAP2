@@ -64,6 +64,14 @@ struct Config {
          radiation_right_velocity_x=-.02,radiation_wave_velocity_real=1,radiation_wave_velocity_imag=0,
          radiation_wave_temperature_real=2./3,radiation_wave_temperature_imag=0;
   int radiation_polar=4, radiation_batch=4, radiation_wave_mode=1;
+  int radiation_hybrid_cut_cells = 0, radiation_hybrid_overlap_cells = 0;
+  double radiation_hybrid_min_tau = 10., radiation_hybrid_max_kn = .1,
+         radiation_hybrid_match_tolerance = .1,
+         radiation_diffusion_kappa = 0., radiation_diffusion_bottom_flux = 0.;
+  std::string radiation_diffusion_bottom_boundary = "prescribed_flux";
+  std::string radiation_hybrid_sc_timestep = "response";
+  std::string radiation_absorption_table, radiation_absorption_table_sha256,
+              radiation_transport_table, radiation_transport_table_sha256;
   static constexpr double solar_gravity_cgs = -27400.;
   static constexpr double solar_radiation_predictor_headroom = .9;
   double solar_bottom_density = 10., solar_bottom_temperature = 9900.,
@@ -163,6 +171,13 @@ inline Config read_config(const std::string &path) {
                                 "precision",
                                 "packs_per_rank",
                                 "max_steps"};
+  for (const auto *key : {"radiation_hybrid_cut_cells", "radiation_hybrid_overlap_cells",
+       "radiation_hybrid_min_tau", "radiation_hybrid_max_kn", "radiation_hybrid_match_tolerance",
+       "radiation_hybrid_sc_timestep",
+       "radiation_diffusion_kappa", "radiation_diffusion_bottom_flux",
+       "radiation_diffusion_bottom_boundary", "radiation_absorption_table",
+       "radiation_absorption_table_sha256", "radiation_transport_table", "radiation_transport_table_sha256"})
+    keys.insert(key);
   for (const auto *key : {"radiation", "radiation_mode", "opacity_model", "opacity_mean",
        "opacity_kappa", "opacity_rho_ref", "opacity_T_ref", "opacity_rho_power",
        "opacity_T_power", "radiation_mu", "radiation_boundary", "radiation_boundary_temperature",
@@ -303,8 +318,8 @@ inline Config read_config(const std::string &path) {
   for(auto *locator:{&c.opacity_table,&c.opacity_acceptance})
     if(!locator->empty()&&std::filesystem::path(*locator).is_relative())
       *locator=(std::filesystem::absolute(path).parent_path()/ *locator).lexically_normal().string();
+  auto hash=[](const std::string &s){return s.size()==64&&s.find_first_not_of("0123456789abcdef")==std::string::npos;};
   if(c.radiation&&c.opacity_model=="continuum_table") {
-    auto hash=[](const std::string &s){return s.size()==64&&s.find_first_not_of("0123456789abcdef")==std::string::npos;};
     if(c.eos!="solar_free_energy_table"||c.opacity_table.empty()||!hash(c.opacity_table_sha256)||
        !hash(c.opacity_model_sha256)||(!c.opacity_qualification&&(c.opacity_acceptance.empty()||!hash(c.opacity_acceptance_sha256))))
       throw std::runtime_error("continuum opacity requires consistent solar EOS, pinned table/model and accepted ledger (or explicit qualification flag)");
@@ -360,6 +375,62 @@ inline Config read_config(const std::string &path) {
        c.radiation_boundary != "vacuum" &&
        !(c.problem == "solar_column" && c.radiation_boundary == "solar_diffusion_vacuum")) || c.radiation_boundary_temperature <= 0))
     throw std::runtime_error("invalid radiation/opacity configuration");
+  c.radiation_hybrid_cut_cells = integer("radiation_hybrid_cut_cells", 0);
+  c.radiation_hybrid_overlap_cells = integer("radiation_hybrid_overlap_cells", 0);
+  c.radiation_hybrid_min_tau = number("radiation_hybrid_min_tau", 10.);
+  c.radiation_hybrid_max_kn = number("radiation_hybrid_max_kn", .1);
+  c.radiation_hybrid_match_tolerance = number("radiation_hybrid_match_tolerance", .1);
+  c.radiation_diffusion_kappa = number("radiation_diffusion_kappa", 0.);
+  c.radiation_diffusion_bottom_flux = number("radiation_diffusion_bottom_flux", 0.);
+  c.radiation_absorption_table = str("radiation_absorption_table", "");
+  c.radiation_absorption_table_sha256 = str("radiation_absorption_table_sha256", "");
+  c.radiation_transport_table = str("radiation_transport_table", "");
+  c.radiation_transport_table_sha256 = str("radiation_transport_table_sha256", "");
+  c.radiation_diffusion_bottom_boundary = str("radiation_diffusion_bottom_boundary",
+      c.radiation_transport_table.empty() ? "prescribed_flux" : "one_sided_gradient");
+  c.radiation_hybrid_sc_timestep = str("radiation_hybrid_sc_timestep", "response");
+  const auto hybrid_enabled = c.radiation_hybrid_cut_cells > 0;
+  if (hybrid_enabled) {
+    const bool tables = !c.radiation_absorption_table.empty() &&
+                        !c.radiation_transport_table.empty() &&
+                        hash(c.radiation_absorption_table_sha256) &&
+                        hash(c.radiation_transport_table_sha256);
+    const bool constants = c.radiation_absorption_table.empty() &&
+                           c.radiation_transport_table.empty() &&
+                           c.radiation_absorption_table_sha256.empty() &&
+                           c.radiation_transport_table_sha256.empty() &&
+                           c.opacity_kappa > 0 && c.radiation_diffusion_kappa > 0;
+    const int nz = nd::D == 1 ? c.nx : nd::D == 2 ? c.ny : c.nz;
+    const int bz = nd::D == 1 ? c.bx : nd::D == 2 ? c.by : c.bz;
+    if (!c.radiation || c.radiation_hybrid_cut_cells % bz ||
+        c.radiation_hybrid_overlap_cells < 2 ||
+        c.radiation_hybrid_cut_cells >= nz - c.radiation_hybrid_overlap_cells - 1 ||
+        c.radiation_hybrid_min_tau <= 0 || c.radiation_hybrid_max_kn <= 0 ||
+        c.radiation_hybrid_max_kn > .1 || c.radiation_hybrid_match_tolerance <= 0 ||
+        c.radiation_hybrid_match_tolerance > .2 ||
+        c.opacity_model != "constant" || c.radiation_formal_scheme != "linear" ||
+        c.radiation_upstream_scheme != "linear" ||
+        (!tables && !constants) || (tables && c.eos != "solar_free_energy_table") ||
+        (c.radiation_hybrid_sc_timestep != "response" &&
+         c.radiation_hybrid_sc_timestep != "fixed_cap") ||
+        (c.radiation_hybrid_sc_timestep == "fixed_cap" && c.radiation_fixed_dt <= 0) ||
+        (c.radiation_diffusion_bottom_boundary != "prescribed_flux" &&
+         c.radiation_diffusion_bottom_boundary != "one_sided_gradient") ||
+        (c.radiation_diffusion_bottom_boundary == "one_sided_gradient" &&
+         m.count("radiation_diffusion_bottom_flux")) ||
+        (c.radiation_audit && c.radiation_audit_intensity))
+      throw std::runtime_error("invalid experimental hybrid radiation configuration");
+    for (auto *locator: {&c.radiation_absorption_table, &c.radiation_transport_table})
+      if (!locator->empty() && std::filesystem::path(*locator).is_relative())
+        *locator = (std::filesystem::absolute(path).parent_path() / *locator).lexically_normal().string();
+  } else {
+    for (const auto &entry : m)
+      if (entry.first.rfind("radiation_hybrid_", 0) == 0 ||
+          entry.first.rfind("radiation_diffusion_", 0) == 0 ||
+          entry.first.rfind("radiation_absorption_", 0) == 0 ||
+          entry.first.rfind("radiation_transport_", 0) == 0)
+        throw std::runtime_error("hybrid radiation settings require a positive cut cell");
+  }
   if (c.problem == "solar_column") {
     c.solar_bottom_density = number("solar_bottom_density", c.solar_bottom_density);
     c.solar_bottom_temperature = number("solar_bottom_temperature", c.solar_bottom_temperature);
