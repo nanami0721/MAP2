@@ -15,3 +15,13 @@ The incoming response bound sums the two absolute Planck sensitivities with coef
 - Move the wall footpoints with a smooth horizontal sinusoidal velocity perturbation. Require normalized divergence and horizontally integrated vertical face flux variation below `1e-12`. Compare the initial trend `d B_n/dt = -div_h(v_h B_n)` on both vertical faces to the short-time result, to within 15%. Check zero closed-wall mass and energy exchange. Exercise 2D and 3D, UCT-HLL and UCT-contact, and MPI1 against MPI2.
 - Compare the reflected upper-third normal acoustic characteristic with closed and transmitting tops for a finite, vertically traveling pulse. Require the transmitting signal to be at most 30% of the closed-wall signal at the scheduled samples. Repeat with a transverse pulse to demonstrate that the fixed vertical magnetic condition remains Alfvén-reflecting.
 - Run the uncapped gray linear case in 1D hydro and 2D MHD. Check trial chronology, both accepted stage limits, radiation closure from raw HDF5 and the gravitational energy balance. Require at least one adaptive radiation-limited accepted step.
+
+## Local CPU qualification
+
+The final normal-entry 1D1V, 2D2V and 3D3V runs use source SHA256
+`42d90833644cc89032079621156b0c50a7fe575a74cd28debd19b329608209d8`.
+Inputs, build fingerprints, raw fields and the independent `audit_solar_ct_boundary.py` report are archived in `runs/phase41-magnetic-r3`.
+
+- The 2D and 3D closed-wall seeds redistribute local normal flux. The early-time error at either face is at most 4.48% in 2D and 12.93% in 3D. The plane-integrated vertical flux varies by at most `2.32e-16` and normalized divergence is at most `7.76e-16`. The 2D MPI1 and MPI2 conservative cell fields and CT face fields match bitwise. Both UCT-HLL and UCT-contact met the 2D gate.
+- The normal-acoustic reflected signal with the transmitting top is 12.4% and 15.2% of the closed-wall signal after 55 and 75 s. The corresponding transverse Alfvén amplitudes differ by at most `8.01e-6` relative over the sampled 55–100 s interval.
+- Uncapped gray hydro and MHD took 32 and 12 accepted steps over 0.02 s. Radiation set 30 and 10 of those steps, respectively. Both runs passed each accepted-stage guard with zero retries. The original capped qualification took 40 steps over 0.4 s.
