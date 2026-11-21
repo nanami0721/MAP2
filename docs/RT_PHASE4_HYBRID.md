@@ -238,3 +238,48 @@ contains the exact recipes, and each accepted run preserves its
 `command.txt` and raw audits. `matrix-v2c.csv` and `matrix-audit.json`
 contain the numerical results. Build and run statements apply to
 this specific short-duration test matrix.
+
+## Shared Phase 4.1 and Phase 4.2 numerical sources
+
+The local CPU numerical decks use the same v2c true-absorption table in
+the upper branch, refined v3 Rosseland transport table in the deep
+branch, and pinned solar EOS and temperature profile. The shared cut
+is at −275 km and the overlap spans 62.5 km in both decks. The commands below use separate 1D1V and 2D2V Release builds
+and Open MPI.
+
+```sh
+MAP_MPI_ROOT=/usr/local/openmpi scripts/run --binary build/local/1d/map_solver \
+  --ndim 1 --ncomp 1 --ranks 2 --no-vtk \
+  --input solver/inputs/phase4/phase41-layered-v2c-v3-128.ini \
+  --run-dir runs/phase41-layered-pilot
+MAP_MPI_ROOT=/usr/local/openmpi scripts/run --binary build/local/2d/map_solver \
+  --ndim 2 --ncomp 2 --ranks 2 --no-vtk \
+  --input solver/inputs/phase4/phase42-layered-v2c-v3-192x64.ini \
+  --run-dir runs/phase42-layered-pilot
+```
+
+The deck locators refer to the existing sibling `phase4-opacity-work`
+directory. The solver authenticates the two tables, the EOS and the
+temperature profile on startup. The numerical identity record
+`solver/inputs/phase4/phase4-layered-numerical-identity.json` pins the
+actual materials and executed inputs, binaries and audits.
+
+The 1D, 128-cell deck took 20 steps over 2 s. A 0.1% isobaric density
+perturbation was used in the 2D, 192×64 deck, which took two steps
+over 0.2 s. Both ran on two MPI ranks with zero rejected attempts.
+The independent raw audit verified 40 and 4 radiation stages.
+Maximum native SC–diffusion flux mismatches were 1.844% and 3.855%,
+and relative merged-flux closure errors were `2.99e-17` and
+`7.41e-16`, respectively. The numerical identity leaves production
+qualification pending.
+
+The separate standalone MAP-occupation 500 nm candidate was exercised
+through the accepted-snapshot audit on the existing 2D 192×64 and
+384×128 EOS-only startup records and 3D 8×8×16 CT footpoint records.
+Both roles covered every native cell and found a tau=1 crossing in every
+column. In the 192×64 case, MPI 1 and MPI 2 diagnostic arrays were
+bitwise identical at all three stored times. The raw audit used the
+candidate's structural masks in explicit numerical smoke mode.
+The formal full-column command returned its expected rejection status
+while retaining the structural audit. This 500 nm coefficient enters
+only the snapshot diagnostic.

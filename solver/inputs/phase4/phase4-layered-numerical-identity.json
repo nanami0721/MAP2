@@ -1,0 +1,75 @@
+{
+  "format": "map.phase4.layered_numerical_identity.v1",
+  "status": "numerical_pilots_passed",
+  "production_qualification_passed": false,
+  "diagnostic_500nm_physical_qualification_passed": false,
+  "sources": {
+    "eos": {
+      "path_from_checkout": "solver/data/eos/generated/solar-potential-v3.h5",
+      "sha256": "14750da6e522b03bd94288c83240948582efd83258654d56219973c4da27eace"
+    },
+    "source_temperature_profile": {
+      "path_from_checkout": "solver/data/atmosphere/spruit-val-c-temperature-2Mm.dat",
+      "sha256": "819186178367c5ebe90bdfd9087e40362b74945f220db3d872682262a05244f2"
+    },
+    "upper_gray_true_absorption": {
+      "path_from_checkout": "../phase4-opacity-work/atlas-runtime-v2c/atlas9-gs98-absorption-v2.h5",
+      "sha256": "87578a8b596d144386a77e6f696943cd9b476492ad0820ae3372158937680c9a"
+    },
+    "deep_Rosseland_transport": {
+      "path_from_checkout": "../phase4-opacity-work/atlas-runtime-v3/atlas9-gs98-transport-v3.h5",
+      "sha256": "32b0a6378b9f2beb640fb6ca7d477828525e88ea5c25548655b45eb41a3de434"
+    },
+    "monochromatic_500nm_diagnostic": {
+      "path_from_checkout": "../phase4-opacity-work/map-occupation-500nm/map-occupation-continuum-500nm-v1.h5",
+      "sha256": "bdc3849e8088e0d34b973af8b5da7816b5147d0990d1b1b2835d9e861abf820c"
+    }
+  },
+  "diagnostic_500nm_coverage": {
+    "physical_status": "numerical_smoke_only",
+    "run_summary_path_from_checkout": "runs/integration/map-occupation-tau500/summary.json",
+    "run_summary_sha256": "6d5151b1b75d44fe4297c5a9bdbc1e00b76932d0c18ece5166ef8e1fc0c9dcb2",
+    "structural_mask_sha256": "cb383d00ef6fa7bc7b47ea9de84f3fb55e15a4c235d9281224deaf636a55066b",
+    "formal_qualification_nonzero_exit_control": 3
+  },
+  "pilots": {
+    "phase41-128": {
+      "mpi_ranks": 2,
+      "deck_path_from_checkout": "solver/inputs/phase4/phase41-layered-v2c-v3-128.ini",
+      "raw_run_path_from_checkout": "runs/integration/unified-v2c-v3/phase41-128",
+      "hashes": {
+        "binary_sha256": "46074f0484fbaa9f7289350a564c10a74200772f73c89c33c772d4ea8b552dff",
+        "input_sha256": "921f051bfc36e512f0c1d99a35b5ca0960ee2087f260c716f133c6378b6fb3de",
+        "source_sha256": "003f71ad7d23c4d1e06bc4be12d5e5e4c847bce9b46d804366042969b654e30c",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "run_summary_sha256": "0610de1e6e9fd2bcaa6663a08d4c392eb4a42f4c9131593acdb53b027181deb9",
+        "independent_audit_sha256": "425e74912a7154befa29006c907bbabd05a311391513f7aa132c5a92b63e1c3d"
+      },
+      "accepted_steps": 20,
+      "rejected_attempts": 0,
+      "audited_RK_stages": 40,
+      "native_overlap_flux_mismatch_max": 0.018436400277828516,
+      "native_opacity_asymptote_mismatch_max": 0.0005235760390795985,
+      "merged_flux_relative_closure": 2.989284673483609e-17
+    },
+    "phase42-192x64": {
+      "mpi_ranks": 2,
+      "deck_path_from_checkout": "solver/inputs/phase4/phase42-layered-v2c-v3-192x64.ini",
+      "raw_run_path_from_checkout": "runs/integration/unified-v2c-v3/phase42-192x64",
+      "hashes": {
+        "binary_sha256": "e73088d666578e15021719ebdb9fcecb2dfef3d939853813813b08be25d40dde",
+        "input_sha256": "18657feae4bbeea7ef8aea79ad725eedf635d6ad4a8203a601ba52be929dda46",
+        "source_sha256": "003f71ad7d23c4d1e06bc4be12d5e5e4c847bce9b46d804366042969b654e30c",
+        "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+        "run_summary_sha256": "cb9a0f3bcde7ae8282332f22461e7555ed82aee7af035619bca745c23d910e66",
+        "independent_audit_sha256": "3aa449a44a5267d388609e925ea68b503799b2b17e3aba585a25e4762d8a0816"
+      },
+      "accepted_steps": 2,
+      "rejected_attempts": 0,
+      "audited_RK_stages": 4,
+      "native_overlap_flux_mismatch_max": 0.03855227656528641,
+      "native_opacity_asymptote_mismatch_max": 0.0005171222474741333,
+      "merged_flux_relative_closure": 7.408768386986538e-16
+    }
+  }
+}
