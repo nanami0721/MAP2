@@ -1,0 +1,36 @@
+{
+  "format": "map.phase42.acceptance_plan.v1",
+  "geometry": {
+    "start_cm": [0.0, -140000000.0],
+    "end_cm": [600000000.0, 60000000.0],
+    "resolutions": [[192, 64], [384, 128]]
+  },
+  "short_cost": {
+    "ranks": [8, 16],
+    "accepted_warmup_steps": 20,
+    "accepted_measured_steps": 80,
+    "repetitions": 5,
+    "batch_peak_budget_GiB": 32,
+    "headroom_factor": 1.25
+  },
+  "physical": {
+    "minimum_overlap_absorption_tau": 10.0,
+    "maximum_diffusion_knudsen": 0.1,
+    "maximum_native_flux_relative_error": 0.1,
+    "maximum_opacity_asymptote_relative_error": 0.1,
+    "maximum_merged_flux_relative_defect": 1e-10
+  },
+  "statistics": {
+    "turnover_layer_cm": [-125000000.0, -10000000.0],
+    "warmup_consecutive_windows": 3,
+    "post_stationarity_turnovers": 5,
+    "maximum_output_gap_turnovers": 0.25,
+    "nominal_teff_K": 5772.0,
+    "maximum_teff_relative_error": 0.02,
+    "maximum_interwindow_teff_change": 0.01,
+    "maximum_interwindow_velocity_change": 0.1,
+    "maximum_interwindow_upflow_change": 0.03,
+    "maximum_mass_fraction_change_per_turnover": 0.005,
+    "maximum_thermal_storage_over_surface_output": 0.02
+  }
+}
