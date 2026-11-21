@@ -1,5 +1,5 @@
 #pragma once
-#include "nd/state.hpp"
+#include "nd/solar_column.hpp"
 namespace map::nd {
 template <class F, size_t... Axes>
 inline void for_axes_impl(F &&f, std::index_sequence<Axes...>) {
@@ -50,6 +50,12 @@ inline void reconstruct(DevicePack p, int state, Grid g, bool first) {
         bool valid = true;
         if (valid) {
           Q q = recover(p, state, b, x, g);
+          if (g.gravity != 0) {
+            constexpr int z = Grid::vertical;
+            const auto ref = g.solar_cells(g.solar_cell_index(p.starts(b, z) + x[z]));
+            q[RHO] -= ref.rho;
+            q[EN] -= ref.pressure;
+          }
           for (int v = 0; v < NQ; ++v)
             at(p.q, b, v, x) = q[v];
         }
@@ -129,6 +135,25 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
           ql[v] = at(p.q, b, v, l) + .5 * at(p.slope[d], b, v, l);
           qr[v] = at(p.q, b, v, x) - .5 * at(p.slope[d], b, v, x);
         }
+        constexpr int z = Grid::vertical;
+        int global_face = 0;
+        SolarFace solar_face{};
+        auto add_reference = [&](Q &left, Q &right) {
+          if (g.gravity == 0)
+            return;
+          if constexpr (d == z) {
+            global_face = p.starts(b, z) + x[z];
+            solar_face = g.solar_faces(global_face);
+          } else {
+            const auto cell = g.solar_cells(g.solar_cell_index(p.starts(b, z) + x[z]));
+            solar_face = {cell.rho, cell.pressure, 0};
+          }
+          left[RHO] += solar_face.rho;
+          right[RHO] += solar_face.rho;
+          left[EN] += solar_face.pressure;
+          right[EN] += solar_face.pressure;
+        };
+        add_reference(ql, qr);
         if (inject_reconstruction && b == 0 && d == 0 && x[0] == 0 &&
             x[1] == 0 && x[2] == 0)
           ql[EN] = -1;
@@ -138,13 +163,53 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
             ql[v] = at(p.q, b, v, l);
             qr[v] = at(p.q, b, v, x);
           }
+          add_reference(ql, qr);
           ++fb;
+        }
+        bool closed = false;
+        if constexpr (d == z) {
+          if (g.gravity != 0 && global_face == 0) {
+            closed = g.lower_closed;
+            ql = qr;
+            if (closed)
+              ql[MOM + z] = -qr[MOM + z];
+            else if (qr[MOM + z] > 0)
+              ql[RHO] = entropy_inflow_density(ql[EN], ql[RHO], g);
+          }
+          if (g.gravity != 0 && global_face == g.global[z]) {
+            closed = g.upper_closed;
+            if (closed) {
+              qr = ql;
+              qr[MOM + z] = -ql[MOM + z];
+            } else {
+              const double cs = solar_face.sound_speed;
+              if (ql[MOM + z] < cs) {
+                // Keep the outgoing acoustic mode and extrapolate the
+                // entropy mode for outflow. Incoming perturbations are zero.
+                const double dp = ql[EN] - solar_face.pressure;
+                const double impedance = solar_face.rho * cs;
+                const double u = ql[MOM + z];
+                const double outgoing = u <= -cs ? 0. : u + dp / impedance;
+                const double advected_density = outgoing > 0
+                    ? ql[RHO] - solar_face.rho - dp / (cs * cs) : 0.;
+                qr[MOM + z] = .5 * outgoing;
+                qr[EN] = solar_face.pressure + impedance * qr[MOM + z];
+                qr[RHO] = solar_face.rho + advected_density +
+                          (qr[EN] - solar_face.pressure) / (cs * cs);
+                if (outgoing <= 0)
+                  for (int a = 0; a < V; ++a)
+                    if (a != z) qr[MOM + a] = 0;
+                ql = qr;
+              } else
+                qr = ql;
+            }
+          }
         }
         if (g.magnetic) {
           ql[QB + d] = qr[QB + d] = at(p.b[s][d], b, 0, x);
         }
-        if (rec_fallback ? (!legal(ql, g.eos) || !legal(qr, g.eos))
-                         : (g.magnetic && !finite(at(p.b[s][d], b, 0, x))))
+        if (rec_fallback || g.gravity != 0 ? (!legal(ql, g.eos) || !legal(qr, g.eos))
+                                         : (g.magnetic && !finite(at(p.b[s][d], b, 0, x))))
           ++bad;
         long long reasons[4] = {0, 0, 0, 0};
         double signal_scale = 0;
@@ -153,6 +218,33 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                                   &signal_scale, g.hlld, reasons)
                   : riemann<d, 0>(ql, qr, d, g.eos, false, first, fb, bad,
                                   nullptr, false, reasons, g.hlle, !g.davis);
+        if (closed) {
+          f[RHO] = f[EN] = 0.;
+          for (int a = 0; a < V; ++a)
+            if (a != d) f[MOM + a] = 0.;
+        }
+        if constexpr (d == z) {
+          if (g.gravity != 0 && (global_face == 0 || global_face == g.global[z])) {
+            int slot[3] = {x[0], x[1], x[2]};
+            slot[z] = global_face > 0;
+            double enthalpy = 0., kinetic = 0., inflow_entropy_error = 0.;
+            if (!closed && f[RHO] != 0.) {
+              const Q q = f[RHO] > 0. ? ql : qr;
+              const auto th = g.eos.from_rho_p(q[RHO], q[EN]);
+              enthalpy = f[RHO] * (th.e + q[EN] / q[RHO]);
+              double speed2 = 0.;
+              for (int a = 0; a < V; ++a)
+                speed2 += q[MOM + a] * q[MOM + a];
+              kinetic = .5 * f[RHO] * speed2;
+              if (global_face == 0 && f[RHO] > 0.)
+                inflow_entropy_error = absd(solar_entropy(g.eos, q[RHO], th.T) -
+                                            g.lower_entropy);
+            }
+            raw(p.solar_boundary, b, 0, slot) = enthalpy;
+            raw(p.solar_boundary, b, 1, slot) = kinetic;
+            raw(p.solar_boundary, b, 2, slot) = inflow_entropy_error;
+          }
+        }
         if (interior) {
           for (int v = 0; v < (g.magnetic ? NU : NE); ++v) {
             double fv = f[v < CB ? v : QB + D + v - CB];
@@ -381,8 +473,18 @@ inline void update(DevicePack p, int stage, Grid g, double dt) {
           for (int d = 0; d < D; ++d) {
             int y[3] = {x[0], x[1], x[2]};
             ++y[d];
-            rhs -= (raw(p.f[d], bl, v, y) - raw(p.f[d], bl, v, x)) / g.dx[d];
+            if (g.gravity != 0 && d == Grid::vertical && v == MOM + d) {
+              const int i = p.starts(bl, d) + x[d];
+              const double upper = raw(p.f[d], bl, v, y) - g.solar_faces(i + 1).pressure;
+              const double lower = raw(p.f[d], bl, v, x) - g.solar_faces(i).pressure;
+              rhs -= (upper - lower) / g.dx[d];
+              const double reference_density = g.hydrostatic_reference ? g.solar_cells(i).rho : 0.;
+              rhs += g.gravity * (at(p.u[stage], bl, RHO, x) - reference_density);
+            } else
+              rhs -= (raw(p.f[d], bl, v, y) - raw(p.f[d], bl, v, x)) / g.dx[d];
           }
+          if (g.gravity != 0 && v == EN)
+            rhs += solar_gravity_work_density(g, p, bl, x);
           at(p.u[stage + 1], bl, v, x) =
               a * at(p.u[0], bl, v, x) +
               b * (at(p.u[stage], bl, v, x) + dt * rhs);

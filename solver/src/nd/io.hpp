@@ -184,6 +184,19 @@ inline Json config_record(const Mesh &m) {
                           ? (m.g.magnetic ? "hlle_mhd" : "hllc_ideal")
                           : c.riemann},
           {"time_integrator", "ssprk2"}};
+  if (m.g.gravity != 0)
+    result["solar_column"] = {
+      {"scheme", "discrete_midpoint_hydrostatic_v1"},
+      {"vertical_axis", Grid::vertical}, {"gravity_cgs", Config::solar_gravity_cgs},
+      {"potential_zero", "lower_face"}, {"initial_profile", c.solar_initial_profile},
+      {"temperature_profile", c.solar_temperature_table.empty() ? "linear_in_height" : "tabulated_linear"},
+      {"temperature_table_sha256", c.solar_temperature_table_sha256},
+      {"bottom_density_solver", c.solar_bottom_density},
+      {"bottom_temperature_K", m.g.lower_temperature},
+      {"top_temperature_K", m.g.upper_temperature},
+      {"lower_entropy_cgs", m.g.lower_entropy},
+      {"lower", c.solar_lower}, {"upper", c.solar_upper},
+      {"velocity_amplitude_solver", c.solar_velocity_amplitude}};
   // These initial conditions also define radiation-off control runs.
   // Other problem records remain byte-compatible with older schemas.
   if(c.problem=="radiation_wave" || c.problem=="radiation_shock" ||
@@ -228,7 +241,7 @@ struct Clock {
   double time = 0, dt = 0;
   long long step = 0, rejected = 0, retries = 0;
   int next = 0;
-  Json origin = nullptr, restart_parent = nullptr, radiation_budget=nullptr;
+  Json origin = nullptr, restart_parent = nullptr, radiation_budget=nullptr, solar_budget=nullptr;
 };
 inline Json clock_record(Clock r) {
   Json result = {{"time", r.time},       {"dt", r.dt},
@@ -236,6 +249,7 @@ inline Json clock_record(Clock r) {
           {"retries", r.retries}, {"next_event", r.next},
           {"origin", r.origin},   {"restart_parent", r.restart_parent}};
   if(!r.radiation_budget.is_null())result["radiation_budget"]=r.radiation_budget;
+  if (!r.solar_budget.is_null())result["solar_budget"]=r.solar_budget;
   return result;
 }
 inline std::vector<double> pack_field(Mesh &m, int f, int state = 0) {
@@ -556,6 +570,11 @@ inline Clock restore(Mesh &m, const std::string &path) {
     if (!rc.at(key).is_number_integer())
       throw std::runtime_error("checkpoint clock integer type mismatch");
   Clock r;
+  if (m.g.gravity != 0) {
+    if (old.at("solar_column") != now.at("solar_column"))
+      throw std::runtime_error("checkpoint solar column identity mismatch");
+    r.solar_budget = rc.at("solar_budget");
+  }
   if(radiation_checkpoint) {
     r.radiation_budget=rc.at("radiation_budget");
     for(const auto *key:{"source_cgs","absolute_source_cgs","boundary_cgs","absolute_boundary_cgs"}) {

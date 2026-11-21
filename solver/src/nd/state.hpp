@@ -333,12 +333,26 @@ riemann(const Q &l, const Q &r, int d, const GeneralEos &eos, bool magnetic,
   }
   return f;
 }
+struct SolarCell {
+  double rho, pressure, thermal;
+};
+struct SolarFace {
+  double rho, pressure, sound_speed;
+};
 struct Grid {
   int n[3], global[3], nb[3];
   double lo[3], dx[3], gamma;
   GeneralEos eos;
   bool magnetic, contact, hlld, hlle, davis;
   int bc[3];
+  static constexpr int vertical = D - 1;
+  double gravity = 0, lower_entropy = 0, lower_temperature = 0, upper_temperature = 0;
+  bool lower_closed = true, upper_closed = true, hydrostatic_reference = true;
+  Kokkos::View<const SolarCell *> solar_cells;
+  Kokkos::View<const SolarFace *> solar_faces;
+  KOKKOS_INLINE_FUNCTION int solar_cell_index(int i) const {
+    return i < 0 ? 0 : i >= global[vertical] ? global[vertical] - 1 : i;
+  }
   explicit Grid(const Config &c)
       : n{c.bx, c.by, c.bz}, global{c.nx, c.ny, c.nz},
         lo{c.xmin, c.ymin, c.zmin}, dx{c.dx(), c.dy(), c.dz()}, gamma(c.gamma),
@@ -375,7 +389,7 @@ struct Grid {
 using Handle = Kokkos::View<double *****, Kokkos::LayoutRight,
                             Kokkos::MemoryTraits<Kokkos::Unmanaged>>;
 struct DevicePack {
-  Handle u[3], b[3][D], q, slope[D], f[D], aux[D], e[3];
+  Handle u[3], b[3][D], q, slope[D], f[D], aux[D], e[3], solar_boundary;
   int count = 0;
   Kokkos::View<const int *[3], Kokkos::MemoryTraits<Kokkos::Unmanaged>> starts;
 };
@@ -526,6 +540,12 @@ struct Mesh {
             v.b[s][a] = alloc("face_B", v.count, 1, z[2], z[1], z[0]);
             Kokkos::deep_copy(v.b[s][a], NAN);
           }
+      }
+      if (c.problem == "solar_column") {
+        int shape[3] = {g.n[0], g.n[1], g.n[2]};
+        shape[Grid::vertical] = 2;
+        v.solar_boundary = alloc("solar_boundary_flux_aux", v.count, 3,
+                                shape[2], shape[1], shape[0]);
       }
       v.q = alloc("primitive", v.count, NQ, n[2], n[1], n[0]);
       for (int a = 0; a < D; ++a) {

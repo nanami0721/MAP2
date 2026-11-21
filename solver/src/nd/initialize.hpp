@@ -1,5 +1,5 @@
 #pragma once
-#include "nd/state.hpp"
+#include "nd/solar_column.hpp"
 namespace map::nd {
 inline Q initial(const double *pos, const Config &c, double time = 0,
                  const GeneralEos &eos = GeneralEos{}) {
@@ -236,6 +236,7 @@ inline void initialize(Mesh &m) {
                             .3399810435848563, .8611363115940526},
                    qw[4] = {.3478548451374538, .6521451548625461,
                             .6521451548625461, .3478548451374538};
+  initialize_solar_reference(m);
   auto g = m.g;
   for (auto &p : m.packs) {
     auto u = Kokkos::create_mirror_view(p.d.u[0]);
@@ -294,7 +295,17 @@ inline void initialize(Mesh &m) {
         // Preserve the established Euler problem definitions: diagnostic/Sod/
         // uniform are point initializations; smooth density has an exact sinc
         // cell average; only KHI uses conservative Gauss quadrature.
-        if (!g.magnetic && m.c.problem != "khi_periodic_smooth_v1" &&
+        if (g.gravity != 0) {
+          constexpr int z = Grid::vertical;
+          const int i = block.start[z] + x[z];
+          const auto ref = g.solar_cells(i);
+          const double phase = (i + .5) / g.global[z];
+          const double v = m.c.solar_velocity_amplitude *
+                           std::exp(-64 * (phase - .5) * (phase - .5));
+          avg[RHO] = ref.rho;
+          avg[MOM + z] = ref.rho * v;
+          avg[EN] = ref.thermal + .5 * ref.rho * v * v;
+        } else if (!g.magnetic && m.c.problem != "khi_periodic_smooth_v1" &&
             m.c.problem != "sound_wave") {
           double center[3] = {lower[0], lower[1], lower[2]};
           for (int d = 0; d < D; ++d)

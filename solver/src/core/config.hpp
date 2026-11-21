@@ -64,6 +64,13 @@ struct Config {
          radiation_right_velocity_x=-.02,radiation_wave_velocity_real=1,radiation_wave_velocity_imag=0,
          radiation_wave_temperature_real=2./3,radiation_wave_temperature_imag=0;
   int radiation_polar=4, radiation_batch=4, radiation_wave_mode=1;
+  static constexpr double solar_gravity_cgs = -27400.;
+  double solar_bottom_density = 10., solar_bottom_temperature = 9900.,
+         solar_top_temperature = 4700., solar_inflow_entropy = 0.,
+         solar_velocity_amplitude = 0.;
+  std::string solar_lower = "closed", solar_upper = "closed",
+              solar_initial_profile = "hydrostatic", solar_temperature_table,
+              solar_temperature_table_sha256;
   std::string bcz = "periodic";
   std::string physics = "euler", wave_direction = "x", ct = "uct_hll";
   double magnetic_x = .1, magnetic_y = 0, magnetic_z = .05, pressure = 1,
@@ -159,6 +166,11 @@ inline Config read_config(const std::string &path) {
        "opacity_T_power", "radiation_mu", "radiation_boundary", "radiation_boundary_temperature",
        "radiation_quadrature", "radiation_formal_scheme", "radiation_upstream_scheme", "radiation_polar", "radiation_batch", "radiation_safety",
        "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase", "radiation_audit", "opacity_table", "opacity_table_sha256", "opacity_model_sha256", "opacity_acceptance", "opacity_acceptance_sha256", "opacity_qualification", "radiation_density", "radiation_right_density", "radiation_right_temperature", "radiation_right_velocity_x", "radiation_wave_velocity_real", "radiation_wave_velocity_imag", "radiation_wave_temperature_real", "radiation_wave_temperature_imag"})
+    keys.insert(key);
+  for (const auto *key : {"solar_bottom_density", "solar_bottom_temperature",
+       "solar_top_temperature", "solar_inflow_entropy", "solar_lower",
+       "solar_upper", "solar_velocity_amplitude", "solar_initial_profile",
+       "solar_temperature_table", "solar_temperature_table_sha256"})
     keys.insert(key);
   while (std::getline(f, line)) {
     line = trim(line.substr(0, line.find('#')));
@@ -342,8 +354,53 @@ inline Config read_config(const std::string &path) {
       c.radiation_safety <= 0 || c.radiation_safety > .1 || c.radiation_fixed_dt < 0 ||
       c.radiation_temperature <= 0 || c.radiation_wave_mode < 0 ||
       (c.radiation_boundary != "material" && c.radiation_boundary != "fixed_blackbody" &&
-       c.radiation_boundary != "vacuum") || c.radiation_boundary_temperature <= 0))
+       c.radiation_boundary != "vacuum" &&
+       !(c.problem == "solar_column" && c.radiation_boundary == "solar_diffusion_vacuum")) || c.radiation_boundary_temperature <= 0))
     throw std::runtime_error("invalid radiation/opacity configuration");
+  if (c.problem == "solar_column") {
+    c.solar_bottom_density = number("solar_bottom_density", c.solar_bottom_density);
+    c.solar_bottom_temperature = number("solar_bottom_temperature", c.solar_bottom_temperature);
+    c.solar_top_temperature = number("solar_top_temperature", c.solar_top_temperature);
+    c.solar_inflow_entropy = number("solar_inflow_entropy", c.solar_inflow_entropy);
+    c.solar_velocity_amplitude = number("solar_velocity_amplitude", c.solar_velocity_amplitude);
+    c.solar_lower = str("solar_lower", c.solar_lower);
+    c.solar_upper = str("solar_upper", c.solar_upper);
+    c.solar_initial_profile = str("solar_initial_profile", c.solar_initial_profile);
+    c.solar_temperature_table = str("solar_temperature_table", "");
+    c.solar_temperature_table_sha256 = str("solar_temperature_table_sha256", "");
+    if (!c.solar_temperature_table.empty()) {
+      if (c.solar_temperature_table_sha256.size() != 64 ||
+          c.solar_temperature_table_sha256.find_first_not_of("0123456789abcdef") != std::string::npos)
+        throw std::runtime_error("solar_temperature_table requires a lowercase SHA256 identity");
+      if (std::filesystem::path(c.solar_temperature_table).is_relative())
+        c.solar_temperature_table = (std::filesystem::absolute(path).parent_path() /
+                                     c.solar_temperature_table).lexically_normal().string();
+    } else if (!c.solar_temperature_table_sha256.empty())
+      throw std::runtime_error("solar_temperature_table_sha256 requires a table locator");
+
+    const std::string bc[3] = {c.bcx, c.bcy, c.bcz};
+    for (int d = 0; d < nd::D - 1; ++d)
+      if (bc[d] != "periodic")
+        throw std::runtime_error("solar_column requires periodic horizontal boundaries");
+    if (c.physics != "euler" || c.eos != "solar_free_energy_table" ||
+        bc[nd::D - 1] != "outflow" ||
+        c.solar_bottom_density <= 0 || c.solar_bottom_temperature <= 0 ||
+        c.solar_top_temperature <= 0 ||
+        (c.solar_lower != "closed" && c.solar_lower != "entropy") ||
+        (c.solar_upper != "closed" && c.solar_upper != "transmitting") ||
+        (c.solar_initial_profile != "hydrostatic" && c.solar_initial_profile != "uniform_free_fall") ||
+        (c.solar_initial_profile == "uniform_free_fall" &&
+         (c.radiation || c.solar_lower != "closed" || c.solar_upper != "closed" ||
+          !c.solar_temperature_table.empty() || c.solar_velocity_amplitude != 0.)) ||
+        (c.radiation && (c.radiation_mode != "coupled" ||
+                         (c.radiation_boundary != "solar_diffusion_vacuum" ||
+                          c.radiation_fixed_dt <= 0))))
+      throw std::runtime_error("invalid solar_column configuration");
+  } else {
+    for (const auto &entry : m)
+      if (entry.first.rfind("solar_", 0) == 0)
+        throw std::runtime_error("solar configuration requires problem=solar_column");
+  }
   c.gamma = number("gamma", c.gamma);
   c.cfl = number("cfl", c.cfl);
   c.end = number("t_end", 1);
@@ -391,7 +448,7 @@ inline Config read_config(const std::string &path) {
     if (c.wave_direction != "x" && c.wave_direction != "y" &&
         c.wave_direction != "z" && c.wave_direction != "diagonal")
       throw std::runtime_error("unknown wave direction");
-  } else if (c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "uniform" && c.problem != "smooth_advection" &&
+  } else if (c.problem != "solar_column" && c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "uniform" && c.problem != "smooth_advection" &&
              c.problem != "sod" && c.problem != "sod_y" &&
              c.problem != "khi_periodic_smooth_v1" &&
              c.problem != "diagnostic_field" &&

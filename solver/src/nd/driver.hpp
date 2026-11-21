@@ -3,6 +3,7 @@
 #include "nd/initialize.hpp"
 #include "nd/io.hpp"
 #include "nd/radiation.hpp"
+#include "nd/solar_diagnostics.hpp"
 #include <iomanip>
 #include <iostream>
 #include <sys/resource.h>
@@ -51,6 +52,31 @@ inline void run(const RunOptions &request) {
   if (!valid(stats, m.g))
     throw std::runtime_error("illegal initial/restored state or divB");
   Stats initial = stats;
+  const bool solar = m.g.gravity != 0;
+  SolarBudget solar_budget{}, initial_solar_budget{};
+  std::array<double, 2> solar_initial{};
+  std::ofstream solar_steps;
+  if (solar) {
+    solar_initial = solar_state_measure(m);
+    if (!r.solar_budget.is_null()) {
+      for (size_t i = 0; i < solar_budget.size(); ++i) {
+        const double value = r.solar_budget.at(solar_budget_names[i]);
+        if (!finite(value))
+          throw std::runtime_error("nonfinite solar checkpoint budget");
+        solar_budget[i] = value;
+      }
+    }
+    initial_solar_budget = solar_budget;
+    r.solar_budget = solar_budget_record(solar_budget);
+    int failed = 0;
+    if (m.rank == 0) {
+      solar_steps.open(o.dir + "/solar_steps.jsonl");
+      failed = !solar_steps;
+    }
+    MPI_Bcast(&failed, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    if (failed)
+      throw std::runtime_error("cannot open solar stage ledger");
+  }
   std::unique_ptr<RadiationDriver> radiation;
   if(m.c.radiation)radiation=std::make_unique<RadiationDriver>(m,o.dir);
   bool thermal_only=m.c.radiation && m.c.radiation_mode=="thermal_only";
@@ -141,11 +167,15 @@ inline void run(const RunOptions &request) {
 
   // An event and the max_steps snapshot can publish the same accepted state.
   // Share its diagnostics and exclusive audit across both output directories.
-  long long last_radiation_output_step = -1;
+  long long last_radiation_output_step = -1, last_solar_profile_step = -1;
   auto publish_state = [&](int event) {
     if (radiation && last_radiation_output_step != r.step) {
       radiation->refresh_output(r.step);
       last_radiation_output_step = r.step;
+    }
+    if (solar && last_solar_profile_step != r.step) {
+      write_solar_profile(m, fs::path(o.dir), r.step);
+      last_solar_profile_step = r.step;
     }
     publish(m, o.dir, event, r, !o.no_vtk);
   };
@@ -189,7 +219,8 @@ inline void run(const RunOptions &request) {
                            {"after_sha256", after}, {"changed_global", changed},
                            {"fields", fields(m.g.magnetic)},
                            {"accepted_step",r.step},{"accepted_time",r.time},
-                           {"radiation_cumulative_budget",r.radiation_budget}},m.size);
+                           {"radiation_cumulative_budget",r.radiation_budget},
+                           {"solar_cumulative_budget",r.solar_budget}},m.size);
       std::string error;
       if(m.rank==0)try {
         write_json(fs::path(o.dir)/(prefix+"_step_"+std::to_string(r.step)+
@@ -207,6 +238,8 @@ inline void run(const RunOptions &request) {
       Stats check;
       std::array<double, NU> attempt_budget{};
       double attempt_radiation[4]{};
+      SolarBudget attempt_solar{};
+      Json solar_stages = Json::array();
       Json radiation_stages=Json::array();
       for (int stage = 0; stage < 2; ++stage) {
         RadiationRhs radiation_rhs;
@@ -257,6 +290,19 @@ inline void run(const RunOptions &request) {
         }
         if(!thermal_only)shared.fill(stage);
         auto flux = thermal_only?std::array<double,NU>{}:physical_flux(m);
+        if (solar) {
+          auto current = solar_stage_budget(m, stage);
+          const double power = m.g.eos.units().volumetric_heating() *
+                               std::pow(m.c.unit_length, D);
+          current[solar_radiation_lower] = radiation_rhs.lower_boundary_flux / power;
+          current[solar_radiation_upper] = radiation_rhs.upper_boundary_flux / power;
+          current[solar_radiation_heating] = radiation_rhs.volume_source / power;
+          auto row = solar_budget_record(current);
+          row["stage"] = stage;
+          solar_stages.push_back(row);
+          for (size_t i = 0; i < current.size(); ++i)
+            attempt_solar[i] += .5 * dt * current[i];
+        }
         if(radiation) {
           radiation_stages.back()["fluid_boundary_flux_solver"]=flux[EN];
           try {radiation->write_fluid_audit(stage,r.step,retry,thermal_only,fluid_safety_retry);}
@@ -414,8 +460,31 @@ inline void run(const RunOptions &request) {
             throw std::runtime_error("fatal coordinated radiation step ledger write/flush failure; accepted state not committed");
           }
         }
+        if (solar) {
+          if (m.rank == 0) {
+            solar_steps << Json({{"step", r.step + 1}, {"time_start", r.time},
+              {"dt_solver", dt}, {"attempt", retry}, {"rate_units", "solver"},
+              {"stages", solar_stages}, {"integrals", solar_budget_record(attempt_solar)}}).dump()
+              << '\n';
+            solar_steps.flush();
+            ledger_failure = !solar_steps;
+          }
+          MPI_Bcast(&ledger_failure, 1, MPI_INT, 0, MPI_COMM_WORLD);
+          if (ledger_failure) {
+            if (radiation)
+              radiation->finalize_attempt(r.step, retry, false);
+            if (!before.empty())
+              write_rollback_proof("fatal_solar_ledger_rollback");
+            throw std::runtime_error("solar stage ledger write failed; accepted state unchanged");
+          }
+        }
         if(radiation)radiation->finalize_attempt(r.step,retry,true);
         m.commit();
+        if (solar) {
+          for (size_t i = 0; i < solar_budget.size(); ++i)
+            solar_budget[i] += attempt_solar[i];
+          r.solar_budget = solar_budget_record(solar_budget);
+        }
         accepted_attempt_seconds+=MPI_Wtime()-attempt_begun;
         if(!thermal_only&&fluid_safety_retry)++accepted_fluid_safety_steps;
         for (int v = 0; v < NU; ++v)budget[v] += attempt_budget[v];
@@ -490,6 +559,37 @@ inline void run(const RunOptions &request) {
   double radiation_source_solver=(radiation_source_budget-initial_radiation_source_budget)/
     (m.g.eos.units().pressure()*std::pow(m.c.unit_length,D));
   if(radiation)residual[EN]-=radiation_source_solver;
+  if (solar) {
+    const auto final = solar_state_measure(m);
+    SolarBudget segment{};
+    for (size_t i = 0; i < segment.size(); ++i)
+      segment[i] = solar_budget[i] - initial_solar_budget[i];
+    const double gas_change = stats.sum[EN] - initial.sum[EN];
+    const double potential_change = final[0] - solar_initial[0];
+    const double fluid_boundary = segment[solar_energy_lower] + segment[solar_energy_upper];
+    const double potential_boundary = segment[solar_potential_lower] + segment[solar_potential_upper];
+    const double radiative_boundary = segment[solar_radiation_lower] + segment[solar_radiation_upper];
+    const double heating = segment[solar_radiation_heating];
+    const double gas_residual = gas_change + fluid_boundary - heating - segment[solar_gravity_work];
+    const double potential_residual = potential_change + potential_boundary + segment[solar_gravity_work];
+    residual[EN] = gas_residual;
+    residual[MOM + Grid::vertical] -= segment[solar_gravity_force];
+    std::string error;
+    if (m.rank == 0) try {
+      write_json(fs::path(o.dir) / "solar_budget.json",
+        {{"budget_units", "solver"}, {"segment", solar_budget_record(segment)},
+         {"cumulative", r.solar_budget}, {"gas_energy_change", gas_change},
+         {"potential_energy_change", potential_change},
+         {"max_vertical_velocity_cm_s", final[1] * m.c.unit_velocity},
+         {"mass_residual", residual[RHO]}, {"gas_energy_residual", gas_residual},
+         {"potential_residual", potential_residual},
+         {"gas_plus_potential_source_residual", gas_residual + potential_residual},
+         {"radiation_heating_plus_boundary", heating + radiative_boundary},
+         {"gas_plus_potential_boundary_residual",
+          gas_change + potential_change + fluid_boundary + potential_boundary + radiative_boundary}});
+    } catch (const std::exception &e) { error = e.what(); }
+    rt::distributed::coordinated(MPI_COMM_WORLD, error);
+  }
   size_t resident = 0;
   for (const auto &p : m.packs) {
     for (const auto &a : p.owners)

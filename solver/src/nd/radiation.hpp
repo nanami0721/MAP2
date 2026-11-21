@@ -1,6 +1,6 @@
 #pragma once
 #include "radiation_energy.hpp"
-#include "nd/state.hpp"
+#include "nd/solar_column.hpp"
 #include "nd/io.hpp"
 #include "rt/distributed.hpp"
 #include "rt/material.hpp"
@@ -13,7 +13,7 @@ struct RadiationNode {
 struct RadiationRhs {
   std::shared_ptr<rt::distributed::Results> transfer;
   double timestep=INFINITY, volume_source=0, absolute_source=0,
-         boundary_flux=0, absolute_boundary_flux=0;
+         boundary_flux=0, absolute_boundary_flux=0, lower_boundary_flux=0, upper_boundary_flux=0;
   long long state_version=0;
   int attempt=0, stage=0;
 };
@@ -148,7 +148,8 @@ public:
     auto T=medium->temperature,chi=medium->chi;
     auto incoming=boundary->incoming;
     int boundary_kind=mesh.c.radiation_boundary=="material"?0:
-                      mesh.c.radiation_boundary=="fixed_blackbody"?1:2;
+                      mesh.c.radiation_boundary=="fixed_blackbody"?1:
+                      mesh.c.radiation_boundary=="solar_diffusion_vacuum"?3:2;
     double boundary_T=mesh.c.radiation_boundary_temperature;
     int nang=angles.size();
     bool magnetic=mesh.g.magnetic;
@@ -206,8 +207,57 @@ public:
     material_failures(invalid,"opacity",rhs);
     opacity_seconds+=MPI_Wtime()-phase_started;opacity_queries+=nodes.extent(0);
     phase_started=MPI_Wtime();
+    if (boundary_kind == 3) {
+      const auto directions = angles.direction;
+      const double dz = geometry->dx[Grid::vertical];
+      int bad_boundary = 0;
+      Kokkos::parallel_reduce("solar_diffusion_incoming", int(nodes.extent(0)),
+        KOKKOS_LAMBDA(int i, int &bad) {
+          constexpr int z = Grid::vertical;
+          const auto node = nodes(i);
+          if (node.boundary_offset[z] != -1)
+            return;
+          const auto pack = packs(node.pack);
+          const auto u = pack.u[state];
+          double planck[2]{};
+          for (int k = 0; k < 2; ++k) {
+            int x[3] = {node.x[0], node.x[1], node.x[2]};
+            x[z] += k;
+            const double r = at(u, node.slot, RHO, x);
+            double e = at(u, node.slot, EN, x);
+            for (int a = 0; a < V; ++a) {
+              const double mom = at(u, node.slot, MOM + a, x);
+              e -= .5 * mom * mom / r;
+            }
+            const auto a = adapter.from_internal(r, e, false);
+            if (a.status != rt::MaterialStatus::ok)
+              ++bad;
+            planck[k] = a.B;
+          }
+          const double extinction = material(i).opacity.chi;
+          if (!(extinction > 0)) {
+            ++bad;
+            return;
+          }
+          const double face_planck = 1.5 * planck[0] - .5 * planck[1];
+          const double derivative = (planck[1] - planck[0]) / dz;
+          const int p = addresses(i,0), b = addresses(i,1), n = addresses(i,2);
+          for (int q = 0; q < nang; ++q) {
+            const double mu = directions(q, z);
+            if (mu <= 0)
+              continue;
+            const double intensity = face_planck - mu * derivative / extinction;
+            if (!finite(intensity) || intensity < 0)
+              ++bad;
+            incoming(q,p,b,n) = intensity;
+          }
+        }, bad_boundary);
+      MPI_Allreduce(MPI_IN_PLACE, &bad_boundary, 1, MPI_INT, MPI_SUM, geometry->comm);
+      if (bad_boundary)
+        throw std::runtime_error("solar diffusion lower boundary returned inadmissible incident intensity");
+    }
     const bool linear_response_bound =
-        geometry->options.formal_scheme == rt::FormalScheme::linear &&
+        boundary_kind != 3 && geometry->options.formal_scheme == rt::FormalScheme::linear &&
         geometry->options.upstream_scheme == rt::UpstreamScheme::linear;
     rt::RadiationResponseBound bound;
     const double hmax = hmax_cgs;
@@ -287,7 +337,7 @@ public:
     MPI_Allreduce(MPI_IN_PLACE,&dt,1,MPI_DOUBLE,MPI_MIN,geometry->comm);
     rhs.timestep=dt/mesh.g.eos.units().time();
     double volume=cell_volume_cgs;
-    double budgets[4]{};
+    double budgets[6]{};
     for(int which=0;which<2;++which) {
       double sum=0;
       Kokkos::parallel_reduce("radiation_volume_budget",int(nodes.extent(0)),KOKKOS_LAMBDA(int i,double &total) {
@@ -315,9 +365,18 @@ public:
       },sum);
       budgets[2+which]=sum;
     }
-    MPI_Allreduce(MPI_IN_PLACE,budgets,4,MPI_DOUBLE,MPI_SUM,geometry->comm);
+    if (boundary_kind == 3)
+      for (int side = 0; side < 2; ++side)
+        Kokkos::parallel_reduce("solar_rt_boundary_budget", int(fluxes.extent(0)),
+          KOKKOS_LAMBDA(int f, double &out) {
+            const double area = factors(f);
+            if (side ? area > 0 : area < 0)
+              out += area * fluxes(f);
+          }, budgets[4 + side]);
+    MPI_Allreduce(MPI_IN_PLACE,budgets,boundary_kind == 3 ? 6 : 4,MPI_DOUBLE,MPI_SUM,geometry->comm);
     rhs.volume_source=budgets[0];rhs.absolute_source=budgets[1];
     rhs.boundary_flux=budgets[2];rhs.absolute_boundary_flux=budgets[3];
+    rhs.lower_boundary_flux=budgets[4];rhs.upper_boundary_flux=budgets[5];
     budget_seconds+=MPI_Wtime()-phase_started;
     if(mesh.c.radiation_audit&&stage>=0)write_audit(rhs);
     return rhs;
@@ -445,7 +504,7 @@ public:
     rt::distributed::coordinated(geometry->comm,error);
   }
   void material_failures(int invalid,const std::string &phase,const RadiationRhs &rhs) {
-    int any=invalid!=0;MPI_Allreduce(MPI_IN_PLACE,&any,1,MPI_INT,MPI_MAX,geometry->comm);
+    int any=invalid;MPI_Allreduce(MPI_IN_PLACE,&any,1,MPI_INT,MPI_SUM,geometry->comm);
     if(!any)return;
     int failure_rank=invalid?mesh.rank:INT_MAX;
     MPI_Allreduce(MPI_IN_PLACE,&failure_rank,1,MPI_INT,MPI_MIN,geometry->comm);
@@ -464,7 +523,9 @@ public:
       Json record={{"phase",phase},{"rank",failure_rank},{"global_node",geometry->ids.at(first)},
         {"state_version",rhs.state_version},{"attempt",rhs.attempt},{"stage",rhs.stage},
         {"rho_cgs",number(r.rho_cgs)},{"internal_energy_cgs",number(r.internal_energy_cgs)},
-        {"T_K",r.T>0?number(r.T):Json(nullptr)},{"material_status",int(r.status)},
+        {"T_K",r.T>0?number(r.T):Json(nullptr)},{"invalid_nodes_global",any},
+        {"global_node_coordinates",geometry->coord(geometry->ids.at(first))},
+        {"material_status",int(r.status)},
         {"EOS_status",int(r.eos_status)},{"opacity_status",int(r.opacity.status)},
         {"material_status_name",material_names[int(r.status)]},{"EOS_status_name",eos_names[int(r.eos_status)]},
         {"opacity_status_name",phase=="opacity"?opacity_names[int(r.opacity.status)]:"not_evaluated"}};
@@ -736,6 +797,8 @@ public:
         int y[3]={n.x[0],n.x[1],n.x[2]};++y[d];
         fluid_rhs-=(raw(p.f[d],n.slot,EN,y)-raw(p.f[d],n.slot,EN,n.x))/g.dx[d];
       }
+      if (!thermal_only && g.gravity != 0)
+        fluid_rhs += solar_gravity_work_density(g, p, n.slot, n.x);
       double combined_rhs=fluid_rhs+source;
       double initial=at(p.u[0],n.slot,EN,n.x);
       if(stage==0) {
