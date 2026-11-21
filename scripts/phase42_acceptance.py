@@ -67,6 +67,38 @@ def cost_report(runs, settings):
             "batch_peak_budget_GiB":settings["batch_peak_budget_GiB"]}
 
 
+def overlap_stage_metrics(role, stage):
+    """Read the admission policy pinned in this run, including pre-policy records."""
+    def metric(name):
+        value = stage[name]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"invalid hybrid metric {name}")
+        return value
+
+    def axis_max(name):
+        axes = stage[name + "_axis"]
+        if len(axes) != 3 or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                                 or not math.isfinite(v) or v < 0 for v in axes):
+            raise ValueError(f"invalid per-axis hybrid metric {name}")
+        return max(metric(name), *axes)
+
+    raw = axis_max("max_overlap_native_flux_error")
+    policy = role.get("overlap_flux_admission")
+    if policy is None:
+        return raw, raw, 0., 0.
+    if policy != "local_tangent_flux_and_cell_heating_v1":
+        raise ValueError(f"unknown hybrid flux admission policy {policy}")
+    strong = axis_max("max_overlap_strong_flux_error")
+    weak_flux = metric("max_overlap_weak_flux_jump_ratio")
+    weak_heat = metric("max_overlap_weak_heating_ratio")
+    count = stage["weak_overlap_faces"]
+    if type(count) is not int or count < 0 or (count == 0 and (weak_flux or weak_heat)):
+        raise ValueError("inconsistent weak overlap face count")
+    if strong > raw:
+        raise ValueError("strong flux error exceeds the all-face maximum")
+    return raw, strong, weak_flux, weak_heat
+
+
 def physical_report(run, summary, plan, source_record, allow_manufactured):
     c = summary["config"]
     role = c.get("radiation",{}).get("hybrid")
@@ -112,10 +144,11 @@ def physical_report(run, summary, plan, source_record, allow_manufactured):
             h = stage["hybrid"]
             norm = max(stage["absolute_source_cgs"]+stage["absolute_boundary_flux_cgs"]+
                        h["absolute_sc_defect_cgs"],1.)
+            raw, strong, weak_flux, weak_heat = overlap_stage_metrics(role, h)
             entries.append([
                 h["min_overlap_absorption_tau"],h["max_diffusion_knudsen"],
-                max(h["max_overlap_native_flux_error"],*h["max_overlap_native_flux_error_axis"]),
-                h["max_overlap_opacity_asymptote_error"],abs(h["merged_flux_closure_cgs"])/norm,
+                strong,
+                h["max_overlap_opacity_asymptote_error"],abs(h["merged_flux_closure_cgs"])/norm, raw, weak_flux, weak_heat,
             ])
     table = np.asarray(entries)
     if not np.isfinite(table).all():
@@ -127,10 +160,16 @@ def physical_report(run, summary, plan, source_record, allow_manufactured):
         "maximum_opacity_asymptote_relative_error":float(np.max(table[:,3])),
         "maximum_merged_flux_relative_defect":float(np.max(table[:,4])),
     }
+    if "overlap_flux_admission" in role:
+        observed["maximum_strong_flux_relative_error"] = observed.pop("maximum_native_flux_relative_error")
+        observed["maximum_weak_flux_jump_ratio"] = float(np.max(table[:,6]))
+        observed["maximum_weak_heating_ratio"] = float(np.max(table[:,7]))
     for name,value in observed.items():
         if (name.startswith("minimum") and value<settings[name] or
                 name.startswith("maximum") and value>settings[name]):
             reasons.append(name)
+    if "overlap_flux_admission" in role:
+        observed["maximum_native_flux_relative_error"] = float(np.max(table[:,5]))
     bad = [path.name for path in run.glob("radiation_material_failure*.json")]
     for path in run.glob("radiation_failure_step_*.json"):
         error = read(path).get("error","")

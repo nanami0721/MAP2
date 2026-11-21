@@ -47,13 +47,16 @@ struct CaseResult {
 CaseResult evaluate_case(int nz, int cut, int width, Oracle oracle,
                          double opacity_ratio = 1, bool expect_failure = false,
                          double tau_min = 10, const char *rejection = nullptr,
-                         bool surface_thin = false, double lateral = 0) {
+                         bool surface_thin = false, double lateral = 0,
+                         dist::HybridMatchFault match_fault = dist::HybridMatchFault::none) {
   constexpr int z = D-1;
   // Refine every active direction in the parabolic CFL comparison.
   std::vector<int> shape(D, lateral || nz == 64 ? 8 : 4), block(D, 2);
   std::vector<double> lo(D, 0), hi(D, lateral ? 48. : 8.);
   std::vector<bool> periodic(D, true);
   shape[z] = nz; block[z] = nz/8; hi[z] = 96.; periodic[z] = false;
+  if (match_fault == dist::HybridMatchFault::weak_jump)
+    hi[0] *= 100.;
   dist::Options options;
   options.shared_face_heating = true;
   options.output_intensity = false;
@@ -102,6 +105,48 @@ CaseResult evaluate_case(int nz, int cut, int width, Oracle oracle,
   require_all(failed == expect_failure, "unqualified hybrid overlap was not rejected");
   if (expect_failure)
     return {};
+
+  if (match_fault != dist::HybridMatchFault::none) {
+    const int normal = match_fault == dist::HybridMatchFault::strong ? z : 0;
+    std::array<int,3> probe{1,0,0};
+    probe[z] = cut+2;
+    const auto injection = dist::HybridMatchInjection{match_fault,normal,full.index(probe)};
+    if (match_fault == dist::HybridMatchFault::weak_pass) {
+      const auto injected = hybrid.evaluate(states, medium, false, false, injection);
+      const auto original_flux = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), evaluation.result->Fface);
+      const auto injected_flux = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), injected.result->Fface);
+      bool same = true;
+      for (size_t i = 0; i < original_flux.extent(0); ++i)
+        same = same && original_flux(i) == injected_flux(i);
+      require_all(same && injected.max_overlap_flux_error > config.radiation_hybrid_match_tolerance &&
+          injected.max_overlap_strong_flux_error <= config.radiation_hybrid_match_tolerance &&
+          injected.max_weak_jump_ratio <= dist::weak_jump_fraction &&
+          injected.max_weak_heating_ratio <= dist::weak_heating_fraction,
+          "weak safe injection must pass only the new gate without changing face transport");
+    } else {
+      bool isolated = false;
+      try {
+        hybrid.evaluate(states, medium, false, false, injection);
+      } catch (const std::exception &error) {
+        const std::string message = error.what();
+        const auto metric = [&message](const std::string &key) {
+          const auto pos = message.find(key);
+          if (pos == std::string::npos)
+            throw std::runtime_error("missing injected match metric: "+key+" in "+message);
+          return std::stod(message.substr(pos+key.size()));
+        };
+        const bool strong = metric("relative strong flux error=") > config.radiation_hybrid_match_tolerance;
+        const bool jump = metric("weak flux jump ratio=") > dist::weak_jump_fraction;
+        const bool heating = metric("weak heating ratio=") > dist::weak_heating_fraction;
+        isolated = strong == (match_fault == dist::HybridMatchFault::strong) &&
+            jump == (match_fault == dist::HybridMatchFault::weak_jump) &&
+            heating == (match_fault == dist::HybridMatchFault::weak_heating);
+        if (!isolated)
+          throw;
+      }
+      require_all(isolated, "injected hybrid mismatch did not fail its isolated gate");
+    }
+  }
 
   const auto &data = *evaluation.result;
   const auto flux = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), data.Fface);
@@ -176,8 +221,12 @@ int main(int argc, char **argv) {
     const auto thin_fine = evaluate_case(128, 64, 16, {5e6,2e3}, 1, false, 10, nullptr, true);
     require_all(thin_coarse.correction > 0 && thin_fine.correction > 0 &&
                 thin_fine.correction < .01, "thin SC correction must be localized and measured");
-    if constexpr (D > 1)
+    if constexpr (D > 1) {
       evaluate_case(32, 16, 4, {5e6,0.}, 1, false, 10, nullptr, false, 3e5);
+      for (auto fault : {dist::HybridMatchFault::weak_pass, dist::HybridMatchFault::strong,
+                         dist::HybridMatchFault::weak_jump, dist::HybridMatchFault::weak_heating})
+        evaluate_case(32, 16, 4, {5e6,0.}, 1, false, 10, nullptr, false, 0, fault);
+    }
     require_all(coarse.diff_dt/fine.diff_dt > 3.9 && coarse.diff_dt/fine.diff_dt < 4.1,
                 "diffusion timestep must scale with resolution");
     evaluate_case(32, 16, 4, {5e6,0.}, 1.44, true, 10, "hybrid match rejected");

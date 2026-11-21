@@ -1,5 +1,6 @@
 #pragma once
 #include "rt/distributed.hpp"
+#include "rt/hybrid_flux_admission.hpp"
 
 namespace map::rt::distributed {
 struct DiffusionSample {
@@ -42,6 +43,14 @@ struct HybridFaceRecord {
   int axis = 0, left = 0, right = 0;
   int sc = -1, cut_column = -1;
   double weight = 0, outward_area = 0;
+  bool material_neighbors = false;
+};
+
+enum class HybridMatchFault { none, weak_pass, strong, weak_jump, weak_heating };
+struct HybridMatchInjection {
+  HybridMatchFault fault = HybridMatchFault::none;
+  int axis = -1;
+  Id anchor = -1;
 };
 
 struct HybridSlabNode {

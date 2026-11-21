@@ -16,6 +16,9 @@ struct HybridEvaluation {
   double absorption_depth = 0, max_knudsen = 0;
   double max_overlap_flux_error = 0, max_overlap_opacity_error = 0;
   std::array<double, 3> max_overlap_flux_error_axis{};
+  double max_overlap_strong_flux_error = 0, max_weak_jump_ratio = 0, max_weak_heating_ratio = 0;
+  std::array<double, 3> max_overlap_strong_flux_error_axis{};
+  long long weak_overlap_faces = 0;
   double volume_source = 0, absolute_source = 0, correction_source = 0;
   double absolute_correction = 0, lower_flux = 0, upper_flux = 0, absolute_boundary = 0;
 };
@@ -160,6 +163,8 @@ public:
         const bool gradient_wall = lower && !prescribed_wall;
         const Id left = gradient_wall ? g.index(dist::adjacent(g, v, d, 1)) : g.ids[i];
         const Id right = g.index(dist::adjacent(g, v, d, gradient_wall ? 2 : 1));
+        f.material_neighbors = !lower && !upper && dist::material_center(g, v) &&
+            dist::material_center(g, dist::adjacent(g, v, d, 1));
         if (f.weight < 1 && (!lower || gradient_wall)) {
           material_need.insert(left);
           material_need.insert(right);
@@ -229,12 +234,13 @@ public:
 
   HybridEvaluation evaluate(Kokkos::View<rt::MaterialResult *> eos,
                             hybrid_detail::Medium &full_medium,
-                            bool inject_opacity, bool inject_transfer);
+                            bool inject_opacity, bool inject_transfer,
+                            hybrid_detail::HybridMatchInjection injection = {});
 };
 
 inline HybridEvaluation HybridRadiation::evaluate(
     Kokkos::View<rt::MaterialResult *> eos, hybrid_detail::Medium &full_medium,
-    bool inject_opacity, bool inject_transfer) {
+    bool inject_opacity, bool inject_transfer, hybrid_detail::HybridMatchInjection injection) {
   namespace dist = hybrid_detail;
   const int n = full.ids.size(), nz = full.shape[z];
   const int cut = this->cut, end = this->end, columns = this->columns;
@@ -482,10 +488,8 @@ inline HybridEvaluation HybridRadiation::evaluate(
           chi = Kokkos::fmin(chi, Kokkos::fmin(abs_left, abs_right));
           const double abs_length = Kokkos::abs(Kokkos::log(abs_right / abs_left));
           checks(i,0) = abs_length / (dx[f.axis] * chi);
-          const double scale = Kokkos::fmax(Kokkos::abs(Fs), Kokkos::abs(Fd));
           const double floor = 1e-10 * rt::pi * Kokkos::fmax(left.B(), right.B());
-          if (scale > floor)
-            checks(i,1) = Kokkos::abs(Fs - Fd) / scale;
+          checks(i,1) = dist::relative_overlap_jump(Fs, Fd, floor);
         }
         const double gradients = Kokkos::fmax(t_length, Kokkos::fmax(extinction_length, density_length));
         checks(i,0) = Kokkos::fmax(checks(i,0), gradients / (dx[f.axis] * chi));
@@ -509,26 +513,11 @@ inline HybridEvaluation HybridRadiation::evaluate(
       }, Kokkos::Max<double>(maxima[which]));
   dist::checkmpi(MPI_Allreduce(MPI_IN_PLACE, maxima, 3, MPI_DOUBLE, MPI_MAX, full.comm), full.comm);
   out.max_knudsen = maxima[0];
-  out.max_overlap_flux_error = maxima[1];
   out.max_overlap_opacity_error = maxima[2];
-  for (int d = 0; d < D; ++d)
-    Kokkos::parallel_reduce("hybrid_per_axis_flux_mismatch", nf,
-      KOKKOS_LAMBDA(int i, double &m) {
-        if (face(i).axis == d)
-          m = Kokkos::fmax(m, checks(i,1));
-      }, Kokkos::Max<double>(out.max_overlap_flux_error_axis[d]));
-  dist::checkmpi(MPI_Allreduce(MPI_IN_PLACE, out.max_overlap_flux_error_axis.data(), D,
-                             MPI_DOUBLE, MPI_MAX, full.comm), full.comm);
-  for (int d = 0; d < D; ++d)
-    out.max_overlap_flux_error_axis[d] = std::max(0., out.max_overlap_flux_error_axis[d]);
-  if (maxima[0] > max_kn || maxima[1] > match_tolerance || maxima[2] > match_tolerance)
-    throw std::runtime_error("hybrid match rejected: Kn=" + std::to_string(maxima[0]) +
-      " relative native flux error=" + std::to_string(maxima[1]) +
-      " relative opacity asymptote error=" + std::to_string(maxima[2]));
-
   const auto upper = plus_face, lower = minus_cell;
   const auto qface = result.Qface;
   Kokkos::View<double *> rate_sum("hybrid_diffusion_cell_response", n);
+  Kokkos::View<double *[D]> cell_axis_flux("hybrid_cell_axis_face_scale", D > 1 ? n : 0);
   for (int d = 0; d < D; ++d) {
     Kokkos::View<double *> own("hybrid_face_divergence_scalar", n),
                            own_rate("hybrid_face_response_scalar", n);
@@ -547,8 +536,155 @@ inline HybridEvaluation HybridRadiation::evaluate(
       const double before_rate = other < n ? own_rate(other) : remote_rate(other-n);
       qface(address(i,0),address(i,1),address(i,2)) += (before-own(i)) / dx[d];
       rate_sum(i) += own_rate(i) + before_rate;
+      if constexpr (D > 1)
+        cell_axis_flux(i,d) = Kokkos::fmax(Kokkos::abs(before), Kokkos::abs(own(i)));
     });
   }
+  if constexpr (D > 1) {
+    Kokkos::View<double *> strong_error("hybrid_strong_face_error", nf);
+    Kokkos::View<double *> weak_jump("hybrid_weak_face_jump", nf);
+    Kokkos::View<double *> weak_jump_ratio("hybrid_weak_face_jump_ratio", nf);
+    Kokkos::View<int *> weak("hybrid_weak_face_flag", nf);
+    const auto fault = injection.fault;
+    int probe = -1;
+    if (fault != dist::HybridMatchFault::none)
+      for (int i = 0; i < nf; ++i)
+        if (anchors[i] == injection.anchor && normals[i] == injection.axis)
+          probe = i;
+    Kokkos::parallel_for("hybrid_legacy_strong_face_error", nf,
+      KOKKOS_LAMBDA(int i) { strong_error(i) = checks(i,1); });
+    for (int d = 0; d < D; ++d) {
+      Kokkos::View<double *> tangent("hybrid_cell_tangent_face_scale", n);
+      Kokkos::parallel_for("hybrid_tangent_face_scale", n, KOKKOS_LAMBDA(int i) {
+        if (lower(i,d) < 0)
+          return;
+        for (int a = 0; a < D; ++a)
+          if (a != d)
+            tangent(i) = Kokkos::fmax(tangent(i), cell_axis_flux(i,a));
+      });
+      const auto remote = material_halo->pull(tangent, 16+d);
+      Kokkos::parallel_for("hybrid_strong_or_weak_face_match", nf, KOKKOS_LAMBDA(int i) {
+        const auto f = face(i);
+        if (f.axis != d || f.weight >= 1 || (f.sc < 0 && f.cut_column < 0) ||
+            !f.material_neighbors)
+          return;
+        const double left = f.left < n ? tangent(f.left) : remote(f.left-n);
+        const double right = f.right < n ? tangent(f.right) : remote(f.right-n);
+        const double reference = Kokkos::fmin(left, right);
+        double fs = native_sc(i), fd = native_diff(i);
+        // Fault injection touches the admission samples only.
+        if (i == probe) {
+          switch (fault) {
+          case dist::HybridMatchFault::strong:
+            fs = Kokkos::fmax(Kokkos::abs(fs), Kokkos::abs(fd));
+            fd = -fs;
+            break;
+          case dist::HybridMatchFault::weak_pass:
+            fs = 2e-7 * reference; fd = 0.; break;
+          case dist::HybridMatchFault::weak_jump:
+            fs = 1.1 * dist::weak_jump_fraction * reference; fd = 0.; break;
+          case dist::HybridMatchFault::weak_heating:
+            fs = .98 * dist::weak_jump_fraction * reference; fd = 0.; break;
+          case dist::HybridMatchFault::none: break;
+          }
+          const double floor = 1e-10 * rt::pi *
+              Kokkos::fmax(cells(f.left).B(), cells(f.right).B());
+          checks(i,1) = dist::relative_overlap_jump(fs, fd, floor);
+          strong_error(i) = checks(i,1);
+        }
+        const double scale = Kokkos::fmax(Kokkos::abs(fs), Kokkos::abs(fd));
+        if (reference > 0 && scale <= dist::weak_flux_fraction * reference) {
+          strong_error(i) = 0.;
+          weak(i) = 1;
+          weak_jump(i) = Kokkos::abs(fs-fd);
+          weak_jump_ratio(i) = weak_jump(i) / reference;
+        }
+      });
+    }
+    double strong[3]{};
+    for (int d = 0; d < D; ++d) {
+      double maximum = 0.;
+      Kokkos::parallel_reduce("hybrid_strong_direction_error", nf,
+        KOKKOS_LAMBDA(int i, double &value) {
+          if (face(i).axis == d)
+            value = Kokkos::fmax(value, strong_error(i));
+        }, Kokkos::Max<double>(maximum));
+      strong[d] = std::max(0., maximum);
+    }
+    dist::checkmpi(MPI_Allreduce(MPI_IN_PLACE, strong, 3, MPI_DOUBLE, MPI_MAX, full.comm), full.comm);
+    std::copy(strong, strong+3, out.max_overlap_strong_flux_error_axis.begin());
+    out.max_overlap_strong_flux_error = *std::max_element(strong, strong+3);
+    long long count = 0;
+    Kokkos::parallel_reduce("hybrid_count_weak_overlap_faces", nf,
+      KOKKOS_LAMBDA(int i, long long &total) { total += weak(i); }, count);
+    dist::checkmpi(MPI_Allreduce(MPI_IN_PLACE, &count, 1, MPI_LONG_LONG, MPI_SUM, full.comm), full.comm);
+    out.weak_overlap_faces = count;
+    if (count > 0) {
+      Kokkos::View<double *> heat_envelope("hybrid_weak_heat_envelope", n);
+      for (int d = 0; d < D; ++d) {
+        Kokkos::View<double *> own("hybrid_weak_heat_face", n);
+        Kokkos::parallel_for("hybrid_weak_heat_pack", n, KOKKOS_LAMBDA(int i) {
+          const int index = upper(i,d);
+          own(i) = index >= 0 ? weak_jump(index) : 0.;
+        });
+        const auto remote = divergence_halo->pull(own, 16+d);
+        Kokkos::parallel_for("hybrid_weak_overlap_heating", n, KOKKOS_LAMBDA(int i) {
+          const int other = lower(i,d);
+          if (other >= 0) {
+            const double before = other < n ? own(other) : remote(other-n);
+            heat_envelope(i) += (before + own(i)) / dx[d];
+          }
+        });
+      }
+      double weak_limits[2]{};
+      Kokkos::parallel_reduce("hybrid_max_weak_face_jump", nf,
+        KOKKOS_LAMBDA(int i, double &value) {
+          value = Kokkos::fmax(value, weak_jump_ratio(i));
+        }, Kokkos::Max<double>(weak_limits[0]));
+      Kokkos::parallel_reduce("hybrid_max_weak_cell_heating", n,
+        KOKKOS_LAMBDA(int i, double &value) {
+          const double heat = heat_envelope(i);
+          if (heat <= 0.)
+            return;
+          double scale = 0.;
+          for (int d = 0; d < D; ++d)
+            scale += cell_axis_flux(i,d) / dx[d];
+          const double reference = Kokkos::fmax(
+              Kokkos::abs(qface(address(i,0),address(i,1),address(i,2))),
+              dist::weak_heating_floor_fraction * scale);
+          value = Kokkos::fmax(value, heat / reference);
+        }, Kokkos::Max<double>(weak_limits[1]));
+      dist::checkmpi(MPI_Allreduce(MPI_IN_PLACE, weak_limits, 2, MPI_DOUBLE, MPI_MAX, full.comm), full.comm);
+      out.max_weak_jump_ratio = std::max(0., weak_limits[0]);
+      out.max_weak_heating_ratio = std::max(0., weak_limits[1]);
+    }
+  }
+  for (int d = 0; d < D; ++d)
+    Kokkos::parallel_reduce("hybrid_per_axis_flux_mismatch", nf,
+      KOKKOS_LAMBDA(int i, double &m) {
+        if (face(i).axis == d)
+          m = Kokkos::fmax(m, checks(i,1));
+      }, Kokkos::Max<double>(out.max_overlap_flux_error_axis[d]));
+  dist::checkmpi(MPI_Allreduce(MPI_IN_PLACE, out.max_overlap_flux_error_axis.data(), D,
+                             MPI_DOUBLE, MPI_MAX, full.comm), full.comm);
+  for (int d = 0; d < D; ++d)
+    out.max_overlap_flux_error_axis[d] = std::max(0., out.max_overlap_flux_error_axis[d]);
+  out.max_overlap_flux_error = *std::max_element(out.max_overlap_flux_error_axis.begin(),
+                                                out.max_overlap_flux_error_axis.end());
+  if constexpr (D == 1) {
+    out.max_overlap_strong_flux_error = out.max_overlap_flux_error;
+    out.max_overlap_strong_flux_error_axis = out.max_overlap_flux_error_axis;
+  }
+  if (maxima[0] > max_kn || maxima[2] > match_tolerance ||
+      out.max_overlap_strong_flux_error > match_tolerance ||
+      out.max_weak_jump_ratio > dist::weak_jump_fraction ||
+      out.max_weak_heating_ratio > dist::weak_heating_fraction)
+    throw std::runtime_error("hybrid match rejected: Kn=" + std::to_string(maxima[0]) +
+      " relative native flux error=" + std::to_string(out.max_overlap_flux_error) +
+      " relative strong flux error=" + std::to_string(out.max_overlap_strong_flux_error) +
+      " weak flux jump ratio=" + std::to_string(out.max_weak_jump_ratio) +
+      " weak heating ratio=" + std::to_string(out.max_weak_heating_ratio) +
+      " relative opacity asymptote error=" + std::to_string(maxima[2]));
   const auto correction = out.correction;
   const auto qrad = result.Qrad, qabs = result.Qabs;
   const auto slab_abs = sc.Qabs, slab_face = sc.Qface, slab_rad = sc.Qrad;

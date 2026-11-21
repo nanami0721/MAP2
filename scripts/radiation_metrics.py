@@ -55,7 +55,7 @@ def stage_fields(path, return_fields=False, accepted_context=None):
     if not accepted_output and accepted_context is not None:raise ValueError('RHS cannot take accepted output context')
     if manifest.get('format')!='map.radiation.rhs.audit.v1':raise ValueError('unsupported radiation RHS format')
     if manifest.get('status')!='success':raise ValueError('uncommitted radiation RHS audit')
-    fields={};face_records=[];cut_records=[];seen=None;meta=None
+    fields={};face_records=[];cut_records=[];hybrid_records=[];seen=None;meta=None
     hybrid=None
     scalar=['rho','internal_energy_cgs','T','chi','B','J','Qabs','Qface','mixing_w','Qrad','Qdiv','material_center_valid']
     if not isinstance(manifest['shards'],list) or not manifest['shards']:raise ValueError('empty radiation shards')
@@ -105,6 +105,7 @@ def stage_fields(path, return_fields=False, accepted_context=None):
             if not np.isfinite(faces['Fface']).all() or not np.isfinite(faces['face_position_cm']).all():raise ValueError('nonfinite RHS face field')
             if not np.isin(faces['face_anchor_global_id'],ids).all() or np.any(faces['face_owner_rank']!=shard['rank']):raise ValueError('RHS face owner mismatch')
             if hybrid is not None:
+                hybrid_records.append(current.get('hybrid'))
                 for key in ('Fface_native_SC','Fface_native_diffusion','Fface_weight_SC'):
                     value=f[key][:]
                     if value.shape != (len(faces['face_id']),) or not np.isfinite(value).all():
@@ -170,6 +171,13 @@ def stage_fields(path, return_fields=False, accepted_context=None):
         flux=sign*faces['Fface'][i]*vol/h[axis];boundary+=flux;absboundary+=abs(flux)
     budgets=dict(volume_source_cgs=source,absolute_source_cgs=absolute,boundary_flux_cgs=boundary,absolute_boundary_flux_cgs=absboundary)
     if not all(math.isfinite(v) for v in budgets.values()):raise ValueError('nonfinite reconstructed radiation budget')
+    if hybrid is not None:
+        from hybrid_flux_admission import replay_flux_admission,verify_flux_admission
+        flux_admission = replay_flux_admission(fields,meta)
+        if flux_admission is not None:
+            for recorded in hybrid_records:
+                verify_flux_admission(flux_admission,recorded)
+            fields["hybrid_flux_admission"] = flux_admission
     return (budgets,fields,meta) if return_fields else budgets
 
 def audit_input_mode(summary):
@@ -321,6 +329,9 @@ def audit_radiation(run):
                 scale=max(raw['absolute_source_cgs']+raw['absolute_boundary_flux_cgs'],1)
                 for key,value in raw.items():
                     if abs(value-entry[key])>1e-10*scale:raise ValueError('raw RK stage budget mismatch '+key)
+                if "hybrid_flux_admission" in fields:
+                    from hybrid_flux_admission import verify_flux_admission
+                    verify_flux_admission(fields["hybrid_flux_admission"],entry.get("hybrid"))
                 if meta['config']['radiation']['mode'] in ('coupled','thermal_only'):
                     stage_fluid = read_stage_energy(folder,fields,meta)
                     if solar is not None:

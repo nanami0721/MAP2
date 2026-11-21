@@ -1,6 +1,7 @@
 #pragma once
 #include "io/sha256.hpp"
 #include "nd/numerics.hpp"
+#include "rt/hybrid_flux_admission.hpp"
 #include <filesystem>
 #include <fstream>
 #include <hdf5.h>
@@ -244,6 +245,8 @@ inline Json config_record(const Mesh &m) {
       {"bottom_flux_cgs",c.radiation_diffusion_bottom_flux},
       {"sc_absorption_table_sha256",c.radiation_absorption_table_sha256},
       {"diffusion_transport_table_sha256",c.radiation_transport_table_sha256}};
+    if constexpr (D > 1)
+      record["hybrid"]["overlap_flux_admission"] = rt::distributed::overlap_flux_admission;
   }
   // The missing field denotes linear transport in existing schema-5 checkpoints.
   if(c.radiation && c.radiation_formal_scheme!="linear")
