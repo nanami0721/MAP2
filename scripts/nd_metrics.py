@@ -123,7 +123,17 @@ def assemble(manifest):
         r=arrays['radiation_diagnostics'];config=c['radiation'];T,chi,J,Qabs,Qface,w,Qrad=r[:7]
         if np.any(T<=0) or np.any(chi<0) or np.any(r[8]<=0):raise ValueError('illegal radiation diagnostic material')
         Bsource=5.670374419e-5/np.pi*T**4
-        hmax=max(dx[:d])*c['unit_length'];x=(chi*hmax/.1)**2
+        rule=config.get('heating_depth_rule','local_cell')
+        if rule=='top_column_bounded_local_cell_periodic_v1' and c['boundary'][d-1]!='periodic':
+            dt=np.moveaxis(chi,3-d,0)*dx[d-1]*c['unit_length']
+            above=np.zeros_like(dt)
+            above[:-1]=np.cumsum(dt[:0:-1],axis=0)[::-1]
+            depth=np.moveaxis(above+.5*dt,0,3-d)
+        elif rule in ('local_cell','top_column_bounded_local_cell_periodic_v1'):
+            depth=chi*max(dx[:d])*c['unit_length']
+        else:
+            raise ValueError('unknown radiation heating depth rule')
+        x=(depth/.1)**2
         qscale=max(float(np.max(abs(Qabs))),float(np.max(abs(Qface))),1e-300)
         if not qabs_identity_consistent(Qabs,chi,J,Bsource,qscale):raise ValueError('radiation Qabs diagnostic mismatch')
         hybrid = config.get('hybrid')

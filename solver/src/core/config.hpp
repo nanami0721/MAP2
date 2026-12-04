@@ -73,6 +73,7 @@ struct Config {
          radiation_hybrid_match_tolerance = .1,
          radiation_diffusion_kappa = 0., radiation_diffusion_bottom_flux = 0.;
   std::string radiation_diffusion_bottom_boundary = "prescribed_flux";
+  std::string radiation_hybrid_gray_model = "split";
   std::string radiation_hybrid_sc_timestep = "response";
   std::string radiation_absorption_table, radiation_absorption_table_sha256,
               radiation_transport_table, radiation_transport_table_sha256;
@@ -81,6 +82,10 @@ struct Config {
   double solar_bottom_density = 10., solar_bottom_temperature = 9900.,
          solar_top_temperature = 4700., solar_inflow_entropy = 0.,
          solar_velocity_amplitude = 0., solar_density_amplitude = 0.;
+  std::string solar_snapshot, solar_snapshot_sha256;
+  double solar_lower_mean_pressure_cgs = 0.;
+  bool solar_uniform_lower_pressure = false;
+  bool solar_relative_reconstruction = false;
   std::string solar_lower = "closed", solar_upper = "closed",
               solar_initial_profile = "hydrostatic", solar_perturbation = "vertical_pulse",
               solar_temperature_table,
@@ -177,7 +182,7 @@ inline Config read_config(const std::string &path) {
                                 "max_steps"};
   for (const auto *key : {"radiation_hybrid_cut_cells", "radiation_hybrid_overlap_cells",
        "radiation_hybrid_min_tau", "radiation_hybrid_max_kn", "radiation_hybrid_match_tolerance",
-       "radiation_hybrid_sc_timestep",
+       "radiation_hybrid_sc_timestep", "radiation_hybrid_gray_model",
        "radiation_diffusion_kappa", "radiation_diffusion_bottom_flux",
        "radiation_diffusion_bottom_boundary", "radiation_absorption_table",
        "radiation_absorption_table_sha256", "radiation_transport_table", "radiation_transport_table_sha256"})
@@ -189,9 +194,9 @@ inline Config read_config(const std::string &path) {
        "radiation_fixed_dt", "radiation_temperature", "radiation_wave_mode", "radiation_phase", "radiation_audit", "opacity_table", "opacity_table_sha256", "opacity_model_sha256", "opacity_acceptance", "opacity_acceptance_sha256", "opacity_qualification", "radiation_density", "radiation_right_density", "radiation_right_temperature", "radiation_right_velocity_x", "radiation_wave_velocity_real", "radiation_wave_velocity_imag", "radiation_wave_temperature_real", "radiation_wave_temperature_imag"})
     keys.insert(key);
   for (const auto *key : {"solar_bottom_density", "solar_bottom_temperature",
-       "solar_top_temperature", "solar_inflow_entropy", "solar_lower",
+       "solar_top_temperature", "solar_inflow_entropy", "solar_lower_mean_pressure_cgs", "solar_lower_pressure_mode", "solar_reconstruction", "solar_lower",
        "solar_upper", "solar_velocity_amplitude", "solar_density_amplitude",
-       "solar_initial_profile", "solar_perturbation",
+       "solar_initial_profile", "solar_perturbation","solar_snapshot","solar_snapshot_sha256",
        "solar_temperature_table", "solar_temperature_table_sha256"})
     keys.insert(key);
   while (std::getline(f, line)) {
@@ -329,6 +334,10 @@ inline Config read_config(const std::string &path) {
       throw std::runtime_error("continuum opacity requires consistent solar EOS, pinned table/model and accepted ledger (or explicit qualification flag)");
   }
   c.opacity_mean = str("opacity_mean", "planck");
+  if(c.opacity_model=="castelli_rosseland_2kms" &&
+     (!c.radiation || c.eos!="solar_free_energy_table" || c.opacity_mean!="rosseland" ||
+      c.opacity_table.empty() || !hash(c.opacity_table_sha256)))
+    throw std::runtime_error("Castelli full SC requires solar EOS, Rosseland mean and identified table");
   c.opacity_kappa = number("opacity_kappa", 1);
   c.opacity_rho_ref = number("opacity_rho_ref", 1);
   c.opacity_T_ref = number("opacity_T_ref", 1);
@@ -368,7 +377,7 @@ inline Config read_config(const std::string &path) {
   if(c.radiation_density<=0||c.radiation_right_density<=0||c.radiation_right_temperature<=0)
     throw std::runtime_error("radiation problem density/temperature must be positive");
   if (c.radiation && ((c.radiation_mode != "thermal_only" && c.radiation_mode != "coupled") ||
-      (c.opacity_model != "constant" && c.opacity_model != "power_law" && c.opacity_model != "continuum_table") ||
+      (c.opacity_model != "constant" && c.opacity_model != "power_law" && c.opacity_model != "continuum_table" && c.opacity_model != "castelli_rosseland_2kms") ||
       (c.opacity_mean != "planck" && c.opacity_mean != "rosseland") ||
       c.opacity_kappa < 0 || (c.opacity_model == "power_law" && c.opacity_kappa == 0) ||
       c.opacity_rho_ref <= 0 || c.opacity_T_ref <= 0 ||
@@ -393,6 +402,7 @@ inline Config read_config(const std::string &path) {
   c.radiation_diffusion_bottom_boundary = str("radiation_diffusion_bottom_boundary",
       c.radiation_transport_table.empty() ? "prescribed_flux" : "one_sided_gradient");
   c.radiation_hybrid_sc_timestep = str("radiation_hybrid_sc_timestep", "response");
+  c.radiation_hybrid_gray_model = str("radiation_hybrid_gray_model", "split");
   const auto hybrid_enabled = c.radiation_hybrid_cut_cells > 0;
   if (hybrid_enabled) {
     const bool tables = !c.radiation_absorption_table.empty() &&
@@ -405,8 +415,9 @@ inline Config read_config(const std::string &path) {
                            c.radiation_transport_table_sha256.empty() &&
                            c.opacity_kappa > 0 && c.radiation_diffusion_kappa > 0;
     const int nz = nd::D == 1 ? c.nx : nd::D == 2 ? c.ny : c.nz;
-    const int bz = nd::D == 1 ? c.bx : nd::D == 2 ? c.by : c.bz;
-    if (!c.radiation || c.radiation_hybrid_cut_cells % bz ||
+    if ((c.radiation_hybrid_gray_model != "split" &&
+         (c.radiation_hybrid_gray_model != "castelli_rosseland_2kms" || !tables ||
+          c.radiation_absorption_table_sha256 != c.radiation_transport_table_sha256)) || !c.radiation ||
         c.radiation_hybrid_overlap_cells < 2 ||
         c.radiation_hybrid_cut_cells >= nz - c.radiation_hybrid_overlap_cells - 1 ||
         c.radiation_hybrid_min_tau <= 0 || c.radiation_hybrid_max_kn <= 0 ||
@@ -443,9 +454,32 @@ inline Config read_config(const std::string &path) {
     c.solar_velocity_amplitude = number("solar_velocity_amplitude", c.solar_velocity_amplitude);
     c.solar_density_amplitude = number("solar_density_amplitude", c.solar_density_amplitude);
     c.solar_lower = str("solar_lower", c.solar_lower);
+    c.solar_lower_mean_pressure_cgs = number("solar_lower_mean_pressure_cgs", 0.);
+    if (m.count("solar_lower_mean_pressure_cgs") &&
+        (!(c.solar_lower_mean_pressure_cgs > 0.) || c.solar_lower != "entropy"))
+      throw std::runtime_error("solar_lower_mean_pressure_cgs requires positive pressure and an entropy lower boundary");
+    const auto lower_mode = str("solar_lower_pressure_mode", "preserve_fluctuations");
+    if (lower_mode != "preserve_fluctuations" && lower_mode != "uniform")
+      throw std::runtime_error("invalid solar_lower_pressure_mode");
+    c.solar_uniform_lower_pressure = lower_mode == "uniform";
+    if (c.solar_uniform_lower_pressure && !(c.solar_lower_mean_pressure_cgs > 0.))
+      throw std::runtime_error("uniform lower pressure requires solar_lower_mean_pressure_cgs");
+    const auto reconstruction = str("solar_reconstruction", "absolute");
+    if (reconstruction != "absolute" && reconstruction != "relative")
+      throw std::runtime_error("invalid solar_reconstruction");
+    c.solar_relative_reconstruction = reconstruction == "relative";
     c.solar_upper = str("solar_upper", c.solar_upper);
     c.solar_initial_profile = str("solar_initial_profile", c.solar_initial_profile);
     c.solar_perturbation = str("solar_perturbation", c.solar_perturbation);
+    c.solar_snapshot=str("solar_snapshot","");
+    c.solar_snapshot_sha256=str("solar_snapshot_sha256","");
+    if (c.solar_perturbation=="snapshot") {
+      if((nd::D!=2 && nd::D!=3) || nd::V!=nd::D || (c.physics!="euler" && !(nd::D==3 && c.physics=="ideal_mhd")) || c.solar_initial_profile!="hydrostatic" ||
+         c.solar_velocity_amplitude!=0 || c.solar_snapshot.empty() || !hash(c.solar_snapshot_sha256))
+        throw std::runtime_error("invalid solar snapshot configuration");
+      c.solar_snapshot=(std::filesystem::absolute(path).parent_path()/c.solar_snapshot).lexically_normal().string();
+    } else if(!c.solar_snapshot.empty() || !c.solar_snapshot_sha256.empty())
+      throw std::runtime_error("snapshot fields require solar_perturbation=snapshot");
     c.solar_temperature_table = str("solar_temperature_table", "");
     c.solar_temperature_table_sha256 = str("solar_temperature_table_sha256", "");
     if (!c.solar_temperature_table.empty()) {
@@ -473,9 +507,11 @@ inline Config read_config(const std::string &path) {
         c.solar_bottom_density <= 0 || c.solar_bottom_temperature <= 0 ||
         c.solar_top_temperature <= 0 ||
         (c.solar_lower != "closed" && c.solar_lower != "entropy") ||
-        (c.solar_upper != "closed" && c.solar_upper != "transmitting") ||
+        (c.solar_upper != "closed" && c.solar_upper != "transmitting" &&
+         (c.solar_upper != "local_open" || (magnetic && nd::D != 3)) &&
+         (c.solar_upper != "snapshot_reservoir" || nd::D != 2 || c.solar_snapshot.empty())) ||
         (c.solar_initial_profile != "hydrostatic" && c.solar_initial_profile != "uniform_free_fall") ||
-        (c.solar_perturbation != "vertical_pulse" && c.solar_perturbation != "isobaric" &&
+        (c.solar_perturbation != "snapshot" && c.solar_perturbation != "vertical_pulse" && c.solar_perturbation != "isobaric" &&
          (!magnetic || nd::D < 2 ||
           (c.solar_perturbation != "footpoint" && c.solar_perturbation != "alfven_pulse"))) ||
         (c.solar_perturbation == "isobaric" &&

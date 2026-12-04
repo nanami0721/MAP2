@@ -92,6 +92,15 @@ def main():
         for key in ("source_cgs", "boundary_cgs", "sc_defect_cgs", "absolute_sc_defect_cgs"):
             error = abs(reference[key] - restart_budget[key])
             assert error <= 1e-12 * max(1, abs(reference[key]))
+        # Identical physical cut, first inside an eight-cell block and then
+        # on a two-cell block boundary. Both slabs have two-cell RT blocks.
+        offset = INPUT.replace("cut_cells=8", "cut_cells=6")
+        input_path.write_text(offset)
+        interior = verify_budget(launch("interior-cut", launcher))
+        input_path.write_text(offset.replace("block_nx=8", "block_nx=2"))
+        aligned = verify_budget(launch("same-cut-aligned", launcher))
+        for key in ("source_cgs", "boundary_cgs"):
+            assert abs(interior[key] - aligned[key]) <= 1e-12 * max(1, abs(aligned[key]))
         for label, text, extra, error in (
             ("zero-cap", INPUT.replace("0.00002", "0"), (),
              "invalid experimental hybrid radiation configuration"),

@@ -143,6 +143,7 @@ def stage_fields(path, return_fields=False, accepted_context=None):
         if not np.array_equal(fields['T'][mask].reshape(tuple(meta['config']['global_shape'][::-1])),output['radiation_diagnostics'][0]):raise ValueError('accepted output T differs from actual same-version output')
     d=meta['config']['ndim'];c=dict(ndim=d,shape=meta['shape'][:d],periodic_axes=meta['periodic_axes'][:d],lower_cm=meta['lower_cm'][:d],upper_cm=meta['upper_cm'][:d])
     s=dict(augmented_shape=meta['augmented_shape'],output_intensity=meta['output_intensity'],hybrid=hybrid)
+    s['heating_depth_rule']=meta.get('heating_depth_rule','local_cell')
     checks=validate_faces(c,s,fields)
     if not all(checks.values()):raise ValueError('RHS shared-face reconstruction failed '+str(checks))
     B=5.670374419e-5/np.pi*fields['T']**4

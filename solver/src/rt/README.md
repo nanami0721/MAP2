@@ -191,3 +191,15 @@ The fluid option is `radiation_upstream_scheme=limited_quadratic`.
 It also requires a positive fixed radiation step cap. Periodic v2 runs
 report outer limiter updates and separately verified full-map residuals.
 See [Stage 4A.2 and 4A.3](../../../docs/RT_STAGE4A23_SPEC.md).
+
+### Heating on a stratified grid
+
+For shared-face heating the upper face of the last active axis is the atmospheric
+top. For a bounded vertical axis the default uses the Bifrost-style weight
+`exp[-(tau_column/0.1)^2]` on the LTE absorption heating. The center depth is
+the sum of all overlying center absorption coefficients times their cell width,
+plus one half of the target cell. An SC slab uses its physical upper boundary.
+With a periodic vertical axis there is no surface, so the local-cell weight
+remains in use. Static output and coupled audit metadata identify the rule.
+The explicit timestep bound for the weight uses the maximum opacity sensitivity,
+including material above the target. A vacuum cell has zero material exchange.

@@ -43,6 +43,9 @@ struct RadiationRhs {
                   ? Json(hybrid->sc_response_timestep_cgs) : Json(nullptr)},
             {"thermal_fraction_dt_cgs",std::isfinite(hybrid->thermal_fraction_timestep_cgs)
                   ? Json(hybrid->thermal_fraction_timestep_cgs) : Json(nullptr)},
+            {"gray_clamped_queries",hybrid->gray_clamped_queries},
+            {"gray_max_clamp_dex",hybrid->gray_max_clamp_dex},
+            {"gray_first_clamped_global_node",hybrid->gray_first_clamped_node},
             {"min_overlap_absorption_tau",hybrid->absorption_depth},
             {"max_diffusion_knudsen",hybrid->max_knudsen},
             {"max_overlap_native_flux_error",hybrid->max_overlap_flux_error},
@@ -93,7 +96,7 @@ class RadiationDriver {
   Kokkos::View<int *[3]> rt_addresses;
   Kokkos::View<double *> boundary_factors;
   Kokkos::View<double *[2]> diffusion_response;
-  double face_geometric=0,hmax_cgs=0,cell_volume_cgs=1;
+  double face_geometric=0,cell_volume_cgs=1;
 public:
   size_t energy_workspace_extent() const { return nodes.extent(0); }
   explicit RadiationDriver(Mesh &m,const std::string &directory) : mesh(m),run_directory(directory) {
@@ -120,15 +123,17 @@ public:
     auto directions=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),angles.direction);
     for(int d=0;d<D;++d) {
       double wd=0;for(int q=0;q<angles.size();++q)wd+=weights(q)*std::abs(directions(q,d));
-      face_geometric+=wd/geometry->dx[d];hmax_cgs=std::max(hmax_cgs,geometry->dx[d]);
+      face_geometric+=wd/geometry->dx[d];
       cell_volume_cgs*=geometry->dx[d];
     }
     if (m.c.radiation_hybrid_cut_cells > 0)
-      hybrid = std::make_unique<HybridRadiation>(*geometry, angles, m.c, cell_volume_cgs);
+      hybrid = std::make_unique<HybridRadiation>(*geometry, angles, m.c, cell_volume_cgs, m.g.eos);
     cache=std::make_unique<dist::PlanCache>(*geometry);
     medium=std::make_unique<dist::Medium>(*geometry);
     boundary=std::make_unique<dist::Boundary>(*geometry,angles.size());
     adapter.eos=m.g.eos;
+    if(m.c.opacity_model=="castelli_rosseland_2kms")
+      adapter.gray=rt::load_castelli_gray(m.c.opacity_table,m.c.opacity_table_sha256,m.g.eos);
     adapter.ideal_mean_molecular_weight=m.c.radiation_mu;
     adapter.opacity.kind=m.c.opacity_model=="constant"?rt::OpacityKind::constant:rt::OpacityKind::power_law;
     adapter.opacity.mean=m.c.opacity_mean=="planck"?rt::OpacityMean::planck:rt::OpacityMean::rosseland;
@@ -301,8 +306,15 @@ public:
             return;
           }
           const double face_planck = 1.5 * planck[0] - .5 * planck[1];
+          if (!(face_planck > 0.) || !finite(face_planck)) {
+            ++bad;
+            return;
+          }
           const double derivative = (planck[1] - planck[0]) / dz;
           const int p = addresses(i,0), b = addresses(i,1), n = addresses(i,2);
+          // The outgoing SC segment must end at the same LTE source used
+          // by the incoming diffusion expansion. Preserve the half-cell slope.
+          T(p,b,n) = Kokkos::sqrt(Kokkos::sqrt(face_planck * (rt::pi / rt::sigma_sb)));
           for (int q = 0; q < nang; ++q) {
             const double mu = directions(q, z);
             if (mu <= 0)
@@ -334,7 +346,7 @@ public:
         (boundary_kind != 3 || diffusion_adaptive) && geometry->options.formal_scheme == rt::FormalScheme::linear &&
         geometry->options.upstream_scheme == rt::UpstreamScheme::linear;
     rt::RadiationResponseBound bound;
-    const double hmax = hmax_cgs;
+
     if (linear_response_bound) {
       double maxima[4]{};
       for(int which=0;which<3;++which) {
@@ -404,6 +416,7 @@ public:
     medium_exchange_seconds+=rhs.transfer->medium_exchange_seconds;
     phase_started=MPI_Wtime();
     auto J=rhs.transfer->J,Qabs=rhs.transfer->Qabs,Qface=rhs.transfer->Qface,Qrad=rhs.transfer->Qrad;
+    auto depth=rhs.transfer->heating_depth;
     double dt=INFINITY;
     double safety=mesh.c.radiation_safety;
     Kokkos::parallel_reduce("radiation_global_response_dt",int(nodes.extent(0)),
@@ -411,7 +424,7 @@ public:
         if(!nodes(i).center)return;
         int p=addresses(i,0),b=addresses(i,1),n=addresses(i,2);
         double value = linear_response_bound
-            ? bound.timestep_cgs(material(i),J(p,b,n),Qabs(p,b,n),Qface(p,b,n),Qrad(p,b,n),hmax,safety)
+            ? bound.timestep_cgs(material(i),J(p,b,n),Qabs(p,b,n),Qface(p,b,n),Qrad(p,b,n),depth(p,b,n),safety)
             : rt::radiation_fraction_timestep(material(i),Qrad(p,b,n),safety);
         if(value<v)v=value;
       },Kokkos::Min<double>(dt));
@@ -500,7 +513,7 @@ public:
     return {{"formal_scheme",mesh.c.radiation_formal_scheme},
             {"upstream_scheme",mesh.c.radiation_upstream_scheme},
             {"packs_per_rank",o.packs_per_rank},{"angle_batch_size",o.angle_batch_size},
-            {"output_intensity",o.output_intensity},{"shared_face_heating",o.shared_face_heating},
+            {"output_intensity",o.output_intensity},{"shared_face_heating",o.shared_face_heating},{"heating_depth_rule",geometry->periodic[D-1] ? "local_cell" : "top_column"},
             {"periodic_relative_tolerance",o.periodic_relative_tolerance},
             {"periodic_max_matvec",o.periodic_max_matvec},
             {"periodic_krylov_restart",o.periodic_krylov_restart},
@@ -658,12 +671,15 @@ public:
         {"periodic_residual_rhs",rhs.transfer->residual_rhs},
         {"periodic_residual_history",rhs.transfer->residual_history},
         {"output_intensity",mesh.c.audit_radiation_intensity()},
+        {"heating_depth_rule",geometry->periodic[D-1] ? "local_cell" : "top_column"},
         {"formal_scheme",mesh.c.radiation_formal_scheme},
         {"upstream_scheme",mesh.c.radiation_upstream_scheme},
         {"timestep_policy",mesh.c.radiation_formal_scheme=="linear"&&mesh.c.radiation_upstream_scheme=="linear"?
           "linear_response_and_thermal_fraction":"fixed_cap_and_thermal_fraction"},
         {"output_mode",mesh.c.audit_radiation_intensity()?"full_intensity":"moments_faces"},
         {"material_boundary","convex rho and recovered internal-energy density from same-stage fluid ghosts"}};
+      if (!rhs.hybrid && mesh.c.radiation_boundary == "solar_diffusion_vacuum")
+        metadata["lower_transport_source"] = "T and B at lower face from linear extrapolation of interior B; chi from face material";
       if (rhs.hybrid) {
         metadata["hybrid"] = rhs.hybrid_budget();
         metadata["hybrid"]["sc_coverage"] = "layer coordinates above cut; deep SC moments have zero placeholders";

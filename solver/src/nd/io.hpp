@@ -198,6 +198,16 @@ inline Json config_record(const Mesh &m) {
       {"lower_entropy_cgs", m.g.lower_entropy},
       {"lower", c.solar_lower}, {"upper", c.solar_upper},
       {"velocity_amplitude_solver", c.solar_velocity_amplitude}};
+  if (c.solar_uniform_lower_pressure)
+    result["solar_column"]["lower_pressure_mode"] = "uniform";
+  if (c.solar_lower_mean_pressure_cgs > 0.)
+    result["solar_column"]["lower_mean_pressure_cgs"] = c.solar_lower_mean_pressure_cgs;
+  if (c.solar_relative_reconstruction)
+    result["solar_column"]["reconstruction"] = "relative";
+  if(!c.solar_snapshot.empty()) {
+    result["solar_column"]["perturbation"]="snapshot";
+    result["solar_column"]["snapshot_sha256"]=c.solar_snapshot_sha256;
+  }
   if (m.g.gravity != 0 && c.solar_perturbation == "isobaric") {
     result["solar_column"]["perturbation"] = "isobaric_fourier_v1";
     result["solar_column"]["density_amplitude"] = c.solar_density_amplitude;
@@ -226,13 +236,17 @@ inline Json config_record(const Mesh &m) {
     {"opacity_T_power",c.opacity_T_power},{"ideal_mu",c.radiation_mu},
     {"boundary",c.radiation_boundary},{"boundary_temperature",c.radiation_boundary_temperature},
     {"quadrature",c.radiation_quadrature},{"polar",c.radiation_polar},
-    {"tau_switch",.1},{"safety",c.radiation_safety},{"fixed_dt",c.radiation_fixed_dt},
+    {"heating_depth_rule","top_column_bounded_local_cell_periodic_v1"},{"tau_switch",.1},{"safety",c.radiation_safety},{"fixed_dt",c.radiation_fixed_dt},
     {"initial_temperature",c.radiation_temperature},{"wave_mode",c.radiation_wave_mode},
     {"phase",c.radiation_phase},{"initial_density",c.radiation_density},
     {"right_density",c.radiation_right_density},{"right_temperature",c.radiation_right_temperature},
     {"right_velocity_x",c.radiation_right_velocity_x},
     {"wave_velocity_coefficient",{c.radiation_wave_velocity_real,c.radiation_wave_velocity_imag}},
     {"wave_temperature_coefficient",{c.radiation_wave_temperature_real,c.radiation_wave_temperature_imag}}};
+  if(c.radiation && c.radiation_boundary=="solar_diffusion_vacuum" && c.radiation_hybrid_cut_cells==0)
+    result["radiation"]["lower_source_rule"]="shared_linear_planck_face_v1";
+  if(c.radiation && c.opacity_model=="castelli_rosseland_2kms")
+    result["radiation"]["opacity_table_sha256"]=c.opacity_table_sha256;
   if(c.radiation_hybrid_cut_cells > 0) {
     auto &record = result["radiation"];
     record["model"] = "experimental_sc_diffusion_shared_faces_v1";
@@ -245,6 +259,8 @@ inline Json config_record(const Mesh &m) {
       {"bottom_flux_cgs",c.radiation_diffusion_bottom_flux},
       {"sc_absorption_table_sha256",c.radiation_absorption_table_sha256},
       {"diffusion_transport_table_sha256",c.radiation_transport_table_sha256}};
+    if (c.radiation_hybrid_gray_model!="split")
+      record["hybrid"]["gray_model"]=c.radiation_hybrid_gray_model;
     if constexpr (D > 1)
       record["hybrid"]["overlap_flux_admission"] = rt::distributed::overlap_flux_admission;
   }

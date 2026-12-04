@@ -73,6 +73,13 @@ def validate_faces(c, s, fields):
     for key in ['Qface', 'Qrad', 'mixing_w']:
         checks[key+'_boundary_zero'] = np.all(fields[key][~center_valid] == 0)
     tau = fields['chi']*max(dx)/.1
+    if s.get('heating_depth_rule', c.get('heating_depth_rule')) == 'top_column':
+        width = math.prod(n[:D-1])
+        layers = fields['chi'].reshape(n[D-1], width)
+        dt = layers[1:-1] * dx[-1]
+        above = np.zeros_like(dt)
+        above[:-1] = np.cumsum(dt[:0:-1], axis=0)[::-1]
+        tau.reshape(layers.shape)[1:-1] = (above + .5*dt) / .1
     w = np.exp(-tau*tau)
     if hybrid is None:
         beta = -np.expm1(-tau*tau)
@@ -102,7 +109,13 @@ def validate_faces(c, s, fields):
             fields['Q_SC_defect'],expected_defect,rtol=1e-12,atol=qscale*1e-12)
         q = fields['Qface']+fields['Q_SC_defect']
     checks['mixed_heating'] = np.allclose(fields['Qrad'][center_valid], q[center_valid], rtol=1e-12, atol=qscale*1e-12)
-    checks['mixing_weight'] = np.allclose(fields['mixing_w'][center_valid], w[center_valid], rtol=1e-13, atol=1e-300)
+    # Column segments and the independent serial prefix differ in summation order.
+    # d(log w)/d(log tau) = -2*tau**2 for tau already scaled by tau_switch.
+    tol = 1e-13
+    if s.get('heating_depth_rule') == 'top_column':
+        tol = tol + 4*np.finfo(float).eps*n[D-1]*np.minimum(tau[center_valid]**2, 745.)
+    checks['mixing_weight'] = np.all(abs(fields['mixing_w'][center_valid]-w[center_valid])
+                                     <= tol*w[center_valid]+1e-300)
     if s['output_intensity']:
         I = faces['Iface']
         if I.shape != (len(fields['weights']), nf) or np.any(I < 0):

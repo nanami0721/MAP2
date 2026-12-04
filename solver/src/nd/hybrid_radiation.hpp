@@ -1,4 +1,6 @@
 #pragma once
+#include <numeric>
+#include "rt/castelli_gray.hpp"
 #include "rt/hybrid_diffusion.hpp"
 #include "rt/load_phase4_opacity.hpp"
 #include "rt/material.hpp"
@@ -13,6 +15,8 @@ struct HybridEvaluation {
   std::vector<hybrid_detail::Id> cut_boundary_anchors;
   double timestep_cgs = INFINITY, diffusion_timestep_cgs = INFINITY;
   double sc_response_timestep_cgs = INFINITY, thermal_fraction_timestep_cgs = INFINITY;
+  long long gray_clamped_queries = 0, gray_first_clamped_node = -1;
+  double gray_max_clamp_dex = 0;
   double absorption_depth = 0, max_knudsen = 0;
   double max_overlap_flux_error = 0, max_overlap_opacity_error = 0;
   std::array<double, 3> max_overlap_flux_error_axis{};
@@ -32,6 +36,7 @@ class HybridRadiation {
   const double min_tau, max_kn, match_tolerance, bottom_flux, cell_volume, safety;
   const bool constant, thermal_top, prescribed_wall, adaptive_sc;
   const double sc_kappa, transport_kappa, top_T;
+  rt::CastelliGray gray;
   rt::Phase4AbsorptionOpacity absorption;
   rt::Phase4TransportOpacity transport;
   std::unique_ptr<hybrid_detail::Geometry> slab;
@@ -50,7 +55,7 @@ class HybridRadiation {
 
 public:
   HybridRadiation(const hybrid_detail::Geometry &geometry, const rt::Angles &quadrature,
-                  const Config &c, double volume)
+                  const Config &c, double volume, const GeneralEos &gas = {})
       : full(geometry), angles(quadrature), cut(c.radiation_hybrid_cut_cells),
         end(cut + c.radiation_hybrid_overlap_cells),
         columns(D == 1 ? 1 : full.shape[0] * (D == 3 ? full.shape[1] : 1)),
@@ -68,7 +73,11 @@ public:
     if (g.periodic[z] || std::any_of(g.periodic.begin(), g.periodic.begin() + z,
                                       [](bool periodic) { return !periodic; }))
       throw std::runtime_error("hybrid radiation requires periodic horizontal and bounded vertical axes");
-    if (!constant) {
+    if (c.radiation_hybrid_gray_model == "castelli_rosseland_2kms") {
+      gray = rt::load_castelli_gray(c.radiation_absorption_table,c.radiation_absorption_table_sha256,gas);
+      if(hash_file(c.radiation_transport_table)!=c.radiation_transport_table_sha256)
+        throw std::runtime_error("Castelli diffusion table identity mismatch");
+    } else if (!constant) {
       absorption = rt::load_phase4_absorption(c.radiation_absorption_table,
                                    c.radiation_absorption_table_sha256, c.eos_table_sha256);
       transport = rt::load_phase4_transport(c.radiation_transport_table,
@@ -79,10 +88,11 @@ public:
     std::vector<double> lo(g.lower.begin(), g.lower.begin() + D);
     std::vector<double> hi(g.upper.begin(), g.upper.begin() + D);
     std::vector<bool> periodic(g.periodic.begin(), g.periodic.begin() + D);
+    block[z] = std::gcd(block[z], cut);
     shape[z] -= cut;
     lo[z] += cut * g.dx[z];
     slab = std::make_unique<dist::Geometry>(shape, block, lo, hi, periodic, g.options,
-                                           g.comm, dist::slab_parent_owners(g, cut));
+                                           g.comm, dist::slab_parent_owners(g, cut, block[z]));
     cache = std::make_unique<dist::PlanCache>(*slab);
     medium = std::make_unique<dist::Medium>(*slab);
     boundary = std::make_unique<dist::Boundary>(*slab, angles.size());
@@ -247,6 +257,9 @@ inline HybridEvaluation HybridRadiation::evaluate(
   const double max_kn = this->max_kn;
   const bool constant = this->constant;
   const double sc_kappa = this->sc_kappa, transport_kappa = this->transport_kappa;
+  const auto gray_query = gray;
+  const bool use_gray = gray.logT.extent(0)>0;
+  Kokkos::View<double *> outside("castelli_clamp_dex",use_gray ? n+slab_nodes.extent_int(0) : 0);
   const auto abs_query = absorption;
   const auto transport_query = transport;
   const auto coordinate = cell_coord;
@@ -263,11 +276,13 @@ inline HybridEvaluation HybridRadiation::evaluate(
       auto &m = cells(i);
       m.T = e.T; m.rho = e.rho_cgs; m.capacity = e.C;
       const int layer = coordinate(i,z);
+      rt::OpacityResult gray_value;
+      if (use_gray && layer>0) gray_value=gray_query.query(e.rho_cgs,e.T,outside(i));
       if (layer > cut) {
         if (constant) {
           m.absorption = sc_kappa * e.rho_cgs;
         } else {
-          const auto k = abs_query.query(e.rho_cgs, e.T);
+          const auto k = use_gray ? gray_value : abs_query.query(e.rho_cgs, e.T);
           if (k.status == rt::OpacityStatus::ok) {
             m.absorption = k.chi;
             e.logchi_energy_sensitivity = Kokkos::abs(k.dlogk_dlogT) / (e.C * e.T);
@@ -284,7 +299,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
         if (constant) {
           m.transport = transport_kappa * e.rho_cgs;
         } else {
-          const auto k = transport_query.query(e.rho_cgs, e.T);
+          const auto k = use_gray ? gray_value : transport_query.query(e.rho_cgs, e.T);
           if (k.status == rt::OpacityStatus::ok) {
             m.transport = k.chi;
             m.transport_slope = k.dlogk_dlogT;
@@ -363,7 +378,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
         if (constant) {
           chi = sc_kappa * density;
         } else {
-          const auto value = abs_query.query(density, T);
+          const auto value = use_gray ? gray_query.query(density,T,outside(n+i)) : abs_query.query(density, T);
           chi = value.status == rt::OpacityStatus::ok ? value.chi : 0;
           opacity_slope = Kokkos::abs(value.dlogk_dlogT);
         }
@@ -402,6 +417,23 @@ inline HybridEvaluation HybridRadiation::evaluate(
       }
     }, bad);
   dist::coordinated(full.comm, bad ? "hybrid artificial boundary outside diffusion admission" : "");
+  if (use_gray) {
+    auto h=Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(),outside);
+    long long count=0, first=LLONG_MAX;
+    double max_dex=0.;
+    for(int i=0;i<h.extent_int(0);++i) if(h(i)>0) {
+      ++count; max_dex=std::max(max_dex,h(i));
+      auto id=i<n ? full.ids[i] : slab->ids[i-n];
+      if(i>=n) {
+        auto coord=slab->coord(id); coord[z]+=cut; id=full.index(coord);
+      }
+      first=std::min(first,static_cast<long long>(id));
+    }
+    dist::checkmpi(MPI_Allreduce(&count,&out.gray_clamped_queries,1,MPI_LONG_LONG,MPI_SUM,full.comm),full.comm);
+    dist::checkmpi(MPI_Allreduce(&first,&out.gray_first_clamped_node,1,MPI_LONG_LONG,MPI_MIN,full.comm),full.comm);
+    dist::checkmpi(MPI_Allreduce(&max_dex,&out.gray_max_clamp_dex,1,MPI_DOUBLE,MPI_MAX,full.comm),full.comm);
+    if(!out.gray_clamped_queries)out.gray_first_clamped_node=-1;
+  }
   double bounds[5]{};
   for (int feature = 0; feature < 5; ++feature)
     Kokkos::parallel_reduce("hybrid_slab_response", int(sn.extent(0)),
@@ -415,9 +447,8 @@ inline HybridEvaluation HybridRadiation::evaluate(
   dist::checkmpi(MPI_Allreduce(MPI_IN_PLACE, bounds, 5, MPI_DOUBLE, MPI_MAX, full.comm), full.comm);
   auto angle_weights = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), angles.weight);
   auto direction_cosines = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), angles.direction);
-  double face_geometry = 0, hmax = 0;
+  double face_geometry = 0;
   for (int d = 0; d < D; ++d) {
-    hmax = std::max(hmax, dx[d]);
     for (int q = 0; q < nrays; ++q)
       face_geometry += angle_weights(q) * std::abs(direction_cosines(q,d))/dx[d];
   }
@@ -692,6 +723,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
   const auto qdiv = result.Qdiv, slab_div = sc.Qdiv;
   const auto flux = result.F, slab_vector = sc.F;
   const auto defect_weight = result.mixing_w;
+  const auto depth = sc.heating_depth;
   const auto slab_mixing = sc.mixing_w;
   Kokkos::View<double *> sc_rate("hybrid_SC_cell_response", n);
   Kokkos::parallel_for("hybrid_sc_defect_above_cut", int(sn.extent(0)), KOKKOS_LAMBDA(int i) {
@@ -710,7 +742,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
     defect_weight(a,b,k) = w * slab_mixing(p,s,l);
     sc_rate(j) = 2 * sc_bound.face_rate +
         sc_bound.local_rate(eos(j), slab_mean(p,s,l), slab_abs(p,s,l),
-                            slab_face(p,s,l), hmax);
+                            slab_face(p,s,l), depth(p,s,l));
     for (int d = 0; d < 3; ++d)
       flux(a,b,k,d) = slab_vector(p,s,l,d);
   });

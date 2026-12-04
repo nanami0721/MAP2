@@ -415,6 +415,48 @@ struct FacePlan {
       r.face_interpolation[q] = sum_interpolation_counts(interpolation_counts);
     r.face_seconds += timer.seconds();
   }
+  // Each vertical block segment owns its per-column integral. Only the
+  // segment totals cross MPI ranks. Within each segment scan from the top.
+  void column_depth(const Medium &m, Results &r) const {
+    constexpr int z = dimensions - 1;
+    const int columns = (z > 0 ? g.n[0] : 1) * (z > 1 ? g.n[1] : 1);
+    const double dz = g.dx[z];
+    std::vector<double> over(columns * g.nb[z], 0.);
+    auto chi = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), m.chi);
+    auto depth = Kokkos::create_mirror_view(r.heating_depth);
+    for (int block : g.local_blocks) {
+      const auto &ids = g.blocks[block].ids;
+      for (auto it = ids.rbegin(); it != ids.rend(); ++it) {
+        const auto v = g.coord(*it);
+        if (!material_center(g, v)) continue;
+        const auto a = g.address[g.local_index.at(*it)];
+        auto &sum = over[((v[z]-1)/g.block_shape[z])*columns + int(*it % columns)];
+        const double dt = chi(a[0],a[1],a[2]) * dz;
+        depth(a[0],a[1],a[2]) = sum + .5*dt;
+        sum += dt;
+      }
+    }
+    if (g.nb[z] > 1) {
+      checkmpi(MPI_Allreduce(MPI_IN_PLACE, over.data(), int(over.size()),
+                             MPI_DOUBLE, MPI_SUM, g.comm), g.comm);
+      for (int col=0; col<columns; ++col) {
+        double sum=0;
+        for (int k=g.nb[z]-1; k>=0; --k) {
+          auto &segment=over[k*columns+col];
+          const double dt=segment;
+          segment=sum;
+          sum+=dt;
+        }
+      }
+      for (size_t i=0; i<g.ids.size(); ++i) {
+        const auto v=g.coord(g.ids[i]);
+        if (!material_center(g,v)) continue;
+        const auto a=g.address[i];
+        depth(a[0],a[1],a[2]) += over[((v[z]-1)/g.block_shape[z])*columns + int(g.ids[i]%columns)];
+      }
+    }
+    Kokkos::deep_copy(r.heating_depth,depth);
+  }
   void finish(const Medium &m, Results &r) {
     Kokkos::Timer timer;
     Kokkos::View<double *> own("rt_face_flux_pack", g.ids.size());
@@ -453,14 +495,19 @@ struct FacePlan {
     double hmax = 0;
     for (int d = 0; d < dimensions; ++d)
       hmax = std::max(hmax, g.dx[d]);
+    const bool periodic_top = g.periodic[dimensions-1];
+    if (!periodic_top) column_depth(m, r);
+    auto depth = r.heating_depth;
     auto chi = m.chi;
     Kokkos::parallel_for("rt_mixed_heating", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
       if (!valid(i))
         return;
       int p = addresses(i, 0), b = addresses(i, 1), n = addresses(i, 2);
-      double c = chi(p, b, n), tau = c * hmax / .1;
+      double c = chi(p, b, n);
+      if (periodic_top) depth(p,b,n) = c*hmax;
+      const double tau = depth(p,b,n) / .1;
       w(p, b, n) = Kokkos::exp(-tau * tau);
-      Qrad(p, b, n) = mixed_heating(Qabs(p, b, n), Qface(p, b, n), c, hmax);
+      Qrad(p, b, n) = mixed_heating(Qabs(p, b, n), Qface(p, b, n), c, depth(p,b,n));
     });
     Kokkos::fence();
     r.messages += stencil_exchange->messages + divergence_exchange->messages - initial_messages;

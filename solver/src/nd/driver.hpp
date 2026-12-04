@@ -300,8 +300,15 @@ inline void run(const RunOptions &request) {
             attempt_radiation[5] += weight * radiation_rhs.hybrid->absolute_correction;
           }
         }
+        const bool shift_lower_pressure = m.g.lower_pressure_target > 0. && !m.g.uniform_lower_pressure;
+        if (!thermal_only && shift_lower_pressure) {
+          for (auto &p : m.packs)
+            reconstruct(p.d, stage, m.g, fluid_safety_retry);
+          m.g.lower_pressure_shift = lower_pressure_shift(m, stage);
+        }
         if(!thermal_only)for (auto &p : m.packs) {
-          reconstruct(p.d, stage, m.g, fluid_safety_retry);
+          if (!shift_lower_pressure)
+            reconstruct(p.d, stage, m.g, fluid_safety_retry);
           face_flux(p.d, stage, m.g, fluid_safety_retry, flags,
                     o.inject_reconstruction && r.step == 0 && stage == 0 &&
                         m.rank == 0);

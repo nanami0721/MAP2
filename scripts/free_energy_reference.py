@@ -185,6 +185,7 @@ class FreeEnergyReference:
         result = dict(
             p=rho * fx,
             e=f - fy,
+            entropy=-fy/T,
             T=T,
             ne=np.exp(polynomial_value(self.electrons[i, j], u, v)),
             cv=cv,

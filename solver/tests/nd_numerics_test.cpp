@@ -3,6 +3,38 @@
 #include <mpi.h>
 using namespace map;
 using namespace map::nd;
+// Each physical bottom face is counted once, including after the slope fallback.
+static bool check_lower_mean_pressure() {
+  constexpr int z = Grid::vertical;
+  Config c;
+  c.physics = "euler";
+  c.nx = 8; c.bx = 4;
+  c.ny = D >= 2 ? 8 : 1; c.by = D >= 2 ? 4 : 1;
+  c.nz = D == 3 ? 8 : 1; c.bz = D == 3 ? 4 : 1;
+  Mesh mesh(c);
+  auto &g = mesh.g;
+  g.gravity = -1.;
+  g.lower_pressure_target = 5.;
+  Kokkos::View<SolarFace *> face("test_reference_face", 1);
+  Kokkos::deep_copy(face, SolarFace{1., 2., 1.});
+  g.solar_faces = face;
+  const int columns = g.cells() / g.n[z];
+  for (auto &pack : mesh.packs) {
+    auto p = pack.d;
+    Kokkos::deep_copy(p.q, 0.);
+    Kokkos::deep_copy(p.slope[z], 0.);
+    Kokkos::parallel_for("test_interior_pressure", p.count * columns,
+      KOKKOS_LAMBDA(int t) {
+        int x[3]; coord(t % columns, g.n, x);
+        int b = t / columns, column = D > 1 ? p.starts(b,0) + x[0] : 0;
+        at(p.q,b,EN,x) = column;
+        at(p.slope[z],b,EN,x) = column == 0 ? 8. : 1.;
+      });
+  }
+  const int width = D > 1 ? g.global[0] : 1;
+  const double expected = 5. - (2. + .5 * (width-1) - .5 * (width-1)/width);
+  return std::abs(lower_pressure_shift(mesh, 0) - expected) < 1e-13;
+}
 int main(int argc, char **argv) {
   MPI_Init(&argc, &argv);
   Kokkos::initialize(argc, argv);
@@ -67,6 +99,9 @@ int main(int argc, char **argv) {
     std::cout << D << "D" << V
               << "V manufactured full-edge curl error=" << error << "\n";
     result = error > 3e-15;
+    const bool pressure_ok = check_lower_mean_pressure();
+    std::cout << "bottom pressure mean and slope fallback: " << pressure_ok << "\n";
+    result |= !pressure_ok;
     int bad_ties = 0;
     Kokkos::parallel_reduce(
         "contact_tie_units_and_resolvable_flows", 8,

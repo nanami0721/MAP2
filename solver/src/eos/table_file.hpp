@@ -53,7 +53,7 @@ inline std::vector<hsize_t> dimensions(hid_t file, const char *name) {
   Handle dataset(H5Dopen2(file, name, H5P_DEFAULT), H5Dclose);
   Handle space(H5Dget_space(dataset), H5Sclose);
   int rank = H5Sget_simple_extent_ndims(space);
-  if (rank < 1 || rank > 3)
+  if (rank < 1 || rank > 4)
     throw std::runtime_error("EOS HDF5 dataset rank invalid");
   std::vector<hsize_t> shape(rank);
   check(H5Sget_simple_extent_dims(space, shape.data(), nullptr));

@@ -21,6 +21,10 @@ inline void initialize_solar_reference(Mesh &m) {
   const int nz = g.global[z];
   const double dz = g.dx[z];
   g.gravity = Config::solar_gravity_cgs / g.eos.units().acceleration();
+  g.uniform_lower_pressure = c.solar_uniform_lower_pressure;
+  g.lower_pressure_target = c.solar_lower_mean_pressure_cgs / g.eos.units().pressure();
+  g.relative_hydrostatic = c.solar_relative_reconstruction;
+  g.upper_local_open = c.solar_upper == "local_open";
   g.lower_closed = c.solar_lower == "closed";
   g.upper_closed = c.solar_upper == "closed";
   g.hydrostatic_reference = c.solar_initial_profile == "hydrostatic";

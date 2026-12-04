@@ -53,8 +53,8 @@ inline void reconstruct(DevicePack p, int state, Grid g, bool first) {
           if (g.gravity != 0) {
             constexpr int z = Grid::vertical;
             const auto ref = g.solar_cells(g.solar_cell_index(p.starts(b, z) + x[z]));
-            q[RHO] -= ref.rho;
-            q[EN] -= ref.pressure;
+            q[RHO] = g.relative_hydrostatic ? q[RHO] / ref.rho - 1. : q[RHO] - ref.rho;
+            q[EN] = g.relative_hydrostatic ? q[EN] / ref.pressure - 1. : q[EN] - ref.pressure;
           }
           for (int v = 0; v < NQ; ++v)
             at(p.q, b, v, x) = q[v];
@@ -106,6 +106,81 @@ KOKKOS_INLINE_FUNCTION double contact_velocity(double l, double r,
   constexpr double eps = 2.2204460492503131e-16;
   return opposite && absd(v) <= 64 * eps * signal_scale ? 0. : v;
 }
+KOKKOS_INLINE_FUNCTION void restore_solar_reference(Q &q, bool relative,
+                                                    double rho_ref, double p_ref) {
+  if (relative) {
+    q[RHO] = (1. + q[RHO]) * rho_ref;
+    q[EN] = (1. + q[EN]) * p_ref;
+  } else {
+    q[RHO] += rho_ref;
+    q[EN] += p_ref;
+  }
+}
+
+template <int d>
+KOKKOS_INLINE_FUNCTION bool face_traces(DevicePack p, int s, Grid g, int b, const int *x,
+                                        SolarFace solar_face, Q &ql, Q &qr, bool inject_reconstruction) {
+  int l[3] = {x[0], x[1], x[2]};
+  --l[d];
+  for (int v = 0; v < NQ; ++v) {
+    ql[v] = at(p.q, b, v, l) + .5 * at(p.slope[d], b, v, l);
+    qr[v] = at(p.q, b, v, x) - .5 * at(p.slope[d], b, v, x);
+  }
+  constexpr int z = Grid::vertical;
+  auto add_reference = [&](Q &left, Q &right) {
+    if (g.gravity == 0)
+      return;
+    restore_solar_reference(left, g.relative_hydrostatic, solar_face.rho, solar_face.pressure);
+    restore_solar_reference(right, g.relative_hydrostatic, solar_face.rho, solar_face.pressure);
+  };
+  add_reference(ql, qr);
+  if (inject_reconstruction)
+    ql[EN] = -1;
+  bool rec_fallback = !legal(ql, g.eos) || !legal(qr, g.eos);
+  if (rec_fallback) {
+    for (int v = 0; v < NQ; ++v) {
+      ql[v] = at(p.q, b, v, l);
+      qr[v] = at(p.q, b, v, x);
+    }
+    add_reference(ql, qr);
+    // Far from the reference atmosphere, even a zero perturbation slope
+    // can place the face outside the EOS domain. Use the physical donor.
+    if constexpr (d == z) {
+      if (g.gravity != 0) {
+        if (!legal(ql,g.eos)) ql=recover(p,s,b,l,g);
+        if (!legal(qr,g.eos)) qr=recover(p,s,b,x,g);
+      }
+    }
+  }
+  return rec_fallback;
+}
+
+// Uniform Cartesian faces have equal area. Only the owner of each lower face contributes.
+inline double lower_pressure_shift(const Mesh &m, int stage) {
+  constexpr int z = Grid::vertical;
+  const auto g = m.g;
+  const int columns = g.cells() / g.n[z];
+  double sum = 0.;
+  for (const auto &pack : m.packs) {
+    auto p = pack.d;
+    double part = 0.;
+    Kokkos::parallel_reduce("lower_face_pressure", p.count * columns,
+      KOKKOS_LAMBDA(int index, double &local) {
+        const int b = index / columns;
+        if (p.starts(b,z) != 0) return;
+        int x[3];
+        coord(index % columns, g.n, x);
+        Q left, right;
+        face_traces<z>(p,stage,g,b,x,g.solar_faces(0),left,right,false);
+        local += g.lower_pressure_target - right[EN];
+      }, part);
+    sum += part;
+  }
+  MPI_Allreduce(MPI_IN_PLACE,&sum,1,MPI_DOUBLE,MPI_SUM,MPI_COMM_WORLD);
+  double area_count = 1.;
+  for (int a = 0; a < z; ++a) area_count *= g.global[a];
+  return sum / area_count;
+}
 template <int d>
 inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                            Kokkos::View<long long *> flags,
@@ -129,45 +204,22 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
           if (a != d)
             interior &= x[a] >= 0 && x[a] < g.n[a];
         }
-        int l[3] = {x[0], x[1], x[2]};
-        --l[d];
         long long fb = 0, bad = 0;
         Q ql, qr;
-        for (int v = 0; v < NQ; ++v) {
-          ql[v] = at(p.q, b, v, l) + .5 * at(p.slope[d], b, v, l);
-          qr[v] = at(p.q, b, v, x) - .5 * at(p.slope[d], b, v, x);
-        }
         constexpr int z = Grid::vertical;
-        int global_face = 0;
+        const int global_face = g.gravity != 0 ? p.starts(b,z) + x[z] : 0;
         SolarFace solar_face{};
-        auto add_reference = [&](Q &left, Q &right) {
-          if (g.gravity == 0)
-            return;
-          if constexpr (d == z) {
-            global_face = p.starts(b, z) + x[z];
-            solar_face = g.solar_faces(global_face);
-          } else {
-            const auto cell = g.solar_cells(g.solar_cell_index(p.starts(b, z) + x[z]));
+        if (g.gravity != 0) {
+          if constexpr (d == z) solar_face = g.solar_faces(global_face);
+          else {
+            auto cell = g.solar_cells(g.solar_cell_index(global_face));
             solar_face = {cell.rho, cell.pressure, 0};
           }
-          left[RHO] += solar_face.rho;
-          right[RHO] += solar_face.rho;
-          left[EN] += solar_face.pressure;
-          right[EN] += solar_face.pressure;
-        };
-        add_reference(ql, qr);
-        if (inject_reconstruction && b == 0 && d == 0 && x[0] == 0 &&
-            x[1] == 0 && x[2] == 0)
-          ql[EN] = -1;
-        bool rec_fallback = !legal(ql, g.eos) || !legal(qr, g.eos);
-        if (rec_fallback) {
-          for (int v = 0; v < NQ; ++v) {
-            ql[v] = at(p.q, b, v, l);
-            qr[v] = at(p.q, b, v, x);
-          }
-          add_reference(ql, qr);
-          ++fb;
         }
+        const bool inject = inject_reconstruction && b == 0 && d == 0 &&
+                            x[0] == 0 && x[1] == 0 && x[2] == 0;
+        bool rec_fallback = face_traces<d>(p,s,g,b,x,solar_face,ql,qr,inject);
+        fb += rec_fallback;
         bool closed = false;
         if constexpr (d == z) {
           if (g.gravity != 0 && global_face == 0) {
@@ -175,8 +227,11 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
             ql = qr;
             if (closed)
               ql[MOM + z] = -qr[MOM + z];
-            else if (qr[MOM + z] > 0)
-              ql[RHO] = entropy_inflow_density(ql[EN], ql[RHO], g);
+            else {
+              ql[EN] = g.uniform_lower_pressure ? g.lower_pressure_target : qr[EN] + g.lower_pressure_shift;
+              if (qr[MOM + z] > 0)
+                ql[RHO] = entropy_inflow_density(ql[EN], ql[RHO], g);
+            }
           }
           if (g.gravity != 0 && global_face == g.global[z]) {
             closed = g.upper_closed;
@@ -184,6 +239,13 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
               qr = ql;
               qr[MOM + z] = -ql[MOM + z];
             } else {
+              if(g.snapshot_upper.extent(0)>0) {
+                const int col=p.starts(b,0)+x[0];
+                qr=ql;
+                for(int v=0;v<4;++v) qr[v]=g.snapshot_upper(col,v);
+              } else if (g.upper_local_open) {
+                qr = ql;
+              } else {
               const double cs = solar_face.sound_speed;
               qr = ql;
               if (ql[MOM + z] < cs) {
@@ -205,7 +267,16 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                 if (outgoing <= 0 && !g.magnetic)
                   for (int a = 0; a < V; ++a)
                     if (a != z) qr[MOM + a] = 0;
+                // The linear characteristic assumes small perturbations. Limit
+                // its increment toward the admissible interior trace when needed.
+                if (!legal(qr,g.eos)) {
+                  ++fb;
+                  for (int n=0;n<16 && !legal(qr,g.eos);++n)
+                    for(int v=0;v<NQ;++v) qr[v]=.5*(qr[v]+ql[v]);
+                  if(!legal(qr,g.eos)) qr=ql;
+                }
                 ql = qr;
+              }
               }
             }
           }
@@ -443,19 +514,28 @@ inline void edges_axis(DevicePack p, int s, Grid g, bool first,
                   rho_ref = ref.rho;
                   p_ref = ref.pressure;
                 }
-                q[k][RHO] += rho_ref;
-                q[k][EN] += p_ref;
+                restore_solar_reference(q[k], g.relative_hydrostatic, rho_ref, p_ref);
               }
               if (!legal(q[k], eos)) {
                 for (int v = 0; v < NQ; ++v)
                   q[k][v] = at(q_view, bl, v, z);
-                q[k][RHO] += rho_ref;
-                q[k][EN] += p_ref;
+                restore_solar_reference(q[k], g.relative_hydrostatic, rho_ref, p_ref);
                 ++fb;
               }
               q[k][QB + a] = ba[ib];
               q[k][QB + b] = bb[ia];
-              if (!legal(q[k], eos))
+              bool admissible = legal(q[k], eos);
+              if constexpr (z_axis == a || z_axis == b) {
+                if (g.gravity != 0 && !admissible) {
+                  // Even the zero-slope donor can leave the EOS domain when
+                  // moved to the edge height. Use its physical cell state.
+                  q[k] = recover(p, input_state, bl, z, g);
+                  q[k][QB + a] = ba[ib];
+                  q[k][QB + b] = bb[ia];
+                  admissible = legal(q[k], eos);
+                }
+              }
+              if (!admissible)
                 ++bad;
             }
             result = hll_edge(q, a, b, ba[0], ba[1], bb[0], bb[1], eos);

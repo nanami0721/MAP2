@@ -1,0 +1,206 @@
+{
+  "60": {
+    "manifest": "2f8610412a1d65a4d361060a62ab4881004ac2e3b43e0c998dab2368e30d3121",
+    "reference_manifest": "872eeaceeb8db109b43c115f0b2bf7e0853f03d0dbbe53a0c4dbd68520a11198",
+    "surface_maps": {
+      "Bz_G": {
+        "pearson": 0.9999999564572423,
+        "rms_difference": 0.04521512099302447,
+        "reference_rms": 235.8411827068012,
+        "units": "G"
+      },
+      "w_kms": {
+        "pearson": 0.9999998647514885,
+        "rms_difference": 0.0015995203151744262,
+        "reference_rms": 2.2463393959018605,
+        "units": "km/s"
+      },
+      "I": {
+        "pearson": 0.9999905871631141,
+        "rms_difference": 44010690.06391898,
+        "reference_rms": 30012326508.295784,
+        "units": "erg/cm2/s/sr"
+      }
+    },
+    "downflow_mask_agreement": 0.999755859375,
+    "maximum_radiation_component": "cv_cgs",
+    "maximum_normalized_difference": 0.13355942189926293,
+    "zero_based_indices_xyz": [
+      38,
+      10,
+      69
+    ],
+    "z_km": 814.6414152642052,
+    "rms_diff_of_this_component_over_reference_rms": 0.0012766694518641748,
+    "cell_at_largest_radiation_difference": {
+      "single": {
+        "rho_cgs": 9.692498873239553e-11,
+        "temperature_K": 1747.3239867473199,
+        "pressure_cgs": 6.290176757334959,
+        "component_value": 755734915.2449175
+      },
+      "stitched": {
+        "rho_cgs": 9.659748162536286e-11,
+        "temperature_K": 1611.3203331763566,
+        "pressure_cgs": 5.615871712745862,
+        "component_value": 322362334.5917114
+      }
+    },
+    "signed_down_fraction": {
+      "single": 0.6551148063915286,
+      "stitched": 0.6553700800379829
+    },
+    "fixed_signed_down_fraction": {
+      "single": 0.539620098414275,
+      "stitched": 0.5396242569926868
+    },
+    "Fh_cgs": {
+      "single": 59787375430.71449,
+      "stitched": 59775000530.913994
+    },
+    "contrast": {
+      "single": 0.24885801348024114,
+      "stitched": 0.24956262125412917
+    },
+    "magnetic_energy_erg": {
+      "single": 1.7329094711554643e+29,
+      "stitched": 1.732875004684556e+29
+    }
+  },
+  "90": {
+    "manifest": "4160c83a04685cd9aefa269c61ee524f0a3ff108464b6ebd7fb599a6cf430220",
+    "reference_manifest": "07ba054a546d1df2ea20611d344cb348e0b60c950cb4f1ddf5a9f21f53a188ff",
+    "surface_maps": {
+      "Bz_G": {
+        "pearson": 0.999999421674018,
+        "rms_difference": 0.19667723544587976,
+        "reference_rms": 261.7499203212253,
+        "units": "G"
+      },
+      "w_kms": {
+        "pearson": 0.999998836260521,
+        "rms_difference": 0.004112297050254143,
+        "reference_rms": 2.3264287558975036,
+        "units": "km/s"
+      },
+      "I": {
+        "pearson": 0.9999034379773012,
+        "rms_difference": 181381966.27562878,
+        "reference_rms": 32295171246.99749,
+        "units": "erg/cm2/s/sr"
+      }
+    },
+    "downflow_mask_agreement": 0.99951171875,
+    "maximum_radiation_component": "cv_cgs",
+    "maximum_normalized_difference": 0.3237914973662251,
+    "zero_based_indices_xyz": [
+      19,
+      34,
+      69
+    ],
+    "z_km": 814.6414152642052,
+    "rms_diff_of_this_component_over_reference_rms": 0.0030120278464396415,
+    "cell_at_largest_radiation_difference": {
+      "single": {
+        "rho_cgs": 4.0769497048228706e-11,
+        "temperature_K": 1800.3525034467568,
+        "pressure_cgs": 2.870046791027247,
+        "component_value": 1482477463.708403
+      },
+      "stitched": {
+        "rho_cgs": 4.023818926289169e-11,
+        "temperature_K": 1582.2251972407178,
+        "pressure_cgs": 2.3010506480133746,
+        "component_value": 364187786.26998156
+      }
+    },
+    "signed_down_fraction": {
+      "single": 0.7373978948589189,
+      "stitched": 0.7373267057707831
+    },
+    "fixed_signed_down_fraction": {
+      "single": 0.617856402036687,
+      "stitched": 0.6179478259851853
+    },
+    "Fh_cgs": {
+      "single": 63709022129.85845,
+      "stitched": 63717091673.84115
+    },
+    "contrast": {
+      "single": 0.32577591428431363,
+      "stitched": 0.3281575290561515
+    },
+    "magnetic_energy_erg": {
+      "single": 1.9918812673970365e+29,
+      "stitched": 1.9921637959182595e+29
+    }
+  },
+  "120": {
+    "manifest": "e756ab3cc527727579226ce273e1022e6b5734644aa75bc58874e1b2ba6e6e5f",
+    "reference_manifest": "cb6b35960831056168e8889e8c56bbac63c53d9a6f0c99bb7672920414181c9e",
+    "surface_maps": {
+      "Bz_G": {
+        "pearson": 0.999998957791434,
+        "rms_difference": 0.36283925163941677,
+        "reference_rms": 279.96384869601326,
+        "units": "G"
+      },
+      "w_kms": {
+        "pearson": 0.9999990418442182,
+        "rms_difference": 0.004241514892166638,
+        "reference_rms": 2.309372005354424,
+        "units": "km/s"
+      },
+      "I": {
+        "pearson": 0.999953824193815,
+        "rms_difference": 136376273.8176724,
+        "reference_rms": 31269283327.673126,
+        "units": "erg/cm2/s/sr"
+      }
+    },
+    "downflow_mask_agreement": 0.9990234375,
+    "maximum_radiation_component": "cv_cgs",
+    "maximum_normalized_difference": 0.14427543755618014,
+    "zero_based_indices_xyz": [
+      41,
+      38,
+      69
+    ],
+    "z_km": 814.6414152642052,
+    "rms_diff_of_this_component_over_reference_rms": 0.001845988771563472,
+    "cell_at_largest_radiation_difference": {
+      "single": {
+        "rho_cgs": 1.1052602608318906e-10,
+        "temperature_K": 1765.5006224701876,
+        "pressure_cgs": 7.273813107335709,
+        "component_value": 799263296.589165
+      },
+      "stitched": {
+        "rho_cgs": 1.0890954755580166e-10,
+        "temperature_K": 1628.8007013207089,
+        "pressure_cgs": 6.409487028643649,
+        "component_value": 344282476.92546195
+      }
+    },
+    "signed_down_fraction": {
+      "single": 0.7881725018813046,
+      "stitched": 0.7878814325489433
+    },
+    "fixed_signed_down_fraction": {
+      "single": 0.694404604318841,
+      "stitched": 0.6945395706684253
+    },
+    "Fh_cgs": {
+      "single": 60012709541.04906,
+      "stitched": 60125750904.1559
+    },
+    "contrast": {
+      "single": 0.29927537561760853,
+      "stitched": 0.30170107874250746
+    },
+    "magnetic_energy_erg": {
+      "single": 2.1564306934928972e+29,
+      "stitched": 2.157674660914727e+29
+    }
+  }
+}

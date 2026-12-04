@@ -1,6 +1,7 @@
 #pragma once
 #include "eos/general.hpp"
 #include "opacity.hpp"
+#include "castelli_gray.hpp"
 namespace map::rt {
 enum class MaterialStatus : int { ok, illegal_state, eos_failure, missing_ideal_mu, opacity_failure };
 struct MaterialResult {
@@ -13,10 +14,12 @@ struct MaterialResult {
 struct MaterialAdapter {
   GeneralEos eos;
   Opacity opacity;
+  CastelliGray gray;
   // Required explicitly for ideal gas physical tests. Dimensionless in m_H.
   double ideal_mean_molecular_weight = 0;
   KOKKOS_INLINE_FUNCTION MaterialResult finish_opacity(MaterialResult r) const {
-    r.opacity=opacity.query(r.rho_cgs,r.T);
+    double outside=0.;
+    r.opacity=gray.logT.extent(0) ? gray.query(r.rho_cgs,r.T,outside) : opacity.query(r.rho_cgs,r.T);
     if(r.opacity.status!=OpacityStatus::ok) {r.status=MaterialStatus::opacity_failure;return r;}
     r.logchi_energy_sensitivity=Kokkos::abs(r.opacity.dlogk_dlogT)/(r.T*r.C);
     if(!Kokkos::isfinite(r.logchi_energy_sensitivity))r.status=MaterialStatus::illegal_state;
@@ -102,22 +105,22 @@ struct RadiationResponseBound {
     return maxd(source_sensitivity, incoming_sensitivity) + 2*intensity_max*opacity_sensitivity;
   }
   KOKKOS_INLINE_FUNCTION double local_rate(const MaterialResult &m, double J,
-                                          double qabs, double qface, double hmax) const {
+                                          double qabs, double qface, double depth) const {
     if (m.opacity.chi == 0)
       return 0;
     constexpr double pi = 3.14159265358979323846;
     double chi = m.opacity.chi;
     double labs = 4*pi*chi*(intensity_sensitivity()+m.source_energy_sensitivity+
                            Kokkos::abs(J-m.B)*m.logchi_energy_sensitivity);
-    double tau = chi*hmax/.1, x=tau*tau;
+    double tau = depth/.1, x=tau*tau;
     double w=Kokkos::exp(-x), beta=-Kokkos::expm1(-x);
     double xw=Kokkos::isfinite(x) ? x*w : 0;
-    return w*labs+beta*face_rate+Kokkos::abs(qabs-qface)*2*xw*m.logchi_energy_sensitivity;
+    return w*labs+beta*face_rate+Kokkos::abs(qabs-qface)*2*xw*opacity_sensitivity;
   }
   KOKKOS_INLINE_FUNCTION double timestep_cgs(const MaterialResult &m, double J,
                                             double qabs, double qface, double qrad,
-                                            double hmax, double safety=.1) const {
-    double rate=local_rate(m,J,qabs,qface,hmax);
+                                            double depth, double safety=.1) const {
+    double rate=local_rate(m,J,qabs,qface,depth);
     double relaxation=rate>0 ? safety/rate : INFINITY;
     double fraction=radiation_fraction_timestep(m,qrad,safety);
     return relaxation<fraction ? relaxation:fraction;

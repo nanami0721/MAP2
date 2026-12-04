@@ -346,10 +346,14 @@ struct Grid {
   bool magnetic, contact, hlld, hlle, davis;
   int bc[3];
   static constexpr int vertical = D - 1;
+  bool relative_hydrostatic = false, upper_local_open = false;
+  bool uniform_lower_pressure = false;
+  double lower_pressure_target = 0., lower_pressure_shift = 0.;
   double gravity = 0, lower_entropy = 0, lower_temperature = 0, upper_temperature = 0;
   bool lower_closed = true, upper_closed = true, hydrostatic_reference = true;
   Kokkos::View<const SolarCell *> solar_cells;
   Kokkos::View<const SolarFace *> solar_faces;
+  Kokkos::View<const double *[4]> snapshot_upper;
   KOKKOS_INLINE_FUNCTION int solar_cell_index(int i) const {
     return i < 0 ? 0 : i >= global[vertical] ? global[vertical] - 1 : i;
   }

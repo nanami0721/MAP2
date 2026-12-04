@@ -181,10 +181,10 @@ KOKKOS_INLINE_FUNCTION double face_formal_solution(double intensity_up,
          c.downstream * source_face;
 }
 KOKKOS_INLINE_FUNCTION double mixed_heating(double qabs, double qface,
-                                           double chi, double hmax) {
+                                           double chi, double depth) {
   if (chi == 0)
     return 0;
-  double tau = chi * hmax / .1;
+  double tau = depth / .1;
   double w = Kokkos::exp(-tau * tau);
   return w * qabs + (-Kokkos::expm1(-tau * tau)) * qface;
 }

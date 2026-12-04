@@ -240,7 +240,7 @@ struct Boundary {
 };
 struct Results {
   Rays intensity;
-  Field J, Qabs, Qdiv, Qface, mixing_w, Qrad;
+  Field J, Qabs, Qdiv, Qface, mixing_w, Qrad, heating_depth;
   Kokkos::View<double *> Fface;
   Kokkos::View<double **, Kokkos::LayoutRight> Iface;
   std::vector<Id> face_ids, face_anchors;
@@ -275,6 +275,8 @@ struct Results {
         Qface("rt_Qface", g.options.packs_per_rank, g.slots, g.capacity),
         mixing_w("rt_mixing_w", g.options.packs_per_rank, g.slots, g.capacity),
         Qrad("rt_Qrad", g.options.packs_per_rank, g.slots, g.capacity),
+        heating_depth("rt_heating_depth", g.options.shared_face_heating ? g.options.packs_per_rank : 0,
+                      g.slots, g.capacity),
         F("rt_F", g.options.packs_per_rank, g.slots, g.capacity, 3),
         residual_I(angles), residual_rhs(angles), periodic_rhs_scales(angles), periodic_I_scales(angles), periodic_mean_losses(angles), center_interpolation(angles), face_interpolation(angles),
         limiter_history(angles), seam_ids(angles),

@@ -236,6 +236,39 @@ inline void initialize(Mesh &m) {
                             .3399810435848563, .8611363115940526},
                    qw[4] = {.3478548451374538, .6521451548625461,
                             .6521451548625461, .3478548451374538};
+  std::vector<double> snapshot;
+  if (!m.c.solar_snapshot.empty()) {
+    if(hash_file(m.c.solar_snapshot)!=m.c.solar_snapshot_sha256)
+      throw std::runtime_error("solar snapshot SHA256 mismatch");
+    table_file::Handle file(H5Fopen(m.c.solar_snapshot.c_str(),H5F_ACC_RDONLY,H5P_DEFAULT),H5Fclose);
+    double bounds[6];
+    const double expected[] = {m.c.xmin, m.c.xmax, m.c.ymin, m.c.ymax, m.c.zmin, m.c.zmax};
+    table_file::read(file,"bounds_solver",{2*D},H5T_NATIVE_DOUBLE,bounds);
+    if (!std::equal(bounds, bounds + 2*D, expected))
+      throw std::runtime_error("solar snapshot geometry mismatch");
+    std::vector<hsize_t> shape{hsize_t(m.c.ny), hsize_t(m.c.nx), 2+V};
+    if constexpr (D == 3) shape.insert(shape.begin(), hsize_t(m.c.nz));
+    snapshot.resize(size_t(m.c.nz)*m.c.ny*m.c.nx*(2+V));
+    table_file::read(file,D == 3 ? "rho_T_vx_vy_vz_cgs" : "rho_T_vx_vz_cgs",
+                     shape,H5T_NATIVE_DOUBLE,snapshot.data());
+  }
+  if(m.c.solar_upper=="snapshot_reservoir") {
+    table_file::Handle file(H5Fopen(m.c.solar_snapshot.c_str(),H5F_ACC_RDONLY,H5P_DEFAULT),H5Fclose);
+    Kokkos::View<double *[4]> states("snapshot_top_trace",m.c.nx);
+    auto host=Kokkos::create_mirror_view(states);
+    std::vector<double> raw(4*m.c.nx);
+    table_file::read(file,"top_face_rho_T_vx_vz_cgs",{hsize_t(m.c.nx),4},H5T_NATIVE_DOUBLE,raw.data());
+    for(int i=0;i<m.c.nx;++i) {
+      const double *q=&raw[4*i];
+      double rho=q[0]/m.c.unit_density;
+      auto th=m.g.eos.from_rho_T(rho,q[1]);
+      if(th.status!=GeneralStatus::ok || !finite(q[2]) || !finite(q[3]))
+        throw std::runtime_error("inadmissible upper reservoir state");
+      host(i,0)=rho; host(i,1)=q[2]/m.c.unit_velocity;
+      host(i,2)=q[3]/m.c.unit_velocity; host(i,3)=th.p;
+    }
+    Kokkos::deep_copy(states,host);m.g.snapshot_upper=states;
+  }
   initialize_solar_reference(m);
   auto g = m.g;
   for (auto &p : m.packs) {
@@ -319,7 +352,17 @@ inline void initialize(Mesh &m) {
           }
           avg[RHO] = ref.rho;
           avg[EN] = ref.thermal;
-          if (m.c.solar_perturbation == "isobaric") {
+          if (!snapshot.empty()) {
+            const size_t plane = D == 3 ? block.start[2]+x[2] : 0;
+            const size_t cell=(plane*m.c.ny+block.start[1]+x[1])*m.c.nx+block.start[0]+x[0];
+            const double *raw=&snapshot[(2+V)*cell];
+            avg[RHO]=raw[0]/m.c.unit_density;
+            const auto th=g.eos.from_rho_T(avg[RHO],raw[1]);
+            if(th.status!=GeneralStatus::ok || !finite(raw[2]) || !finite(raw[3]) || (V==3 && !finite(raw[4])))
+              throw std::runtime_error("inadmissible solar snapshot state");
+            avg[EN]=avg[RHO]*th.e;
+            for(int a=0;a<V;++a) velocity[a]=raw[2+a]/m.c.unit_velocity;
+          } else if (m.c.solar_perturbation == "isobaric") {
             constexpr double pi = 3.14159265358979323846;
             const double horizontal_phase = 2. * pi *
                 (block.start[0] + x[0] + .5) / g.global[0];

@@ -153,6 +153,37 @@ static void heating_test() {
     if (get(medium.chi, g, i) == 0)
       require(get(vacuum.Qrad, g, i) == 0, "vacuum cell exchanged material energy");
 }
+// The top half-cell and every overlying cell contribute, including those
+// owned by another rank. The transverse variation distinguishes columns.
+static void column_heating_test() {
+  constexpr int z = dimensions-1;
+  distributed::Options options;
+  options.shared_face_heating = true;
+  std::vector<int> shape(dimensions,4), block(dimensions,2);
+  std::vector<double> lo(dimensions,0.), hi(dimensions,5.);
+  hi[z]=1.;
+  std::vector<bool> periodic(dimensions,false);
+  distributed::Geometry g(shape,block,lo,hi,periodic,options,MPI_COMM_WORLD);
+  auto angles=make_angles();
+  distributed::Medium m(g);
+  distributed::Boundary boundary(g,angles.size());
+  Kokkos::deep_copy(boundary.incoming,0.);
+  for (size_t i=0;i<g.ids.size();++i) {
+    const auto v=g.coord(g.ids[i]);
+    at(m.temperature,g,i)=6000.;
+    at(m.chi,g,i)=.01*(1+v[z])*(z==0 ? 1 : 1+v[0]);
+  }
+  const auto r=distributed::solve(g,m,angles,boundary);
+  for (size_t i=0;i<g.ids.size();++i) {
+    const auto v=g.coord(g.ids[i]);
+    if (!material_center(g,v)) continue;
+    double sum=.5*(1+v[z]);
+    for (int j=v[z]+1;j<=shape[z];++j) sum+=1+j;
+    const double depth=sum*.01*(z==0 ? 1 : 1+v[0])*g.dx[z];
+    require(std::abs(get(r.mixing_w,g,i)-std::exp(-100*depth*depth))<2e-14,
+            "column heating depth disagrees with independent sum");
+  }
+}
 int main(int argc, char **argv) {
   MPI_Init(&argc, &argv);
   Kokkos::initialize(argc, argv);
@@ -164,6 +195,7 @@ int main(int argc, char **argv) {
     geometry_test(false, true);
     geometry_test(true, true);
     heating_test();
+    column_heating_test();
     for (double tau : {0., 1e-12, 1e-6, .01, 1., 10., 1e4}) {
       double constant = face_formal_solution(3, 3, tau, 3, tau, 1);
       require(std::abs(constant - 3) < 1e-14, "formal face equilibrium failed");
@@ -171,11 +203,11 @@ int main(int argc, char **argv) {
       require(vacuum == 7, "vacuum face not exact");
     }
     require(mixed_heating(123, 456, 0, 1) == 0, "vacuum mixed heating not exact");
-    require(std::abs(mixed_heating(3, 7, 1e-12, 1) - 3) < 1e-14,
+    require(std::abs(mixed_heating(3, 7, 1e-12, 1e-12) - 3) < 1e-14,
             "thin mixed heating failed");
-    require(std::abs(mixed_heating(0, 1e20, 1e-11, 1) - 1) < 1e-14,
+    require(std::abs(mixed_heating(0, 1e20, 1e-11, 1e-11) - 1) < 1e-14,
             "small mixing weight lost to subtraction");
-    require(mixed_heating(3, 7, 100, 1) == 7, "thick mixed heating failed");
+    require(mixed_heating(3, 7, 100, 100) == 7, "thick mixed heating failed");
     if (rank == 0)
       std::cout << "face geometry/formal/mixing tests passed D" << dimensions << '\n';
   } catch (const std::exception &e) {

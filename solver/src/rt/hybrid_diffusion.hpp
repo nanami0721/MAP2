@@ -60,14 +60,16 @@ struct HybridSlabNode {
   int boundary = 0, cut_audit = -1;
 };
 
-inline std::vector<int> slab_parent_owners(const Geometry &g, int cut_cells) {
+inline std::vector<int> slab_parent_owners(const Geometry &g, int cut_cells, int slab_block_height) {
   const int z = dimensions - 1;
-  int offset = cut_cells / g.block_shape[z];
-  for (int d = 0; d < z; ++d)
-    offset *= g.nb[d];
+  const int horizontal_blocks = int(g.blocks.size()) / g.nb[z];
   std::vector<int> owners;
-  for (int i = offset; i < int(g.blocks.size()); ++i)
-    owners.push_back(g.blocks[i].owner);
+  // Slab blocks tile the remaining cells and never straddle a parent block.
+  for (int layer = cut_cells; layer < g.shape[z]; layer += slab_block_height) {
+    const int first_parent = (layer / g.block_shape[z]) * horizontal_blocks;
+    for (int h = 0; h < horizontal_blocks; ++h)
+      owners.push_back(g.blocks[first_parent + h].owner);
+  }
   return owners;
 }
 
