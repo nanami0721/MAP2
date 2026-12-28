@@ -1,6 +1,21 @@
 # MAP
 
-面向太阳物理的 C++17、MPI、Kokkos Euler/MHD 求解器。当前工程支持六种编译期 D/V 配置、CPU 平衡 EOS，以及支持多块、MPI 和周期闭合的静态灰 LTE 纯吸收短特征线入口 `map_rt`。
+MAP 是面向太阳物理的 C++17、MPI 和 Kokkos 求解器。固定网格 Euler/MHD、太阳灰辐射磁对流和深层热对流共用多块计算核心。当前支持 CPU Serial 与 NVIDIA CUDA，其他加速平台待实机验证。
+
+**平台适配从 [工程基准与验收记录](docs/PORTABILITY_BASELINE.md) 开始。** 该文档列出太阳与深层两个版本的身份、可独立运行的回归以及需要外部输入的历史实验。后续计划见[开发路线](GPU_MHD_DEVELOPMENT_ROADMAP.md)。
+
+## 三维 CPU 回归
+
+需要 MPI、CMake、C++17 和包含 NumPy、h5py 的 Python 3 环境。使用项目依赖目录时可以这样运行。
+
+```sh
+scripts/bootstrap
+export PYTHONPATH="$PWD/build/step2/validation-python${PYTHONPATH:+:$PYTHONPATH}"
+scripts/build --preset cpu-serial-release --ndim 3 --ncomp 3
+scripts/check-pre-port
+```
+
+测试会创建独立输出目录，覆盖两种 CT、EOS、灰辐射、磁壁、场环、Alfvén 波和加种恢复。[深层对流示例](solver/inputs/deep/README.md)可以从解析初态直接启动。Linux 引导脚本的验证依赖预设针对 x86_64 与 Python 3.8，其他环境可复用已安装的依赖，详见[工具链说明](docs/PORTABILITY_BASELINE.md)。
 
 ## 代码在哪里
 
@@ -20,12 +35,11 @@
 
 `solver/src/main.cpp`、`hydro/`、`mhd/` 等早期实现保留为历史基线，当前默认构建的 `map_solver` 使用 `solver/src/nd/main.cpp`。详细目录角色、生成文件和本地开发归档见 [仓库布局](docs/REPOSITORY_LAYOUT.md)。
 
-## CPU 快速开始
+## 独立辐射转移示例
 
-需要 C++17 编译器、MPI、Python 和构建工具。项目依赖版本与摘要记录在 `solver/dependencies.lock`。首次使用执行
+完成上述依赖准备后，可以单独运行静态辐射转移。
 
 ```sh
-scripts/bootstrap
 scripts/build --preset cpu-serial-release --ndim 2 --ncomp 3
 scripts/run-rt --preset cpu-serial-release --ndim 2 --ncomp 3 \
   --input solver/inputs/rt/manufactured-2d.json --run-dir runs/rt-example
@@ -62,7 +76,7 @@ python3 scripts/fetch-eos-data --archive /path/to/solar-lte-v10-runtime-v1.h5.gz
 
 - 基础 Euler/MHD 使用固定笛卡尔多块网格，支持六种 D/V、MPI、两种 CT 和检查点续算。
 - 新增 EOS 与静态 RT 已进行 CPU 验收。RT 支持均匀多块、MPI 1/2/4、周期／入射边界组合，以及全方向强度或仅辐射矩输出。阶段 3 的 CPU 主线已接入 EOS、灰不透明度与物质能量更新。太阳不透明度表目前仅支持显式资格模式，数据身份和范围见[阶段 3 交付记录](docs/RT_STAGE3_DELIVERY.md)。
-- 平台顺序为 CPU → NVIDIA → 国产平台。基础 MHD 的既有 GPU 验收与新增物理的 CPU 验收分别记录。
+- 太阳灰磁对流和深层对流已有 NVIDIA 短程对照。完整的 200 G 运行范围、版本差异及跨后端验证见[基准记录](docs/PORTABILITY_BASELINE.md)。
 
 [开发路线](GPU_MHD_DEVELOPMENT_ROADMAP.md) · [EOS 物理模型](solver/docs/EOS_PHYSICS_REPORT_ZH.md) · [RT 阶段 2 独立验收](rt-stage2-review/INDEPENDENT_ACCEPTANCE_REPORT.md) · [角度规则更新验收](rt-quadrature-review/INDEPENDENT_REVIEW.md)
 

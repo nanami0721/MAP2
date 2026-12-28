@@ -1,0 +1,405 @@
+{
+  "date": "2026-12-28",
+  "source_commit": "5f7549108114c679ea6ac139b4d21f151720e41f",
+  "build": {
+    "ndim": 3,
+    "ncomp": 3,
+    "preset": "cpu-serial-release",
+    "source_sha256": "42882265d745eca83706dcb632eee7f69eaee52b5a0e5fa9cb252b77e8e21b67",
+    "dependency_sha256": "418b7df7c31115f88d1920b5c7eb08bcbf9badd9fa2b22830bbc77873cdfc263",
+    "binary_sha256": "873d1f3ad877d81f8747ee7ad03795df85f4f5ad6abc2ca849dfbeaf0c721579",
+    "map_rt_binary_sha256": "ab1926f1112c6a72acd85033faff66aee65401df1edb9f998348e2bfacf8389d",
+    "source_commit_scope": "P1 solver; release documentation and test launcher updated separately"
+  },
+  "studio": {
+    "software": [
+      "Apple Clang 15.0.0",
+      "Open MPI 5.0.5",
+      "Kokkos Serial 4.5.01",
+      "HDF5 1.14.6",
+      "CMake 3.31.6"
+    ],
+    "mpi_ranks": 2,
+    "dv": {
+      "11": {
+        "physical_mass_energy_relative": null,
+        "status": "pass",
+        "checks": [
+          "raw_schema_hashes_coverage",
+          "shared_periodic_faces",
+          "raw_positivity",
+          "raw_face_divergence",
+          "online_raw_integrals",
+          "conservation_budget"
+        ],
+        "ndim": 1,
+        "ncomp": 1,
+        "events": 3,
+        "divB_normalized": 0.0,
+        "conservation_relative": 1.4560301962297141e-16,
+        "input": "solver/inputs/nd/entropy-1d1v.ini",
+        "input_sha256": "42cc2633f26d82e17bbd92de1eae8e33a8d0cdee7c0c91d129abb15e9cebaf86",
+        "binary_sha256": "d56542759f239004a792d35d50e52e2e26c34d39968ab3849b629e33958a69b4"
+      },
+      "12": {
+        "physical_mass_energy_relative": null,
+        "status": "pass",
+        "checks": [
+          "raw_schema_hashes_coverage",
+          "shared_periodic_faces",
+          "raw_positivity",
+          "raw_face_divergence",
+          "online_raw_integrals",
+          "conservation_budget"
+        ],
+        "ndim": 1,
+        "ncomp": 2,
+        "events": 3,
+        "divB_normalized": 0.0,
+        "conservation_relative": 1.4508452084356326e-16,
+        "input": "solver/inputs/nd/entropy-1d2v.ini",
+        "input_sha256": "a5a768c3056454d30574dbc11261c6b517f6835531c056c549174235083243b1",
+        "binary_sha256": "8504ec6108cf629bbd696f8171e2cd74c88b2f14b7dde75e15df9a2d1833b0ae"
+      },
+      "13": {
+        "physical_mass_energy_relative": null,
+        "status": "pass",
+        "checks": [
+          "raw_schema_hashes_coverage",
+          "shared_periodic_faces",
+          "raw_positivity",
+          "raw_face_divergence",
+          "online_raw_integrals",
+          "conservation_budget"
+        ],
+        "ndim": 1,
+        "ncomp": 3,
+        "events": 3,
+        "divB_normalized": 0.0,
+        "conservation_relative": 1.1102230246251565e-16,
+        "input": "solver/inputs/nd/entropy-1d3v.ini",
+        "input_sha256": "5739c8f83833891ba62eec96cd5ace80f1565670550d4e5bde8941fd7035db89",
+        "binary_sha256": "18557b739c1ee52db089059eba9aa3426e15a758697e57bf0825e46909a7e8b0"
+      },
+      "22": {
+        "physical_mass_energy_relative": null,
+        "status": "pass",
+        "checks": [
+          "raw_schema_hashes_coverage",
+          "shared_periodic_faces",
+          "raw_positivity",
+          "raw_face_divergence",
+          "online_raw_integrals",
+          "conservation_budget"
+        ],
+        "ndim": 2,
+        "ncomp": 2,
+        "events": 3,
+        "divB_normalized": 1.8735013540549517e-16,
+        "conservation_relative": 2.6645352591003694e-15,
+        "input": "solver/inputs/nd/khi-2d2v.ini",
+        "input_sha256": "83953b0e36f9dacb9817b126ccc2ae113e9238d59a9577f996c3a134042bff9a",
+        "binary_sha256": "ba890cdd9f2d955cdd976bdacb734a5bf8c4e6c5a9f248cd802d3a7b66c8dd32"
+      },
+      "23": {
+        "physical_mass_energy_relative": null,
+        "status": "pass",
+        "checks": [
+          "raw_schema_hashes_coverage",
+          "shared_periodic_faces",
+          "raw_positivity",
+          "raw_face_divergence",
+          "online_raw_integrals",
+          "conservation_budget"
+        ],
+        "ndim": 2,
+        "ncomp": 3,
+        "events": 3,
+        "divB_normalized": 2.0122792321330962e-16,
+        "conservation_relative": 2.220446049250308e-15,
+        "input": "solver/inputs/nd/khi-2d3v.ini",
+        "input_sha256": "d097fb5b234270f3f7b8ba7eeae4fc56c540f2dc24693e38fec906bc87915212",
+        "binary_sha256": "b8187cfb59240538724e44cf3fb01d8b1d1d0fdc986e90528abc42e7145497cf"
+      },
+      "33": {
+        "physical_mass_energy_relative": null,
+        "status": "pass",
+        "checks": [
+          "raw_schema_hashes_coverage",
+          "shared_periodic_faces",
+          "raw_positivity",
+          "raw_face_divergence",
+          "online_raw_integrals",
+          "conservation_budget"
+        ],
+        "ndim": 3,
+        "ncomp": 3,
+        "events": 3,
+        "divB_normalized": 1.2952601953960158e-16,
+        "conservation_relative": 2.3684757858670084e-15,
+        "input": "solver/inputs/nd/khi-3d3v.ini",
+        "input_sha256": "b6900d7eddae40603562115437581f02bff7d013a15b7f4b039ae417f7a2c74c",
+        "binary_sha256": "873d1f3ad877d81f8747ee7ad03795df85f4f5ad6abc2ca849dfbeaf0c721579"
+      }
+    },
+    "closed": {
+      "status": "pass",
+      "events": 3,
+      "physical_mass_energy_relative": 1.2233685567477573e-15,
+      "divB_normalized": 0.0,
+      "conservation_relative": 1.1368683772161603e-13
+    },
+    "grey-qualification": {
+      "status": "pass",
+      "events": 3,
+      "physical_mass_energy_relative": 3.024414783736963e-17,
+      "divB_normalized": 0.0,
+      "conservation_relative": 1.2697103748266595e-16
+    },
+    "rt": {
+      "status": "pass",
+      "checks": {
+        "formal_scheme_metadata": true,
+        "upstream_scheme_metadata": true,
+        "J": true,
+        "F": true,
+        "Qabs": true,
+        "B": true,
+        "boundary_hash": true,
+        "quadrature_metadata": true,
+        "quadrature_nodes_weights": true,
+        "Qdiv": true,
+        "volume_Qabs": true,
+        "boundary_flux": true,
+        "Qdiv_flux_identity": true
+      }
+    },
+    "rt2": {
+      "status": "pass",
+      "checks": {
+        "formal_scheme_metadata": true,
+        "upstream_scheme_metadata": true,
+        "B": true,
+        "Qabs": true,
+        "J": true,
+        "F": true,
+        "quadrature_metadata": true,
+        "quadrature_nodes": true,
+        "Qdiv": true,
+        "Qdiv_flux_identity": true,
+        "zero_solution_absolute_balance": true,
+        "energy_metadata": true,
+        "relative_energy_metadata": true
+      }
+    },
+    "seed": {
+      "1e-08": {
+        "ratio": 1.0000000000000002e-08,
+        "pressure_error_Linf": 0.0,
+        "divB_dx_over_Brms": 6.792366249857821e-16,
+        "added_energy": 2.2540401078930627e-11
+      },
+      "two_ranks_reblocked": {
+        "ratio": 1.0000000000000002e-08,
+        "pressure_error_Linf": 0.0,
+        "divB_dx_over_Brms": 6.792366249857821e-16,
+        "added_energy": 2.2540401078930627e-11
+      },
+      "1e-10": {
+        "ratio": 9.999999999999999e-11,
+        "pressure_error_Linf": 0.0,
+        "divB_dx_over_Brms": 6.367843359241707e-16,
+        "added_energy": 2.2525884643903935e-13
+      }
+    },
+    "weak_flux": {
+      "cases": 180,
+      "failures": [],
+      "oracle_branches": {
+        "double_star": 81,
+        "single_right": 27,
+        "single_left": 57,
+        "star_pressure": 6,
+        "parallel_star_denominator": 3,
+        "forced_hlle": 3,
+        "upstream_left": 3
+      }
+    },
+    "weak_evolution_quick_passes": 16,
+    "paired_input_sha256": {
+      "pilot-driven.ini": "3eca4ba52e22783d6731794c2919ea24fc80f9c91258a0a7a895135dee67b4ed",
+      "pilot-unforced.ini": "1da47abdd1cba28d2a885bb7c9818b70b0a023aad381a4df55d6d58a3ca77232"
+    }
+  },
+  "amax": {
+    "software": [
+      "CUDA 12.8.93",
+      "Open MPI 5.0.8",
+      "Kokkos 4.5.01",
+      "HDF5 1.14.6"
+    ],
+    "gpu": "RTX 5880 Ada",
+    "gpu_arch": "ADA89",
+    "solver_fmad": false,
+    "precision": "FP64",
+    "cpu_binary_sha256": "5fefdbc2b5b39840b73a09284e3551e3af29eac2f4b383eb2ac02d9f39e64113",
+    "cuda_binary_sha256": "d8731885343c1327534ea4af61965ed9180433edef3aa6d319578f0bc700d28d",
+    "smoke": [
+      {
+        "flux_cases": 180,
+        "failures": []
+      },
+      {
+        "pair": [
+          "khi-c",
+          "khi-g"
+        ],
+        "backend": [
+          "Serial",
+          "Cuda"
+        ],
+        "time": 0.04,
+        "max_divB": 1.5843807747254837e-16,
+        "errors": {
+          "U": 0.0,
+          "B": 0.0,
+          "p": 0.0
+        }
+      },
+      {
+        "pair": [
+          "c",
+          "g"
+        ],
+        "backend": [
+          "Serial",
+          "Cuda"
+        ],
+        "time": 0.04,
+        "max_divB": 0.0,
+        "errors": {
+          "U": 0.0,
+          "B": 0.0,
+          "B_faces": 0.0,
+          "p": 0.0
+        }
+      },
+      {
+        "pair": [
+          "c",
+          "g2"
+        ],
+        "backend": [
+          "Serial",
+          "Cuda"
+        ],
+        "time": 0.04,
+        "max_divB": 0.0,
+        "errors": {
+          "U": 0.0,
+          "B": 0.0,
+          "B_faces": 0.0,
+          "p": 0.0
+        }
+      },
+      {
+        "pair": [
+          "c",
+          "cg"
+        ],
+        "backend": [
+          "Serial",
+          "Cuda"
+        ],
+        "time": 0.04,
+        "max_divB": 0.0,
+        "errors": {
+          "U": 0.0,
+          "B": 0.0,
+          "B_faces": 0.0,
+          "p": 0.0
+        }
+      },
+      {
+        "pair": [
+          "c",
+          "gc"
+        ],
+        "backend": [
+          "Serial",
+          "Serial"
+        ],
+        "time": 0.04,
+        "max_divB": 0.0,
+        "errors": {
+          "U": 0.0,
+          "B": 0.0,
+          "B_faces": 0.0,
+          "p": 0.0
+        }
+      },
+      {
+        "pair": [
+          "sc",
+          "sg"
+        ],
+        "backend": [
+          "Serial",
+          "Cuda"
+        ],
+        "time": 0.04,
+        "max_divB": 1.788612436864269e-24,
+        "errors": {
+          "U": 0.0,
+          "B": 0.0,
+          "B_faces": 0.0,
+          "p": 0.0
+        }
+      }
+    ],
+    "edge": [
+      {
+        "pair": [
+          "cr",
+          "gr"
+        ],
+        "backend": [
+          "Serial",
+          "Cuda"
+        ],
+        "time": 1.1703667547284777,
+        "max_divB": 7.339961540773471e-15,
+        "errors": {
+          "U": 1.838873912423769e-15,
+          "B": 1.3839142077239251e-14,
+          "B_faces": 2.6960192063224144e-14,
+          "radiation_diagnostics": 4.2294008767733617e-10,
+          "p": 6.645049080424039e-15,
+          "temperature_K": 1.931034337931605e-14
+        }
+      }
+    ],
+    "solar": [
+      {
+        "pair": [
+          "cpu32",
+          "gpu2"
+        ],
+        "backend": [
+          "Serial",
+          "Cuda"
+        ],
+        "time": 0.01,
+        "max_divB": 1.59928097768536e-15,
+        "errors": {
+          "U": 8.29622574945624e-15,
+          "B": 3.5399755481757845e-13,
+          "B_faces": 6.687024475800056e-13,
+          "radiation_diagnostics": 4.4875916612636937e-10,
+          "p": 2.9202007447318385e-14,
+          "temperature_K": 1.2092073495570997e-13
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # MAP：共享维度核心的 Euler / 理想 MHD 求解器
 
-C++17 + MPI + Kokkos，FP64，固定笛卡尔多块网格。通过编译选择空间维度 D 和矢量分量数 V：**1D1V、1D2V、1D3V、2D2V、2D3V、3D3V**。默认 2D3V。各配置共用 `src/nd/` 中的数值实现，CPU 和 CUDA 共用源代码。新增解析氢与太阳混合物 EOS 本轮在 CPU 上验收；下面已有的理想气体 CUDA 用法保持适用，新增物理的实际 GPU 验收安排在后续平台阶段。
+C++17 + MPI + Kokkos，FP64，固定笛卡尔多块网格。通过编译选择空间维度 D 和矢量分量数 V：**1D1V、1D2V、1D3V、2D2V、2D3V、3D3V**。默认 2D3V。各配置共用 `src/nd/` 中的数值实现，CPU 和 CUDA 共用源代码。近表面灰辐射磁对流与深层对流已有 CPU 和 NVIDIA 对照。各后端的测试范围、源版本与浮点选项见[平台适配基准](../docs/PORTABILITY_BASELINE.md)。
 
 ## 构建与运行
 

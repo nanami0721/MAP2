@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# CPU 3D3V Release smoke and checkpoint regression. Requires MPI, NumPy and h5py.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+bin=${1:-"$root/build/step2/cpu-serial-release-3d3v"}
+bin=$(cd "$bin" && pwd)
+out=$(mktemp -d "${TMPDIR:-/tmp}/map-check.XXXXXXXX")
+echo "Run directory: $out"
+cd "$root"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+for test in nd_numerics_test nd_eos_flux_test nd_physical_edges_test general_eos_test table_interpolation_test rt_test rt_face_test nd_deep_wall_test; do
+    echo "Running $test"
+    "$bin/$test"
+done
+mpirun -np 2 "$bin/nd_deep_wall_test" --fine
+python3 scripts/deep_weak_flux_reference.py "$bin/nd_deep_weak_flux_test" > "$out/flux.json"
+"$bin/nd_deep_weak_evolution_test" all --quick > "$out/evolution.txt"
+for mode in driven unforced; do
+    "$bin/map_solver" --input "solver/inputs/deep/pilot-$mode.ini" --run-dir "$out/$mode" --diagnostics every-step --no-vtk
+done
+python3 scripts/deep_convection_analysis.py "$out/driven" --compare "$out/unforced" > "$out/budgets.json"
+python3 scripts/test_deep_seed.py "$bin/map_solver" "$out/seed" > "$out/seed.json"
+echo "MAP CPU smoke and restart checks passed. Evidence in $out"
