@@ -137,7 +137,7 @@ EOS 与 opacity 应共享元素丰度、组分假设、单位和能量零点；�
 
 **3.2 AMRVAC 的解析方法究竟是什么**
 
-核查对象是 `/Users/nanami/codes/amrvac`，HEAD 为 `9b88501a53ed08b30b5063daf018e30cf32e6231`；检查时仅有未跟踪的 `AGENTS.md`、`todo.md`。以下判断针对该本地源码，不自动涵盖所有发行版。
+核查对象为 AMRVAC 源码，HEAD 为 `9b88501a53ed08b30b5063daf018e30cf32e6231`；检查时仅有未跟踪的 `AGENTS.md`、`todo.md`。以下判断针对该本地源码，不自动涵盖所有发行版。
 
 `src/eos/mod_eos_lte_saha.t` 使用基态氢 Saha 平衡，氦保持中性。令 nH 为氢核数密度、y 为电离氢比例，在该模型中也等于 ne/nH，有
 
@@ -210,16 +210,16 @@ LTE、非 LTE 统计平衡、非平衡电离是不同层次。非 LTE 统计平�
 
 | 本地文件 | 已确认内容 | 建议用途 |
 |---|---|---|
-| [新代码状态核心](/Users/nanami/workspace/2608_MAP/solver/src/nd/state.hpp:20) | 当前生产路径的常 γ 闭合 | 一般 EOS 接入点清单 |
-| [AMRVAC Saha](/Users/nanami/codes/amrvac/src/eos/mod_eos_lte_saha.t:58) | 氢解析根和温度二分 | 简化 EOS 的独立基准 |
-| [AMRVAC Hermite EOS](/Users/nanami/codes/amrvac/src/eos/mod_eos_lte_entropy.t:328) | 分别查询各状态量及逆映射 | 表布局、设备查询前的设计参考 |
-| [AMRVAC 表生成器](/Users/nanami/codes/amrvac/src/tables/eos_tables/entropy128/generate_entropy_tables.py:1) | H+He、节点导数、一致性与往返检查定义 | 离线生成与误差量化思路 |
-| [AMRVAC SC 内核](/Users/nanami/codes/amrvac/src/physics/mod_rt_sc_kernel.t:339) | 指数权重、上游插值、块内扫掠 | 第一版线性 SC 数值基准 |
-| [AMRVAC SC 文档](/Users/nanami/codes/amrvac/doc/radiative_transfer.md:1) | 二维、灰 LTE、无散射；RT 带内统一 AMR 层级；KBA 波前及流水 | 主机 MPI 通信参考；不能直接声称任意 3D AMR 可用。这里的 band 是空间高度带，不是频率组 |
-| [Pencil RT](/Users/nanami/workspace/2608_MAP/MHD-reference/snapshots/Pencil/src/radiation_ray.f90:892) | 本征解、边界通信、衰减修正 | 与波前调度比较的并行策略 |
-| [MURaM EOS 初始化](/Users/nanami/workspace/2608_MAP/MHD-reference/subsets/MURaM-core/src/eos_init.C:1) | 热力学/电子密度等表及 OpenACC 设备管理 | 常驻设备的表格组织；本地 RT 子集不完整 |
-| [Athena++ 氢 EOS](/Users/nanami/workspace/2608_MAP/MHD-reference/snapshots/Athena++/src/eos/general/hydrogen.cpp:35) | 解析电离根、Brent–Dekker 反解、声速 | C++ EOS 数值参考 |
-| [AthenaK radiation](/Users/nanami/workspace/2608_MAP/MHD-reference/snapshots/AthenaK/src/radiation/radiation.cpp:46) | 本地版本要求 GR | Kokkos 辐射数组与内核参考，不直接移植物理框架 |
+| 新代码状态核心（归档文件 `solver/src/nd/state.hpp:20`） | 当前生产路径的常 γ 闭合 | 一般 EOS 接入点清单 |
+| AMRVAC Saha（`src/eos/mod_eos_lte_saha.t:58`） | 氢解析根和温度二分 | 简化 EOS 的独立基准 |
+| AMRVAC Hermite EOS（`src/eos/mod_eos_lte_entropy.t:328`） | 分别查询各状态量及逆映射 | 表布局、设备查询前的设计参考 |
+| AMRVAC 表生成器（`src/tables/eos_tables/entropy128/generate_entropy_tables.py:1`） | H+He、节点导数、一致性与往返检查定义 | 离线生成与误差量化思路 |
+| AMRVAC SC 内核（`src/physics/mod_rt_sc_kernel.t:339`） | 指数权重、上游插值、块内扫掠 | 第一版线性 SC 数值基准 |
+| AMRVAC SC 文档（`doc/radiative_transfer.md:1`） | 二维、灰 LTE、无散射；RT 带内统一 AMR 层级；KBA 波前及流水 | 主机 MPI 通信参考；不能直接声称任意 3D AMR 可用。这里的 band 是空间高度带，不是频率组 |
+| Pencil RT（归档文件 `MHD-reference/snapshots/Pencil/src/radiation_ray.f90:892`） | 本征解、边界通信、衰减修正 | 与波前调度比较的并行策略 |
+| MURaM EOS 初始化（归档文件 `MHD-reference/subsets/MURaM-core/src/eos_init.C:1`） | 热力学/电子密度等表及 OpenACC 设备管理 | 常驻设备的表格组织；本地 RT 子集不完整 |
+| Athena++ 氢 EOS（归档文件 `MHD-reference/snapshots/Athena++/src/eos/general/hydrogen.cpp:35`） | 解析电离根、Brent–Dekker 反解、声速 | C++ EOS 数值参考 |
+| AthenaK radiation（归档文件 `MHD-reference/snapshots/AthenaK/src/radiation/radiation.cpp:46`） | 本地版本要求 GR | Kokkos 辐射数组与内核参考，不直接移植物理框架 |
 
 快照固定点：MURaM 子集 `c5edc583fd7f2bc17c493853c33184fba01385ab`；Pencil `4a4ed755c0d873aaeb1075b393da211e121c719b`；Athena++ `053bc738d5c85dac717326b4338b34c7db4e715d`；AthenaK `c5a0d7f9155a70149931bf0be5a4ffb673f2532a`；MANCHA3D 加密包 `1a0ce1077c05c6dc60d1d4f6dd1a3332ccb11dc2`。来源为项目 `MHD-reference/metadata/` 获取记录。老 MAP 仅抽查了 Ellerman_Bombs 的导热文件，其中温度仍用常 γ 关系恢复；该抽查不构成对整个 MAP 的功能审计。
 
@@ -251,6 +251,6 @@ LTE、非 LTE 统计平衡、非平衡电离是不同层次。非 LTE 统计平�
 | B | Osborne & Sannikov 2025, *Radiance cascades: a novel high-resolution formal solution for multidimensional non-LTE radiative transfer*，[论文](https://doi.org/10.1093/rasti/rzae062)与[代码](https://github.com/Goobley/DexRT) | 已核查论文简介、仓库与发布记录；未审读内核 | 对复杂薄厚混合结构的角精度收益，如何与时变 MHD、MPI 耦合 |
 | B | Jiang 2021，[隐式离散方向输运](https://arxiv.org/abs/2102.02212)；Jiang 2022，[多频组扩展](https://doi.org/10.3847/1538-4365/ac9231) | 已核对摘要、官方模块文档和本地目录 | 若转向时间依赖 radiation-MHD，隐式代价与一般 EOS 源项怎样处理 |
 
-作为全局导读，推荐 [Leenaarts 2020](https://doi.org/10.1007/s41116-020-0024-x)；色球损失具体近似看 [Carlsson & Leenaarts 2012](https://arxiv.org/abs/1202.2996)。本地已有 Vögler 2003、Vögler et al. 2005 的 MURaM PDF，位于 `/Users/nanami/Documents/Literature/数值代码/MuRAM/`，本次仅确认文件存在，未重新通读。
+作为全局导读，推荐 [Leenaarts 2020](https://doi.org/10.1007/s41116-020-0024-x)；色球损失具体近似看 [Carlsson & Leenaarts 2012](https://arxiv.org/abs/1202.2996)。本次未重新通读 Vögler 2003 及 Vögler 等 2005 的 MURaM 论文。
 
 若下一轮只安排少量精读，建议先做 **Hayek 2010＋Perdomo García 2023＋Coleman 2020**：它们分别落实输运内核、opacity 数据和一般 EOS 接入。若首先针对动态色球，则将 **Przybylski 2022** 提到同一优先级。

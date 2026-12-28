@@ -12,7 +12,7 @@ state correction was introduced to make them pass.
 - Original source/96-case epoch remains e4db4ad...37e9, commit 1ce2e00; untouched.
 - Isolated corrected solver SHA: `d3691533955d49fd72b8d4f45577ea30bc0b0072918762616b10be6d094eced0`.
 - Corrected source snapshot is local `source/` and AMAX
-  `/home/nanami/map-stage3-cpu-20261120/thermal-only-butcher-r2/source/`.
+  `$HOME/map-stage3-cpu-20261120/thermal-only-butcher-r2/source/`.
 - Patch: `thermal-only-butcher-and-proof-protocol.patch`, SHA256
   `ab34443befab9468c5d752e21644005eaa4405d08746a4a96b3febe0328bb0d4`.
 - Physical inputs are the exact 18 files originally independently released by

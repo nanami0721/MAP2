@@ -98,8 +98,8 @@ Timing categories overlap deliberately: inclusive sweep includes plan constructi
 ## Reproduction and retained artifacts
 
 ```sh
-export MAP_DEPENDENCY_ROOT=/Users/nanami/workspace/2608_MAP/build/step2
-export CMAKE=/Users/nanami/workspace/2608_MAP/build/step2/local-python/cmake/data/bin/cmake
+export MAP_DEPENDENCY_ROOT=$MAP_ROOT/build/step2
+export CMAKE=$MAP_ROOT/build/step2/local-python/cmake/data/bin/cmake
 export BUILD_JOBS=2
 scripts/build --preset cpu-serial-release --ndim 3 --ncomp 3
 mpirun -n 4 build/step2/cpu-serial-release-3d3v/rt_distributed_test
@@ -110,7 +110,7 @@ scripts/validate-rt /absolute/one-case/output
 
 Repeat builds for allowed D/V=(1,1),(1,2),(1,3),(2,2),(2,3),(3,3), using both cpu-serial-debug and cpu-serial-release. The raw matrix receipts preserve each exact command and output. Standalone `scripts/run-rt --ranks N` is the normal v2 entry point; all source, build and binary identities must agree before formal execution.
 
-Final raw evidence is retained at `/Users/nanami/workspace/2608_MAP/rt-stage2-work/build/rt-stage2-evidence-d56982d`. Inputs, global HDF5 fixture files, every rank shard, output manifests, command stdout/stderr, dense-reference NPZ arrays, build receipts, timing data and failure artifacts are retained. Large generated data remain outside Git; `docs/RT_STAGE2_EVIDENCE.json` indexes their identities.
+Final raw evidence is retained at `$MAP_ROOT/rt-stage2-work/build/rt-stage2-evidence-d56982d`. Inputs, global HDF5 fixture files, every rank shard, output manifests, command stdout/stderr, dense-reference NPZ arrays, build receipts, timing data and failure artifacts are retained. Large generated data remain outside Git; `docs/RT_STAGE2_EVIDENCE.json` indexes their identities.
 
 ## Failure and rework record
 

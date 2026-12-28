@@ -16,7 +16,7 @@
 
 太阳混合物后端描述的是**单流体、单温度、稀薄气体近似下的局域热力学平衡物质**。动力学使用一个整体流体速度，各物种采用共同温度，组分由当前 $\rho,T$ 和固定元素丰度确定。其内能包括平动、激发、电离、解离以及分子的转动振动贡献。
 
-“理想混合物”的假设作用于各物种的平动统计和粒子间相互作用。随着温度、密度变化，分子数、自由电子数和内部能量储存方式也会变化，因此整个混合物的平均分子量、热容量和绝热指数都依赖状态。[实现说明](/Users/nanami/workspace/2608_MAP/solver/docs/EOS_CPU_ROUND1.md)
+“理想混合物”的假设作用于各物种的平动统计和粒子间相互作用。随着温度、密度变化，分子数、自由电子数和内部能量储存方式也会变化，因此整个混合物的平均分子量、热容量和绝热指数都依赖状态。[实现说明](EOS_CPU_ROUND1.md)
 
 ## 2 EOS 在 MHD 方程中承担什么
 
@@ -36,7 +36,7 @@ $$
 
 物质 EOS 的基本输入是 $(\rho,e)$、$(\rho,p)$ 或 $(\rho,T)$。磁场通过 MHD 的磁压、张力和磁能影响流动，当前物质 EOS 本身依赖密度、温度及所选固定组成。
 
-温度和自由电子密度输出分别采用 K、cm⁻³。代码中的压力单位为 $\rho_0v_0^2$，比内能和声速平方单位为 $v_0^2$，比热单位为 $v_0^2/{\rm K}$。[总能量转换](/Users/nanami/workspace/2608_MAP/solver/src/nd/state.hpp) · [单位适配](/Users/nanami/workspace/2608_MAP/solver/src/eos/units.hpp)
+温度和自由电子密度输出分别采用 K、cm⁻³。代码中的压力单位为 $\rho_0v_0^2$，比内能和声速平方单位为 $v_0^2$，比热单位为 $v_0^2/{\rm K}$。[总能量转换](../src/nd/state.hpp) · [单位适配](../src/eos/units.hpp)
 
 ## 3 固定 gamma 和解析纯氢后端
 
@@ -89,7 +89,7 @@ $$
 
 每个中性氢贡献一个平动粒子，电离后由质子和电子贡献两个平动粒子。$x\chi_{\rm H}$ 记录储存在电离中的能量。该后端以中性氢基态为能量零点，物种集合限定为上述三个组分，中性原子的内部配分函数采用基态统计权。
 
-代码允许的温度查询区间为 1 至 1e9 K。这是受控数学基准的查询区间，真实冷气体的分子形成和高温电子物理仍应按所选物理模型评价。[解析实现](/Users/nanami/workspace/2608_MAP/solver/src/eos/general.hpp) · [常数和模型描述](/Users/nanami/workspace/2608_MAP/solver/data/eos/hydrogen_saha_constants.json)
+代码允许的温度查询区间为 1 至 1e9 K。这是受控数学基准的查询区间，真实冷气体的分子形成和高温电子物理仍应按所选物理模型评价。[解析实现](../src/eos/general.hpp) · [常数和模型描述](../data/eos/hydrogen_saha_constants.json)
 
 ## 4 太阳混合物包含哪些微观过程
 
@@ -111,7 +111,7 @@ Y_{\rm He}=0.24923736,\qquad
 Z_{\rm metals}=0.01331487.
 $$
 
-低温供电子来自这一物种集合的共同平衡。氢较中性时，少量易电离金属仍能明显影响 $n_e$。当前冷态的分子自由度由 H₂ 和 H₂⁺承担，物种集合的完备性也是其真实太阳适用性的一部分。[完整组成与配分函数数据](/Users/nanami/workspace/2608_MAP/solver/data/eos/solar-mixture-0p1-v1.json)
+低温供电子来自这一物种集合的共同平衡。氢较中性时，少量易电离金属仍能明显影响 $n_e$。当前冷态的分子自由度由 H₂ 和 H₂⁺承担，物种集合的完备性也是其真实太阳适用性的一部分。[完整组成与配分函数数据](../data/eos/solar-mixture-0p1-v1.json)
 
 ### 4.2 局域电离、激发和分子平衡
 
@@ -148,7 +148,7 @@ $$
 
 生成器利用元素守恒消去各电离链的归一化量，给定电子密度时解析处理氢核约束，再对电子密度进行有括区间保护的 Newton 求根。平衡组分随每个 $\rho,T$ 状态重新确定。
 
-这意味着反应时间取瞬时平衡极限。一个流体单元的布居由当前热力学状态决定，压缩、膨胀或加热过程中，分子和电离度立即跟随这一平衡关系。[离线平衡方程](/Users/nanami/workspace/2608_MAP/solver/tools/eos/native_chemistry.hpp)
+这意味着反应时间取瞬时平衡极限。一个流体单元的布居由当前热力学状态决定，压缩、膨胀或加热过程中，分子和电离度立即跟随这一平衡关系。[离线平衡方程](../tools/eos/native_chemistry.hpp)
 
 ### 4.3 压力和平动能
 
@@ -193,7 +193,7 @@ $$
 
 其他元素的第 $j$ 电离级采用从中性基态开始的累计电离能。平衡 H₂ 的正／仲氢统计及 H₂⁺数据采用一致的核自旋归一化约定。
 
-因此，流体单元吸收能量时，一部分能量可以进入解离、电离和激发，温度响应由这些过程共同决定。跨 EOS 比较时，需要同时匹配元素组成和能量零点。检查点保存了对应身份。[能量与分子数据](/Users/nanami/workspace/2608_MAP/solver/tools/eos/native_chemistry.hpp) · [数据组装规则](/Users/nanami/workspace/2608_MAP/solver/tools/eos/assemble_data.py)
+因此，流体单元吸收能量时，一部分能量可以进入解离、电离和激发，温度响应由这些过程共同决定。跨 EOS 比较时，需要同时匹配元素组成和能量零点。检查点保存了对应身份。[能量与分子数据](../tools/eos/native_chemistry.hpp) · [数据组装规则](../tools/eos/assemble_data.py)
 
 ## 5 配分函数与 0.1 eV 截断具体意味着什么
 
@@ -244,7 +244,7 @@ $$
 
 H₂采用 Popovas–Jørgensen 平衡配分函数表，实际使用的源节点覆盖 1500–20000 K。H₂⁺采用 Stancil 表，源节点覆盖 3150–25200 K。Fe/Ni 表的源温区为 1000–1e6 K。
 
-代码对允许延拓的端点使用命名的低温基态连续延拓或高温有界连续延拓，并通过扰动延拓形式检查它们对总 $p,e,n_e,c_v,c_s^2$ 的影响。分子已大量解离的区域，其配分函数变化对总 EOS 的权重通常较低，实际是否接纳仍由逐点检查决定。[实际组装和延拓](/Users/nanami/workspace/2608_MAP/solver/tools/eos/assemble_data.py) · [数据来源与身份](/Users/nanami/workspace/2608_MAP/solver/data/eos/README.md)
+代码对允许延拓的端点使用命名的低温基态连续延拓或高温有界连续延拓，并通过扰动延拓形式检查它们对总 $p,e,n_e,c_v,c_s^2$ 的影响。分子已大量解离的区域，其配分函数变化对总 EOS 的权重通常较低，实际是否接纳仍由逐点检查决定。[实际组装和延拓](../tools/eos/assemble_data.py) · [数据来源与身份](../data/eos/README.md)
 
 ## 6 声速和热容量表示哪一种响应
 
@@ -283,7 +283,7 @@ $$
 | 电离区示例 | 1e-10 | 10000 | 1.17e-10 | 0.89550 | 0.6894 | 3.949e13 | 1.1696 |
 | 高温稀薄参考态 | 1e-15 | 1e6 | 6.83e-49 | 近于 1 | 0.6034 | 5.195e8 | 1.6649 |
 
-这些示例也显示，电离和解离程度同时依赖密度、温度及组成。将某个固定温度视为统一的“氢电离温度”，会遗漏密度依赖。[生产查询及声速](/Users/nanami/workspace/2608_MAP/solver/src/eos/general.hpp) · [独立平衡参考](/Users/nanami/workspace/2608_MAP/eos-round1-review/mixture_reference.py)
+这些示例也显示，电离和解离程度同时依赖密度、温度及组成。将某个固定温度视为统一的“氢电离温度”，会遗漏密度依赖。[生产查询及声速](../src/eos/general.hpp) · 独立平衡参考（归档文件 `eos-round1-review/mixture_reference.py`）
 
 ## 7 物理模型如何表示为在线表
 
@@ -295,7 +295,7 @@ $$
 
 当前全有效单元检查中的最大热容量误差约 0.313%，声速平方误差约 0.109%。这些误差衡量在线表示相对于既定混合物模型的精度。真实太阳条件下的适用性还取决于相互作用、布居假设、物种集合和原子／分子数据。
 
-在恰好位于 10000 K 表节点的线性波测试中，导数跳变使细网格误差出现平台。把基态移动到表单元内部的 10005 K 后，测试继续表现出接近二阶收敛。后续统一自由能及连续高阶插值后端将进一步处理这种表示限制。[查表后端](/Users/nanami/workspace/2608_MAP/solver/src/eos/general.hpp) · [独立数值验收](/Users/nanami/workspace/2608_MAP/eos-round1-review/INDEPENDENT_ACCEPTANCE_REPORT.md)
+在恰好位于 10000 K 表节点的线性波测试中，导数跳变使细网格误差出现平台。把基态移动到表单元内部的 10005 K 后，测试继续表现出接近二阶收敛。后续统一自由能及连续高阶插值后端将进一步处理这种表示限制。[查表后端](../src/eos/general.hpp) · [独立数值验收](../../eos-round1-review/INDEPENDENT_ACCEPTANCE_REPORT.md)
 
 ## 8 有效域掩膜在物理上表达什么
 
@@ -324,7 +324,7 @@ $$
 
 这些阈值由本轮实施和验收阶段确定，用于筛选当前稀薄、固定截断模型的工作域。电子简并、库仑作用、Debye 降低和配分函数敏感性在当前实现中用于评估和掩膜。真实相互作用的自由能贡献及相应布居修正属于后续模型扩展。
 
-某个点即使能够算出理想混合物数值，也可能因适用性筛选而被在线接口拒绝。无效单元、越界和反演失败通过状态码反馈，流体时间步使用现有回滚机制处理。[冻结条件](/Users/nanami/workspace/2608_MAP/solver/data/eos/generated/solar-lte-v10.table-manifest.json) · [直接物理指标](/Users/nanami/workspace/2608_MAP/solver/tools/eos/native_chemistry.hpp)
+某个点即使能够算出理想混合物数值，也可能因适用性筛选而被在线接口拒绝。无效单元、越界和反演失败通过状态码反馈，流体时间步使用现有回滚机制处理。[冻结条件](../data/eos/generated/solar-lte-v10.table-manifest.json) · [直接物理指标](../tools/eos/native_chemistry.hpp)
 
 ### 8.2 Model S 的具体检查
 
@@ -345,7 +345,7 @@ $$
 
 这条分层上的样本接纳区间约从 −0.1633 Mm 向上延伸。该高度依赖指定分层、物理模型和本轮阈值，动态太阳结构需要检查完整的密度温度轨迹。
 
-**计划中的 −2 Mm 下边界需要进一步的物理模型扩展。** 这里涉及能级占据／截断、电子化学势与粒子相互作用对平衡和热力学的共同影响。第一轮已经完成相应适用性评估，并保留了拒绝超出当前工作域状态的行为。[分层覆盖检查](/Users/nanami/workspace/2608_MAP/eos-round1-review/MODEL_S_DOMAIN_AUDIT.json) · [独立直接计算的指标](/Users/nanami/workspace/2608_MAP/eos-round1-review/MODEL_S_DIRECT_INDICATORS.json)
+**计划中的 −2 Mm 下边界需要进一步的物理模型扩展。** 这里涉及能级占据／截断、电子化学势与粒子相互作用对平衡和热力学的共同影响。第一轮已经完成相应适用性评估，并保留了拒绝超出当前工作域状态的行为。分层覆盖检查（归档文件 `eos-round1-review/MODEL_S_DOMAIN_AUDIT.json`） · 独立直接计算的指标（归档文件 `eos-round1-review/MODEL_S_DIRECT_INDICATORS.json`）
 
 ## 9 与辐射转移和后续物理的关系
 
@@ -361,14 +361,14 @@ $$
 | 深层对流区及敏感电离区 | 以掩膜和直接指标标识本轮模型范围 | 一致的非理想自由能、能级占据与相应平衡修正 |
 | 组分相对运动或电子／离子温差 | 本轮使用整体流速和共同温度的单流体闭合 | 按科学问题增加输运变量和能量方程 |
 
-当前后端建立了可用于 MHD 的平衡物质热力学闭合。下一阶段完整大气应用的物理范围，将由相互作用／配分函数扩展、具体分层、非平衡电离和辐射耦合共同落实。[阶段 A 接口规格](/Users/nanami/workspace/2608_MAP/eos-round1-work/spec/PHYSICS_AND_ACCEPTANCE.md) · [后续路线](/Users/nanami/workspace/2608_MAP/GPU_MHD_DEVELOPMENT_ROADMAP.md)
+当前后端建立了可用于 MHD 的平衡物质热力学闭合。下一阶段完整大气应用的物理范围，将由相互作用／配分函数扩展、具体分层、非平衡电离和辐射耦合共同落实。阶段 A 接口规格（归档文件 `eos-round1-work/spec/PHYSICS_AND_ACCEPTANCE.md`） · [后续路线](../../GPU_MHD_DEVELOPMENT_ROADMAP.md)
 
 ## 10 实现和数据依据
 
-- `GeneralEos` 的三种后端、查询、反演及导数。[主线 EOS](/Users/nanami/workspace/2608_MAP/solver/src/eos/general.hpp)
-- 太阳混合物的粒子数、质量作用式、能量与非理想指标。[原生离线求解器](/Users/nanami/workspace/2608_MAP/solver/tools/eos/native_chemistry.hpp)
-- 原子／分子配分函数的实际选择、截断、数据过滤与延拓。[数据组装器](/Users/nanami/workspace/2608_MAP/solver/tools/eos/assemble_data.py)
-- 原子电离能与能级采用 NIST ASD 5.12，原子高激发近似参考 Cardona 等，Fe/Ni 数据取 Halenka 表，H₂取 Popovas–Jørgensen，H₂⁺取 Stancil。具体版本、原始数据和归一化记录随项目保存。[模型数据](/Users/nanami/workspace/2608_MAP/solver/data/eos/solar-mixture-0p1-v1.json) · [数据说明](/Users/nanami/workspace/2608_MAP/solver/data/eos/README.md)
-- 混合物平衡方程的物理依据为 Przybylski 等 2022 附录 A 的理想混合物部分，解析氢基准参考 Coleman 2020。当前固定截断和数据延拓按本报告所述实现选择解释。[实现与文献条目](/Users/nanami/workspace/2608_MAP/solver/docs/EOS_CPU_ROUND1.md)
+- `GeneralEos` 的三种后端、查询、反演及导数。[主线 EOS](../src/eos/general.hpp)
+- 太阳混合物的粒子数、质量作用式、能量与非理想指标。[原生离线求解器](../tools/eos/native_chemistry.hpp)
+- 原子／分子配分函数的实际选择、截断、数据过滤与延拓。[数据组装器](../tools/eos/assemble_data.py)
+- 原子电离能与能级采用 NIST ASD 5.12，原子高激发近似参考 Cardona 等，Fe/Ni 数据取 Halenka 表，H₂取 Popovas–Jørgensen，H₂⁺取 Stancil。具体版本、原始数据和归一化记录随项目保存。[模型数据](../data/eos/solar-mixture-0p1-v1.json) · [数据说明](../data/eos/README.md)
+- 混合物平衡方程的物理依据为 Przybylski 等 2022 附录 A 的理想混合物部分，解析氢基准参考 Coleman 2020。当前固定截断和数据延拓按本报告所述实现选择解释。[实现与文献条目](EOS_CPU_ROUND1.md)
 
-本报告中的五个说明性状态使用当前生产查询程序和同源独立直接平衡参考重新计算。它们用于解释模型的热力学行为，数值精度与工程验收的完整记录见 [独立验收报告](/Users/nanami/workspace/2608_MAP/eos-round1-review/INDEPENDENT_ACCEPTANCE_REPORT.md)。
+本报告中的五个说明性状态使用当前生产查询程序和同源独立直接平衡参考重新计算。它们用于解释模型的热力学行为，数值精度与工程验收的完整记录见 [独立验收报告](../../eos-round1-review/INDEPENDENT_ACCEPTANCE_REPORT.md)。

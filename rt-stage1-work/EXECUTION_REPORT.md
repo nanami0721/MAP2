@@ -4,7 +4,7 @@ The final static gray LTE pure absorption short-characteristics candidate passes
 
 ## Frozen implementation and criteria
 
-Final candidate: `/Users/nanami/workspace/2608_MAP/rt-stage1-work/final-linear-candidate`. Compiled-source SHA256: `481f5aec877010935ffbd300fa6291a6789c0829f1403871d9e4897e296d6778`.
+Final candidate: `$MAP_ROOT/rt-stage1-work/final-linear-candidate`. Compiled-source SHA256: `481f5aec877010935ffbd300fa6291a6789c0829f1403871d9e4897e296d6778`.
 
 The exact delta from the pre-decision 8c8c source comprises only `solver/tools/rt/qualify.py` and `solver/src/rt/README.md`. Numerical `rt.hpp`, standalone `main.cpp`, static data, wrappers and common build declarations are byte-identical. `FINAL_SOURCE_DELTA.json` provides both old/new per-file hashes. All 74 final RT HDF5 outputs are independently bitwise identical, dataset by dataset, to the preserved 8c8c outputs (`FINAL_NUMERICAL_EQUIVALENCE.json`).
 

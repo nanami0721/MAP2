@@ -148,7 +148,7 @@ qualification cannot relax the source-model or UV-sensitivity mask.
 
 ## Reproduction
 
-Set `PYTHONPATH=/Users/nanami/workspace/2608_MAP/build/step2/validation-python`
+Set `PYTHONPATH=$MAP_ROOT/build/step2/validation-python`
 and `OPENBLAS_NUM_THREADS=1`. Run at most two workers. Scripts are standalone;
 no source modifications or external package installs are needed.
 

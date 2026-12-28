@@ -194,8 +194,8 @@ center,face,periodic,comm,reduction,I/O,memory,total and accepted/rejected count
 
 Only rt-stage3-work changes. No parent review/main/reference modifications.
 Use DEVELOPER_DIR=/Library/Developer/CommandLineTools, BUILD_JOBS=2,
-OPENBLAS_NUM_THREADS=1, MAP_DEPENDENCY_ROOT=/Users/nanami/workspace/2608_MAP/build/step2,
-CMAKE=/Users/nanami/workspace/2608_MAP/build/step2/local-python/cmake/data/bin/cmake.
+OPENBLAS_NUM_THREADS=1, MAP_DEPENDENCY_ROOT=$MAP_ROOT/build/step2,
+CMAKE=$MAP_ROOT/build/step2/local-python/cmake/data/bin/cmake.
 
     scripts/build --preset cpu-serial-debug --ndim 1 --ncomp 1
     build/step2/cpu-serial-debug-1d1v/rt_test

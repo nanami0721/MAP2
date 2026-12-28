@@ -20,7 +20,7 @@ HDF5 为 serial C API、每 rank 分片；所有输出都先提交 shard，最�
 |amax CUDA|Ubuntu 20.04.6，GCC 9.4，OpenMPI 5.0.8，已有 NVIDIA HPC SDK 25.3 中 CUDA 12.8.93，driver 570.133.07，两张 RTX 5880 Ada 49140 MiB，sm_89|
 |依赖|Kokkos 4.5.01 commit 175257a51ff29a0059ec48bcd233ee096b2c0438；HDF5 1.14.6 commit 7bf340440909d468dbb3cf41f0ea0d87f5050cea；CMake 3.31.6；JSON 3.11.3。源码 SHA 见 solver/dependencies.lock|
 
-远端独立根：`/home/nanami/2608_MAP_step2_20261029`。没有 sudo、驱动修改、共享服务变更、付费资源或外部发布。CPU、真实单 GPU、真实双 GPU 分开记录；5880 结果不冒充 A6000 或国产平台结果。
+远端独立根：`$HOME/2608_MAP_step2_20261029`。没有 sudo、驱动修改、共享服务变更、付费资源或外部发布。CPU、真实单 GPU、真实双 GPU 分开记录；5880 结果不冒充 A6000 或国产平台结果。
 
 ## 数值及组合验证
 

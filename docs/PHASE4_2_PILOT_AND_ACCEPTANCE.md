@@ -4,9 +4,9 @@ The machine-readable settings are in `solver/inputs/phase4/phase42-acceptance-pl
 
 ## AMAX layout and short pilot
 
-AMAX read-only inventory on 2026-11-21 found `/home/nanami`, 256 online logical CPUs, 755.8 GiB total and 745.4 GiB available RAM, about 1.1 TiB available under `/home`, and Open MPI 5.0.8 in `/opt/openmpi-5.0.8`. The current operation used only the inventory commands. Before launching a pilot, recheck available memory, cgroup limits, free disk, host load, physical core allocation and actual solver process affinity. [Project resource policy](../../docs/COMPUTE_RESOURCES.md)
+Record the available memory, cgroup limits, disk capacity, host load, MPI version and process affinity for each pilot. Keep machine-specific settings outside the repository.
 
-Use versioned AMAX locations under `/home/nanami/map/phase42`:
+Use versioned AMAX locations under `$HOME/map/phase42`:
 
 | Path relative to that root | Contents |
 | --- | --- |

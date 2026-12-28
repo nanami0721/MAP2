@@ -36,7 +36,7 @@ $$
 
 热力学差异使用直接平衡计算，避免用表格插值误差掩盖微小组分效应。C++ 基线逐点与主线直接平衡探针核对。另用 Python 方程实现复算代表点及最大偏差点，共 15 个状态，压力、内能、电子密度、热容量与声速平方的实现间最大相对差为 $5.56\times10^{-10}$。检查了元素和电荷残差、正压力、正热容量及正声速平方。
 
-去 Ni 模型在此作为组分敏感性实验，运行有效域沿用完整混合物的抽样筛选。若作为正式模型发布，还需重新生成其表格与适用性掩码并完成验收。本次测量范围为 EOS 与离线求值器，完整 MHD 演化差异及辐射误差仍需相应耦合算例评估。[抽样、原始值及摘要](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/summary.json) · [独立复算](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/python_check.json)
+去 Ni 模型在此作为组分敏感性实验，运行有效域沿用完整混合物的抽样筛选。若作为正式模型发布，还需重新生成其表格与适用性掩码并完成验收。本次测量范围为 EOS 与离线求值器，完整 MHD 演化差异及辐射误差仍需相应耦合算例评估。抽样、原始值及摘要（归档文件 `eos-round1-review/ni_ablation/summary.json`） · 独立复算（归档文件 `eos-round1-review/ni_ablation/python_check.json`）
 
 ## 3 固定密度和温度时的差异
 
@@ -63,7 +63,7 @@ $$
 | $c_v$ | 0.02732% |
 | $c_s^2$ | 0.01953% |
 
-电子密度最大变化出现在 $\rho\simeq4.94\times10^{-18}$ g cm⁻³、$T\simeq2489$ K。这类极低密度冷态属于本模型包络内的敏感性检查，其 LTE 动态适用性和在实际太阳算例中的出现频率需要单独判断。[全部状态与最大值位置](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/samples.json)
+电子密度最大变化出现在 $\rho\simeq4.94\times10^{-18}$ g cm⁻³、$T\simeq2489$ K。这类极低密度冷态属于本模型包络内的敏感性检查，其 LTE 动态适用性和在实际太阳算例中的出现频率需要单独判断。全部状态与最大值位置（归档文件 `eos-round1-review/ni_ablation/samples.json`）
 
 ## 4 固定密度和内能时的差异
 
@@ -88,7 +88,7 @@ $$
 
 其中热容量和声速平方最大变化出现在 $\rho\simeq8.51\times10^{-18}$ g cm⁻³、$T\simeq1539$ K 的冷、稀薄状态。它们包含温度重新调整所产生的响应。固定内能反演的能量相对残差均小于 $10^{-12}$。
 
-这些差异可以用来设定简化 EOS 的误差预算。完整流动中，激波、热失稳和辐射反馈会将局部闭合差异传播到时间演化，模拟结果的误差还需用相同初始物理状态的耦合对照确定。[固定内能对照数据](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/summary.json)
+这些差异可以用来设定简化 EOS 的误差预算。完整流动中，激波、热失稳和辐射反馈会将局部闭合差异传播到时间演化，模拟结果的误差还需用相同初始物理状态的耦合对照确定。固定内能对照数据（归档文件 `eos-round1-review/ni_ablation/summary.json`）
 
 ## 5 低丰度金属为什么仍有作用
 
@@ -98,7 +98,7 @@ $$
 
 在 $\rho=10^{-7}$ g cm⁻³、$T=4500$ K，Mg、Fe、Si 的对应份额约为 49.0%、28.4%、10.5%。这说明对金属应逐元素检查。将 Ni 的小热力学效应推广到全部金属，会丢失该状态中的主要供电子来源。
 
-辐射方面，还需考虑电子密度对 H⁻平衡及连续吸收的影响，以及元素自身的谱线吸收和发射。谱线贡献由布居、跃迁强度、频率范围和辐射场共同决定。上述 EOS 消融数据尚不能给出 Ni 对辐射加热率、冷却率或特定谱线的误差百分比。[供电子份额复算](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/python_check.json)
+辐射方面，还需考虑电子密度对 H⁻平衡及连续吸收的影响，以及元素自身的谱线吸收和发射。谱线贡献由布居、跃迁强度、频率范围和辐射场共同决定。上述 EOS 消融数据尚不能给出 Ni 对辐射加热率、冷却率或特定谱线的误差百分比。供电子份额复算（归档文件 `eos-round1-review/ni_ablation/python_check.json`）
 
 ## 6 计算开销在哪里
 
@@ -112,7 +112,7 @@ $$
 - 每次正向查询的字段读取数与元素数无关。
 - EOS 反演的成本取决于查询、有效区搜索、迭代与收敛行为。
 
-删除 Ni 后，温度、声速和轨迹略有变化，反演次数与 CFL 时间步可能随之改变。实际整步耗时差异需要运行对照测量。重新设计精度受控的表格网格也可能改变尺寸，但删除一个元素本身不能保证表格显著缩小。[在线查询实现](/Users/nanami/workspace/2608_MAP/solver/src/eos/general.hpp:166)
+删除 Ni 后，温度、声速和轨迹略有变化，反演次数与 CFL 时间步可能随之改变。实际整步耗时差异需要运行对照测量。重新设计精度受控的表格网格也可能改变尺寸，但删除一个元素本身不能保证表格显著缩小。在线查询实现（归档文件 `solver/src/eos/general.hpp:166`）
 
 ### 6.2 离线直接平衡
 
@@ -120,7 +120,7 @@ Ni 具有 29 个电离级。当前原子级总数为 207，去掉 Ni 后变为 1
 
 本机用相同的 2328 个状态，预先缓存温度相关系数，交替测量完整模型与去 Ni 模型，各重复七次。一次完整状态集的直接热力学求值中位耗时分别为 0.05660 s 和 0.04893 s，逐次配对的耗时降幅中位数为 **13.6%**。
 
-此计时仅覆盖缓存已准备好的离线热力学求值，包含有限差分导数计算。配分函数预处理、表格 I/O、网格细化和适用性敏感性计算另计。因此完整制表加速比和生产模拟加速比仍需各自测量。[原始七轮计时](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/timings.txt)
+此计时仅覆盖缓存已准备好的离线热力学求值，包含有限差分导数计算。配分函数预处理、表格 I/O、网格细化和适用性敏感性计算另计。因此完整制表加速比和生产模拟加速比仍需各自测量。原始七轮计时（归档文件 `eos-round1-review/ni_ablation/timings.txt`）
 
 ### 6.3 后续模型的取舍
 
@@ -140,4 +140,4 @@ python3 eos-round1-review/ni_ablation/check_python.py
 
 `run.py` 使用已构建的主线 `eos_probe` 和 `native_eos_probe`，并读取交付的 `solar-lte-v10-runtime-v1.h5`。结果包含模型数据、运行表和本次探针的 SHA256，保存逐点原始数值、抽样定义、七轮计时及独立复算结果。实验程序复用主线离线求值器，在独立对象中删除 Ni 并归一化组成。
 
-本次实验对应数据哈希 `6e0b521c4cfc8c2937dbfefdc58d0a6769e67f1fb667fd2564ec24cf19556519`，运行表哈希 `155f0087509b43323619dd79aca8d3dc0579798ab278aaa29c76ea6623a7e1eb`。[实验源码](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/probe.cpp) · [实验驱动](/Users/nanami/workspace/2608_MAP/eos-round1-review/ni_ablation/run.py)
+本次实验对应数据哈希 `6e0b521c4cfc8c2937dbfefdc58d0a6769e67f1fb667fd2564ec24cf19556519`，运行表哈希 `155f0087509b43323619dd79aca8d3dc0579798ab278aaa29c76ea6623a7e1eb`。实验源码（归档文件 `eos-round1-review/ni_ablation/probe.cpp`） · 实验驱动（归档文件 `eos-round1-review/ni_ablation/run.py`）

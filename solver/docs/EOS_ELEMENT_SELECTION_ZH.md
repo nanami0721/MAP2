@@ -41,7 +41,7 @@ $$
 
 固定内能的反演要求相对残差不超过 $10^{-11}$。元素和电荷守恒归一化残差不超过 $10^{-10}$，并检查正压力、正内能、正热容量和正声速平方。若所需温度超出 1500–$10^7$ K，记为覆盖损失。
 
-采用最大值可以发现局部电离、解离区的失败。一个元素的平均误差很小，仍可能在特定状态影响声速、热容量或电子供给。[计算前冻结的标准](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/STANDARD.md)
+采用最大值可以发现局部电离、解离区的失败。一个元素的平均误差很小，仍可能在特定状态影响声速、热容量或电子供给。计算前冻结的标准（归档文件 `eos-round1-review/element_ablation/STANDARD.md`）
 
 ## 3 太阳大气状态覆盖
 
@@ -64,9 +64,9 @@ $$
 \rho=N_{\rm H} A_{\rm H}m_u/X_{\rm H}.
 $$
 
-该步骤使用参考大气的状态轨迹，平衡电子密度由我们的 EOS 重算。色球和过渡区的 LTE 动态适用性仍受原模型限制。[固定版本 Falc82](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/sources/lightweaver_fal.py)
+该步骤使用参考大气的状态轨迹，平衡电子密度由我们的 EOS 重算。色球和过渡区的 LTE 动态适用性仍受原模型限制。固定版本 Falc82（归档文件 `eos-round1-review/element_ablation/sources/lightweaver_fal.py`）
 
-Model S 的 226 个状态、Falc82 的 1 个状态及邻域扰动的 36 个状态被完整模型拒绝，其中有一个交叉状态，因此独立拒绝状态总数为 262。它们继续保留在记录中。当前完整 EOS 对 −2 Mm 对流层底部的覆盖问题仍需后续处理。[状态清单与来源哈希](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/manifest.json) · [拒绝状态](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/rejected_states.json)
+Model S 的 226 个状态、Falc82 的 1 个状态及邻域扰动的 36 个状态被完整模型拒绝，其中有一个交叉状态，因此独立拒绝状态总数为 262。它们继续保留在记录中。当前完整 EOS 对 −2 Mm 对流层底部的覆盖问题仍需后续处理。状态清单与来源哈希（归档文件 `eos-round1-review/element_ablation/manifest.json`） · 拒绝状态（归档文件 `eos-round1-review/element_ablation/rejected_states.json`）
 
 ## 4 逐元素结果
 
@@ -90,7 +90,7 @@ Model S 的 226 个状态、Falc82 的 1 个状态及邻域扰动的 36 个状�
 | Fe | 5.226% | 27.525% | 保留 |
 | Ni | 0.2814% | 1.3204% | 保留 |
 
-表中热力学最大变化均来自固定内能恢复后的 $c_v$。较大的百分数表示两个模型的状态落在不同的热容量响应位置，其中 He 删除造成的组成变化尤其大。压力、内能、温度和声速平方的各项结果均保存在原始摘要中。[逐项最大误差、位置及分组结果](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/summary.json)
+表中热力学最大变化均来自固定内能恢复后的 $c_v$。较大的百分数表示两个模型的状态落在不同的热容量响应位置，其中 He 删除造成的组成变化尤其大。压力、内能、温度和声速平方的各项结果均保存在原始摘要中。逐项最大误差、位置及分组结果（归档文件 `eos-round1-review/element_ablation/summary.json`）
 
 ### 4.1 为什么只检查固定温度会过于宽松
 
@@ -114,13 +114,13 @@ Ar 在固定温度下全部通过，在固定内能恢复时，温度小幅变�
 - S 在参考样本中的电子与固定内能热力学响应均超标。
 - Ar、Ni 对压力的直接影响较小，在本次完整闭合要求下仍有失败状态。
 
-以上作用均针对当前完整模型中的贡献。若要以更低成本近似某元素，可继续研究保留其质量与供电子闭合、简化激发级或使用分组近似等方法，并重新评估对应误差。当前在线查表字段数固定，逐元素删除主要节省离线计算和数据维护成本。[在线 EOS 查询](/Users/nanami/workspace/2608_MAP/solver/src/eos/general.hpp:166)
+以上作用均针对当前完整模型中的贡献。若要以更低成本近似某元素，可继续研究保留其质量与供电子闭合、简化激发级或使用分组近似等方法，并重新评估对应误差。当前在线查表字段数固定，逐元素删除主要节省离线计算和数据维护成本。在线 EOS 查询（归档文件 `solver/src/eos/general.hpp:166`）
 
 ## 5 独立复核与判定边界
 
 共完成 14 个删除模型、每个 3281 个状态的对照，合计 45934 个状态对。直接平衡与反演均完成，数值异常记录为零。固定内能超出温区的数量分别为 He 117 个、O 3 个，其余各 1 个，均位于宽包络组。255 个参考状态中的固定内能查询全部成功。
 
-在参考轨迹、邻域、各工程网格和宽包络中选取各项最大偏差点，并加入指定代表点，用独立 Python 方程实现复算完整模型、删除模型及固定内能恢复后的状态。共检查 1759 组热力学结果，实现间最大相对差为 $9.12\times10^{-9}$，低于采用的复核阈值 $2\times10^{-6}$。[独立复核记录](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/independent_checks.json)
+在参考轨迹、邻域、各工程网格和宽包络中选取各项最大偏差点，并加入指定代表点，用独立 Python 方程实现复算完整模型、删除模型及固定内能恢复后的状态。共检查 1759 组热力学结果，实现间最大相对差为 $9.12\times10^{-9}$，低于采用的复核阈值 $2\times10^{-6}$。独立复核记录（归档文件 `eos-round1-review/element_ablation/independent_checks.json`）
 
 每个被保留元素都有超过阈值的参考状态，已经足以判定其逐元素删除未通过。筛选通过的组合本轮为空。将来如果某些元素在新误差预算下分别通过，还应重新检查同时删除时的非线性累积和电荷平衡。
 
@@ -169,4 +169,4 @@ python3 eos-round1-review/element_ablation/check_python.py
 
 `prepare` 子命令负责首次生成样本与冻结清单，已有清单时要求复用冻结样本。每个元素的 JSONL 保存基线、固定温度和固定内能状态。实验使用主线离线求值器的独立对象，调整其元素集合与归一化。
 
-完整模型数据 SHA256 为 `6e0b521c4cfc8c2937dbfefdc58d0a6769e67f1fb667fd2564ec24cf19556519`，运行表 SHA256 为 `155f0087509b43323619dd79aca8d3dc0579798ab278aaa29c76ea6623a7e1eb`。参考大气原文件、许可证、源代码和二进制哈希随结果保存。[实验驱动](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/run.py) · [探针源码](/Users/nanami/workspace/2608_MAP/eos-round1-review/element_ablation/probe.cpp)
+完整模型数据 SHA256 为 `6e0b521c4cfc8c2937dbfefdc58d0a6769e67f1fb667fd2564ec24cf19556519`，运行表 SHA256 为 `155f0087509b43323619dd79aca8d3dc0579798ab278aaa29c76ea6623a7e1eb`。参考大气原文件、许可证、源代码和二进制哈希随结果保存。实验驱动（归档文件 `eos-round1-review/element_ablation/run.py`） · 探针源码（归档文件 `eos-round1-review/element_ablation/probe.cpp`）
