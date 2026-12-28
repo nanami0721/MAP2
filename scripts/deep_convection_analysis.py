@@ -165,7 +165,15 @@ def audit(run, initial_manifest=None):
     heat, cool, dz, fstar = forcing_audit(run, identity, nz)
     parent = summary.get("restart_parent")
     if initial_manifest is None and parent:
-        initial_manifest = parent["manifest"]
+        seed = summary.get("deep_seed")
+        # A newly seeded child publishes a local event at its parent's time.
+        # Only ordinary continuation starts with the remote parent inventory.
+        if seed and seed["parent_manifest_sha256"] == parent["manifest_sha256"]:
+            child = run / f"event_{seed['parent_event']:04d}" / "manifest.json"
+            if read_json(child)["clock"]["deep_seed"] != seed:
+                raise ValueError("magnetic child identity differs from run summary")
+        else:
+            initial_manifest = parent["manifest"]
     events_by_step = {}
     if next(run.glob("event_*/manifest.json"), None) or (run / "snapshot_final/manifest.json").exists():
         for manifest in events(run):

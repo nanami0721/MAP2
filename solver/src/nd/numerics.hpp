@@ -642,7 +642,7 @@ inline void update(DevicePack p, int stage, Grid g, double dt) {
 struct Stats {
   double sum[NU + V + 1]{};
   double rho = 1e300, p = 1e300, lambda = 0, div = 0, bmax = 0,
-         boundary_div = 0, chi = 0;
+         boundary_div = 0, chi = 0, bface_max = 0;
   long long invalid = 0;
 };
 struct StatsKernel {
@@ -660,6 +660,7 @@ struct StatsKernel {
     a.lambda = maxd(a.lambda, b.lambda);
     a.div = maxd(a.div, b.div);
     a.bmax = maxd(a.bmax, b.bmax);
+    a.bface_max = maxd(a.bface_max, b.bface_max);
     a.boundary_div = maxd(a.boundary_div, b.boundary_div);
     a.chi = maxd(a.chi, b.chi);
     a.invalid += b.invalid;
@@ -678,8 +679,10 @@ struct StatsKernel {
       if (g.magnetic) {
         int y[3] = {x[0], x[1], x[2]};
         ++y[d];
-        div += (at(p.b[state][d], bl, 0, y) - at(p.b[state][d], bl, 0, x)) /
-               g.dx[d];
+        const double lower = at(p.b[state][d], bl, 0, x);
+        const double upper = at(p.b[state][d], bl, 0, y);
+        div += (upper - lower) / g.dx[d];
+        out.bface_max = maxd(out.bface_max, maxd(absd(lower), absd(upper)));
       }
     }
     if (with_cfl) {
@@ -695,6 +698,8 @@ struct StatsKernel {
     for (int v = 0; v < V; ++v) {
       mag += .5 * q[QB + v] * q[QB + v];
       out.bmax = maxd(out.bmax, absd(q[QB + v]));
+      if (v >= D)
+        out.bface_max = maxd(out.bface_max, absd(q[QB + v]));
     }
     double kinetic = 0;
     for (int v = 0; v < V; ++v)
@@ -734,14 +739,15 @@ inline Stats statistics(Mesh &m, int state, bool cfl = true, bool sums = true) {
   MPI_Allreduce(MPI_IN_PLACE, mins, 2, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);
   total.rho = mins[0];
   total.p = mins[1];
-  double maxs[5] = {total.lambda, total.div, total.bmax, total.boundary_div,
-                    total.chi};
-  MPI_Allreduce(MPI_IN_PLACE, maxs, 5, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+  double maxs[6] = {total.lambda, total.div, total.bmax, total.boundary_div,
+                    total.chi, total.bface_max};
+  MPI_Allreduce(MPI_IN_PLACE, maxs, 6, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
   total.lambda = maxs[0];
   total.div = maxs[1];
   total.bmax = maxs[2];
   total.boundary_div = maxs[3];
   total.chi = maxs[4];
+  total.bface_max = maxs[5];
   MPI_Allreduce(MPI_IN_PLACE, &total.invalid, 1, MPI_LONG_LONG, MPI_SUM,
                 MPI_COMM_WORLD);
   return total;
@@ -792,6 +798,20 @@ inline double normalized_div(Stats s, Grid g) {
   if (s.bmax == 0)
     return s.div == 0 ? 0 : INFINITY;
   return s.div * dx / s.bmax;
+}
+// The field scale uses the evolved face fields. Cell averaging can cancel a
+// staggered field and would make a weak-field normalization ambiguous.
+inline double normalized_weak_field_div(const Stats &s, const Grid &g,
+                                        double reference_field) {
+  double dx = g.dx[0];
+  for (int d = 1; d < D; ++d)
+    dx = std::min(dx, g.dx[d]);
+  if (reference_field == 0)
+    return s.div == 0 ? 0 : INFINITY;
+  return s.div * dx / reference_field;
+}
+inline double normalized_weak_field_div(const Stats &s, const Grid &g) {
+  return normalized_weak_field_div(s, g, s.bface_max);
 }
 inline bool valid(Stats s, Grid g, bool cfl = true) {
   return s.invalid == 0 && normalized_div(s, g) < 1e-12 &&

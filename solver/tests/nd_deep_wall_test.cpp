@@ -2,6 +2,7 @@
 #include "nd/deep_forcing.hpp"
 #include "nd/exchange.hpp"
 #include "nd/numerics.hpp"
+#include "nd_shared_faces.hpp"
 
 #include <cstring>
 #include <iomanip>
@@ -37,15 +38,15 @@ double potential(int a, int i, int j, int k, const Grid &g) {
                              : .027 * std::sin(x) * (1 + .3 * std::cos(y)));
 }
 
-double field(int a, int i, int j, int k, const Grid &g, bool magnetized) {
-  if (!magnetized)
+double field(int a, int i, int j, int k, const Grid &g, double field_scale) {
+  if (!field_scale)
     return 0.;
   if (a == 0)
-    return -(potential(1, i, j, k + 1, g) - potential(1, i, j, k, g)) / g.dx[z];
+    return -field_scale * (potential(1, i, j, k + 1, g) - potential(1, i, j, k, g)) / g.dx[z];
   if (a == 1)
-    return (potential(0, i, j, k + 1, g) - potential(0, i, j, k, g)) / g.dx[z];
-  return (potential(1, i + 1, j, k, g) - potential(1, i, j, k, g)) / g.dx[0] -
-         (potential(0, i, j + 1, k, g) - potential(0, i, j, k, g)) / g.dx[1];
+    return field_scale * (potential(0, i, j, k + 1, g) - potential(0, i, j, k, g)) / g.dx[z];
+  return field_scale * ((potential(1, i + 1, j, k, g) - potential(1, i, j, k, g)) / g.dx[0] -
+                        (potential(0, i, j + 1, k, g) - potential(0, i, j, k, g)) / g.dx[1]);
 }
 
 double speed_tangent(int a, int i, int j, const Grid &g) {
@@ -62,7 +63,7 @@ double pressure_ratio(int i, int j, int k, const Grid &g) {
 
 template <class Ref>
 Q conserved(int i, int j, int k, const Grid &g, const Ref &reference,
-            bool magnetized) {
+            double field_scale) {
   Q q;
   q[RHO] = reference(k).rho * (1.02 - .02 * pressure_ratio(i, j, k, g));
   const double velocity[3] = {
@@ -74,8 +75,8 @@ Q conserved(int i, int j, int k, const Grid &g, const Ref &reference,
     q[MOM + a] = q[RHO] * velocity[a];
     int upper[3] = {i, j, k};
     ++upper[a];
-    const double b = .5 * (field(a, i, j, k, g, magnetized) +
-                           field(a, upper[0], upper[1], upper[2], g, magnetized));
+    const double b = .5 * (field(a, i, j, k, g, field_scale) +
+                           field(a, upper[0], upper[1], upper[2], g, field_scale));
     q[EN] += .5 * (q[RHO] * velocity[a] * velocity[a] + b * b);
   }
   return q;
@@ -102,18 +103,18 @@ void observe(double &error, double actual, double expected) {
 
 // Exercise the physical edge at both horizontal periodic seams. Every
 // duplicate is compared independently before the owner copies can hide it.
-double top_transport(int a, int i, int j, const Grid &g, bool magnetized) {
-  return speed_tangent(a, i, j, g) * field(z, i, j, g.global[z], g, magnetized);
+double top_transport(int a, int i, int j, const Grid &g, double field_scale) {
+  return speed_tangent(a, i, j, g) * field(z, i, j, g.global[z], g, field_scale);
 }
 
 struct Checks {
-  double ghost = 0., stress = 0., wall_flux = 0., auxiliary = 0.;
+  double ghost = 0., magnetic_ghost = 0., stress = 0., wall_flux = 0., auxiliary = 0.;
   double edge_before = 0., edge_after = 0., edge_duplicates = 0.;
   double predictor = 0., bottom_b = 0., top_change = 0., top_net = 0.;
   double bottom_tangent_min = std::numeric_limits<double>::infinity();
 };
 
-void inspect_operator(Mesh &m, Checks &check, bool magnetized, bool initial,
+void inspect_operator(Mesh &m, Checks &check, double field_scale, bool initial,
                       bool after_share) {
   const auto g = m.g;
   const int nx = g.global[0], ny = g.global[1];
@@ -131,10 +132,10 @@ void inspect_operator(Mesh &m, Checks &check, bool magnetized, bool initial,
         observe(check.wall_flux, unpadded(flux, b, v, l), 0.);
       if (initial && w[z] == 0) {
         const int i = w[0], j = w[1];
-        const double bx = .5 * (field(0, i, j, 0, g, magnetized) +
-                                field(0, i + 1, j, 0, g, magnetized));
-        const double by = .5 * (field(1, i, j, 0, g, magnetized) +
-                                field(1, i, j + 1, 0, g, magnetized));
+        const double bx = .5 * (field(0, i, j, 0, g, field_scale) +
+                                field(0, i + 1, j, 0, g, field_scale));
+        const double by = .5 * (field(1, i, j, 0, g, field_scale) +
+                                field(1, i, j + 1, 0, g, field_scale));
         const double expected = refs(0).pressure * pressure_ratio(i, j, 0, g) +
                                 .5 * (bx * bx + by * by);
         observe(check.stress, unpadded(flux, b, MOM + z, l), expected);
@@ -151,7 +152,7 @@ void inspect_operator(Mesh &m, Checks &check, bool magnetized, bool initial,
         points(pack, origin, strip, [&](int b, const int *l, const int *w) {
           if (w[z] != 0 && w[z] != g.global[z])
             return;
-          const double expected = w[z] == 0 ? 0. : -top_transport(a, w[0], w[1], g, magnetized);
+          const double expected = w[z] == 0 ? 0. : -top_transport(a, w[0], w[1], g, field_scale);
           observe(check.auxiliary, stored(aux, b, ct_slot(z, a), l), expected);
         });
       }
@@ -169,8 +170,8 @@ void inspect_operator(Mesh &m, Checks &check, bool magnetized, bool initial,
         const double emf = unpadded(edges, b, 0, l);
         if (!top || initial) {
           const double expected = top ? -.5 * eps(z, tangent, e) *
-              (-top_transport(tangent, i - (tangent == 0), j - (tangent == 1), g, magnetized) -
-                top_transport(tangent, i, j, g, magnetized)) : 0.;
+              (-top_transport(tangent, i - (tangent == 0), j - (tangent == 1), g, field_scale) -
+                top_transport(tangent, i, j, g, field_scale)) : 0.;
           observe(after_share ? check.edge_after : check.edge_before, emf, expected);
         }
         const int index = ((top * z + e) * ny + periodic(j, ny)) * nx + periodic(i, nx);
@@ -187,7 +188,7 @@ void inspect_operator(Mesh &m, Checks &check, bool magnetized, bool initial,
   }
 }
 
-void inspect_field(Mesh &m, int state, Checks &check, bool magnetized,
+void inspect_field(Mesh &m, int state, Checks &check, double field_scale,
                    bool predictor, double dt) {
   if (!m.g.magnetic)
     return;
@@ -204,13 +205,13 @@ void inspect_field(Mesh &m, int state, Checks &check, bool magnetized,
       if (w[z] != g.global[z])
         return;
       const int i = w[0], j = w[1];
-      const double prior = field(z, i, j, w[z], g, magnetized);
+      const double prior = field(z, i, j, w[z], g, field_scale);
       top_net += value * g.dx[0] * g.dx[1];
       observe(check.top_change, value, prior);
       if (predictor) {
         const double transport =
-            (top_transport(0, i + 1, j, g, magnetized) - top_transport(0, i - 1, j, g, magnetized)) / (2 * g.dx[0]) +
-            (top_transport(1, i, j + 1, g, magnetized) - top_transport(1, i, j - 1, g, magnetized)) / (2 * g.dx[1]);
+            (top_transport(0, i + 1, j, g, field_scale) - top_transport(0, i - 1, j, g, field_scale)) / (2 * g.dx[0]) +
+            (top_transport(1, i, j + 1, g, field_scale) - top_transport(1, i, j - 1, g, field_scale)) / (2 * g.dx[1]);
         observe(check.predictor, value, prior - dt * transport);
       }
     });
@@ -269,7 +270,7 @@ std::string state_hash(const Mesh &m) {
   return sha.finish();
 }
 
-int run(const char *physics, const char *ct, bool magnetized, bool fine,
+int run(const char *physics, const char *ct, double field_scale, bool fine,
         std::vector<double> *zero_field_mhd = nullptr) {
   Config c;
   c.problem = "deep_convection";
@@ -292,7 +293,7 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
   for (const auto &pack : m.packs) {
     auto u = Kokkos::create_mirror_view(pack.d.u[0]);
     points(pack, lo, g.n, [&](int b, const int *l, const int *w) {
-      const Q q = conserved(w[0], w[1], w[z], g, refs, magnetized);
+      const Q q = conserved(w[0], w[1], w[z], g, refs, field_scale);
       for (int v = 0; v < NE; ++v)
         stored(u, b, v, l) = q[v];
     });
@@ -303,7 +304,7 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
         int shape[3] = {g.n[0], g.n[1], g.n[z]};
         ++shape[a];
         points(pack, lo, shape, [&](int b, const int *l, const int *w) {
-          stored(bface, b, 0, l) = field(a, w[0], w[1], w[z], g, magnetized);
+          stored(bface, b, 0, l) = field(a, w[0], w[1], w[z], g, field_scale);
         });
         Kokkos::deep_copy(pack.d.b[0][a], bface);
       }
@@ -315,7 +316,7 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
     points(pack, ghost_lo, ghosts, [&](int b, const int *l, const int *w) {
       const bool below = w[z] < 0, above = w[z] >= g.global[z];
       const int mirror = below ? -w[z] - 1 : above ? 2 * g.global[z] - w[z] - 1 : w[z];
-      const auto q = conserved(w[0], w[1], mirror, g, refs, magnetized);
+      const auto q = conserved(w[0], w[1], mirror, g, refs, field_scale);
       for (int v = 0; v < NE; ++v)
         observe(check.ghost, stored(u, b, v, l), v == MOM + z && (below || above) ? -q[v] : q[v]);
     });
@@ -329,7 +330,7 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
           const bool below = w[z] < 0, above = w[z] > g.global[z] - stagger;
           const int mirror = below ? -w[z] - stagger : above ? 2 * g.global[z] - w[z] - stagger : w[z];
           const double sign = (below && a == z) || (above && a != z) ? -1. : 1.;
-          observe(check.ghost, stored(bface, b, 0, l), sign * field(a, w[0], w[1], mirror, g, magnetized));
+          observe(check.magnetic_ghost, stored(bface, b, 0, l), sign * field(a, w[0], w[1], mirror, g, field_scale));
         });
       }
   }
@@ -347,10 +348,12 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
 
   const auto start = statistics(m, 0);
   const double dt = .12 / start.lambda;
-  inspect_field(m, 0, check, magnetized, false, dt);
+  inspect_field(m, 0, check, field_scale, false, dt);
   Kokkos::View<long long *> flags("deep_wall_operator_flags", 7);
   Kokkos::deep_copy(flags, 0LL);
   double div = start.div;
+  double face_gap = g.magnetic ? test::shared_face_gap(m, 0) : 0.;
+  double weak_div = normalized_weak_field_div(start, g);
   long long invalid = start.invalid;
   for (int step = 0; step < 4; ++step) {
     for (int stage = 0; stage < 2; ++stage) {
@@ -360,15 +363,18 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
         face_flux(pack.d, stage, g, false, flags);
         edges(pack.d, stage, g, false, flags);
       }
-      inspect_operator(m, check, magnetized, initial, false);
+      inspect_operator(m, check, field_scale, initial, false);
       shared.fill(stage);
-      inspect_operator(m, check, magnetized, initial, true);
+      inspect_operator(m, check, field_scale, initial, true);
       for (const auto &pack : m.packs)
         update(pack.d, stage, g, dt);
+      if (g.magnetic)
+        face_gap = std::max(face_gap, test::shared_face_gap(m, stage + 1));
       halo.fill(stage + 1);
-      inspect_field(m, stage + 1, check, magnetized, initial, dt);
+      inspect_field(m, stage + 1, check, field_scale, initial, dt);
       const auto state = statistics(m, stage + 1);
       div = std::max(div, state.div);
+      weak_div = std::max(weak_div, normalized_weak_field_div(state, g));
       invalid += state.invalid;
     }
     m.commit();
@@ -396,14 +402,20 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
   MPI_Allreduce(MPI_IN_PLACE, &flux_bad, 1, MPI_LONG_LONG, MPI_SUM, MPI_COMM_WORLD);
   double errors[] = {check.ghost, check.stress, check.wall_flux, check.auxiliary,
       check.edge_before, check.edge_after, check.edge_duplicates, check.predictor,
-      check.bottom_b, check.top_change, check.top_net};
+      check.bottom_b, check.top_change, check.top_net, check.magnetic_ghost};
   MPI_Allreduce(MPI_IN_PLACE, errors, sizeof(errors) / sizeof(*errors),
                 MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
-  const double relative_div = magnetized ? div * std::min({g.dx[0], g.dx[1], g.dx[z]}) / start.bmax : div;
+  auto worst_div = start;
+  worst_div.div = div;
+  const double relative_div = normalized_weak_field_div(worst_div, g);
+  const double field_norm = start.bface_max > 0. ? start.bface_max : 1.;
+  const double relative_face_gap = face_gap / field_norm;
+  const double relative_ghost = errors[11] / field_norm;
+  const double relative_top_flux = errors[10] / (field_norm * c.dx() * c.dy() * c.nx * c.ny);
   const double mass_drift = std::abs((end.sum[RHO] - start.sum[RHO]) / start.sum[RHO]);
   const auto digest = state_hash(m);
   if (m.rank == 0)
-    std::cout << std::setprecision(12) << physics << ' ' << ct << " magnetized=" << magnetized
+    std::cout << std::setprecision(12) << physics << ' ' << ct << " field_scale=" << field_scale
               << " grid=" << c.nx << 'x' << c.ny << 'x' << c.nz << " ranks=" << m.size
               << " remote_lower_edges=" << remote_wall_edges[0]
               << " remote_upper_edges=" << remote_wall_edges[1] << " steps=4 dt=" << dt
@@ -414,15 +426,22 @@ int run(const char *physics, const char *ct, bool magnetized, bool fine,
               << " top_predictor_error=" << errors[7] << " bottom_bz_max=" << errors[8]
               << " smallest_bottom_tangential_peak=" << (g.magnetic ? check.bottom_tangent_min : 0.)
               << " max_top_bz_change=" << errors[9] << " abs_top_flux_max=" << errors[10]
-              << " relative_divergence=" << relative_div << " mass_drift=" << mass_drift
+              << " relative_divergence=" << relative_div
+              << " current_field_relative_divergence=" << weak_div
+              << " relative_shared_face_gap=" << relative_face_gap
+              << " relative_magnetic_ghost_error=" << relative_ghost
+              << " relative_top_net_flux=" << relative_top_flux
+              << " mass_drift=" << mass_drift
               << " euler_zero_field_mhd_difference=" << euler_mhd_difference
               << " bmax=" << end.bmax << " invalid=" << invalid + flux_bad
               << " state_sha256=" << digest << '\n';
   return invalid != 0 || flux_bad != 0 || errors[0] > 1e-14 || errors[1] > 1e-13 ||
       errors[2] != 0. || errors[3] > 1e-14 || errors[4] > 1e-14 || errors[5] > 1e-14 ||
       errors[6] > 1e-14 || errors[7] > 1e-14 || errors[8] != 0. || errors[10] > 1e-14 ||
-      relative_div > 1e-12 || mass_drift > 1e-13 || euler_mhd_difference > 1e-13 ||
-      (magnetized ? (errors[9] <= 1e-5 || check.bottom_tangent_min <= 1e-3)
+      relative_div > 1e-12 || weak_div > 1e-12 || relative_face_gap > 1e-13 ||
+      relative_ghost > 1e-13 || relative_top_flux > 1e-13 ||
+      (errors[3] + errors[4] + errors[5] + errors[6] + errors[7]) / field_norm > 1e-12 || mass_drift > 1e-13 || euler_mhd_difference > 1e-13 ||
+      (field_scale ? (errors[9] <= 1e-5 * field_scale || check.bottom_tangent_min <= 1e-3 * field_scale)
                   : (end.bmax != 0. || errors[9] != 0.)) ||
       (m.size == 4 && g.magnetic && (remote_wall_edges[0] == 0 || remote_wall_edges[1] == 0));
 }
@@ -432,11 +451,13 @@ int main(int argc, char **argv) {
   MPI_Init(&argc, &argv);
   Kokkos::initialize(argc, argv);
   const bool fine = argc > 1 && std::string(argv[1]) == "--fine";
-  int bad = run("ideal_mhd", "uct_hll", true, fine);
-  bad |= run("ideal_mhd", "uct_contact", true, fine);
+  int bad = run("ideal_mhd", "uct_hll", 1., fine);
+  bad |= run("ideal_mhd", "uct_contact", 1., fine)
+              | run("ideal_mhd", "uct_hll", 1.e-8, fine)
+              | run("ideal_mhd", "uct_contact", 1.e-8, fine);
   std::vector<double> zero_field_mhd;
-  bad |= run("ideal_mhd", "uct_hll", false, fine, &zero_field_mhd);
-  bad |= run("euler", "uct_hll", false, fine, &zero_field_mhd);
+  bad |= run("ideal_mhd", "uct_hll", 0., fine, &zero_field_mhd);
+  bad |= run("euler", "uct_hll", 0., fine, &zero_field_mhd);
   Kokkos::finalize();
   MPI_Finalize();
   return bad;

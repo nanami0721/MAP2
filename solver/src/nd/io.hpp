@@ -304,7 +304,7 @@ struct Clock {
   long long step = 0, rejected = 0, retries = 0;
   int next = 0;
   Json origin = nullptr, restart_parent = nullptr, radiation_budget=nullptr, solar_budget=nullptr;
-  Json deep_budget = nullptr;
+  Json deep_budget = nullptr, deep_seed = nullptr, deep_magnetic_budget = nullptr;
 };
 inline Json clock_record(const Clock &r) {
   Json result = {{"time", r.time},       {"dt", r.dt},
@@ -314,6 +314,8 @@ inline Json clock_record(const Clock &r) {
   if(!r.radiation_budget.is_null())result["radiation_budget"]=r.radiation_budget;
   if (!r.solar_budget.is_null())result["solar_budget"]=r.solar_budget;
   if (!r.deep_budget.is_null())result["deep_budget"]=r.deep_budget;
+  if (!r.deep_seed.is_null()) result["deep_seed"] = r.deep_seed;
+  if (!r.deep_magnetic_budget.is_null()) result["deep_magnetic_budget"] = r.deep_magnetic_budget;
   return result;
 }
 inline std::vector<double> pack_field(Mesh &m, int f, int state = 0) {
@@ -656,6 +658,31 @@ inline Clock restore(Mesh &m, const std::string &path) {
     r.deep_budget = rc.at("deep_budget");
     if (!r.deep_budget.is_object())
       throw std::runtime_error("invalid deep_convection checkpoint budget");
+    r.deep_seed = rc.value("deep_seed", Json(nullptr));
+    if (!r.deep_seed.is_null() &&
+        (!m.g.magnetic || !r.deep_seed.is_object() || r.deep_seed.value("applied", Json(false)) != true))
+      throw std::runtime_error("invalid deep_convection checkpoint seed marker");
+    // Preserve lineage without requiring the originating filesystem to be mounted.
+    if (!r.deep_seed.is_null()) {
+      const auto &seed = r.deep_seed;
+      const double ratio = seed.at("target_ratio").get<double>();
+      const double k = seed.at("kinetic_fluctuation_mean").get<double>();
+      const double e = seed.at("magnetic_energy_mean").get<double>();
+      const auto &source = seed.at("parent_manifest_sha256").get_ref<const std::string &>();
+      if (seed.at("algorithm") != "periodic_az_numpy42_v1" ||
+          (ratio != 1e-8 && ratio != 1e-10) || !(k > 0. && e > 0.) ||
+          !finite(k) || !finite(e) || std::abs(e / k / ratio - 1.) > 1.e-12 ||
+          seed.at("parent_step").get<long long>() > rc.at("nstep").get<long long>() ||
+          seed.at("parent_time").get<double>() > rc.at("time").get<double>() ||
+          source.size() != 64 || source.find_first_not_of("0123456789abcdef") != std::string::npos)
+        throw std::runtime_error("invalid deep magnetic seed lineage");
+    }
+    if (m.c.deep_seed_ratio > 0 && !r.deep_seed.is_null())
+      throw std::runtime_error("deep magnetic seed has already been applied");
+    r.deep_magnetic_budget = rc.value("deep_magnetic_budget", Json(nullptr));
+    if (!r.deep_magnetic_budget.is_null() &&
+        (r.deep_seed.is_null() || !r.deep_magnetic_budget.is_object()))
+      throw std::runtime_error("invalid deep_convection checkpoint magnetic budget");
   }
   if(radiation_checkpoint) {
     r.radiation_budget=rc.at("radiation_budget");
@@ -818,6 +845,8 @@ inline Clock restore(Mesh &m, const std::string &path) {
                 double value = v[off++];
                 if (!finite(value))
                   throw std::runtime_error("nonfinite checkpoint field");
+                if (m.c.deep_seed_ratio > 0 && f > 0 && value != 0.)
+                  throw std::runtime_error("deep magnetic seed requires exactly zero parent face fields");
                 if (marks[f][idx] && global[f][idx] != value)
                   throw std::runtime_error(
                       "checkpoint conflicting shared face");

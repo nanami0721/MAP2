@@ -93,6 +93,7 @@ struct Config {
   static constexpr double deep_depth = 2.2, deep_temperature_scale = 2.5,
                           deep_bubble_radius = .30;
   double deep_mstar = .03, deep_dcool = .30, deep_amplitude = 0;
+  double deep_seed_ratio = 0;
   std::string deep_forcing = "off", deep_perturbation = "none";
   std::string bcz = "periodic";
   std::string physics = "euler", wave_direction = "x", ct = "uct_hll";
@@ -204,7 +205,7 @@ inline Config read_config(const std::string &path) {
        "solar_temperature_table", "solar_temperature_table_sha256"})
     keys.insert(key);
   for (const auto *key : {"deep_mstar", "deep_dcool", "deep_forcing",
-                          "deep_perturbation", "deep_amplitude"})
+                          "deep_perturbation", "deep_amplitude", "deep_seed_ratio"})
     keys.insert(key);
   while (std::getline(f, line)) {
     line = trim(line.substr(0, line.find('#')));
@@ -583,6 +584,12 @@ inline Config read_config(const std::string &path) {
     c.deep_forcing = str("deep_forcing", c.deep_forcing);
     c.deep_perturbation = str("deep_perturbation", c.deep_perturbation);
     c.deep_amplitude = number("deep_amplitude", c.deep_perturbation == "velocity" ? .001 : 0.);
+    c.deep_seed_ratio = number("deep_seed_ratio", 0.);
+    if (c.deep_seed_ratio != 0 &&
+        (c.physics != "ideal_mhd" || (c.deep_seed_ratio != 1e-8 && c.deep_seed_ratio != 1e-10)))
+      throw std::runtime_error("deep_seed_ratio requires ideal_mhd and must be 0, 1e-8 or 1e-10");
+    if (c.deep_seed_ratio != 0 && (c.nx < 13 || c.ny < 13))
+      throw std::runtime_error("deep magnetic seed requires at least 13 cells per horizontal axis");
     if (c.deep_mstar <= 0 || c.deep_mstar >= 1 ||
         c.deep_dcool <= 0 || c.deep_dcool >= Config::deep_depth ||
         (c.deep_forcing != "off" && c.deep_forcing != "heat" &&

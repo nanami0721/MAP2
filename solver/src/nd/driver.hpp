@@ -1,5 +1,6 @@
 #pragma once
 #include "nd/deep_diagnostics.hpp"
+#include "nd/deep_seed.hpp"
 #include "nd/exchange.hpp"
 #include "nd/initialize.hpp"
 #include "nd/io.hpp"
@@ -35,6 +36,9 @@ inline void run(const RunOptions &request) {
   RunOptions o = request;
   double launch = MPI_Wtime();
   Mesh m(read_config(o.input));
+  const bool derive_seed = m.c.deep_seed_ratio > 0;
+  if (derive_seed && (o.restart.empty() || o.no_output))
+    throw std::runtime_error("deep_seed_ratio requires --restart and enabled checkpoint output");
   if (!m.g.magnetic)
     o.mhd_inject_field = "E";
   if (o.inject_eos_inversion)
@@ -64,12 +68,29 @@ inline void run(const RunOptions &request) {
   Stats stats = statistics(m, 0);
   if (!valid(stats, m.g))
     throw std::runtime_error("illegal initial/restored state or divB");
+  if constexpr (D == 3 && V == 3) {
+    if (derive_seed) {
+      r.deep_seed = derive_deep_seed(m, halo, r);
+      stats = statistics(m, 0);
+      const double brms = std::sqrt(2. * r.deep_seed.at("magnetic_energy_mean").get<double>());
+      const double scaled_div = stats.div * std::min({m.g.dx[0], m.g.dx[1], m.g.dx[2]}) / brms;
+      if (!valid(stats, m.g) || !finite(scaled_div) || scaled_div > 1e-12)
+        throw std::runtime_error("illegal magnetic seed state or divB");
+      r.deep_seed["divB_Linf"] = stats.div;
+      r.deep_seed["divB_Linf_dx_min_over_B_rms"] = scaled_div;
+      std::array<double, 3> net_flux{};
+      for (int a = 0; a < 3; ++a)
+        net_flux[a] = stats.sum[NU + a] / (m.g.dx[a] * m.g.global[a]);
+      r.deep_seed["mean_cross_section_flux"] = net_flux;
+    }
+  }
   Stats initial = stats;
   const bool solar = m.g.gravity != 0 && !m.g.deep;
   std::unique_ptr<DeepDiagnostics> deep;
   if (m.g.deep) {
     deep = std::make_unique<DeepDiagnostics>(m, r, o.dir);
     r.deep_budget = deep->clock_record();
+    r.deep_magnetic_budget = deep->magnetic_clock_record();
   }
   SolarBudget solar_budget{}, initial_solar_budget{};
   std::array<double, 2> solar_initial{};
@@ -177,8 +198,10 @@ inline void run(const RunOptions &request) {
       csv << ",magnetic_energy";
     csv << ",min_rho,min_p,lambda_max,max_thermal_condition,"
            "divB_Linf,boundary_divB_Linf,divB_normalized,rejected_attempts_"
-           "total,retry_count_total,energy_correction_count\n"
-        << std::setprecision(17);
+           "total,retry_count_total,energy_correction_count";
+    if (!r.deep_seed.is_null())
+      csv << ",B_face_max,divB_weak_normalized";
+    csv << '\n' << std::setprecision(17);
   }
   auto record = [&]() {
     if (deep)
@@ -195,7 +218,10 @@ inline void run(const RunOptions &request) {
       csv << ',' << stats.rho << ',' << stats.p << ',' << stats.lambda << ','
           << stats.chi << ',' << stats.div << ',' << stats.boundary_div << ','
           << normalized_div(stats, m.g) << ',' << r.rejected << ',' << r.retries
-          << ",0\n";
+          << ",0";
+      if (!r.deep_seed.is_null())
+        csv << ',' << stats.bface_max << ',' << normalized_weak_field_div(stats, m.g);
+      csv << '\n';
       csv.flush();
     }
     lastsample = r.step;
@@ -224,6 +250,8 @@ inline void run(const RunOptions &request) {
       publish_state(ev);
     }
   }
+  if (derive_seed)
+    publish_state(r.next - 1);
   record();
   while (r.time < m.c.end && !near(r.time, m.c.end) &&
          (m.c.steps < 0 || r.step < m.c.steps)) {
@@ -259,7 +287,8 @@ inline void run(const RunOptions &request) {
                            {"accepted_step",r.step},{"accepted_time",r.time},
                            {"radiation_cumulative_budget",r.radiation_budget},
                            {"solar_cumulative_budget",r.solar_budget},
-                           {"deep_cumulative_budget",r.deep_budget}},m.size);
+                           {"deep_cumulative_budget",r.deep_budget},
+                           {"deep_magnetic_budget",r.deep_magnetic_budget}},m.size);
       std::string error;
       if(m.rank==0)try {
         write_json(fs::path(o.dir)/(prefix+"_step_"+std::to_string(r.step)+
@@ -563,6 +592,7 @@ inline void run(const RunOptions &request) {
         if (deep) {
           deep->accept_attempt(dt);
           r.deep_budget = deep->clock_record();
+          r.deep_magnetic_budget = deep->magnetic_clock_record();
         }
         m.commit();
         if (solar) {
@@ -752,9 +782,7 @@ inline void run(const RunOptions &request) {
 #endif
   Json peak_memory=gather({{"rank",m.rank},{"peak_process_memory_bytes",peak_bytes}},m.size);
   if (m.rank == 0) {
-    write_json(
-        fs::path(o.dir) / "run_summary.json",
-        {{"schema_version", m.g.deep ? 6 : m.c.radiation ? 5 : 4},
+    Json summary = {{"schema_version", m.g.deep ? 6 : m.c.radiation ? 5 : 4},
          {"build", build_record()},
          {"build_identity_sha256", hash_text(build_record().dump())},
          {"binary_sha256", m.binary_sha256},
@@ -826,7 +854,13 @@ inline void run(const RunOptions &request) {
          {"energy_correction_count", 0},
          {"memory", memory},
          {"origin", r.origin},
-         {"restart_parent", r.restart_parent}});
+         {"restart_parent", r.restart_parent}};
+    if (!r.deep_seed.is_null()) {
+      summary["deep_seed"] = r.deep_seed;
+      summary["initial_divB_weak_normalized"] = normalized_weak_field_div(initial, m.g);
+      summary["final_divB_weak_normalized"] = normalized_weak_field_div(stats, m.g);
+    }
+    write_json(fs::path(o.dir) / "run_summary.json", summary);
     std::cout << D << "D" << V << "V RUN FINISHED steps=" << r.step
               << " time=" << r.time << " min_p=" << stats.p
               << " divB=" << stats.div << "\n";

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nd/deep_forcing.hpp"
+#include "nd/deep_magnetic_diagnostics.hpp"
 #include "nd/exchange.hpp"
 #include "nd/io.hpp"
 #include "nd/solar_column.hpp"
@@ -80,6 +81,7 @@ class DeepDiagnostics {
   int nz;
   double dz, area;
   fs::path dir;
+  static constexpr int hydro_trial_columns = 4;
   Column::HostMirror rates;
   Kokkos::View<double *> trial;
   Kokkos::View<double *>::HostMirror trial_host;
@@ -88,6 +90,7 @@ class DeepDiagnostics {
   DeepBudget accepted, starting_budget;
   DeepProfile starting_profile;
   std::ofstream history;
+  std::unique_ptr<DeepMagneticDiagnostics> magnetic;
 
   template <class F> void output(F write) {
     std::string error;
@@ -102,7 +105,8 @@ public:
       : m(mesh), nz(m.g.global[Grid::vertical]), dz(m.g.dx[Grid::vertical]),
         area(m.g.volume() / dz * (D >= 2 ? m.g.global[0] : 1) *
              (D == 3 ? m.g.global[1] : 1)), dir(directory),
-        rates("deep_source_rates_host", nz), trial("deep_trial_fluxes", 4 * (nz + 1)),
+        rates("deep_source_rates_host", nz), trial("deep_trial_fluxes", (hydro_trial_columns +
+          (r.deep_seed.is_null() ? 0 : static_cast<int>(deep_mag_integral_count))) * (nz + 1)),
         trial_host("deep_trial_fluxes_host", trial.extent(0)), moments("deep_moments", nz),
         moments_host("deep_moments_host", nz), accepted(nz), starting_budget(nz),
         starting_profile(nz) {
@@ -110,6 +114,11 @@ public:
     if (!r.deep_budget.is_null())
       accepted.restore(r.deep_budget);
     starting_budget = accepted;
+    if (!r.deep_seed.is_null())
+      magnetic = std::make_unique<DeepMagneticDiagnostics>(
+          m, r, dir, hydro_trial_columns * (nz + 1));
+    else if (!r.deep_magnetic_budget.is_null())
+      throw std::runtime_error("deep magnetic budget without an applied seed");
     output([&] {
       auto path = dir / "deep_forcing.csv";
       std::ofstream forcing(path);
@@ -131,11 +140,17 @@ public:
 
   Json clock_record() const { return accepted.record(); }
 
+  Json magnetic_clock_record() const {
+    return magnetic ? magnetic->clock_record() : Json(nullptr);
+  }
+
   void begin_attempt() { Kokkos::deep_copy(trial, 0.); }
 
   // Count the lower face of every layer and the upper face of the global
   // last layer. Fluxes have already been reconciled on shared block faces.
   void measure_stage(int state, double weight) {
+    if (magnetic)
+      magnetic->measure_stage(state, weight, trial);
     const auto g = m.g;
     const auto row = trial;
     constexpr int z = Grid::vertical;
@@ -175,12 +190,16 @@ public:
   }
 
   void accept_attempt(double dt) {
+    if (magnetic)
+      magnetic->measure_change(trial);
     Kokkos::deep_copy(trial_host, trial);
     MPI_Allreduce(MPI_IN_PLACE, trial_host.data(), trial_host.extent(0),
                   MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
     for (size_t i = 0; i < trial_host.extent(0); ++i)
       if (!finite(trial_host(i)))
         throw std::runtime_error("nonfinite deep stage budget; accepted state unchanged");
+    if (magnetic)
+      magnetic->accept_attempt(trial_host);
     const int nfaces = nz + 1;
     for (int k = 0; k < nfaces; ++k) {
       accepted.mass_flux[k] += trial_host(k);
@@ -280,6 +299,11 @@ public:
   }
 
   void record(const Clock &r, bool first) {
+    if (magnetic) {
+      const bool event = r.next > 0 && near(r.time, m.c.outputs[r.next - 1]);
+      const bool endpoint = r.step == m.c.steps || near(r.time, m.c.end);
+      magnetic->record(r, first, first || event || endpoint);
+    }
     auto profile = measure_profile();
     output([&] {
       history << Json({{"step", r.step}, {"time", r.time}, {"dt", r.dt},
@@ -296,6 +320,8 @@ public:
   }
 
   void finish(std::vector<double> &residual, const Clock &r) {
+    if (magnetic)
+      magnetic->finish(dir);
     const auto profile = measure_profile();
     const auto delta = accepted.since(starting_budget);
     std::vector<double> mass_error(nz), energy_error(nz);
