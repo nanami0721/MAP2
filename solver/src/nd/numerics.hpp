@@ -1,4 +1,5 @@
 #pragma once
+#include "nd/deep_forcing.hpp"
 #include "nd/solar_column.hpp"
 namespace map::nd {
 template <class F, size_t... Axes>
@@ -283,9 +284,15 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
         }
         const bool solar_vertical_boundary = g.gravity != 0 && d == z &&
             (global_face == 0 || global_face == g.global[z]);
+        const bool bottom_horizontal_field =
+            g.deep && solar_vertical_boundary && global_face == 0;
         if (g.magnetic) {
           ql[QB + d] = qr[QB + d] = at(p.b[s][d], b, 0, x);
-          if (solar_vertical_boundary)
+          // A zero bottom normal field is a compatibility condition for CT.
+          // Retain the even tangential trace and its normal magnetic pressure.
+          if (bottom_horizontal_field && ql[QB + d] != 0.)
+            ++bad;
+          if (solar_vertical_boundary && !bottom_horizontal_field)
             for (int a = 0; a < V; ++a)
               if (a != d)
                 ql[QB + a] = qr[QB + a] = 0.;
@@ -304,14 +311,15 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                                   nullptr, false, reasons, g.hlle, !g.davis);
         if (g.magnetic && solar_vertical_boundary)
           for (int a = 0; a < V; ++a)
-            if (a != d) f[QB + a] = -ql[MOM + a] * ql[QB + d];
+            if (a != d)
+              f[QB + a] = bottom_horizontal_field ? 0. : -ql[MOM + a] * ql[QB + d];
         if (closed) {
           f[RHO] = f[EN] = 0.;
           for (int a = 0; a < V; ++a)
             if (a != d) f[MOM + a] = 0.;
         }
         if constexpr (d == z) {
-          if (interior && solar_vertical_boundary) {
+          if (interior && solar_vertical_boundary && !g.deep) {
             int slot[3] = {x[0], x[1], x[2]};
             slot[z] = global_face > 0;
             double enthalpy = 0., kinetic = 0., inflow_entropy_error = 0.;
@@ -437,7 +445,10 @@ inline void edges_axis(DevicePack p, int s, Grid g, bool first,
           long long fb = 0, bad = 0;
           const bool solar_wall = g.gravity != 0 && z_axis != e &&
                                  (height == 0 || height == g.global[z_axis]);
-          if (solar_wall) {
+          if (solar_wall && g.deep && height == 0) {
+            // Zero tangential EMFs keep the bottom normal field fixed by curl.
+            result = 0.;
+          } else if (solar_wall) {
             constexpr int tangent = z_axis == a ? b : a;
             int lower[3] = {x[0], x[1], x[2]};
             --lower[tangent];
@@ -613,6 +624,8 @@ inline void update(DevicePack p, int stage, Grid g, double dt) {
           }
           if (g.gravity != 0 && v == EN)
             rhs += solar_gravity_work_density(g, p, bl, x);
+          if (g.deep && v == EN)
+            rhs += deep_heat_rate(g, p, bl, x);
           at(p.u[stage + 1], bl, v, x) =
               a * at(p.u[0], bl, v, x) +
               b * (at(p.u[stage], bl, v, x) + dt * rhs);

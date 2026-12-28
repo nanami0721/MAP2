@@ -1,4 +1,5 @@
 #pragma once
+#include "nd/deep_diagnostics.hpp"
 #include "nd/exchange.hpp"
 #include "nd/initialize.hpp"
 #include "nd/io.hpp"
@@ -53,6 +54,8 @@ inline void run(const RunOptions &request) {
   }
   MPI_Barrier(MPI_COMM_WORLD);
   initialize(m);
+  if (m.g.deep)
+    initialize_deep_forcing(m);
   Clock r;
   if (!o.restart.empty())
     r = restore(m, o.restart);
@@ -62,7 +65,12 @@ inline void run(const RunOptions &request) {
   if (!valid(stats, m.g))
     throw std::runtime_error("illegal initial/restored state or divB");
   Stats initial = stats;
-  const bool solar = m.g.gravity != 0;
+  const bool solar = m.g.gravity != 0 && !m.g.deep;
+  std::unique_ptr<DeepDiagnostics> deep;
+  if (m.g.deep) {
+    deep = std::make_unique<DeepDiagnostics>(m, r, o.dir);
+    r.deep_budget = deep->clock_record();
+  }
   SolarBudget solar_budget{}, initial_solar_budget{};
   std::array<double, 2> solar_initial{};
   std::ofstream solar_steps;
@@ -173,6 +181,8 @@ inline void run(const RunOptions &request) {
         << std::setprecision(17);
   }
   auto record = [&]() {
+    if (deep)
+      deep->record(r, lastsample < 0);
     if (m.rank == 0 && !o.benchmark_quiet) {
       csv << r.step << ',' << r.time << ',' << r.dt;
       for (int v = 0; v < (m.g.magnetic ? NU : NE); ++v)
@@ -248,7 +258,8 @@ inline void run(const RunOptions &request) {
                            {"fields", fields(m.g.magnetic)},
                            {"accepted_step",r.step},{"accepted_time",r.time},
                            {"radiation_cumulative_budget",r.radiation_budget},
-                           {"solar_cumulative_budget",r.solar_budget}},m.size);
+                           {"solar_cumulative_budget",r.solar_budget},
+                           {"deep_cumulative_budget",r.deep_budget}},m.size);
       std::string error;
       if(m.rank==0)try {
         write_json(fs::path(o.dir)/(prefix+"_step_"+std::to_string(r.step)+
@@ -260,6 +271,8 @@ inline void run(const RunOptions &request) {
     double begun = MPI_Wtime();
     for (;;) {
       radiation_energy.invalidate(); // No prior step/rejected attempt may leak.
+      if (deep)
+        deep->begin_attempt();
       double attempt_begun=MPI_Wtime();
       Kokkos::deep_copy(flags, 0LL);
       bool failed = false, timestep_only_rejection=false;
@@ -338,6 +351,8 @@ inline void run(const RunOptions &request) {
           }
         }
         if(!thermal_only)shared.fill(stage);
+        if (deep)
+          deep->measure_stage(stage, .5 * dt);
         auto flux = thermal_only?std::array<double,NU>{}:physical_flux(m);
         if (solar) {
           auto current = solar_stage_budget(m, stage);
@@ -545,6 +560,10 @@ inline void run(const RunOptions &request) {
           }
         }
         if(radiation)radiation->finalize_attempt(r.step,retry,true);
+        if (deep) {
+          deep->accept_attempt(dt);
+          r.deep_budget = deep->clock_record();
+        }
         m.commit();
         if (solar) {
           for (size_t i = 0; i < solar_budget.size(); ++i)
@@ -639,6 +658,8 @@ inline void run(const RunOptions &request) {
   double radiation_source_solver=(radiation_source_budget-initial_radiation_source_budget)/
     (m.g.eos.units().pressure()*std::pow(m.c.unit_length,D));
   if(radiation)residual[EN]-=radiation_source_solver;
+  if (deep)
+    deep->finish(residual, r);
   if (solar) {
     const auto final = solar_state_measure(m);
     SolarBudget segment{};
@@ -733,7 +754,7 @@ inline void run(const RunOptions &request) {
   if (m.rank == 0) {
     write_json(
         fs::path(o.dir) / "run_summary.json",
-        {{"schema_version", m.c.radiation?5:4},
+        {{"schema_version", m.g.deep ? 6 : m.c.radiation ? 5 : 4},
          {"build", build_record()},
          {"build_identity_sha256", hash_text(build_record().dump())},
          {"binary_sha256", m.binary_sha256},

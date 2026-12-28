@@ -77,7 +77,7 @@ struct Exchange {
           bool interior = true;
           int glob[3], source_axis[3], sx[3];
           int refl[3] = {0, 0, 0};
-          bool solar_reflected = false;
+          bool vertical_reflected = false, horizontal_field_wall = false;
           for (int a = 0; a < 3; ++a) {
             x[a] += lo[a];
             interior &= x[a] >= 0 && x[a] < g.n[a] + face[a];
@@ -88,15 +88,19 @@ struct Exchange {
               continue;
             }
             int n = g.global[a];
-            const bool solar_wall = g.gravity != 0 && g.magnetic && halo &&
-                                   a == Grid::vertical;
-            if (solar_wall && (glob[a] < 0 || glob[a] >= n + face[a])) {
+            const bool deep_axis = g.deep && a == Grid::vertical;
+            const bool vertical_halo = halo && a == Grid::vertical &&
+                (g.deep || (g.gravity != 0 && g.magnetic));
+            if (vertical_halo && (glob[a] < 0 || glob[a] >= n + face[a])) {
               const bool lower = glob[a] < 0;
               const int stagger = face[a] ? 0 : 1;
               glob[a] = lower ? -glob[a] - stagger : 2 * n - glob[a] - stagger;
-              solar_reflected = true;
+              vertical_reflected = true;
+              horizontal_field_wall = deep_axis && lower;
               if (lower ? g.lower_closed : g.upper_closed)
                 refl[a] = 1;
+            } else if (deep_axis) {
+              // The physical wall face and its edges keep their own owners.
             } else if (g.bc[a] == 0)
               glob[a] = (glob[a] % n + n) % n;
             else if (g.bc[a] == 1)
@@ -133,9 +137,13 @@ struct Exchange {
             for (int d = 0; d < D; ++d)
               if (refl[d] && v == 1 + d && f == 0)
                 b.sign = -b.sign;
-            if (solar_reflected &&
-                ((f > 0 && f < 10 && f != 1 + Grid::vertical) || (f == 0 && v >= CB)))
-              b.sign = -b.sign;
+            if (vertical_reflected) {
+              const bool normal_b = f == 1 + Grid::vertical;
+              const bool tangential_b = (f > 0 && f < 10 && !normal_b) ||
+                                        (f == 0 && v >= CB);
+              if (horizontal_field_wall ? normal_b : tangential_b)
+                b.sign = -b.sign;
+            }
             if (src.owner == m.rank && dst.owner == m.rank)
               loc.push_back({a, b});
             else {

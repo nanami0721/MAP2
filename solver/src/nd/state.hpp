@@ -364,6 +364,7 @@ struct Grid {
   bool magnetic, contact, hlld, hlle, davis;
   int bc[3];
   static constexpr int vertical = D - 1;
+  bool deep = false;
   bool relative_hydrostatic = false, upper_local_open = false;
   bool uniform_lower_pressure = false;
   double lower_pressure_target = 0., lower_pressure_shift = 0.;
@@ -371,18 +372,34 @@ struct Grid {
   bool lower_closed = true, upper_closed = true, hydrostatic_reference = true;
   Kokkos::View<const SolarCell *> solar_cells;
   Kokkos::View<const SolarFace *> solar_faces;
+  Kokkos::View<const double *[2]> deep_heat_rates;
   Kokkos::View<const double *[4]> snapshot_upper;
   KOKKOS_INLINE_FUNCTION int solar_cell_index(int i) const {
-    return i < 0 ? 0 : i >= global[vertical] ? global[vertical] - 1 : i;
+    const int nz = global[vertical];
+    if (deep) {
+      // Interior entries retain their physical indices. Wall ghosts are
+      // appended in order of increasing distance from each wall.
+      if (i < 0)
+        return nz - 1 - i;
+      if (i >= nz)
+        return G + i;
+      return i;
+    }
+    return i < 0 ? 0 : i >= nz ? nz - 1 : i;
   }
   explicit Grid(const Config &c)
       : n{c.bx, c.by, c.bz}, global{c.nx, c.ny, c.nz},
         lo{c.xmin, c.ymin, c.zmin}, dx{c.dx(), c.dy(), c.dz()}, gamma(c.gamma),
         magnetic(c.physics == "ideal_mhd"),
-        contact(c.ct == "uct_contact" && D >= 2) {
+        contact(c.ct == "uct_contact" && D >= 2),
+        deep(c.problem == "deep_convection") {
     hlld = c.riemann == "hlld_general";
     hlle = c.riemann == "hlle_general";
     davis = c.riemann == "hllc_davis";
+    if (deep) {
+      gravity = -1.;
+      relative_hydrostatic = true;
+    }
     eos.gamma = c.gamma;
     eos.kind = c.eos == "ideal_gas"
                    ? 0
@@ -582,7 +599,7 @@ struct Mesh {
         ++z[a];
         v.f[a] = alloc("face_flux", v.count, nv, z[2], z[1], z[0]);
         if (g.magnetic && (g.contact ||
-                          (c.problem == "solar_column" && a == Grid::vertical))) {
+                          ((g.deep || c.problem == "solar_column") && a == Grid::vertical))) {
           int z2[3] = {n[0], n[1], n[2]};
           ++z2[a];
           v.aux[a] = alloc("face_induction_flux_velocity", v.count, CT_NVAR,

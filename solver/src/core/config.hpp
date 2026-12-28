@@ -90,6 +90,10 @@ struct Config {
               solar_initial_profile = "hydrostatic", solar_perturbation = "vertical_pulse",
               solar_temperature_table,
               solar_temperature_table_sha256;
+  static constexpr double deep_depth = 2.2, deep_temperature_scale = 2.5,
+                          deep_bubble_radius = .30;
+  double deep_mstar = .03, deep_dcool = .30, deep_amplitude = 0;
+  std::string deep_forcing = "off", deep_perturbation = "none";
   std::string bcz = "periodic";
   std::string physics = "euler", wave_direction = "x", ct = "uct_hll";
   double magnetic_x = .1, magnetic_y = 0, magnetic_z = .05, pressure = 1,
@@ -199,6 +203,9 @@ inline Config read_config(const std::string &path) {
        "solar_initial_profile", "solar_perturbation","solar_snapshot","solar_snapshot_sha256",
        "solar_temperature_table", "solar_temperature_table_sha256"})
     keys.insert(key);
+  for (const auto *key : {"deep_mstar", "deep_dcool", "deep_forcing",
+                          "deep_perturbation", "deep_amplitude"})
+    keys.insert(key);
   while (std::getline(f, line)) {
     line = trim(line.substr(0, line.find('#')));
     if (line.empty())
@@ -234,20 +241,33 @@ inline Config read_config(const std::string &path) {
       str("reconstruction", "mc_plm") != "mc_plm" ||
       str("time_integrator", "ssprk2") != "ssprk2")
     throw std::runtime_error("unsupported schema/numerics");
-  c.physics = str("physics", "euler");
+  c.problem = str("problem", c.problem);
+  const bool deep = c.problem == "deep_convection";
+  if (deep && (nd::D != 3 || nd::V != 3))
+    throw std::runtime_error("deep_convection requires 3D3V");
+  for (const auto &[key, value] : m) {
+    if (!deep && key.rfind("deep_", 0) == 0)
+      throw std::runtime_error("deep configuration requires problem=deep_convection");
+    if (deep && ((key == "radiation" && value != "off") || key.rfind("radiation_", 0) == 0 ||
+                 key.rfind("opacity_", 0) == 0 || key.rfind("eos_table", 0) == 0))
+      throw std::runtime_error("deep_convection does not use radiation, opacity or EOS tables");
+    if (deep && (key.rfind("perturb_", 0) == 0 || key == "shear_a" || key == "wave_direction"))
+      throw std::runtime_error("deep_convection uses deep_perturbation and deep_amplitude");
+  }
+  c.physics = str("physics", deep ? "ideal_mhd" : "euler");
   c.ct = canonical_ct(str("ct", "uct_hll"));
   if (c.ct != "uct_hll" && c.ct != "uct_contact")
     throw std::runtime_error("unknown CT method");
   if (c.physics != "ideal_mhd" && m.count("ct"))
     throw std::runtime_error("ct requires ideal_mhd");
   c.wave_direction = str("wave_direction", "x");
-  c.magnetic_x = number("magnetic_x", .1);
+  c.magnetic_x = number("magnetic_x", deep ? 0. : .1);
   c.magnetic_y = number("magnetic_y", 0);
-  c.magnetic_z = number("magnetic_z", .05);
+  c.magnetic_z = number("magnetic_z", deep ? 0. : .05);
   c.pressure = number("pressure", 1);
-  c.velocity_x = number("velocity_x", c.physics == "euler" ? .3 : .2);
-  c.velocity_y = number("velocity_y", c.physics == "euler" ? -.2 : -.1);
-  c.velocity_z = number("velocity_z", c.physics == "euler" ? .1 : .3);
+  c.velocity_x = number("velocity_x", deep ? 0. : (c.physics == "euler" ? .3 : .2));
+  c.velocity_y = number("velocity_y", deep ? 0. : (c.physics == "euler" ? -.2 : -.1));
+  c.velocity_z = number("velocity_z", deep ? 0. : (c.physics == "euler" ? .1 : .3));
   if (c.physics != "euler" && c.physics != "ideal_mhd")
     throw std::runtime_error("unknown physics");
   c.nx = integer("nx", c.nx);
@@ -255,25 +275,24 @@ inline Config read_config(const std::string &path) {
   c.nz = integer("nz", c.nz);
   c.bz = integer("block_nz", c.bz);
   c.zmin = number("zmin", 0);
-  c.zmax = number("zmax", 1);
-  c.bcz = str("boundary_z", c.bcz);
+  c.zmax = number("zmax", deep ? Config::deep_depth : 1.);
+  c.bcz = str("boundary_z", deep ? "closed" : c.bcz);
   c.perturb_z = number("perturb_z", 0);
   c.bx = integer("block_nx", c.bx);
   c.by = integer("block_ny", c.by);
   c.packs = integer("packs_per_rank", c.packs);
   c.steps = integer("max_steps", -1);
-  c.problem = str("problem", c.problem);
   c.bcx = str("boundary_x", c.bcx);
   c.bcy = str("boundary_y", c.bcy);
   c.xmin = number("xmin", 0);
-  c.xmax = number("xmax", 1);
+  c.xmax = number("xmax", deep ? 6.6 : 1.);
   c.ymin = number("ymin", 0);
-  c.ymax = number("ymax", 1);
+  c.ymax = number("ymax", deep ? 6.6 : 1.);
   c.riemann =
       str("riemann",
-          str("physics", "euler") == "ideal_mhd"
-              ? (str("eos", "ideal_gas") == "ideal_gas" ? "hlle_mhd"
-                                                        : "hlld_general")
+          c.physics == "ideal_mhd"
+              ? (!deep && str("eos", "ideal_gas") == "ideal_gas" ? "hlle_mhd"
+                                                                 : "hlld_general")
               : (str("eos", "ideal_gas") == "ideal_gas" ? "hllc_ideal"
                                                         : "hllc_general"));
   if (c.physics == "ideal_mhd"
@@ -547,18 +566,49 @@ inline Config read_config(const std::string &path) {
       c.steps < -1 || c.xmax <= c.xmin || c.ymax <= c.ymin || c.gamma <= 1 ||
       c.end <= 0 || c.a <= 0 || c.sigma <= 0)
     throw std::runtime_error("invalid grid/EOS/time configuration");
+  if (deep) {
+    if (c.bcx != "periodic" || c.bcy != "periodic" || c.bcz != "closed" ||
+        c.zmin != 0 || c.zmax != Config::deep_depth || !std::isfinite(c.xmax - c.xmin) ||
+        !std::isfinite(c.ymax - c.ymin))
+      throw std::runtime_error("deep_convection requires periodic x/y and closed z=[0,2.2]");
+    if (c.eos != "ideal_gas" || c.gamma != 5. / 3 ||
+        c.unit_density != 1 || c.unit_length != 1 || c.unit_velocity != 1 ||
+        c.pressure != 1 || c.velocity_x != 0 || c.velocity_y != 0 || c.velocity_z != 0 ||
+        c.magnetic_x != 0 || c.magnetic_y != 0 || c.magnetic_z != 0 ||
+        (c.physics == "ideal_mhd" ? c.riemann != "hlld_general" : c.riemann == "hlle_general"))
+      throw std::runtime_error("deep_convection requires normalized ideal gas, gamma=5/3, "
+                               "zero bulk velocity/field, and HLLD or Euler HLLC");
+    c.deep_mstar = number("deep_mstar", c.deep_mstar);
+    c.deep_dcool = number("deep_dcool", c.deep_dcool);
+    c.deep_forcing = str("deep_forcing", c.deep_forcing);
+    c.deep_perturbation = str("deep_perturbation", c.deep_perturbation);
+    c.deep_amplitude = number("deep_amplitude", c.deep_perturbation == "velocity" ? .001 : 0.);
+    if (c.deep_mstar <= 0 || c.deep_mstar >= 1 ||
+        c.deep_dcool <= 0 || c.deep_dcool >= Config::deep_depth ||
+        (c.deep_forcing != "off" && c.deep_forcing != "heat" &&
+         c.deep_forcing != "cool" && c.deep_forcing != "both"))
+      throw std::runtime_error("invalid deep_convection forcing");
+    if (!((c.deep_perturbation == "none" && c.deep_amplitude == 0) ||
+          (c.deep_perturbation == "velocity" && c.deep_amplitude > 0) ||
+          (c.deep_perturbation == "bubble" && c.deep_amplitude != 0)))
+      throw std::runtime_error("invalid deep_convection perturbation or amplitude");
+    if (c.deep_perturbation == "bubble" &&
+        std::hypot(c.nx % 2 ? 0. : .5 * c.dx(), c.ny % 2 ? 0. : .5 * c.dy(),
+                   c.nz % 2 ? 0. : .5 * c.dz()) >= Config::deep_bubble_radius)
+      throw std::runtime_error("deep_convection bubble support contains no cell center");
+  }
   if(c.problem=="radiation_wave"&&c.physics=="ideal_mhd"&&nd::V<2)
     throw std::runtime_error("radiation MHD fast-wave initializer requires at least two vector components");
   if(c.problem=="radiation_wave"&&c.wave_direction=="diagonal"&&
      (nd::D<2||c.nx!=c.ny||c.dx()!=c.dy()))
     throw std::runtime_error("radiation diagonal wave requires a square x/y box and equal x/y cell counts");
   for (auto bc : {c.bcx, c.bcy, c.bcz})
-    if (bc != "periodic" && bc != "outflow" && bc != "reflecting")
+    if (bc != "periodic" && bc != "outflow" && bc != "reflecting" && !(deep && bc == "closed"))
       throw std::runtime_error("unknown boundary");
   if (c.physics == "ideal_mhd") {
     if (c.bcx == "reflecting" || c.bcy == "reflecting" || c.bcz == "reflecting")
       throw std::runtime_error("MHD reflecting boundary not implemented");
-    if (c.problem != "solar_column" && c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
+    if (!deep && c.problem != "solar_column" && c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "mhd_uniform" && c.problem != "alfven" &&
         c.problem != "brio_wu" && c.problem != "orszag_tang" &&
         c.problem != "field_loop" && c.problem != "mhd_khi" &&
         c.problem != "mhd_entropy" && c.problem != "mhd_abc" &&
@@ -577,7 +627,7 @@ inline Config read_config(const std::string &path) {
     if (c.wave_direction != "x" && c.wave_direction != "y" &&
         c.wave_direction != "z" && c.wave_direction != "diagonal")
       throw std::runtime_error("unknown wave direction");
-  } else if (c.problem != "solar_column" && c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "uniform" && c.problem != "smooth_advection" &&
+  } else if (!deep && c.problem != "solar_column" && c.problem != "radiation_wave" && c.problem != "radiation_shock" && c.problem != "radiation_thermal" && c.problem != "radiation_flow" && c.problem != "uniform" && c.problem != "smooth_advection" &&
              c.problem != "sod" && c.problem != "sod_y" &&
              c.problem != "khi_periodic_smooth_v1" &&
              c.problem != "diagnostic_field" &&

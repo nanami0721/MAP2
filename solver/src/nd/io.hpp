@@ -185,7 +185,26 @@ inline Json config_record(const Mesh &m) {
                           ? (m.g.magnetic ? "hlle_mhd" : "hllc_ideal")
                           : c.riemann},
           {"time_integrator", "ssprk2"}};
-  if (m.g.gravity != 0)
+  if (m.g.deep) {
+    const auto &seed = c.deep_perturbation;
+    result["deep_convection"] = {
+      {"scheme", "adiabatic_polytrope_fv_v1"}, {"depth", Config::deep_depth},
+      {"temperature_scale", Config::deep_temperature_scale}, {"bottom_density", 1.}, {"bottom_pressure", 1.},
+      {"vertical_axis", Grid::vertical}, {"gravity_solver", m.g.gravity},
+      {"potential_zero", "lower_face"}, {"reconstruction", "relative"},
+      {"fluid_vertical_boundary", "impenetrable_stress_free_v1"},
+      {"magnetic_vertical_boundary", "bottom_horizontal_top_vertical_v1"},
+      {"forcing_scheme", "deep_fv_pressure_gaussian_v1"}, {"mstar", c.deep_mstar},
+      {"dcool", c.deep_dcool}, {"forcing", c.deep_forcing},
+      {"perturbation", seed}, {"amplitude", c.deep_amplitude},
+      {"perturbation_scheme", seed == "velocity" ? "fourier_sine_squared_v1" :
+                              seed == "bubble" ? "compact_isobaric_sphere_v1" : "none"},
+      {"amplitude_units", seed == "velocity" ? "vertical_velocity_rms_over_vstar" :
+                          seed == "bubble" ? "delta_s_over_cp_at_bubble_center" : "none"}};
+    if (seed == "bubble")
+      result["deep_convection"]["bubble_radius"] = Config::deep_bubble_radius;
+  }
+  if (c.problem == "solar_column")
     result["solar_column"] = {
       {"scheme", "discrete_midpoint_hydrostatic_v1"},
       {"vertical_axis", Grid::vertical}, {"gravity_cgs", Config::solar_gravity_cgs},
@@ -208,11 +227,11 @@ inline Json config_record(const Mesh &m) {
     result["solar_column"]["perturbation"]="snapshot";
     result["solar_column"]["snapshot_sha256"]=c.solar_snapshot_sha256;
   }
-  if (m.g.gravity != 0 && c.solar_perturbation == "isobaric") {
+  if (c.problem == "solar_column" && c.solar_perturbation == "isobaric") {
     result["solar_column"]["perturbation"] = "isobaric_fourier_v1";
     result["solar_column"]["density_amplitude"] = c.solar_density_amplitude;
   }
-  if (m.g.gravity != 0 && m.g.magnetic) {
+  if (c.problem == "solar_column" && m.g.magnetic) {
     result["solar_column"]["magnetic_vertical_boundary"] = "odd_tangential_even_normal_ct_v1";
     if (c.solar_perturbation != "isobaric")
       result["solar_column"]["perturbation"] = c.solar_perturbation;
@@ -285,14 +304,16 @@ struct Clock {
   long long step = 0, rejected = 0, retries = 0;
   int next = 0;
   Json origin = nullptr, restart_parent = nullptr, radiation_budget=nullptr, solar_budget=nullptr;
+  Json deep_budget = nullptr;
 };
-inline Json clock_record(Clock r) {
+inline Json clock_record(const Clock &r) {
   Json result = {{"time", r.time},       {"dt", r.dt},
           {"nstep", r.step},      {"rejected", r.rejected},
           {"retries", r.retries}, {"next_event", r.next},
           {"origin", r.origin},   {"restart_parent", r.restart_parent}};
   if(!r.radiation_budget.is_null())result["radiation_budget"]=r.radiation_budget;
   if (!r.solar_budget.is_null())result["solar_budget"]=r.solar_budget;
+  if (!r.deep_budget.is_null())result["deep_budget"]=r.deep_budget;
   return result;
 }
 inline std::vector<double> pack_field(Mesh &m, int f, int state = 0) {
@@ -430,7 +451,7 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
   bool checkpoint = false;
   for (double t : m.c.checkpoints)
     checkpoint |= near(t, r.time);
-  Json metadata = {{"schema_version", m.c.radiation?5:4},
+  Json metadata = {{"schema_version", m.g.deep ? 6 : m.c.radiation ? 5 : 4},
                    {"build", build_record()},
                    {"build_identity_sha256", hash_text(build_record().dump())},
                    {"binary_sha256", m.binary_sha256},
@@ -443,6 +464,11 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
                    {"source_sha256", MAP_SOURCE_HASH},
                    {"dependency_sha256", MAP_DEPENDENCY_HASH},
                    {"clock", clock_record(r)}};
+  if (m.g.deep) {
+    if (!r.deep_budget.is_object())
+      throw std::runtime_error("missing deep_convection accepted-state budget");
+    metadata["deep_identity_sha256"] = hash_text(metadata.at("config").at("deep_convection").dump());
+  }
   if(m.c.radiation) {
     if(m.radiation_diagnostic_version!=r.step)
       throw std::runtime_error("radiation diagnostics do not match accepted output state");
@@ -550,10 +576,14 @@ inline void publish(Mesh &m, const std::string &dir, int event, Clock r,
 inline Clock restore(Mesh &m, const std::string &path) {
   fs::path mp = fs::absolute(path);
   Json j = read_json(mp);
-  if (j.value("schema_version", 0) != 3 && j.value("schema_version", 0) != 4 && j.value("schema_version", 0) != 5)
+  const int schema = j.value("schema_version", 0);
+  if (schema < 3 || schema > 6)
     throw std::runtime_error("legacy checkpoint requires explicit "
                              "migrate_schema2.py conversion for 2D3V");
-  bool radiation_checkpoint=j.value("schema_version",0)==5;
+  const bool deep_checkpoint = schema == 6;
+  if (deep_checkpoint != m.g.deep)
+    throw std::runtime_error("checkpoint deep_convection problem identity mismatch");
+  bool radiation_checkpoint = schema == 5;
   if(radiation_checkpoint!=m.c.radiation)
     throw std::runtime_error("checkpoint radiation enablement mismatch (schema3/4 mean radiation off)");
   if(radiation_checkpoint && (j.at("config").at("radiation")!=config_record(m).at("radiation") ||
@@ -564,6 +594,10 @@ inline Clock restore(Mesh &m, const std::string &path) {
   if (j.at("fields") != fields(m.g.magnetic))
     throw std::runtime_error("checkpoint field schema mismatch");
   Json old = j.at("config"), now = config_record(m);
+  if (deep_checkpoint &&
+      (!old.contains("deep_convection") || old.at("deep_convection") != now.at("deep_convection") ||
+       j.value("deep_identity_sha256", std::string{}) != hash_text(now.at("deep_convection").dump())))
+    throw std::runtime_error("checkpoint deep_convection physical identity mismatch");
   if(now.contains("problem_initialization") &&
      (!old.contains("problem_initialization") ||
        old.at("problem_initialization")!=now.at("problem_initialization")))
@@ -613,10 +647,15 @@ inline Clock restore(Mesh &m, const std::string &path) {
     if (!rc.at(key).is_number_integer())
       throw std::runtime_error("checkpoint clock integer type mismatch");
   Clock r;
-  if (m.g.gravity != 0) {
+  if (m.c.problem == "solar_column") {
     if (old.at("solar_column") != now.at("solar_column"))
       throw std::runtime_error("checkpoint solar column identity mismatch");
     r.solar_budget = rc.at("solar_budget");
+  }
+  if (deep_checkpoint) {
+    r.deep_budget = rc.at("deep_budget");
+    if (!r.deep_budget.is_object())
+      throw std::runtime_error("invalid deep_convection checkpoint budget");
   }
   if(radiation_checkpoint) {
     r.radiation_budget=rc.at("radiation_budget");

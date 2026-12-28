@@ -1,4 +1,5 @@
 #pragma once
+#include "nd/deep_background.hpp"
 #include "nd/solar_column.hpp"
 namespace map::nd {
 inline Q initial(const double *pos, const Config &c, double time = 0,
@@ -270,17 +271,22 @@ inline void initialize(Mesh &m) {
     }
     Kokkos::deep_copy(states,host);m.g.snapshot_upper=states;
   }
-  const auto solar_cells = initialize_solar_reference(m, eos);
+  const auto reference_cells = m.g.deep ? initialize_deep_reference(m)
+                                        : initialize_solar_reference(m, eos);
   const auto &g = m.g;
+  const DeepPerturbation deep_perturbation(g, m.c);
   for (auto &p : m.packs) {
     auto u = Kokkos::create_mirror_view(p.d.u[0]);
     decltype(u) b[D];
-    for (int a = 0; a < D; ++a)
-      if (g.magnetic)
+    if (g.magnetic)
+      for (int a = 0; a < D; ++a) {
         b[a] = Kokkos::create_mirror_view(p.d.b[0][a]);
+        if (g.deep)
+          Kokkos::deep_copy(b[a], 0.);
+      }
     for (size_t bl = 0; bl < p.blocks.size(); ++bl) {
       auto block = p.blocks[bl];
-      if (g.magnetic)
+      if (g.magnetic && !g.deep)
         for (int a = 0; a < D; ++a) {
           int n[3] = {g.n[0], g.n[1], g.n[2]};
           ++n[a];
@@ -332,10 +338,14 @@ inline void initialize(Mesh &m) {
         // Preserve the established Euler problem definitions: diagnostic/Sod/
         // uniform are point initializations; smooth density has an exact sinc
         // cell average; only KHI uses conservative Gauss quadrature.
-        if (g.gravity != 0) {
+        if (g.deep) {
+          const int cell[3] = {block.start[0] + x[0], block.start[1] + x[1],
+                               block.start[2] + x[2]};
+          avg = deep_perturbation.initial_cell(g, reference_cells(cell[Grid::vertical]), cell);
+        } else if (g.gravity != 0) {
           constexpr int z = Grid::vertical;
           const int i = block.start[z] + x[z];
-          const auto ref = solar_cells(i);
+          const auto ref = reference_cells(i);
           const double phase = (i + .5) / g.global[z];
           const double pulse = m.c.solar_velocity_amplitude *
                                std::exp(-64 * (phase - .5) * (phase - .5));

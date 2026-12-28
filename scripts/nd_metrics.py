@@ -1,4 +1,4 @@
-"""Schema-3/4 raw-field reader and checks for the active D/V production core."""
+"""Raw-field reader and checks for D/V production manifests (schemas 3–6)."""
 import hashlib,json,pathlib
 import h5py
 import numpy as np
@@ -6,6 +6,7 @@ from radiation_arithmetic import qabs_identity_consistent
 
 EOS_TABLE_OVERRIDE=None
 EOS_DEFAULTS={'eos':'ideal_gas','unit_density':1,'unit_length':1,'unit_velocity':1,'eos_table_sha256':'none','eos_atomic_sha256':'none','eos_abundance_sha256':'none','eos_energy_zero':'ideal-gas-thermal-zero'}
+CONSERVATION_TOL = 2e-11
 def set_table_override(path):
     global EOS_TABLE_OVERRIDE
     EOS_TABLE_OVERRIDE=path
@@ -22,14 +23,42 @@ def events(run):
     return out
 
 def is_schema3(run):
-    try:return json.loads(events(run)[0].read_text()).get('schema_version') in (3,4,5)
+    try:return json.loads(events(run)[0].read_text()).get('schema_version') in (3,4,5,6)
     except (ValueError,FileNotFoundError):return False
+
+def validate_deep_metadata(manifest):
+    config = manifest['config']
+    identity = config['deep_convection']
+    if (config['problem'] != 'deep_convection' or config['ndim'] != 3 or
+            config['ncomp'] != 3 or config['eos'] != 'ideal_gas' or
+            config['boundary'] != ['periodic', 'periodic', 'closed'] or
+            config['bounds'][4:] != [0, 2.2] or identity['vertical_axis'] != 2 or
+            identity['gravity_solver'] != -1 or 'solar_column' in config):
+        raise ValueError('invalid deep convection physical identity')
+    encoded = json.dumps(identity, sort_keys=True, separators=(',', ':')).encode()
+    if hashlib.sha256(encoded).hexdigest() != manifest['deep_identity_sha256']:
+        raise ValueError('deep convection physical identity hash mismatch')
+    if identity['forcing_scheme'] != 'deep_fv_pressure_gaussian_v1':
+        raise ValueError('unrecognized deep forcing scheme')
+    budget = manifest['clock']['deep_budget']
+    nz = config['global_shape'][2]
+    for name, count, sign in (
+            ('mass_flux_integral', nz + 1, 0),
+            ('energy_flux_integral', nz + 1, 0),
+            ('heating_integral', nz, 1), ('cooling_integral', nz, -1)):
+        values = np.asarray(budget[name], dtype=float)
+        if (values.shape != (count,) or not np.isfinite(values).all() or
+                np.any(sign * values < 0)):
+            raise ValueError('invalid deep convection budget ' + name)
+    if not np.isfinite([budget['gravity_work_integral'],
+                        budget['gravity_force_integral']]).all():
+        raise ValueError('invalid deep convection gravity budget')
 
 def assemble(manifest):
     p=pathlib.Path(manifest);m=json.loads(p.read_text());c=m['config'];d=c['ndim'];v=c['ncomp']
     if (d,v) not in [(1,1),(1,2),(1,3),(2,2),(2,3),(3,3)]:raise ValueError('illegal D/V')
     if m['schema_version']==3 and c.get('eos','ideal_gas')!='ideal_gas':raise ValueError('schema3 is legacy ideal_gas only')
-    if m['schema_version'] in (4,5):
+    if m['schema_version'] in (4,5,6):
         for key in EOS_DEFAULTS:
             if key not in c:raise ValueError('schema4 EOS identity missing '+key)
     for key in ['unit_density','unit_length','unit_velocity']:
@@ -38,7 +67,11 @@ def assemble(manifest):
     nx,ny,nz=c['global_shape'];bx,by,bz=c['block_shape'];nbx,nby,nbz=nx//bx,ny//by,nz//bz
     expected=[dict(name='rho',index=0,centering='Cell')]+[dict(name='m'+'xyz'[a],index=1+a,centering='Cell') for a in range(v)]+[dict(name='E',index=1+v,centering='Cell')]
     if mag:expected += [dict(name='B'+'xyz'[a],index=2+v+a-d,centering='Cell') for a in range(d,v)]+[dict(name='B'+'xyz'[a]+'Face',centering='Face'+'XYZ'[a]) for a in range(d)]
-    if m['schema_version'] not in (3,4,5) or m['fields']!=expected:raise ValueError('field schema mismatch')
+    if m['schema_version'] not in (3,4,5,6) or m['fields']!=expected:raise ValueError('field schema mismatch')
+    if m['schema_version'] == 6:
+        validate_deep_metadata(m)
+    elif 'deep_convection' in c or c['problem'] == 'deep_convection':
+        raise ValueError('deep convection requires schema6 physical identity')
     arrays={'U':np.full((nv,nz,ny,nx),np.nan)}
     if m['schema_version']==5:
         if 'radiation' not in c or m.get('radiation_diagnostic_state_version')!=m['clock']['nstep']:
@@ -48,7 +81,7 @@ def assemble(manifest):
             raise ValueError('radiation physical identity hash mismatch')
         if c['radiation']['tau_switch']!=.1:raise ValueError('unapproved radiation mixing switch')
         arrays['radiation_diagnostics']=np.full((10,nz,ny,nx),np.nan)
-    elif 'radiation' in c:raise ValueError('schema3/4 must have radiation-off semantics')
+    elif 'radiation' in c:raise ValueError('non-radiating schemas must have radiation-off semantics')
     if mag:
         for a in range(d):
             n=[nx,ny,nz];n[a]+=1;arrays['B'+'xyz'[a]+'Face']=np.full((1,n[2],n[1],n[0]),np.nan)
@@ -177,12 +210,74 @@ def assemble(manifest):
     if 'radiation_diagnostics' in arrays:result['radiation_diagnostics']=arrays['radiation_diagnostics']
     if c['eos'] == 'solar_free_energy_table' and 'solar_column' in c:
         result['temperature_K'] = thermo['T']
-    if mag and 'solar_column' in c:
+    if mag and ('solar_column' in c or 'deep_convection' in c):
         result['B_faces'] = [arrays['B'+'xyz'[axis]+'Face'][0] for axis in range(d)]
     return result
 
+def deep_vertical_momentum(run, initial, final, summary, raw_final, initial_manifest):
+    if summary.get('restart_parent'):
+        initial = assemble(initial_manifest or summary['restart_parent']['manifest'])
+    start_clock = initial['metadata']['clock']
+    end_clock = final['metadata']['clock']
+    if not summary.get('restart_parent') and (start_clock['time'] != 0 or start_clock['nstep'] != 0):
+        raise ValueError('initial raw fields required for independent deep momentum budget')
+    elapsed = end_clock['time'] - start_clock['time']
+    if elapsed < 0:
+        raise ValueError('negative deep momentum budget interval')
+
+    identity = summary['config']['deep_convection']
+    vertical = 1 + identity['vertical_axis']
+    raw_initial = initial['U'][[0, vertical]].sum(axis=(1, 2, 3)) * np.prod(initial['dx'])
+    mass_start, p_start = raw_initial
+    mass_end, p_end = raw_final[[0, vertical]]
+    inventory_scale = max(abs(mass_start), abs(mass_end))
+    if abs(mass_end - mass_start) > CONSERVATION_TOL * inventory_scale:
+        raise ValueError('closed deep raw fields disagree on total mass')
+
+    key = 'gravity_force_integral'
+    start_gravity = start_clock['deep_budget'][key]
+    end_gravity = end_clock['deep_budget'][key]
+    gravity = end_gravity - start_gravity
+    budget = json.loads((pathlib.Path(run) / 'deep_budget.json').read_text())
+    if budget['cumulative'][key] != end_gravity or budget['segment'][key] != gravity:
+        raise ValueError('deep gravity impulse disagrees with raw-field clocks')
+    # The RK mass is conserved at each RHS evaluation with closed normal walls.
+    expected_gravity = identity['gravity_solver'] * elapsed * mass_start
+    gravity_scale = max(abs(expected_gravity), abs(gravity))
+    if not np.isfinite(gravity) or abs(gravity - expected_gravity) > CONSERVATION_TOL * gravity_scale:
+        raise ValueError('deep gravity impulse disagrees with closed-box mass and elapsed time')
+
+    wall = summary['boundary_flux_budget'][vertical]
+    reported = summary['conservation_residual'][vertical]
+    momentum_delta = p_end - p_start
+    closure = momentum_delta + wall - gravity
+    scale = max(abs(p_start), abs(p_end), abs(wall), abs(gravity)) or 1.
+    if not np.isfinite([wall, closure, reported]).all() or (
+            abs(closure - reported) > CONSERVATION_TOL * scale):
+        raise ValueError('deep raw and reported vertical momentum residuals disagree')
+    if abs(closure) > CONSERVATION_TOL * scale:
+        raise ValueError('deep vertical momentum conservation residual')
+    return {'raw_momentum_change': float(momentum_delta),
+            'wall_momentum_flux_integral': wall, 'gravity_force_integral': gravity,
+            'expected_gravity_force_integral': float(expected_gravity),
+            'raw_residual': float(closure), 'reported_residual': reported, 'scale': float(scale),
+            'relative_residual': float(abs(closure) / scale)}
+
 def _audit_raw(run,initial_manifest=None):
-    ev=events(run);data=[assemble(p) for p in ev];s=json.loads((pathlib.Path(run)/'run_summary.json').read_text());last=data[-1];c=s['config'];raw=last['U'];rho=raw[0]
+    ev = events(run)
+    s = json.loads((pathlib.Path(run) / 'run_summary.json').read_text())
+    c = s['config']
+    deep = 'deep_convection' in c
+    if deep:
+        first = last = assemble(ev[0])
+        for path in ev[1:]:
+            last = assemble(path)
+        data = [first, last]
+    else:
+        data = [assemble(path) for path in ev]
+        last = data[-1]
+    raw = last['U']
+    rho = raw[0]
     if not np.isclose(last['metadata']['clock']['time'],s['time'],rtol=0,atol=2e-14):raise ValueError('endpoint time mismatch')
     if not np.isclose(rho.min(),s['min_rho'],rtol=3e-13,atol=1e-14 if c.get('eos','ideal_gas')=='ideal_gas' else 0):raise ValueError('online/raw rho mismatch')
     if not np.isclose(last['p'].min(),s['min_p'],rtol=3e-12,atol=1e-14 if c.get('eos','ideal_gas')=='ideal_gas' else 0):raise ValueError('online/raw pressure mismatch')
@@ -190,7 +285,10 @@ def _audit_raw(run,initial_manifest=None):
     volume=np.prod(last['dx'][:c['ndim']]);sums=raw.reshape(raw.shape[0],-1).sum(axis=1)*volume
     if not np.allclose(sums,np.array(s['final_integrals'])[:len(sums)],rtol=2e-12,atol=2e-13):raise ValueError('online/raw integrals mismatch')
     residual=np.array(s['conservation_residual']);scale=np.maximum(1,np.abs(s['initial_integrals'][:len(residual)]))
-    if np.max(np.abs(residual)/scale)>2e-11:raise ValueError('conservation budget residual')
+    if deep:
+        momentum = deep_vertical_momentum(run, data[0], last, s, sums, initial_manifest)
+        scale[1 + c['deep_convection']['vertical_axis']] = momentum['scale']
+    if np.max(np.abs(residual)/scale)>CONSERVATION_TOL:raise ValueError('conservation budget residual')
     physical=c.get('eos','ideal_gas')!='ideal_gas'
     relative_mass_energy=None
     solar_budget = None
@@ -224,6 +322,8 @@ def _audit_raw(run,initial_manifest=None):
     result = dict(physical_mass_energy_relative=relative_mass_energy,status='pass',checks=['raw_schema_hashes_coverage','shared_periodic_faces','raw_positivity','raw_face_divergence','online_raw_integrals','conservation_budget'],ndim=c['ndim'],ncomp=c['ncomp'],events=len(ev),divB_normalized=last['divB_normalized'],conservation_relative=float(np.max(np.abs(residual)/scale)))
     if solar_budget is not None:
         result['solar_budget'] = solar_budget
+    if deep:
+        result['deep_vertical_momentum_budget'] = momentum
     return result
 
 def entropy_error(run):
@@ -245,6 +345,7 @@ def _compare_fields(run,reference,kind='compare'):
         if ca.get(k,default)!=cb.get(k,default):raise ValueError('comparison config mismatch '+k)
     if ca.get('radiation')!=cb.get('radiation'):raise ValueError('comparison radiation config mismatch')
     if ca.get('solar_column')!=cb.get('solar_column'):raise ValueError('comparison solar config mismatch')
+    if ca.get('deep_convection')!=cb.get('deep_convection'):raise ValueError('comparison deep config mismatch')
     if abs(a['metadata']['clock']['time']-b['metadata']['clock']['time'])>1e-13:raise ValueError('comparison time mismatch')
     if kind=='backend':
         sa=json.loads((pathlib.Path(run)/'run_summary.json').read_text());sb=json.loads((pathlib.Path(reference)/'run_summary.json').read_text())
@@ -288,6 +389,8 @@ def restart_initial_check(run, initial_manifest=None):
         if canonical_eos_config(s['config'])[key]!=canonical_eos_config(c)[key]:raise ValueError('restart initial configuration mismatch '+key)
     if s['config'].get('solar_column') != c.get('solar_column'):
         raise ValueError('restart initial solar configuration mismatch')
+    if s['config'].get('deep_convection') != c.get('deep_convection'):
+        raise ValueError('restart initial deep configuration mismatch')
     volume = np.prod(initial['dx'][:c['ndim']])
     u = initial['U'].reshape(initial['U'].shape[0], -1)
     values = list(u.sum(axis=1) * volume)
