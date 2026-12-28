@@ -183,6 +183,9 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
     angles = rt::make_angles(rule, c.at("quadrature").value("polar", 4));
   dist::Medium medium(g);
   dist::Boundary boundary(g, angles.size());
+  auto input_temperature = Kokkos::create_mirror_view(medium.temperature);
+  auto input_chi = Kokkos::create_mirror_view(medium.chi);
+  auto input_boundary = Kokkos::create_mirror_view(boundary.incoming);
   fs::path path = c.at("medium_h5").get<std::string>();
   if (path.is_relative())
     path = input.parent_path() / path;
@@ -219,10 +222,10 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
       bc.insert(bc.begin(), angles.size());
       auto incoming = read_slab(f.id, "boundary", bf, bs, bc);
       for (size_t p = 0; p < b.ids.size(); ++p) {
-        medium.temperature(b.pack, b.slot, p) = t[p];
-        medium.chi(b.pack, b.slot, p) = chi[p];
+        input_temperature(b.pack, b.slot, p) = t[p];
+        input_chi(b.pack, b.slot, p) = chi[p];
         for (int q = 0; q < angles.size(); ++q)
-          boundary.incoming(q, b.pack, b.slot, p) =
+          input_boundary(q, b.pack, b.slot, p) =
               incoming[q * b.ids.size() + p];
       }
     }
@@ -233,7 +236,10 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
   dist::coordinated(g.comm, error);
   if (const char *inject = std::getenv("MAP_RT_INVALID_RANK"))
     if (g.rank == std::atoi(inject) && !g.ids.empty())
-      dist::at(medium.chi, g, 0) = -1;
+      dist::at(input_chi, g, 0) = -1;
+  Kokkos::deep_copy(medium.temperature, input_temperature);
+  Kokkos::deep_copy(medium.chi, input_chi);
+  Kokkos::deep_copy(boundary.incoming, input_boundary);
   const double initialization = init.seconds();
   auto result = [&]() {
     try {
@@ -247,6 +253,9 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
       throw;
     }
   }();
+  const auto out_qabs = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.Qabs);
+  const auto out_qdiv = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.Qdiv);
+  const auto out_flux = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.F);
   double local_energy[6] = {}, global_energy[6] = {};
   double volume = 1;
   for (int d = 0; d < rt::dimensions; ++d)
@@ -259,8 +268,8 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
       if (!g.periodic[d] && (v[d] == 0 || v[d] == g.n[d] - 1))
         interior = false;
     if (interior) {
-      double q = dist::get(result.Qabs, g, i),
-             qd = dist::get(result.Qdiv, g, i);
+      double q = dist::get(out_qabs, g, i),
+             qd = dist::get(out_qdiv, g, i);
       local_energy[0] += q * volume;
       local_energy[1] += qd * volume;
       local_energy[4] += std::abs(q) * volume;
@@ -273,7 +282,7 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
           if (e != d && !g.periodic[e] && (v[e] == 0 || v[e] == g.n[e] - 1))
             face = false;
         if (face) {
-          double flux = result.F(a[0], a[1], a[2], d) * (v[d] == 0 ? -1 : 1) *
+          double flux = out_flux(a[0], a[1], a[2], d) * (v[d] == 0 ? -1 : 1) *
                         volume / g.dx[d];
           local_energy[2] += flux;
           local_energy[3] += std::abs(flux);
@@ -323,27 +332,32 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
         Qd(count), F(count * 3), coords(count * 3), indices(count * 3),
         owned(count * 3), bc(count * angles.size()),
         I(options.output_intensity ? count * angles.size() : 0);
+    const auto out_source = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), medium.source);
+    const auto out_J = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.J);
+    dist::Rays::HostMirror out_intensity;
+    if (options.output_intensity)
+      out_intensity = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.intensity);
     std::vector<long long> blockids(count), owners(count, g.rank);
     for (size_t i = 0; i < count; ++i) {
       auto a = g.address[i];
-      t[i] = dist::get(medium.temperature, g, i);
-      chi[i] = dist::get(medium.chi, g, i);
-      B[i] = dist::get(medium.source, g, i);
-      J[i] = dist::get(result.J, g, i);
-      Q[i] = dist::get(result.Qabs, g, i);
-      Qd[i] = dist::get(result.Qdiv, g, i);
+      t[i] = dist::get(input_temperature, g, i);
+      chi[i] = dist::get(input_chi, g, i);
+      B[i] = dist::get(out_source, g, i);
+      J[i] = dist::get(out_J, g, i);
+      Q[i] = dist::get(out_qabs, g, i);
+      Qd[i] = dist::get(out_qdiv, g, i);
       auto v = g.coord(g.ids[i]);
       blockids[i] = g.block_of(g.ids[i]);
       for (int d = 0; d < 3; ++d) {
-        F[i * 3 + d] = result.F(a[0], a[1], a[2], d);
+        F[i * 3 + d] = out_flux(a[0], a[1], a[2], d);
         coords[i * 3 + d] = g.coordinate(d, v[d]);
         indices[i * 3 + d] = v[d];
         owned[i * 3 + d] = a[d];
       }
       for (int q = 0; q < angles.size(); ++q) {
-        bc[q * count + i] = boundary.incoming(q, a[0], a[1], a[2]);
+        bc[q * count + i] = input_boundary(q, a[0], a[1], a[2]);
         if (options.output_intensity)
-          I[q * count + i] = result.intensity(q, a[0], a[1], a[2]);
+          I[q * count + i] = out_intensity(q, a[0], a[1], a[2]);
       }
     }
     std::vector<long long> seam_offsets{0}, seam_ids;
@@ -378,11 +392,14 @@ int execute_v2(const json &c, const fs::path &input, const fs::path &dir,
              {"Qdiv", &Qd}})
       write(f.id, item.first, {count}, item.second->data());
     if (options.shared_face_heating) {
+      const auto out_qface = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.Qface);
+      const auto out_weight = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.mixing_w);
+      const auto out_qrad = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.Qrad);
       std::vector<double> qface(count), wrad(count), qrad(count), valid(count);
       for (size_t i = 0; i < count; ++i) {
-        qface[i] = dist::get(result.Qface, g, i);
-        wrad[i] = dist::get(result.mixing_w, g, i);
-        qrad[i] = dist::get(result.Qrad, g, i);
+        qface[i] = dist::get(out_qface, g, i);
+        wrad[i] = dist::get(out_weight, g, i);
+        qrad[i] = dist::get(out_qrad, g, i);
         valid[i] = dist::material_center(g, g.coord(g.ids[i]));
       }
       write(f.id, "Qface", {count}, qface.data());

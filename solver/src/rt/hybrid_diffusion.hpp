@@ -115,10 +115,7 @@ public:
   Kokkos::View<double *> pull(Kokkos::View<double *> own, int epoch) {
     exchange->all_view(own, epoch);
     Kokkos::View<double *> remote("hybrid_received_scalar", ids.size());
-    auto host = Kokkos::create_mirror_view(remote);
-    for (size_t i = 0; i < ids.size(); ++i)
-      host(i) = exchange->halo.at(ids[i]);
-    Kokkos::deep_copy(remote, host);
+    exchange->receive_into(remote);
     return remote;
   }
 };

@@ -17,11 +17,11 @@ int main(int argc, char **argv) {
   try {
     map::LoadedSolarTable owner;
     map::LoadedFreeEnergyTable potential_owner;
-    map::GeneralEos eos;
+    map::HostGeneralEos eos;
     if (potential) {
       potential_owner = map::load_free_energy_table(argv[2], argv[3]);
       eos.kind = 3;
-      eos.potential = potential_owner.views;
+      eos.potential = potential_owner.host_views;
       if (argc == 6) {
         eos.unit_density = std::stod(argv[4]);
         eos.unit_velocity = std::stod(argv[5]);
@@ -38,7 +38,7 @@ int main(int argc, char **argv) {
     } else {
       owner = map::load_solar_table(argv[1], argv[2]);
       eos.kind = 2;
-      eos.table = owner.views;
+      eos.table = owner.host_views;
     }
     std::cout << std::setprecision(17);
     char mode;

@@ -34,6 +34,8 @@ inline Binding bind(MPI_Comm node, int requested, const std::string &mode,
     s << "GPU-";
     static const char *hex = "0123456789abcdef";
     for (int k = 0; k < 16; ++k) {
+      if (k == 4 || k == 6 || k == 8 || k == 10)
+        s << '-';
       unsigned char x = prop.uuid.bytes[k];
       s << hex[x >> 4] << hex[x & 15];
     }

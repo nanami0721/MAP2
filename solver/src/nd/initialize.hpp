@@ -2,7 +2,7 @@
 #include "nd/solar_column.hpp"
 namespace map::nd {
 inline Q initial(const double *pos, const Config &c, double time = 0,
-                 const GeneralEos &eos = GeneralEos{}) {
+                 const HostGeneralEos &eos = HostGeneralEos{}) {
   constexpr double pi = 3.14159265358979323846;
   double x = pos[0], y = pos[1], z = pos[2];
   Q q;
@@ -96,7 +96,7 @@ inline Q initial(const double *pos, const Config &c, double time = 0,
         q[1 + a] = a == 0 ? (left ? vl[test - 1] : vr[test - 1]) : 0;
         q[QB + a] = m ? mag[a] : 0;
       }
-      GeneralEos benchmark;
+      HostGeneralEos benchmark;
       benchmark.kind = 1;
       benchmark.unit_density = c.unit_density;
       benchmark.unit_velocity = c.unit_velocity;
@@ -232,6 +232,7 @@ inline double potential(double x, double y) {
   return .001 * std::max(.3 - std::sqrt(x * x + y * y), 0.);
 }
 inline void initialize(Mesh &m) {
+  const auto eos = m.host_eos();
   constexpr double qx[4] = {-.8611363115940526, -.3399810435848563,
                             .3399810435848563, .8611363115940526},
                    qw[4] = {.3478548451374538, .6521451548625461,
@@ -261,7 +262,7 @@ inline void initialize(Mesh &m) {
     for(int i=0;i<m.c.nx;++i) {
       const double *q=&raw[4*i];
       double rho=q[0]/m.c.unit_density;
-      auto th=m.g.eos.from_rho_T(rho,q[1]);
+      auto th=eos.from_rho_T(rho,q[1]);
       if(th.status!=GeneralStatus::ok || !finite(q[2]) || !finite(q[3]))
         throw std::runtime_error("inadmissible upper reservoir state");
       host(i,0)=rho; host(i,1)=q[2]/m.c.unit_velocity;
@@ -269,8 +270,8 @@ inline void initialize(Mesh &m) {
     }
     Kokkos::deep_copy(states,host);m.g.snapshot_upper=states;
   }
-  initialize_solar_reference(m);
-  auto g = m.g;
+  const auto solar_cells = initialize_solar_reference(m, eos);
+  const auto &g = m.g;
   for (auto &p : m.packs) {
     auto u = Kokkos::create_mirror_view(p.d.u[0]);
     decltype(u) b[D];
@@ -315,7 +316,7 @@ inline void initialize(Mesh &m) {
                     pos[d] += .5 * (1 + qx[i]) * g.dx[d];
                     w *= .5 * qw[i];
                   }
-                v += w * initial(pos, m.c, 0, g.eos)[QB + a];
+                v += w * initial(pos, m.c, 0, eos)[QB + a];
               }
             }
             b[a](bl, 0, x[2] + ghost(2), x[1] + ghost(1), x[0] + G) = v;
@@ -334,7 +335,7 @@ inline void initialize(Mesh &m) {
         if (g.gravity != 0) {
           constexpr int z = Grid::vertical;
           const int i = block.start[z] + x[z];
-          const auto ref = g.solar_cells(i);
+          const auto ref = solar_cells(i);
           const double phase = (i + .5) / g.global[z];
           const double pulse = m.c.solar_velocity_amplitude *
                                std::exp(-64 * (phase - .5) * (phase - .5));
@@ -357,7 +358,7 @@ inline void initialize(Mesh &m) {
             const size_t cell=(plane*m.c.ny+block.start[1]+x[1])*m.c.nx+block.start[0]+x[0];
             const double *raw=&snapshot[(2+V)*cell];
             avg[RHO]=raw[0]/m.c.unit_density;
-            const auto th=g.eos.from_rho_T(avg[RHO],raw[1]);
+            const auto th=eos.from_rho_T(avg[RHO],raw[1]);
             if(th.status!=GeneralStatus::ok || !finite(raw[2]) || !finite(raw[3]) || (V==3 && !finite(raw[4])))
               throw std::runtime_error("inadmissible solar snapshot state");
             avg[EN]=avg[RHO]*th.e;
@@ -375,7 +376,7 @@ inline void initialize(Mesh &m) {
                 .20 * std::sin(7. * horizontal_phase + 2.37) +
                 .12 * std::sin(11. * horizontal_phase + .53);
             avg[RHO] *= 1. + m.c.solar_density_amplitude * envelope * envelope * pattern;
-            const auto th = g.eos.from_rho_p(avg[RHO], ref.pressure);
+            const auto th = eos.from_rho_p(avg[RHO], ref.pressure);
             if (th.status != GeneralStatus::ok)
               throw std::runtime_error("isobaric solar seed left the admitted EOS domain");
             avg[EN] = avg[RHO] * th.e;
@@ -393,7 +394,7 @@ inline void initialize(Mesh &m) {
           double center[3] = {lower[0], lower[1], lower[2]};
           for (int d = 0; d < D; ++d)
             center[d] += .5 * g.dx[d];
-          Q q = initial(center, m.c, 0, g.eos);
+          Q q = initial(center, m.c, 0, eos);
           if (m.c.problem == "smooth_advection") {
             constexpr double pi = 3.14159265358979323846;
             double bounds_hi[3] = {m.c.xmax, m.c.ymax, m.c.zmax}, sinc = 1;
@@ -403,7 +404,7 @@ inline void initialize(Mesh &m) {
             }
             q[0] = 1 + (q[0] - 1) * sinc;
           }
-          avg = conserved(q, g.eos, false);
+          avg = conserved(q, eos, false);
         } else {
           int quadrature = 1;
           for (int d = 0; d < D; ++d)
@@ -417,7 +418,7 @@ inline void initialize(Mesh &m) {
               pos[d] += .5 * (1 + qx[i]) * g.dx[d];
               w *= .5 * qw[i];
             }
-            Q uc = conserved(initial(pos, m.c, 0, g.eos), g.eos, g.magnetic);
+            Q uc = conserved(initial(pos, m.c, 0, eos), eos, g.magnetic);
             for (int v = 0; v < NQ; ++v)
               avg[v] += w * uc[v];
           }

@@ -11,9 +11,9 @@ int main(int argc, char **argv) {
   int result = 0;
   try {
     auto owner = map::load_solar_table(argv[1], argv[2]);
-    map::GeneralEos eos;
+    map::HostGeneralEos eos;
     eos.kind = 2;
-    eos.table = owner.views;
+    eos.table = owner.host_views;
     double rho0 = std::stod(argv[3]), T0 = std::stod(argv[4]),
            amp = std::stod(argv[5]);
     int steps = std::stoi(argv[6]);

@@ -14,18 +14,18 @@ int main(int argc, char **argv) {
     map::GeneralEos eos;
     eos.kind = 2;
     eos.table = owner.views;
+    map::HostGeneralEos host_eos;
+    host_eos.kind = 2;
+    host_eos.table = owner.host_views;
     constexpr int n = 512, repeats = 2048;
     Kokkos::View<double *[3]> samples("benchmark_samples", n);
     auto host = Kokkos::create_mirror_view(samples);
     // Deterministic equal-index strata over all admitted Cartesian cells.
     // Invalid physical states are excluded by the frozen mask, not timed as
     // cheap failed queries or silently substituted after timing starts.
-    auto valid = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{},
-                                                     owner.views.valid);
-    auto logrho = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{},
-                                                      owner.views.logrho);
-    auto logT = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{},
-                                                    owner.views.logT);
+    const auto &valid = owner.host_views.valid;
+    const auto &logrho = owner.host_views.logrho;
+    const auto &logT = owner.host_views.logT;
     size_t total = 0;
     for (size_t i = 0; i + 1 < valid.extent(0); ++i)
       for (size_t j = 0; j + 1 < valid.extent(1); ++j)
@@ -49,7 +49,7 @@ int main(int argc, char **argv) {
                               fraction * logrho(ir + 1)),
                T = std::exp(fraction * logT(jt) +
                             (1 - fraction) * logT(jt + 1));
-        auto q = eos.from_rho_T(rho, T);
+        auto q = host_eos.from_rho_T(rho, T);
         if (q.status != map::GeneralStatus::ok)
           throw std::runtime_error(
               "benchmark sample outside validated table domain");

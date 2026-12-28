@@ -294,10 +294,12 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
                                          : (g.magnetic && !finite(at(p.b[s][d], b, 0, x))))
           ++bad;
         long long reasons[4] = {0, 0, 0, 0};
+        long long hlld_pressure_rejections = 0;
         double signal_scale = 0;
         Q f = g.magnetic
                   ? riemann<d, 1>(ql, qr, d, g.eos, true, first, fb, bad,
-                                  &signal_scale, g.hlld, reasons)
+                                  &signal_scale, g.hlld, reasons, false, true,
+                                  &hlld_pressure_rejections)
                   : riemann<d, 0>(ql, qr, d, g.eos, false, first, fb, bad,
                                   nullptr, false, reasons, g.hlle, !g.davis);
         if (g.magnetic && solar_vertical_boundary)
@@ -358,6 +360,8 @@ inline void face_flux_axis(DevicePack p, int s, Grid g, bool first,
           for (int cause = 0; cause < 4; ++cause)
             if (reasons[cause])
               Kokkos::atomic_add(&flags(2 + cause), reasons[cause]);
+        if (flags.extent(0) >= 7 && hlld_pressure_rejections)
+          Kokkos::atomic_add(&flags(6), hlld_pressure_rejections);
       });
 }
 inline void face_flux(DevicePack p, int s, Grid g, bool first,

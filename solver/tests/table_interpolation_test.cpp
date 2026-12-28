@@ -1,6 +1,45 @@
 #include "eos/general.hpp"
 #include <iostream>
 #include <utility>
+// Send host-computed inverse targets to the default execution space. On a
+// CUDA build these queries use the resident device table and separate storage.
+int check_device_eos(const map::HostGeneralEos &host_eos,
+                     map::GeneralEos device_eos, double rho, double T) {
+  const auto forward = host_eos.from_rho_T(rho, T);
+  if (forward.status != map::GeneralStatus::ok)
+    return 1;
+  const map::GeneralThermo expected[] = {
+      forward, host_eos.from_rho_e(rho, forward.e),
+      host_eos.from_rho_p(rho, forward.p)};
+  const double e = forward.e, p = forward.p;
+  Kokkos::View<map::GeneralThermo *> device("table_execution_space_check", 3);
+  Kokkos::parallel_for(
+      "table_execution_space_check", 1, KOKKOS_LAMBDA(int) {
+        device(0) = device_eos.from_rho_T(rho, T);
+        device(1) = device_eos.from_rho_e(rho, e);
+        device(2) = device_eos.from_rho_p(rho, p);
+      });
+  const auto actual =
+      Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{}, device);
+  using Thermo = map::GeneralThermo;
+  const auto fields = {&Thermo::p, &Thermo::e, &Thermo::T, &Thermo::ne,
+                       &Thermo::cs2, &Thermo::cv, &Thermo::p_rho, &Thermo::p_T,
+                       &Thermo::e_rho};
+  int bad = 0;
+  for (int i = 0; i < 3; ++i) {
+    const auto &a = actual(i), &b = expected[i];
+    bad += a.status != map::GeneralStatus::ok ||
+           b.status != map::GeneralStatus::ok || a.available != b.available;
+    for (auto field : fields) {
+      // e_rho can vanish by cancellation. Scale it by the natural derivative.
+      const double scale =
+          field == &Thermo::e_rho ? std::abs(b.e) / rho : std::abs(b.*field);
+      bad += !std::isfinite(a.*field) ||
+             std::abs(a.*field - b.*field) > 1e-9 * scale;
+    }
+  }
+  return bad;
+}
 // A manufactured potential isolates interpolation and inverse behavior from
 // microphysics data. Keep this in the normal table test entry point.
 int check_free_energy_table() {
@@ -46,17 +85,14 @@ int check_free_energy_table() {
   Kokkos::deep_copy(jets, jh);
   Kokkos::deep_copy(electrons, eh);
   Kokkos::deep_copy(mask, mh);
-  map::GeneralEos eos;
+  map::HostGeneralEos eos;
   eos.kind = 3;
-  eos.potential.logrho = x;
-  eos.potential.logT = y;
-  eos.potential.jets = jets;
-  eos.potential.electrons = electrons;
-  eos.potential.valid = mask;
+  eos.potential = {xh, yh, jh, eh, mh};
   int bad = 0;
   double worst = 0;
-  for (auto units :
-       {std::pair<double, double>{1., 1.}, {1e-7, 1e6}, {3.17e-12, 2.31e7}}) {
+  const std::pair<double, double> unit_systems[] = {
+      {1., 1.}, {1e-7, 1e6}, {3.17e-12, 2.31e7}};
+  for (const auto &units : unit_systems) {
     eos.unit_density = units.first;
     eos.unit_velocity = units.second;
     double v2 = units.second * units.second;
@@ -67,12 +103,13 @@ int check_free_energy_table() {
              r = rc / units.first;
       auto q = eos.from_rho_T(r, T);
       bad += q.status != map::GeneralStatus::ok;
-      worst =
-          std::max({worst, std::abs(q.p * units.first * v2 / (rc * R * T) - 1),
-                    std::abs(q.e * v2 / (shift + Cv * T) - 1),
-                    std::abs(q.cv * v2 / Cv - 1),
-                    std::abs(q.cs2 * v2 / (R * T * (1 + R / Cv)) - 1),
-                    std::abs(q.ne / (rc * 1e23) - 1)});
+      const double errors[] = {std::abs(q.p * units.first * v2 / (rc * R * T) - 1),
+                               std::abs(q.e * v2 / (shift + Cv * T) - 1),
+                               std::abs(q.cv * v2 / Cv - 1),
+                               std::abs(q.cs2 * v2 / (R * T * (1 + R / Cv)) - 1),
+                               std::abs(q.ne / (rc * 1e23) - 1)};
+      for (double error : errors)
+        worst = std::max(worst, error);
       for (auto inverse : {eos.from_rho_e(r, q.e), eos.from_rho_p(r, q.p)})
         bad += inverse.status != map::GeneralStatus::ok ||
                std::abs(inverse.T / T - 1) > 1e-7;
@@ -112,7 +149,7 @@ int check_free_energy_table() {
     rh(i, 4) = nt - 1;
   }
   Kokkos::deep_copy(ranges, rh);
-  eos.potential.ranges = ranges;
+  eos.potential.ranges = rh;
   double r = std::exp(xh(2));
   for (int j : {15, 17}) {
     double T = std::exp(yh(j));
@@ -139,6 +176,10 @@ int check_free_energy_table() {
   for (auto q : {eos.from_rho_T(r, T), eos.from_rho_e(r, shift + Cv * T),
                  eos.from_rho_p(r, r * R * T)})
     bad += q.status != map::GeneralStatus::ok || std::abs(q.T / T - 1) > 1e-7;
+  map::GeneralEos device_eos;
+  device_eos.kind = 3;
+  device_eos.potential = {x, y, jets, electrons, mask, ranges};
+  bad += check_device_eos(eos, device_eos, r, T);
   bad += worst > 1e-6;
   std::cout << "free_energy_table_test failures=" << bad
             << " max_forward=" << worst << "\n";
@@ -178,9 +219,13 @@ int main(int argc, char **argv) {
     Kokkos::deep_copy(temp, th);
     Kokkos::deep_copy(field, fh);
     Kokkos::deep_copy(valid, vh);
-    map::GeneralEos eos;
+    map::HostGeneralEos eos;
     eos.kind = 2;
-    eos.table = {rho, temp, field, valid};
+    eos.table = {rh, th, fh, vh};
+    map::GeneralEos device_eos;
+    device_eos.kind = 2;
+    device_eos.table = {rho, temp, field, valid};
+    bad += check_device_eos(eos, device_eos, 1e-12, 7000);
     double worst = 0;
     for (int k = 0; k < 100; ++k) {
       double r = std::exp(rh(0) + (.001 + .998 * k / 99.) * (rh(2) - rh(0))),
@@ -273,7 +318,7 @@ int main(int argc, char **argv) {
     ranges_h(1, 1) = 4;
     ranges_h(1, 2) = 5;
     Kokkos::deep_copy(ranges, ranges_h);
-    eos.table.ranges = ranges;
+    eos.table.ranges = ranges_h;
     bad += eos.from_rho_e(std::exp(rh(1)), 1.5 * R * 3000).status !=
            map::GeneralStatus::invalid;
     eos.table.ranges = {};

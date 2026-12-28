@@ -24,35 +24,35 @@ int main(int argc, char **argv) {
       d::Medium medium(geometry);
       auto angles = rt::make_angles();
       d::Boundary boundary(geometry, angles.size());
+      auto host_temperature = Kokkos::create_mirror_view(medium.temperature);
+      auto host_chi = Kokkos::create_mirror_view(medium.chi);
+      auto host_boundary = Kokkos::create_mirror_view(boundary.incoming);
       double temperature = 6000 + 1000 * (worldrank % 2);
-      double B = rt::sigma_sb / rt::pi * std::pow(temperature, 4);
-      for (size_t i = 0; i < geometry.ids.size(); ++i) {
-        d::at(medium.temperature, geometry, i) = temperature;
-        d::at(medium.chi, geometry, i) = 1e-14;
-        auto a = geometry.address[i];
-        for (int q = 0; q < angles.size(); ++q)
-          boundary.incoming(q, a[0], a[1], a[2]) = B;
-      }
       d::PlanCache cache(geometry);
       for (int iteration = 0; iteration < 2; ++iteration) {
         temperature += 250;
-        B = rt::sigma_sb / rt::pi * std::pow(temperature, 4);
+        const double B = rt::sigma_sb / rt::pi * std::pow(temperature, 4);
         for (size_t i = 0; i < geometry.ids.size(); ++i) {
-          d::at(medium.temperature, geometry, i) = temperature;
-          d::at(medium.chi, geometry, i) = (iteration + 1) * 1e-14;
+          d::at(host_temperature, geometry, i) = temperature;
+          d::at(host_chi, geometry, i) = (iteration + 1) * 1e-14;
           auto a = geometry.address[i];
           for (int q = 0; q < angles.size(); ++q)
-            boundary.incoming(q, a[0], a[1], a[2]) = B;
+            host_boundary(q, a[0], a[1], a[2]) = B;
         }
+        Kokkos::deep_copy(medium.temperature, host_temperature);
+        Kokkos::deep_copy(medium.chi, host_chi);
+        Kokkos::deep_copy(boundary.incoming, host_boundary);
         auto result = d::solve(geometry, medium, angles, boundary, &cache);
+        const auto host_J = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result.J);
         for (size_t i = 0; i < geometry.ids.size(); ++i) {
-          if (std::abs(d::get(result.J, geometry, i) / B - 1) > 1e-9)
+          if (std::abs(d::get(host_J, geometry, i) / B - 1) > 1e-9)
             throw std::runtime_error("split communicator equilibrium mismatch");
         }
         auto uncached = d::solve(geometry, medium, angles, boundary);
+        const auto uncached_J = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), uncached.J);
         for (size_t i = 0; i < geometry.ids.size(); ++i)
-          if (std::abs(d::get(result.J, geometry, i) -
-                       d::get(uncached.J, geometry, i)) /
+          if (std::abs(d::get(host_J, geometry, i) -
+                       d::get(uncached_J, geometry, i)) /
                   B >
               1e-12)
             throw std::runtime_error("cache medium refresh mismatch");

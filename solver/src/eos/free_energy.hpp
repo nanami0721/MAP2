@@ -3,16 +3,17 @@
 namespace map {
 // f and every source derivative are specific Helmholtz energy in cgs.
 // Node jet index is d_x*3+d_y, x=ln rho_cgs, y=ln T.
-struct FreeEnergyTableViews {
-  Kokkos::View<const double *, Kokkos::MemoryTraits<Kokkos::Unmanaged>> logrho,
+template <class MemorySpace> struct FreeEnergyTableViews {
+  Kokkos::View<const double *, MemorySpace,
+               Kokkos::MemoryTraits<Kokkos::Unmanaged>> logrho,
       logT;
-  Kokkos::View<const double ***, Kokkos::LayoutRight,
+  Kokkos::View<const double ***, Kokkos::LayoutRight, MemorySpace,
                Kokkos::MemoryTraits<Kokkos::Unmanaged>>
       jets, electrons;
-  Kokkos::View<const unsigned char **, Kokkos::LayoutRight,
+  Kokkos::View<const unsigned char **, Kokkos::LayoutRight, MemorySpace,
                Kokkos::MemoryTraits<Kokkos::Unmanaged>>
       valid;
-  Kokkos::View<const int **, Kokkos::LayoutRight,
+  Kokkos::View<const int **, Kokkos::LayoutRight, MemorySpace,
                Kokkos::MemoryTraits<Kokkos::Unmanaged>>
       ranges;
 };
@@ -39,8 +40,8 @@ KOKKOS_INLINE_FUNCTION bool potential_coordinate(double &v, double lo,
 KOKKOS_INLINE_FUNCTION bool potential_near(double x, double node) {
   return absd(x - node) <= 8 * 2.2204460492503131e-16 * maxd(1., absd(node));
 }
-KOKKOS_INLINE_FUNCTION int
-potential_interval(double x, decltype(FreeEnergyTableViews::logrho) axis) {
+template <class Axis>
+KOKKOS_INLINE_FUNCTION int potential_interval(double x, const Axis &axis) {
   int lo = 0, hi = axis.extent(0) - 1;
   while (hi - lo > 1) {
     int mid = (lo + hi) / 2;
@@ -84,9 +85,10 @@ KOKKOS_INLINE_FUNCTION void cubic_weights(double x, double h, double out[4]) {
   out[2] = 3 * x2 - 2 * x3;
   out[3] = (-x2 + x3) * h;
 }
+template <class MemorySpace>
 KOKKOS_INLINE_FUNCTION FreeEnergySample
-sample_free_energy(const FreeEnergyTableViews &v, double rho, double T,
-                   int fixed_i = -1, int fixed_j = -1) {
+sample_free_energy(const FreeEnergyTableViews<MemorySpace> &v, double rho,
+                   double T, int fixed_i = -1, int fixed_j = -1) {
   FreeEnergySample a;
   if (!finite(rho) || !finite(T)) {
     a.status = FreeEnergySample::nonfinite;

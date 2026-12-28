@@ -33,6 +33,10 @@ struct FaceGrid {
     return (Id(v[2])*n[1]+v[1])*n[0]+v[0];
   }
 };
+struct ColumnSegment {
+  Id top;
+  int cells, slot;
+};
 struct FacePlan {
   const Geometry &g;
   const int category_count; // six legacy or eight quadratic position classes per axis
@@ -51,6 +55,9 @@ struct FacePlan {
   Kokkos::View<double *> source,chi,intensity;
   Kokkos::View<int *[3]> addresses;
   Kokkos::View<int **,Kokkos::LayoutRight> face_at_node,minus_node;
+  Kokkos::View<int *> material_centers;
+  Kokkos::View<const ColumnSegment *> column_segments;
+  Kokkos::View<double *> segment_offsets;
   long long initial_messages=0;
   double initial_wait=0;
   int category(const std::array<int,3> &v) const {
@@ -218,10 +225,9 @@ struct FacePlan {
     source=Kokkos::View<double *>("rt_face_source",combined + material_halo_ids.size());
     chi=Kokkos::View<double *>("rt_face_chi",combined + material_halo_ids.size());
     intensity=Kokkos::View<double *>("rt_face_center_intensity",combined);
-    addresses=decltype(addresses)("rt_face_owned_addresses",g.ids.size());
-    auto ha=Kokkos::create_mirror_view(addresses);
-    for(size_t i=0;i<g.ids.size();++i)for(int d=0;d<3;++d)ha(i,d)=g.address[i][d];
-    Kokkos::deep_copy(addresses,ha);
+    addresses = owned_addresses(g);
+    if (!g.periodic[dimensions-1])
+      initialize_columns();
     face_at_node=decltype(face_at_node)("rt_face_at_anchor",g.ids.size(),dimensions);
     auto hf=Kokkos::create_mirror_view(face_at_node);
     for(size_t i=0;i<g.ids.size();++i)for(int d=0;d<dimensions;++d)hf(i,d)=-1;
@@ -237,43 +243,35 @@ struct FacePlan {
     for(const auto &rank:divergence_exchange->receive)for(Id id:rank){halo_index[id]=divergence_halo_ids.size();divergence_halo_ids.push_back(id);}
     minus_node=decltype(minus_node)("rt_face_minus_anchor",g.ids.size(),dimensions);
     auto hm=Kokkos::create_mirror_view(minus_node);
+    material_centers = decltype(material_centers)("rt_face_material_center", g.ids.size());
+    auto valid = Kokkos::create_mirror_view(material_centers);
     for(size_t i=0;i<g.ids.size();++i) {
       auto v=g.coord(g.ids[i]);
+      valid(i) = material_center(g,v);
       for(int d=0;d<dimensions;++d) {
-        hm(i,d)=0;if(!material_center(g,v))continue;
+        hm(i,d)=0;if(!valid(i))continue;
         auto u=v;u[d]=(u[d]-1+g.n[d])%g.n[d];Id id=g.index(u);
         auto local=g.local_index.find(id);
         hm(i,d)=local!=g.local_index.end()?local->second:-1-halo_index.at(id);
       }
     }
     Kokkos::deep_copy(minus_node,hm);
+    Kokkos::deep_copy(material_centers,valid);
   }
   void fill_combined(Kokkos::View<double *> own, Kokkos::View<double *> combined,
                      int epoch, bool material = false) {
     stencil_exchange->all_view(own, epoch);
-    // Owned centers remain in execution memory; MPI stages halo values only.
-    Kokkos::parallel_for("rt_face_copy_owned", int(g.ids.size()),
-                        KOKKOS_LAMBDA(int i) { combined(i) = own(i); });
-    auto halo = Kokkos::View<double *>("rt_face_received_halo", halo_ids.size());
-    auto h = Kokkos::create_mirror_view(halo);
-    for (size_t i = 0; i < halo_ids.size(); ++i)
-      h(i) = stencil_exchange->halo.at(halo_ids[i]);
-    Kokkos::deep_copy(halo, h);
-    int offset = g.ids.size();
-    Kokkos::parallel_for("rt_face_copy_halo", int(halo_ids.size()),
-                        KOKKOS_LAMBDA(int i) { combined(offset + i) = halo(i); });
-    Kokkos::fence();
+    // Keep owned centers on the device and stage only MPI halos.
+    const int offset = g.ids.size();
+    auto centers = Kokkos::subview(combined, std::make_pair(0, offset));
+    Kokkos::deep_copy(centers, own);
+    auto halo = Kokkos::subview(combined, std::make_pair(offset, offset + int(halo_ids.size())));
+    stencil_exchange->receive_into(halo);
     if (material && material_exchange) {
       material_exchange->all_view(own, epoch);
-      auto extra = Kokkos::View<double *>("rt_face_received_material", material_halo_ids.size());
-      auto values = Kokkos::create_mirror_view(extra);
-      for (size_t i = 0; i < material_halo_ids.size(); ++i)
-        values(i) = material_exchange->halo.at(material_halo_ids[i]);
-      Kokkos::deep_copy(extra, values);
       const int start = offset + halo_ids.size();
-      Kokkos::parallel_for("rt_face_copy_material_halo", int(extra.extent(0)),
-                          KOKKOS_LAMBDA(int i) { combined(start + i) = extra(i); });
-      Kokkos::fence();
+      auto extra = Kokkos::subview(combined, std::make_pair(start, start + int(material_halo_ids.size())));
+      material_exchange->receive_into(extra);
     }
   }
   void initialize(const Medium &m, const Angles &a, Results &r) {
@@ -415,47 +413,98 @@ struct FacePlan {
       r.face_interpolation[q] = sum_interpolation_counts(interpolation_counts);
     r.face_seconds += timer.seconds();
   }
-  // Each vertical block segment owns its per-column integral. Only the
-  // segment totals cross MPI ranks. Within each segment scan from the top.
+  // The geometry records each owned column segment and its position in
+  // the rank-spanning column. Both integrations are top-to-bottom to keep
+  // the existing summation order.
+  void initialize_columns() {
+    constexpr int z = dimensions - 1;
+    const int columns = (z > 0 ? g.n[0] : 1) * (z > 1 ? g.n[1] : 1);
+    segment_offsets = decltype(segment_offsets)("rt_column_segment_offsets", columns * g.nb[z]);
+    std::vector<ColumnSegment> segments;
+    for (int id : g.local_blocks) {
+      const auto &block = g.blocks[id];
+      auto begin = block.begin, end = block.end;
+      for (int d = 0; d < dimensions; ++d)
+        if (!g.periodic[d]) {
+          begin[d] = std::max(begin[d], 1);
+          end[d] = std::min(end[d], g.n[d] - 1);
+        }
+      const int cells = end[z] - begin[z];
+      if (cells <= 0)
+        continue;
+      end[z] = begin[z] + 1;
+      for (int j = begin[1]; j < end[1]; ++j)
+        for (int i = begin[0]; i < end[0]; ++i) {
+          std::array<int,3> v{i, j, begin[2]};
+          v[z] += cells - 1;
+          const Id top = g.index(v);
+          const int slot = ((v[z] - 1) / g.block_shape[z]) * columns + int(top % columns);
+          segments.push_back({top, cells, slot});
+        }
+    }
+    Kokkos::View<ColumnSegment *> device("rt_column_segments", segments.size());
+    auto host = Kokkos::create_mirror_view(device);
+    std::copy(segments.begin(), segments.end(), host.data());
+    Kokkos::deep_copy(device, host);
+    column_segments = device;
+  }
   void column_depth(const Medium &m, Results &r) const {
     constexpr int z = dimensions - 1;
     const int columns = (z > 0 ? g.n[0] : 1) * (z > 1 ? g.n[1] : 1);
     const double dz = g.dx[z];
-    std::vector<double> over(columns * g.nb[z], 0.);
-    auto chi = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), m.chi);
-    auto depth = Kokkos::create_mirror_view(r.heating_depth);
-    for (int block : g.local_blocks) {
-      const auto &ids = g.blocks[block].ids;
-      for (auto it = ids.rbegin(); it != ids.rend(); ++it) {
-        const auto v = g.coord(*it);
-        if (!material_center(g, v)) continue;
-        const auto a = g.address[g.local_index.at(*it)];
-        auto &sum = over[((v[z]-1)/g.block_shape[z])*columns + int(*it % columns)];
-        const double dt = chi(a[0],a[1],a[2]) * dz;
-        depth(a[0],a[1],a[2]) = sum + .5*dt;
-        sum += dt;
-      }
-    }
-    if (g.nb[z] > 1) {
-      checkmpi(MPI_Allreduce(MPI_IN_PLACE, over.data(), int(over.size()),
+    const bool split = g.nb[z] > 1;
+    auto segments = column_segments;
+    auto offsets = segment_offsets;
+    auto lookup = global_lookup;
+    auto addresses = this->addresses;
+    auto chi = m.chi;
+    auto depth = r.heating_depth;
+    if (split)
+      Kokkos::deep_copy(offsets, 0.);
+    Kokkos::parallel_for("rt_column_depth_owned_segments", int(segments.extent(0)),
+        KOKKOS_LAMBDA(int i) {
+          const auto segment = segments(i);
+          double sum = 0.;
+          Id id = segment.top;
+          for (int k = 0; k < segment.cells; ++k, id -= columns) {
+            const int local = lookup(id);
+            const int p = addresses(local, 0), b = addresses(local, 1), n = addresses(local, 2);
+            const double dt = chi(p, b, n) * dz;
+            depth(p, b, n) = sum + .5 * dt;
+            sum += dt;
+          }
+          if (split)
+            offsets(segment.slot) = sum;
+        });
+    if (!split)
+      return;
+    if (g.size > 1) {
+      auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), offsets);
+      checkmpi(MPI_Allreduce(MPI_IN_PLACE, host.data(), int(host.size()),
                              MPI_DOUBLE, MPI_SUM, g.comm), g.comm);
-      for (int col=0; col<columns; ++col) {
-        double sum=0;
-        for (int k=g.nb[z]-1; k>=0; --k) {
-          auto &segment=over[k*columns+col];
-          const double dt=segment;
-          segment=sum;
-          sum+=dt;
-        }
-      }
-      for (size_t i=0; i<g.ids.size(); ++i) {
-        const auto v=g.coord(g.ids[i]);
-        if (!material_center(g,v)) continue;
-        const auto a=g.address[i];
-        depth(a[0],a[1],a[2]) += over[((v[z]-1)/g.block_shape[z])*columns + int(g.ids[i]%columns)];
-      }
+      Kokkos::deep_copy(offsets, host);
     }
-    Kokkos::deep_copy(r.heating_depth,depth);
+    const int vertical_segments = g.nb[z];
+    Kokkos::parallel_for("rt_column_depth_above_segment", columns,
+        KOKKOS_LAMBDA(int col) {
+          double sum = 0.;
+          for (int k = vertical_segments - 1; k >= 0; --k) {
+            auto &offset = offsets(k * columns + col);
+            const double dt = offset;
+            offset = sum;
+            sum += dt;
+          }
+        });
+    Kokkos::parallel_for("rt_column_depth_apply_offsets", int(segments.extent(0)),
+        KOKKOS_LAMBDA(int i) {
+          const auto segment = segments(i);
+          const double offset = offsets(segment.slot);
+          Id id = segment.top;
+          for (int k = 0; k < segment.cells; ++k, id -= columns) {
+            const int local = lookup(id);
+            depth(addresses(local, 0), addresses(local, 1), addresses(local, 2)) += offset;
+          }
+        });
   }
   void finish(const Medium &m, Results &r) {
     Kokkos::Timer timer;
@@ -466,11 +515,7 @@ struct FacePlan {
     auto addresses = this->addresses;
     Kokkos::View<double *> halo_flux("rt_received_face_flux", divergence_halo_ids.size());
     auto minus_node = this->minus_node;
-    Kokkos::View<int *> valid("rt_face_material_center", g.ids.size());
-    auto hv = Kokkos::create_mirror_view(valid);
-    for (size_t i = 0; i < g.ids.size(); ++i)
-      hv(i) = material_center(g, g.coord(g.ids[i]));
-    Kokkos::deep_copy(valid, hv);
+    const auto valid = material_centers;
     for (int d = 0; d < dimensions; ++d) {
       Kokkos::parallel_for("rt_face_flux_pack", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
         int f = face_at_node(i, d);
@@ -478,10 +523,7 @@ struct FacePlan {
       });
       Kokkos::fence();
       divergence_exchange->all_view(own, d);
-      auto hh = Kokkos::create_mirror_view(halo_flux);
-      for (size_t i = 0; i < divergence_halo_ids.size(); ++i)
-        hh(i) = divergence_exchange->halo.at(divergence_halo_ids[i]);
-      Kokkos::deep_copy(halo_flux, hh);
+      divergence_exchange->receive_into(halo_flux);
       double h = g.dx[d];
       Kokkos::parallel_for("rt_face_heating_divergence", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
         if (!valid(i))

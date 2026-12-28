@@ -4,6 +4,7 @@
 #include "nd/io.hpp"
 #include "nd/radiation.hpp"
 #include "nd/solar_diagnostics.hpp"
+#include <Kokkos_Profiling_ScopedRegion.hpp>
 #include <iomanip>
 #include <iostream>
 #include <sys/resource.h>
@@ -20,6 +21,15 @@ struct RunOptions {
 };
 } // namespace map
 namespace map::nd {
+struct TimedPhase {
+  Kokkos::Profiling::ScopedRegion region;
+  double &seconds;
+  double start = MPI_Wtime();
+
+  TimedPhase(const char *label, double &total) : region(label), seconds(total) {}
+  ~TimedPhase() { seconds += MPI_Wtime() - start; }
+};
+
 inline void run(const RunOptions &request) {
   RunOptions o = request;
   double launch = MPI_Wtime();
@@ -119,11 +129,18 @@ inline void run(const RunOptions &request) {
         throw std::runtime_error("injection field is disabled");
     }
   }
-  Kokkos::View<long long *> flags("flux_flags", 6);
+  Kokkos::View<long long *> flags("flux_flags", 7);
   long long reconstruction = 0, pure_radiation_timestep_rejections=0,
             other_step_rejections=0, accepted_fluid_safety_steps=0;
   std::array<long long, 4> fallback_causes{};
+  long long hlld_pressure_rejections = 0;
   bool injected = false;
+  // Record host dispatch time and existing synchronizations without inserting
+  // fences. Device kernel and copy durations come from the backend timeline.
+  struct {
+    double radiation_evaluate = 0, radiation_apply = 0, fluid_flux_ct = 0,
+           fluid_update = 0, state_checks = 0;
+  } phases;
   double initial_seconds = MPI_Wtime() - launch, start = MPI_Wtime(),
          compute = 0, output_seconds = 0, accepted_attempt_seconds=0, rejected_attempt_seconds=0;
   long long startstep = r.step, lastsample = -1;
@@ -178,6 +195,7 @@ inline void run(const RunOptions &request) {
   // Share its diagnostics and exclusive audit across both output directories.
   long long last_radiation_output_step = -1, last_solar_profile_step = -1;
   auto publish_state = [&](int event) {
+    const Kokkos::Profiling::ScopedRegion region("MAP endpoint diagnostics and I/O");
     if (radiation && last_radiation_output_step != r.step) {
       radiation->refresh_output(r.step);
       last_radiation_output_step = r.step;
@@ -204,6 +222,7 @@ inline void run(const RunOptions &request) {
       MPI_Barrier(MPI_COMM_WORLD);
       start = MPI_Wtime();
       compute = output_seconds = accepted_attempt_seconds = rejected_attempt_seconds = 0;
+      phases = {};
       halo.seconds = shared.seconds = 0;
       if(radiation)radiation->reset_performance();
     }
@@ -256,6 +275,7 @@ inline void run(const RunOptions &request) {
           std::string radiation_error;
           bool local_timestep_only=false;
           try {
+            const TimedPhase phase("MAP radiation evaluate", phases.radiation_evaluate);
             radiation_rhs=radiation->evaluate(stage,r.step,retry,stage);
             if (stage == 0) {
               const double guard = solar && m.c.radiation_fixed_dt == 0.
@@ -301,18 +321,21 @@ inline void run(const RunOptions &request) {
           }
         }
         const bool shift_lower_pressure = m.g.lower_pressure_target > 0. && !m.g.uniform_lower_pressure;
-        if (!thermal_only && shift_lower_pressure) {
-          for (auto &p : m.packs)
-            reconstruct(p.d, stage, m.g, fluid_safety_retry);
-          m.g.lower_pressure_shift = lower_pressure_shift(m, stage);
-        }
-        if(!thermal_only)for (auto &p : m.packs) {
-          if (!shift_lower_pressure)
-            reconstruct(p.d, stage, m.g, fluid_safety_retry);
-          face_flux(p.d, stage, m.g, fluid_safety_retry, flags,
-                    o.inject_reconstruction && r.step == 0 && stage == 0 &&
-                        m.rank == 0);
-          edges(p.d, stage, m.g, fluid_safety_retry, flags);
+        if (!thermal_only) {
+          const TimedPhase phase("MAP fluid reconstruction, flux and CT EMF", phases.fluid_flux_ct);
+          if (shift_lower_pressure) {
+            for (auto &p : m.packs)
+              reconstruct(p.d, stage, m.g, fluid_safety_retry);
+            m.g.lower_pressure_shift = lower_pressure_shift(m, stage);
+          }
+          for (auto &p : m.packs) {
+            if (!shift_lower_pressure)
+              reconstruct(p.d, stage, m.g, fluid_safety_retry);
+            face_flux(p.d, stage, m.g, fluid_safety_retry, flags,
+                      o.inject_reconstruction && r.step == 0 && stage == 0 &&
+                          m.rank == 0);
+            edges(p.d, stage, m.g, fluid_safety_retry, flags);
+          }
         }
         if(!thermal_only)shared.fill(stage);
         auto flux = thermal_only?std::array<double,NU>{}:physical_flux(m);
@@ -341,9 +364,15 @@ inline void run(const RunOptions &request) {
         }
         for (int v = 0; v < NU; ++v)
           attempt_budget[v] += .5 * dt * flux[v];
-        if(!thermal_only)for (auto &p : m.packs)
-          update(p.d, stage, m.g, dt);
-        if(radiation)radiation->apply(radiation_rhs,stage,dt,thermal_only,radiation_energy);
+        if (!thermal_only) {
+          const TimedPhase phase("MAP fluid and CT update", phases.fluid_update);
+          for (auto &p : m.packs)
+            update(p.d, stage, m.g, dt);
+        }
+        if (radiation) {
+          const TimedPhase phase("MAP radiation apply", phases.radiation_apply);
+          radiation->apply(radiation_rhs, stage, dt, thermal_only, radiation_energy);
+        }
         bool inject = o.inject_rank >= 0 && stage + 1 == o.mhd_inject_stage &&
                       (!injected || o.inject_persistent);
         if (inject) {
@@ -408,8 +437,11 @@ inline void run(const RunOptions &request) {
           injected = true;
         }
         halo.fill(stage + 1);
-        check = statistics(m, stage + 1, stage == 1,
-                           stage == 1 && !o.benchmark_quiet);
+        {
+          const TimedPhase phase("MAP fluid EOS and state checks", phases.state_checks);
+          check = statistics(m, stage + 1, stage == 1,
+                             stage == 1 && !o.benchmark_quiet);
+        }
         if (o.inject_eos_nonconverged)
           m.g.eos.inverse_max_iterations = 96;
         auto h =
@@ -440,12 +472,13 @@ inline void run(const RunOptions &request) {
         }
       }
       auto h = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{}, flags);
-      std::array<long long, 5> counts{h(0), h(2), h(3), h(4), h(5)};
-      MPI_Allreduce(MPI_IN_PLACE, counts.data(), 5, MPI_LONG_LONG, MPI_SUM,
+      std::array<long long, 6> counts{h(0), h(2), h(3), h(4), h(5), h(6)};
+      MPI_Allreduce(MPI_IN_PLACE, counts.data(), counts.size(), MPI_LONG_LONG, MPI_SUM,
                     MPI_COMM_WORLD);
       reconstruction += counts[0];
       for (int k = 0; k < 4; ++k)
         fallback_causes[k] += counts[1 + k];
+      hlld_pressure_rejections += counts[5];
       if(radiation&&failed)radiation->finalize_attempt(r.step,retry,false);
       if (!failed) {
         double actual_energy_change=0;
@@ -684,6 +717,12 @@ inline void run(const RunOptions &request) {
        {"packs", m.c.packs}},
       m.size);
   Json radiation_performance=radiation?gather(radiation->performance_record(),m.size):Json(nullptr);
+  const Json timings = gather({{"rank", m.rank},
+      {"radiation_evaluate", phases.radiation_evaluate},
+      {"radiation_apply", phases.radiation_apply},
+      {"fluid_reconstruction_flux_ct", phases.fluid_flux_ct},
+      {"fluid_ct_update", phases.fluid_update},
+      {"state_checks", phases.state_checks}}, m.size);
   struct rusage usage{};
   getrusage(RUSAGE_SELF,&usage);
   long long peak_bytes=usage.ru_maxrss;
@@ -722,6 +761,7 @@ inline void run(const RunOptions &request) {
          {"accepted_attempt_seconds",times[3]},{"rejected_attempt_seconds",times[4]},
          {"rejected_attempt_time_fraction",(times[3]+times[4])>0?times[4]/(times[3]+times[4]):0.},
          {"io_seconds", times[2]},
+         {"host_phase_seconds_by_rank", timings},
          {"radiation_performance_by_rank",radiation_performance},
          {"radiation_energy_workspace",{{"owner","driver run()"},
            {"bytes_local_rank",radiation_energy.bytes()},
@@ -761,6 +801,7 @@ inline void run(const RunOptions &request) {
            {"HLLD_star_or_degeneracy", fallback_causes[1]},
            {"HLLC_star_or_degeneracy", fallback_causes[2]},
            {"first_order_retry_HLLE", fallback_causes[3]}}},
+         {"hlld_star_pressure_rejections", hlld_pressure_rejections},
          {"energy_correction_count", 0},
          {"memory", memory},
          {"origin", r.origin},

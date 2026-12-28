@@ -22,7 +22,16 @@ if [[ $dim != 2 || $comp != 3 ]];then build_name=$preset-${dim}d${comp}v;fi
 source_hash=$(python3 "$root/scripts/source_hash.py" "$root/solver")
 dep_hash=$(python3 -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$root/solver/dependencies.lock")
 args=(-U'MPI_*' -DMPI_CXX_COMPILER="$(command -v mpicxx)" -DMAP_SOURCE_SHA256="$source_hash" -DMAP_DEPENDENCY_SHA256="$dep_hash" -S "$root/solver" -B "$root/build/step2/$build_name" -DMAP_NDIM="$dim" -DMAP_NCOMP="$comp" -DMAP_KOKKOS_SOURCE="$deps/deps/kokkos-4.5.01" -DHDF5_ROOT="$deps/install/hdf5")
-case "$preset" in cpu-serial-debug)args+=(-DCMAKE_BUILD_TYPE=Debug);;cpu-serial-release)args+=(-DCMAKE_BUILD_TYPE=Release);;cuda-debug|cuda-release)args+=(-DMAP_ENABLE_CUDA=ON -DCMAKE_CXX_COMPILER="$deps/deps/kokkos-4.5.01/bin/nvcc_wrapper");if [[ $preset == cuda-debug ]];then args+=(-DCMAKE_BUILD_TYPE=Debug);else args+=(-DCMAKE_BUILD_TYPE=Release);fi;;*)echo "Unknown preset" >&2;exit 2;;esac
+case "$preset" in
+ cpu-serial-debug) args+=(-DCMAKE_BUILD_TYPE=Debug);;
+ cpu-serial-release) args+=(-DCMAKE_BUILD_TYPE=Release);;
+ cuda-debug|cuda-release|cuda-solar-release)
+  args+=(-DMAP_ENABLE_CUDA=ON -DCMAKE_CXX_COMPILER="$deps/deps/kokkos-4.5.01/bin/nvcc_wrapper")
+  if [[ $preset == cuda-debug ]];then args+=(-DCMAKE_BUILD_TYPE=Debug);else args+=(-DCMAKE_BUILD_TYPE=Release);fi
+  if [[ $preset == cuda-solar-release ]];then args+=(-DMAP_SOLAR_CUDA_DISABLE_FMA=ON);fi
+  ;;
+ *) echo "Unknown preset $preset" >&2;exit 2;;
+esac
 "$cmake_bin" "${args[@]}"
 "$cmake_bin" --build "$root/build/step2/$build_name" --parallel "${BUILD_JOBS:-8}"
 

@@ -57,31 +57,32 @@ KOKKOS_INLINE_FUNCTION bool canonical_coordinate(double &x, double lo,
 KOKKOS_INLINE_FUNCTION bool near_coordinate(double x, double node) {
   return absd(x - node) <= 8 * 2.2204460492503131e-16 * maxd(1., absd(node));
 }
-struct SolarTableViews {
-  Kokkos::View<const double *, Kokkos::MemoryTraits<Kokkos::Unmanaged>> logrho,
+template <class MemorySpace> struct SolarTableViews {
+  Kokkos::View<const double *, MemorySpace,
+               Kokkos::MemoryTraits<Kokkos::Unmanaged>> logrho,
       logT;
-  Kokkos::View<const double ***, Kokkos::LayoutRight,
+  Kokkos::View<const double ***, Kokkos::LayoutRight, MemorySpace,
                Kokkos::MemoryTraits<Kokkos::Unmanaged>>
       logfields;
-  Kokkos::View<const unsigned char **, Kokkos::LayoutRight,
+  Kokkos::View<const unsigned char **, Kokkos::LayoutRight, MemorySpace,
                Kokkos::MemoryTraits<Kokkos::Unmanaged>>
       valid;
-  Kokkos::View<const int **, Kokkos::LayoutRight,
+  Kokkos::View<const int **, Kokkos::LayoutRight, MemorySpace,
                Kokkos::MemoryTraits<Kokkos::Unmanaged>>
       ranges;
 };
-struct GeneralEos {
-  SolarTableViews table;
-  FreeEnergyTableViews potential;
+template <class MemorySpace> struct GeneralEosIn {
+  SolarTableViews<MemorySpace> table;
+  FreeEnergyTableViews<MemorySpace> potential;
   int inverse_max_iterations = 96;
   int kind = 0; // ideal_gas=0, hydrogen_saha=1; unavailable tables fail closed.
   double gamma = 5. / 3, unit_density = 1, unit_length = 1, unit_velocity = 1;
   static constexpr double kb = 1.380649e-16, h = 6.62607015e-27;
   static constexpr double me = 9.1093837139e-28, mh = 1.6735575e-24;
   static constexpr double chi = 13.598434599702 * 1.602176634e-12;
-  KOKKOS_INLINE_FUNCTION GeneralEos() = default;
+  KOKKOS_INLINE_FUNCTION GeneralEosIn() = default;
   // Preserve legacy test and ideal numerical interfaces.
-  KOKKOS_INLINE_FUNCTION GeneralEos(double g) : gamma(g) {}
+  KOKKOS_INLINE_FUNCTION GeneralEosIn(double g) : gamma(g) {}
   KOKKOS_INLINE_FUNCTION CgsUnitAdapter units() const {
     return {unit_density, unit_length, unit_velocity};
   }
@@ -659,4 +660,7 @@ struct GeneralEos {
     return from_rho_p(rho, p).status == GeneralStatus::ok;
   }
 };
+using EosDeviceMemory = Kokkos::DefaultExecutionSpace::memory_space;
+using GeneralEos = GeneralEosIn<EosDeviceMemory>;
+using HostGeneralEos = GeneralEosIn<Kokkos::HostSpace>;
 } // namespace map

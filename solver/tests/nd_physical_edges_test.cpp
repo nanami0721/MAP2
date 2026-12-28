@@ -43,7 +43,13 @@ int main(int argc, char **argv) {
       Kokkos::deep_copy(fields, fh);
       Kokkos::deep_copy(valid, vh);
       g.eos.table = {rho, T, fields, valid};
-      auto base = g.eos.from_rho_T(1e-17, 1500);
+      const auto eos = g.eos;
+      Kokkos::View<GeneralThermo> base_device("base_thermodynamic_state");
+      Kokkos::parallel_for(
+          "physical_edges_base_state", Kokkos::RangePolicy<>(0, 1),
+          KOKKOS_LAMBDA(int) { base_device() = eos.from_rho_T(1e-17, 1500); });
+      const auto base = Kokkos::create_mirror_view_and_copy(
+          Kokkos::HostSpace{}, base_device)();
       bad += base.status != GeneralStatus::ok;
       for (int masked = 0; masked < 2; ++masked) {
         Kokkos::View<long long *> flags("flags", 6);

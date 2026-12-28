@@ -22,7 +22,9 @@ KOKKOS_INLINE_FUNCTION bool legal(const Q &q, const GeneralEos &eos) {
     return q[0] > 1e-12 && q[EN] > 1e-12;
   return q[0] > 0 && q[EN] > 0 && eos.valid_rho_p(q[0], q[EN]);
 }
-KOKKOS_INLINE_FUNCTION Q conserved(const Q &q, const GeneralEos &eos,
+template <class MemorySpace>
+KOKKOS_INLINE_FUNCTION Q conserved(const Q &q,
+                                   const GeneralEosIn<MemorySpace> &eos,
                                    bool magnetic,
                                    const GeneralThermo *cached = nullptr) {
   Q u;
@@ -85,7 +87,8 @@ KOKKOS_INLINE_FUNCTION Q flux(const Q &q, int d, const GeneralEos &eos,
 KOKKOS_INLINE_FUNCTION bool hlld_flux(const Q &l, const Q &r, int d,
                                       const GeneralEos &eos, double sl,
                                       double sr, const Q &ul, const Q &ur,
-                                      const Q &fl, const Q &fr, Q &result) {
+                                      const Q &fl, const Q &fr, Q &result,
+                                      long long *pressure_rejections = nullptr) {
   double bn = l[QB + d], bl2 = 0, br2 = 0;
   for (int a = 0; a < V; ++a) {
     bl2 += l[QB + a] * l[QB + a];
@@ -100,10 +103,12 @@ KOKKOS_INLINE_FUNCTION bool hlld_flux(const Q &l, const Q &r, int d,
   double pts = (dr * ptl - dl * ptr + dl * dr * (r[1 + d] - l[1 + d])) / den;
   if (!finite(sm) || !finite(pts) || sm < sl || sm > sr)
     return false;
-  Q us[2], qs[2], fs[2];
-  double root[2], sa[2];
+  Q us[2], alfven_invariant[2];
+  double root[2], sa[2], thermal[2];
+  double sign = bn >= 0 ? 1 : -1;
+  bool admissible_star_pressure = true;
   for (int side = 0; side < 2; ++side) {
-    Q q = side ? r : l, u = side ? ur : ul, f = side ? fr : fl;
+    const Q &q = side ? r : l, &u = side ? ur : ul;
     double sk = side ? sr : sl, v = q[1 + d], delta = sk - sm;
     if (absd(delta) <= 1e-14 * maxd(absd(sk) + absd(sm), 1e-300))
       return false;
@@ -115,77 +120,88 @@ KOKKOS_INLINE_FUNCTION bool hlld_flux(const Q &l, const Q &r, int d,
     // branch; no division by Bn or cancellation of those speeds is required.
     if (absd(Dn) <= 1e-14 * maxd(q[0] * (sk - v) * (sk - v) + bn * bn, 1e-300))
       return false;
-    Q st;
+    root[side] = Kokkos::sqrt(rho);
+    double direction = side ? 1 : -1;
+    double signed_alfven = direction * absd(bn) / root[side];
+    sa[side] = sm + signed_alfven;
+    Q &st = us[side];
     st[0] = rho;
-    double vb = 0, vsbs = 0;
+    double vb = 0, vsbs = 0, transverse = 0, magnetic_pressure_twice = 0;
+    double energy_coupling = bn / (rho * delta);
+    double magnetic_factor = Dn / (rho * delta * delta);
+    double invariant_factor = (sm - v) / (delta + signed_alfven);
     for (int a = 0; a < V; ++a) {
       double va = a == d ? sm : q[1 + a] - bn * q[QB + a] * (sm - v) / Dn;
       double ba =
           a == d ? bn : q[QB + a] * (q[0] * (sk - v) * (sk - v) - bn * bn) / Dn;
       st[1 + a] = rho * va;
       st[QB + a] = ba;
-      qs[side][1 + a] = va;
-      qs[side][QB + a] = ba;
       vb += q[1 + a] * q[QB + a];
       vsbs += va * ba;
+      magnetic_pressure_twice += ba * ba;
+      if (a != d) {
+        // Complete the square in the single-star thermal energy. The
+        // combination va + energy_coupling * ba equals its upstream value.
+        double coupled_velocity = q[1 + a] + energy_coupling * q[QB + a];
+        transverse += rho * coupled_velocity * coupled_velocity +
+                      magnetic_factor * ba * ba;
+        // Factor Dn in sqrt(rho) * va + direction * sign(Bn) * ba.
+        // The remaining denominator adds two speeds of the same sign.
+        alfven_invariant[side][a] =
+            root[side] * q[1 + a] +
+            direction * sign * q[QB + a] * (1 + invariant_factor);
+      }
     }
-    st[EN] = ((sk - v) * u[EN] - (q[EN] + .5 * (side ? br2 : bl2)) * v +
-              pts * sm + bn * (vb - vsbs)) /
-             delta;
-    double kin = 0, mag = 0;
-    for (int a = 0; a < V; ++a) {
-      kin += st[1 + a] * st[1 + a] / rho;
-      mag += st[QB + a] * st[QB + a];
-    }
-    auto thermo = eos.from_rho_e(rho, (st[EN] - .5 * (kin + mag)) / rho);
-    if (thermo.status != GeneralStatus::ok)
+    // Both fast waves use the same total pressure. If magnetic pressure
+    // alone exhausts it, the implied gas pressure cannot be positive.
+    admissible_star_pressure &= pts > .5 * magnetic_pressure_twice;
+    const double pt = side ? ptr : ptl;
+    st[EN] = ((sk - v) * u[EN] - pt * v + pts * sm + bn * (vb - vsbs)) / delta;
+    double energy_base = ((sk - v) * u[EN] - pt * v + pts * sm +
+                          bn * (vb - sm * bn)) / delta;
+    thermal[side] = energy_base - .5 * (rho * sm * sm + bn * bn + transverse);
+    if (eos.from_rho_e(rho, thermal[side] / rho).status != GeneralStatus::ok)
       return false;
-    us[side] = st;
-    root[side] = Kokkos::sqrt(rho);
-    sa[side] = sm + (side ? 1 : -1) * absd(bn) / root[side];
+  }
+  if (sa[0] >= 0 || sa[1] <= 0) {
+    int side = sa[0] >= 0 ? 0 : 1;
+    const Q &u = side ? ur : ul, &f = side ? fr : fl;
+    double sk = side ? sr : sl;
     for (int n = 0; n < NQ; ++n)
-      fs[side][n] = f[n] + sk * (st[n] - u[n]);
+      result[n] = f[n] + sk * (us[side][n] - u[n]);
+  } else {
+    int side = sm >= 0 ? 0 : 1;
+    double rho = us[side][0], sum = root[0] + root[1];
+    double kin = rho * sm * sm, mag = bn * bn, vbss = sm * bn;
+    result[0] = rho * sm;
+    for (int a = 0; a < V; ++a) {
+      double vd = sm, bd = bn;
+      if (a != d) {
+        double wl = alfven_invariant[0][a], wr = alfven_invariant[1][a];
+        vd = (wl + wr) / sum;
+        bd = sign * (root[0] * wr - root[1] * wl) / sum;
+        kin += rho * vd * vd;
+        mag += bd * bd;
+        vbss += vd * bd;
+      }
+      result[1 + a] = result[0] * vd + (a == d ? pts : 0) - bn * bd;
+      result[QB + a] = sm * bd - bn * vd;
+    }
+    // Alfven jumps preserve internal energy. The physical flux in the
+    // double-star state is the sum of the two Rankine–Hugoniot jumps.
+    double energy = thermal[side] + .5 * (kin + mag);
+    if (eos.from_rho_e(rho, (energy - .5 * (kin + mag)) / rho).status !=
+        GeneralStatus::ok)
+      return false;
+    result[EN] = sm * (energy + pts) - bn * vbss;
   }
-  if (sa[0] >= 0) {
-    result = fs[0];
-    return true;
-  }
-  if (sa[1] <= 0) {
-    result = fs[1];
-    return true;
-  }
-  double sign = bn >= 0 ? 1 : -1, sum = root[0] + root[1], vd[V], bd[V],
-         vbss = 0;
-  for (int a = 0; a < V; ++a) {
-    vd[a] = (root[0] * qs[0][1 + a] + root[1] * qs[1][1 + a] +
-             sign * (qs[1][QB + a] - qs[0][QB + a])) /
-            sum;
-    bd[a] = (root[0] * qs[1][QB + a] + root[1] * qs[0][QB + a] +
-             sign * root[0] * root[1] * (qs[1][1 + a] - qs[0][1 + a])) /
-            sum;
-    vbss += vd[a] * bd[a];
-  }
-  int side = sm >= 0 ? 0 : 1;
-  Q ss = us[side];
-  double vbs = 0;
-  for (int a = 0; a < V; ++a) {
-    vbs += qs[side][1 + a] * qs[side][QB + a];
-    ss[1 + a] = ss[0] * vd[a];
-    ss[QB + a] = bd[a];
-  }
-  ss[EN] = us[side][EN] + (side ? 1 : -1) * root[side] * sign * (vbs - vbss);
-  double kin = 0, mag = 0;
-  for (int a = 0; a < V; ++a) {
-    kin += ss[1 + a] * ss[1 + a] / ss[0];
-    mag += ss[QB + a] * ss[QB + a];
-  }
-  if (eos.from_rho_e(ss[0], (ss[EN] - .5 * (kin + mag)) / ss[0]).status !=
-      GeneralStatus::ok)
-    return false;
-  for (int n = 0; n < NQ; ++n) {
-    result[n] = fs[side][n] + sa[side] * (ss[n] - us[side][n]);
+  for (int n = 0; n < NQ; ++n)
     if (!finite(result[n]))
       return false;
+  if (!admissible_star_pressure) {
+    if (pressure_rejections)
+      ++*pressure_rejections;
+    return false;
   }
   return true;
 }
@@ -195,7 +211,8 @@ riemann(const Q &l, const Q &r, int d, const GeneralEos &eos, bool magnetic,
         bool force, long long &fallback, long long &fail,
         double *signal_scale = nullptr, bool use_hlld = false,
         long long *reasons = nullptr, bool configured_hlle = false,
-        bool pvrs_estimator = true) {
+        bool pvrs_estimator = true,
+        long long *hlld_pressure_rejections = nullptr) {
   if constexpr (Axis >= 0)
     d = Axis;
   if constexpr (Magnetic >= 0)
@@ -261,7 +278,8 @@ riemann(const Q &l, const Q &r, int d, const GeneralEos &eos, bool magnetic,
   if (sr <= 0)
     return fr;
   if (magnetic && use_hlld && !force && !pvrs_failed) {
-    if (hlld_flux(l, r, d, eos, sl, sr, ul, ur, fl, fr, f))
+    if (hlld_flux(l, r, d, eos, sl, sr, ul, ur, fl, fr, f,
+                  hlld_pressure_rejections))
       return f;
     ++fallback;
     if (reasons)
@@ -458,15 +476,21 @@ struct Mesh {
   std::vector<Array> radiation_diagnostics;
   long long radiation_diagnostic_version=-1;
   Kokkos::View<DevicePack *> device;
+  // Keep host EOS handles out of Grid, which is captured by device kernels.
+  // The loaded table owners keep both sets of const views alive.
+  HostGeneralEos host_eos() const {
+    HostGeneralEos eos(g.eos.gamma);
+    eos.kind = g.eos.kind;
+    eos.inverse_max_iterations = g.eos.inverse_max_iterations;
+    eos.unit_density = g.eos.unit_density;
+    eos.unit_length = g.eos.unit_length;
+    eos.unit_velocity = g.eos.unit_velocity;
+    eos.table = table_owner.host_views;
+    eos.potential = potential_owner.host_views;
+    return eos;
+  }
+
   explicit Mesh(Config cfg) : c(cfg), g(c) {
-    if constexpr (!Kokkos::SpaceAccessibility<Kokkos::HostSpace,
-                                              Kokkos::DefaultExecutionSpace::
-                                                  memory_space>::accessible) {
-      if (c.eos == "solar_lte_table"||c.eos=="solar_free_energy_table")
-        throw std::runtime_error(
-            "host initialization cannot access device-only EOS table; "
-            "host-mirror or device initialization is required");
-    }
     if (c.eos == "solar_lte_table") {
       table_owner = load_solar_table(c.eos_table, c.eos_table_sha256);
       const auto &loaded = table_owner;

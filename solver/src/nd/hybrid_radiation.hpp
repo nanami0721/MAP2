@@ -252,7 +252,8 @@ inline HybridEvaluation HybridRadiation::evaluate(
     Kokkos::View<rt::MaterialResult *> eos, hybrid_detail::Medium &full_medium,
     bool inject_opacity, bool inject_transfer, hybrid_detail::HybridMatchInjection injection) {
   namespace dist = hybrid_detail;
-  const int n = full.ids.size(), nz = full.shape[z];
+  const int vertical = z;
+  const int n = full.ids.size(), nz = full.shape[vertical];
   const int cut = this->cut, end = this->end, columns = this->columns;
   const double max_kn = this->max_kn;
   const bool constant = this->constant;
@@ -275,7 +276,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
       auto e = eos(i);
       auto &m = cells(i);
       m.T = e.T; m.rho = e.rho_cgs; m.capacity = e.C;
-      const int layer = coordinate(i,z);
+      const int layer = coordinate(i,vertical);
       rt::OpacityResult gray_value;
       if (use_gray && layer>0) gray_value=gray_query.query(e.rho_cgs,e.T,outside(i));
       if (layer > cut) {
@@ -293,7 +294,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
         if (!Kokkos::isfinite(e.logchi_energy_sensitivity) || !(m.absorption > 0) || !Kokkos::isfinite(m.absorption) || inject_opacity)
           ++invalid;
         if (layer > end && layer <= nz)
-          Kokkos::atomic_add(&tau(column(i)), dx[z] * m.absorption);
+          Kokkos::atomic_add(&tau(column(i)), dx[vertical] * m.absorption);
       }
       if (layer > 0 && layer <= end) {
         if (constant) {
@@ -360,13 +361,13 @@ inline HybridEvaluation HybridRadiation::evaluate(
       double B = center.B(), T = center.T, chi = center.absorption;
       double grad[3]{}, opacity_slope = 0;
       if (p.boundary < 0) {
-        const auto lower = cells(p.minus[z]);
+        const auto lower = cells(p.minus[vertical]);
         const double below = lower.B();
         // The two half-cells use the same face value and normal derivative.
         // Deep temperature comes from the EOS, with no absorption lookup below
         // the cut. At each cut face only one true-absorption lookup is needed.
-        grad[z] = (B-below) / dx[z];
-        for (int d = 0; d < z; ++d)
+        grad[vertical] = (B-below) / dx[vertical];
+        for (int d = 0; d < vertical; ++d)
           grad[d] = (cells(p.plus[d]).B()-cells(p.minus[d]).B()) / (2*dx[d]);
         B = .5*(B + below);
         if (!(B > 0)) {
@@ -395,11 +396,11 @@ inline HybridEvaluation HybridRadiation::evaluate(
       slab_chi(a,b,k) = inject_transfer && i == 0 ? -1 : chi;
       for (int q = 0; q < nrays; ++q) {
         double intensity = 0;
-        if (p.boundary < 0 && direction(q,z) > 0) {
+        if (p.boundary < 0 && direction(q,vertical) > 0) {
           double projected = 0, response = 0;
           for (int d = 0; d < D; ++d) {
             projected += direction(q,d) * grad[d];
-            response += Kokkos::abs(direction(q,d)) * (d == z ? 2. : 1.) / dx[d];
+            response += Kokkos::abs(direction(q,d)) * (d == vertical ? 2. : 1.) / dx[d];
           }
           intensity = B - projected / chi;
           // Dimensionless amplification of max |dB/dE|. The face source
@@ -425,7 +426,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
       ++count; max_dex=std::max(max_dex,h(i));
       auto id=i<n ? full.ids[i] : slab->ids[i-n];
       if(i>=n) {
-        auto coord=slab->coord(id); coord[z]+=cut; id=full.index(coord);
+        auto coord=slab->coord(id); coord[vertical]+=cut; id=full.index(coord);
       }
       first=std::min(first,static_cast<long long>(id));
     }
@@ -567,7 +568,8 @@ inline HybridEvaluation HybridRadiation::evaluate(
       const double before_rate = other < n ? own_rate(other) : remote_rate(other-n);
       qface(address(i,0),address(i,1),address(i,2)) += (before-own(i)) / dx[d];
       rate_sum(i) += own_rate(i) + before_rate;
-      if constexpr (D > 1)
+      // Capture outside a constexpr-if for CUDA extended lambdas.
+      if (cell_axis_flux.extent(0) != 0)
         cell_axis_flux(i,d) = Kokkos::fmax(Kokkos::abs(before), Kokkos::abs(own(i)));
     });
   }
@@ -733,7 +735,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
     const int j = node.full;
     const int a = address(j,0), b = address(j,1), k = address(j,2);
     const int p = node.a[0], s = node.a[1], l = node.a[2];
-    const double u = Kokkos::fmin((coordinate(j,z) - .5 - cut) / (end-cut), 1.);
+    const double u = Kokkos::fmin((coordinate(j,vertical) - .5 - cut) / (end-cut), 1.);
     const double w = u*u*(3-2*u);
     correction(j) = w*(slab_rad(p,s,l)-slab_face(p,s,l));
     qabs(a,b,k) = slab_abs(p,s,l);
@@ -752,7 +754,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
   Kokkos::deep_copy(fraction_limits, INFINITY);
   Kokkos::parallel_reduce("hybrid_stage_timestep", n,
     KOKKOS_LAMBDA(int i, double &limit) {
-      if (coordinate(i,z) == 0 || coordinate(i,z) > nz)
+      if (coordinate(i,vertical) == 0 || coordinate(i,vertical) > nz)
         return;
       const int a = address(i,0), b = address(i,1), k = address(i,2);
       const double Q = qface(a,b,k) + correction(i);
@@ -790,7 +792,7 @@ inline HybridEvaluation HybridRadiation::evaluate(
   double sums[7]{};
   for (int which = 0; which < 4; ++which)
     Kokkos::parallel_reduce("hybrid_volume_budget", n, KOKKOS_LAMBDA(int i, double &sum) {
-      if (coordinate(i,z) == 0 || coordinate(i,z) > nz)
+      if (coordinate(i,vertical) == 0 || coordinate(i,vertical) > nz)
         return;
       const int a = address(i,0), b = address(i,1), k = address(i,2);
       double term = which < 2 ? qrad(a,b,k) : correction(i);

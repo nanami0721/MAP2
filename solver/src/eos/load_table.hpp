@@ -12,11 +12,16 @@
 #include <vector>
 namespace map {
 struct LoadedSolarTable {
-  SolarTableViews views;
-  Kokkos::View<double *> rho_owner, temperature_owner;
-  Kokkos::View<double ***, Kokkos::LayoutRight> fields_owner;
-  Kokkos::View<unsigned char **, Kokkos::LayoutRight> valid_owner;
-  Kokkos::View<int **, Kokkos::LayoutRight> ranges_owner;
+  SolarTableViews<EosDeviceMemory> views;
+  SolarTableViews<Kokkos::HostSpace> host_views;
+  Kokkos::View<const double *> rho_owner, temperature_owner;
+  Kokkos::View<const double ***, Kokkos::LayoutRight> fields_owner;
+  Kokkos::View<const unsigned char **, Kokkos::LayoutRight> valid_owner;
+  Kokkos::View<const int **, Kokkos::LayoutRight> ranges_owner;
+  decltype(rho_owner)::HostMirror::const_type host_rho_owner, host_temperature_owner;
+  decltype(fields_owner)::HostMirror::const_type host_fields_owner;
+  decltype(valid_owner)::HostMirror::const_type host_valid_owner;
+  decltype(ranges_owner)::HostMirror::const_type host_ranges_owner;
   std::string atomic, abundance, energy_zero;
 };
 // Host-only loader. LoadedSolarTable owns all allocations; Grid/EOS receive
@@ -177,7 +182,13 @@ inline LoadedSolarTable load_solar_table(const std::string &path,
   loaded.fields_owner = fields;
   loaded.valid_owner = valid;
   loaded.ranges_owner = ranges;
+  loaded.host_rho_owner = rh;
+  loaded.host_temperature_owner = th;
+  loaded.host_fields_owner = fh;
+  loaded.host_valid_owner = vh;
+  loaded.host_ranges_owner = ranges_host;
   loaded.views = {rho, T, fields, valid, ranges};
+  loaded.host_views = {rh, th, fh, vh, ranges_host};
   return loaded;
 }
 } // namespace map

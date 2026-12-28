@@ -304,11 +304,11 @@ inline void timed_reduce(const void *send, void *receive, int count,
            g.comm);
   result.reduce_seconds += timer.seconds();
 }
-inline double get(const Field &f, const Geometry &g, int i) {
+inline double get(const Field::HostMirror &f, const Geometry &g, int i) {
   auto a = g.address[i];
   return f(a[0], a[1], a[2]);
 }
-inline double &at(const Field &f, const Geometry &g, int i) {
+inline double &at(const Field::HostMirror &f, const Geometry &g, int i) {
   auto a = g.address[i];
   return f(a[0], a[1], a[2]);
 }
@@ -321,7 +321,7 @@ struct Stencil {
   std::array<Link, 4> links{};
   int count = 0;
   bool inflow = false;
-  double ds = 0, tau = 0;
+  double ds = 0;
 };
 struct TransverseIndex {
   int index[3]{};
@@ -472,7 +472,6 @@ struct Exchange {
   const Geometry &g;
   MPI_Comm comm = MPI_COMM_NULL;
   std::vector<std::vector<Id>> receive, send;
-  std::map<Id, double> halo;
   long long messages = 0;
   double wait_seconds = 0;
   std::vector<int> send_offsets, receive_offsets;
@@ -576,11 +575,10 @@ struct Exchange {
     checkmpi(MPI_Waitall(requests.size(), requests.data(), MPI_STATUSES_IGNORE),
              comm);
     wait_seconds += wait.seconds();
-    for (int r = 0; r < g.size; ++r)
-      for (size_t j = 0; j < receive[r].size(); ++j)
-        halo[receive[r][j]] = host_receive[receive_offsets[r] + j];
   }
   void all_view(Kokkos::View<double *> values, int epoch) {
+    if (host_send.size() == 0 && host_receive.empty())
+      return;
     auto indices = send_indices;
     auto output = packed;
     Kokkos::parallel_for(
@@ -590,16 +588,44 @@ struct Exchange {
     Kokkos::deep_copy(host_send, packed);
     exchange_packed(epoch);
   }
-  template <class Getter> void all(Getter value, int epoch = 0) {
+  // Match donor indices to the receive buffer order. Only MPI halos are
+  // uploaded here; complete owned fields stay in execution memory.
+  std::map<Id, int> received_indices() const {
+    std::map<Id, int> indices;
     for (int r = 0; r < g.size; ++r)
-      for (size_t j = 0; j < send[r].size(); ++j)
-        host_send(send_offsets[r] + j) = value(send[r][j]);
-    exchange_packed(epoch);
+      for (size_t j = 0; j < receive[r].size(); ++j)
+        indices[receive[r][j]] = receive_offsets[r] + j;
+    return indices;
   }
-  double value(Id id, const std::vector<double> &local) const {
-    auto it = g.local_index.find(id);
-    return it == g.local_index.end() ? halo.at(id) : local[it->second];
+  template <class View> void receive_into(const View &output) const {
+    if (host_receive.empty())
+      return;
+    auto mirror = Kokkos::create_mirror_view(output);
+    std::copy(host_receive.begin(), host_receive.end(), mirror.data());
+    Kokkos::deep_copy(output, mirror);
   }
+};
+struct KernelLink {
+  double weight;
+  int donor;
+  bool wrap;
+};
+struct GeometryStencil {
+  KernelLink links[4]{};
+  int count = 0;
+  bool inflow = false;
+  double ds = 0;
+};
+struct QuadraticKernel {
+  int donor[9]{};
+  bool wrap[9]{};
+  TransverseShape shape;
+};
+struct DirectionGeometry {
+  Kokkos::View<const GeometryStencil *> upstream, downstream;
+  Kokkos::View<const QuadraticKernel *> quadratic;
+  Kokkos::View<const int *> order, offsets, seam_indices;
+  std::vector<Kokkos::View<const int *>> wave_blocks;
 };
 struct CommunicationPlan {
   const Geometry &g;
@@ -612,6 +638,8 @@ struct CommunicationPlan {
   std::set<Id> needed, seam_ids;
   std::vector<int> seam_local;
   std::unique_ptr<Exchange> exchange, material_exchange;
+  // Fixed under the cached geometry and quadrature, across SSPRK2 stages.
+  DirectionGeometry device;
   CommunicationPlan(const Geometry &geom, const std::array<double, 3> &dir)
       : g(geom), direction(dir), stencil(g.ids.size()) {
     std::vector<std::pair<int, int>> keys;
@@ -838,206 +866,250 @@ struct CommunicationPlan {
     return false;
   }
 };
-struct KernelLink {
-  int donor;
-  double weight;
-  bool wrap;
+inline DirectionGeometry move_donors_to_device(const CommunicationPlan &plan) {
+  const auto &g = plan.g;
+  DirectionGeometry device;
+  const auto upstream_halos = plan.exchange->received_indices();
+  auto resolve = [&](Id id, const std::map<Id, int> &halos) {
+    auto local = g.local_index.find(id);
+    return local == g.local_index.end() ? -1 - halos.at(id) : local->second;
+  };
+  auto copy_stencils = [&](const char *label, const std::vector<Stencil> &stencils,
+                           const std::map<Id, int> &halos) {
+    Kokkos::View<GeometryStencil *> view(std::string(label), stencils.size());
+    auto host = Kokkos::create_mirror_view(view);
+    for (size_t i = 0; i < stencils.size(); ++i) {
+      const auto &s = stencils[i];
+      auto &d = host(i);
+      d.count = s.count;
+      d.inflow = s.inflow;
+      d.ds = s.ds;
+      for (int l = 0; l < s.count; ++l) {
+        const auto &link = s.links[l];
+        d.links[l] = {link.weight, resolve(link.id, halos), link.wrap};
+      }
+    }
+    Kokkos::deep_copy(view, host);
+    return view;
+  };
+  device.upstream = copy_stencils("rt_upstream_geometry", plan.stencil, upstream_halos);
+  if (plan.material_exchange)
+    device.downstream = copy_stencils("rt_downstream_geometry", plan.downstream_material,
+                                      plan.material_exchange->received_indices());
+  if (!plan.upstream_intensity.empty()) {
+    Kokkos::View<QuadraticKernel *> view("rt_upstream_intensity_donors", g.ids.size());
+    auto host = Kokkos::create_mirror_view(view);
+    for (size_t i = 0; i < g.ids.size(); ++i) {
+      if (plan.stencil[i].inflow)
+        continue;
+      const auto &stencil = plan.upstream_intensity[i];
+      auto &dest = host(i);
+      dest.shape = stencil.shape;
+      for (int j = 0; j < stencil.shape.axis[1].size; ++j)
+        for (int k = 0; k < stencil.shape.axis[0].size; ++k) {
+          const int slot = 3*j + k;
+          const auto &link = stencil.donors[slot];
+          dest.donor[slot] = resolve(link.id, upstream_halos);
+          dest.wrap[slot] = link.wrap;
+        }
+    }
+    Kokkos::deep_copy(view, host);
+    device.quadratic = view;
+  }
+  std::vector<int> block_slot(g.blocks.size(), -1);
+  std::vector<std::vector<int>> byblock(g.local_blocks.size());
+  for (size_t b = 0; b < g.local_blocks.size(); ++b)
+    block_slot[g.local_blocks[b]] = b;
+  for (int i : plan.node_order)
+    byblock[block_slot[g.block_of(g.ids[i])]].push_back(i);
+  Kokkos::View<int *> order("rt_block_node_order", g.ids.size());
+  Kokkos::View<int *> offsets("rt_block_node_offsets", byblock.size() + 1);
+  auto ho = Kokkos::create_mirror_view(order);
+  auto hf = Kokkos::create_mirror_view(offsets);
+  int pos = 0;
+  for (size_t b = 0; b < byblock.size(); ++b) {
+    hf(b) = pos;
+    for (int i : byblock[b])
+      ho(pos++) = i;
+  }
+  hf(byblock.size()) = pos;
+  Kokkos::deep_copy(order, ho);
+  Kokkos::deep_copy(offsets, hf);
+  device.order = order;
+  device.offsets = offsets;
+  Kokkos::View<int *> seam("rt_seam_indices", plan.seam_local.size());
+  auto hs = Kokkos::create_mirror_view(seam);
+  std::copy(plan.seam_local.begin(), plan.seam_local.end(), hs.data());
+  Kokkos::deep_copy(seam, hs);
+  device.seam_indices = seam;
+  for (const auto &wave : plan.waves) {
+    Kokkos::View<int *> ids("rt_wave_blocks", wave.size());
+    auto host = Kokkos::create_mirror_view(ids);
+    for (size_t i = 0; i < wave.size(); ++i)
+      host(i) = block_slot[wave[i]];
+    Kokkos::deep_copy(ids, host);
+    device.wave_blocks.push_back(ids);
+  }
+  return device;
+}
+using Addresses = Kokkos::View<int *[3]>;
+inline Addresses owned_addresses(const Geometry &g) {
+  Addresses addresses("rt_owned_addresses", g.ids.size());
+  auto host = Kokkos::create_mirror_view(addresses);
+  for (size_t i = 0; i < g.ids.size(); ++i)
+    for (int d = 0; d < 3; ++d)
+      host(i, d) = g.address[i][d];
+  Kokkos::deep_copy(addresses, host);
+  return addresses;
+}
+inline Kokkos::View<Id *> owned_ids(const Geometry &g) {
+  Kokkos::View<Id *> ids("rt_owned_global_ids", g.ids.size());
+  auto host = Kokkos::create_mirror_view(ids);
+  std::copy(g.ids.begin(), g.ids.end(), host.data());
+  Kokkos::deep_copy(ids, host);
+  return ids;
+}
+struct StageMaterial {
+  Kokkos::View<double *> source, chi;
+  StageMaterial(const Medium &medium, const Addresses &addresses)
+      : source("rt_owned_source", addresses.extent(0)),
+        chi("rt_owned_extinction", addresses.extent(0)) {
+    gather_owned(medium, addresses);
+  }
+  void gather_owned(const Medium &medium, const Addresses &addresses) {
+    auto source = this->source, chi = this->chi;
+    auto B = medium.source, c = medium.chi;
+    Kokkos::parallel_for("rt_gather_stage_medium", int(addresses.extent(0)),
+        KOKKOS_LAMBDA(int i) {
+          const int p = addresses(i, 0), b = addresses(i, 1), n = addresses(i, 2);
+          source(i) = B(p, b, n);
+          chi(i) = c(p, b, n);
+        });
+  }
+  StageMaterial(Exchange &exchange, const StageMaterial &owned, int &epoch)
+      : source("rt_received_source", exchange.host_receive.size()),
+        chi("rt_received_extinction", exchange.host_receive.size()) {
+    exchange.all_view(owned.source, epoch++);
+    exchange.receive_into(source);
+    exchange.all_view(owned.chi, epoch++);
+    exchange.receive_into(chi);
+  }
+  StageMaterial() = default;
+
+  KOKKOS_INLINE_FUNCTION RayMaterial operator()(int i) const {
+    return {source(i), chi(i)};
+  }
 };
+KOKKOS_INLINE_FUNCTION RayMaterial interpolate_stage_material(
+    const GeometryStencil &s, const StageMaterial &owned, const StageMaterial &remote) {
+  RayMaterial material;
+  for (int l = 0; l < s.count; ++l) {
+    const auto &link = s.links[l];
+    const auto sample = link.donor >= 0 ? owned(link.donor) : remote(-1 - link.donor);
+    material.source += link.weight * sample.source;
+    material.chi += link.weight * sample.chi;
+  }
+  return material;
+}
 struct KernelStencil {
-  KernelLink links[4];
-  int count;
-  bool inflow;
-  double attenuation, loss, u, d, source;
-  // Bézier source integration is precomputed per medium update. For linear
-  // transport this stores the interpolated upstream source, as before.
-  double upstream_source_or_emission;
-};
-struct QuadraticKernel {
-  int donor[9]{};
-  bool wrap[9]{};
-  TransverseShape shape;
+  double attenuation = 0, loss = 0, u = 0, d = 0, source = 0;
+  // Bézier holds integrated source emission. Linear holds upstream source.
+  double upstream_source_or_emission = 0;
+  bool anchored = false;
 };
 struct DirectionSolver {
   const Geometry &g;
   CommunicationPlan &plan;
   int q;
-  const Medium &m;
-  const Boundary &boundary;
   Results &result;
-  std::vector<double> source, chi, bc;
   Kokkos::View<KernelStencil *> kernels;
-  Kokkos::View<QuadraticKernel *> quadratic_kernels;
   Kokkos::View<TransverseWeights *> transverse_weights, trial_weights;
   Kokkos::View<InterpolationCounts *> interpolation_counts;
-  Kokkos::View<int *> order, offsets;
-  std::vector<int> block_slot;
-  std::vector<Id> halo_ids;
-  std::map<Id, int> halo_index;
   int epoch = 0, calls = 0;
   double bscale = 0;
   Kokkos::View<double *> values, seed, ghost, seamghost, incoming, seam_values;
-  Kokkos::View<int *> seam_indices;
-  std::vector<Kokkos::View<int *>> wave_blocks;
 
-  DirectionSolver(const Geometry &geom, CommunicationPlan &p, int angle,
-                  const Medium &medium, const Boundary &bound, Results &r)
-      : g(geom), plan(p), q(angle), m(medium), boundary(bound), result(r),
-        source(g.ids.size()), chi(g.ids.size()), bc(g.ids.size()),
-        block_slot(g.blocks.size(), -1) {
-    for (size_t i = 0; i < g.ids.size(); ++i) {
-      source[i] = get(m.source, g, i);
-      chi[i] = get(m.chi, g, i);
-      auto a = g.address[i];
-      bc[i] = boundary.incoming(q, a[0], a[1], a[2]);
-      bscale = std::max({bscale, source[i], bc[i]});
-    }
-    double global = 0;
-    timed_reduce(&bscale, &global, 1, MPI_DOUBLE, MPI_MAX, g, result);
-    bscale = global;
+  DirectionSolver(CommunicationPlan &p, int angle, const Boundary &boundary,
+                  const Addresses &addresses, const StageMaterial &owned, Results &r)
+      : g(p.g), plan(p), q(angle), result(r),
+        kernels("rt_stage_coefficients", g.ids.size()),
+        values("rt_direction_work", g.ids.size()),
+        seed("rt_wrap_seed", g.ids.size()),
+        ghost("rt_halo", plan.exchange->host_receive.size()),
+        seamghost("rt_wrap_halo", plan.exchange->host_receive.size()),
+        incoming("rt_incoming_work", g.ids.size()),
+        seam_values("rt_seam_values", plan.seam_local.size()) {
+    initialize(boundary, addresses, owned);
+  }
+  void initialize(const Boundary &boundary, const Addresses &addresses,
+                  const StageMaterial &owned) {
     Kokkos::Timer timer;
-    plan.exchange->all([&](Id id) { return source[g.local_index.at(id)]; },
-                       epoch++);
-    auto sh = plan.exchange->halo;
-    plan.exchange->all([&](Id id) { return chi[g.local_index.at(id)]; },
-                       epoch++);
-    std::map<Id, double> downstream_sources;
-    if (plan.material_exchange) {
+    if (plan.device.wave_blocks.empty())
+      plan.device = move_donors_to_device(plan);
+    const StageMaterial upstream(*plan.exchange, owned, epoch);
+    StageMaterial downstream;
+    const bool bezier = bool(plan.material_exchange);
+    if (bezier) {
       auto &exchange = *plan.material_exchange;
-      const auto before_messages = exchange.messages;
-      const auto before_wait = exchange.wait_seconds;
-      exchange.all([&](Id id) { return source[g.local_index.at(id)]; }, 0);
-      downstream_sources = exchange.halo;
-      exchange.all([&](Id id) { return chi[g.local_index.at(id)]; }, 1);
-      result.messages += exchange.messages - before_messages;
-      result.wait_seconds += exchange.wait_seconds - before_wait;
+      const auto previous_messages = exchange.messages;
+      const auto previous_wait = exchange.wait_seconds;
+      int material_epoch = 0;
+      downstream = StageMaterial(exchange, owned, material_epoch);
+      result.messages += exchange.messages - previous_messages;
+      result.wait_seconds += exchange.wait_seconds - previous_wait;
     }
-    for (const auto &v : plan.exchange->halo) {
-      halo_index[v.first] = halo_ids.size();
-      halo_ids.push_back(v.first);
-    }
-    kernels = Kokkos::View<KernelStencil *>("rt_local_stencils", g.ids.size());
-    auto h = Kokkos::create_mirror_view(kernels);
-    std::string error;
-    for (size_t i = 0; i < g.ids.size(); ++i) {
-      auto &s = plan.stencil[i];
-      double cu = 0, bu = 0;
-      KernelStencil k{};
-      k.count = s.count;
-      k.inflow = s.inflow;
-      for (int l = 0; l < s.count; ++l) {
-        auto link = s.links[l];
-        auto it = g.local_index.find(link.id);
-        double c = it == g.local_index.end() ? plan.exchange->halo.at(link.id)
-                                             : chi[it->second];
-        double b =
-            it == g.local_index.end() ? sh.at(link.id) : source[it->second];
-        cu += link.weight * c;
-        bu += link.weight * b;
-        k.links[l] = {it == g.local_index.end() ? -1 - halo_index.at(link.id)
-                                                : it->second,
-                      link.weight, link.wrap};
-      }
-      if (plan.material_exchange && !s.inflow) {
-        const RayMaterial up{bu, cu}, here{source[i], chi[i]};
-        const auto &down = plan.downstream_material[i];
-        RayMaterial after;
-        for (int l = 0; l < down.count; ++l) {
-          auto link = down.links[l];
-          auto it = g.local_index.find(link.id);
-          auto local = it != g.local_index.end();
-          after.source += link.weight * (local ? source[it->second] : downstream_sources.at(link.id));
-          after.chi += link.weight * (local ? chi[it->second] : plan.material_exchange->halo.at(link.id));
-        }
-        auto segment = bezier_segment(up, here, after, s.ds, down.ds);
-        s.tau = segment.depth;
-        k.attenuation = segment.attenuation;
-        k.upstream_source_or_emission = segment.emission;
-      } else {
-        s.tau = .5 * (chi[i] + cu) * s.ds;
-        auto coeff = coefficients(s.tau);
-        k.attenuation = coeff.attenuation;
-        k.u = coeff.upstream;
-        k.d = coeff.downstream;
-        k.upstream_source_or_emission = bu;
-        k.source = source[i];
-      }
-      k.loss = -std::expm1(-s.tau);
-      if (!std::isfinite(s.tau) || s.tau < 0)
-        error = "invalid optical depth";
-      h(i) = k;
-    }
-    coordinated(g.comm, error);
-    Kokkos::deep_copy(kernels, h);
-    if (!plan.upstream_intensity.empty()) {
-      quadratic_kernels = decltype(quadratic_kernels)("rt_upstream_intensity_donors", g.ids.size());
+    const auto geom = plan.device.upstream, after = plan.device.downstream;
+    const auto quadratic = plan.device.quadratic;
+    if (g.options.upstream_scheme == UpstreamScheme::limited_quadratic) {
       transverse_weights = decltype(transverse_weights)("rt_upstream_frozen_weights", g.ids.size());
       trial_weights = decltype(trial_weights)("rt_upstream_trial_weights", g.ids.size());
       interpolation_counts = decltype(interpolation_counts)("rt_upstream_fallbacks", g.ids.size());
-      auto donors = Kokkos::create_mirror_view(quadratic_kernels);
-      auto weights = Kokkos::create_mirror_view(transverse_weights);
-      for (size_t i = 0; i < g.ids.size(); ++i) {
-        if (plan.stencil[i].inflow)
-          continue;
-        const auto &stencil = plan.upstream_intensity[i];
-        auto &dest = donors(i);
-        dest.shape = stencil.shape;
-        weights(i) = linear_transverse_weights(stencil.shape);
-        for (int j = 0; j < stencil.shape.axis[1].size; ++j)
-          for (int k = 0; k < stencil.shape.axis[0].size; ++k) {
-            const int slot = 3*j+k;
-            const auto link = stencil.donors[slot];
-            auto it = g.local_index.find(link.id);
-            dest.donor[slot] = it == g.local_index.end() ? -1 - halo_index.at(link.id) : it->second;
-            dest.wrap[slot] = link.wrap;
+    }
+    auto weights = transverse_weights;
+    auto coefficients_out = kernels;
+    auto incoming_out = incoming;
+    auto boundary_values = boundary.incoming;
+    const int angle = q;
+    int invalid = 0;
+    double local_scale = 0;
+    Kokkos::parallel_reduce("rt_stage_direction_coefficients", int(g.ids.size()),
+        KOKKOS_LAMBDA(int i, int &bad, double &scale) {
+          const auto &s = geom(i);
+          const auto here = owned(i);
+          const auto up = interpolate_stage_material(s, owned, upstream);
+          const double in = boundary_values(angle, addresses(i, 0), addresses(i, 1), addresses(i, 2));
+          incoming_out(i) = in;
+          scale = Kokkos::max(scale, Kokkos::max(here.source, in));
+          KernelStencil k;
+          double depth;
+          if (bezier && !s.inflow) {
+            const auto &d = after(i);
+            const auto next = interpolate_stage_material(d, owned, downstream);
+            const auto segment = bezier_segment(up, here, next, s.ds, d.ds);
+            depth = segment.depth;
+            k.attenuation = segment.attenuation;
+            k.upstream_source_or_emission = segment.emission;
+          } else {
+            depth = .5 * (here.chi + up.chi) * s.ds;
+            const auto coeff = coefficients(depth);
+            k.attenuation = coeff.attenuation;
+            k.u = coeff.upstream;
+            k.d = coeff.downstream;
+            k.upstream_source_or_emission = up.source;
+            k.source = here.source;
           }
-      }
-      Kokkos::deep_copy(quadratic_kernels, donors);
-      Kokkos::deep_copy(transverse_weights, weights);
-    }
+          k.loss = -Kokkos::expm1(-depth);
+          k.anchored = s.inflow || depth > 0;
+          if (!Kokkos::isfinite(depth) || depth < 0)
+            ++bad;
+          coefficients_out(i) = k;
+          if (weights.extent(0) && !s.inflow)
+            weights(i) = linear_transverse_weights(quadratic(i).shape);
+        }, Kokkos::Sum<int>(invalid), Kokkos::Max<double>(local_scale));
+    coordinated(g.comm, invalid ? "invalid optical depth" : "");
+    local_scale = Kokkos::max(0., local_scale);
+    timed_reduce(&local_scale, &bscale, 1, MPI_DOUBLE, MPI_MAX, g, result);
     result.medium_exchange_seconds += timer.seconds();
-    std::vector<std::vector<int>> byblock(g.local_blocks.size());
-    for (size_t b = 0; b < g.local_blocks.size(); ++b)
-      block_slot[g.local_blocks[b]] = b;
-    for (int i : plan.node_order)
-      byblock[block_slot[g.block_of(g.ids[i])]].push_back(i);
-    order = Kokkos::View<int *>("rt_block_node_order", g.ids.size());
-    offsets = Kokkos::View<int *>("rt_block_node_offsets", byblock.size() + 1);
-    auto ho = Kokkos::create_mirror_view(order);
-    auto hf = Kokkos::create_mirror_view(offsets);
-    int pos = 0;
-    for (size_t b = 0; b < byblock.size(); ++b) {
-      hf(b) = pos;
-      for (int i : byblock[b])
-        ho(pos++) = i;
-    }
-    hf(byblock.size()) = pos;
-    Kokkos::deep_copy(order, ho);
-    Kokkos::deep_copy(offsets, hf);
-    seam_indices =
-        Kokkos::View<int *>("rt_seam_indices", plan.seam_local.size());
-    seam_values =
-        Kokkos::View<double *>("rt_seam_values", plan.seam_local.size());
-    auto hsi = Kokkos::create_mirror_view(seam_indices);
-    for (size_t i = 0; i < plan.seam_local.size(); ++i)
-      hsi(i) = plan.seam_local[i];
-    Kokkos::deep_copy(seam_indices, hsi);
-    values = Kokkos::View<double *>("rt_direction_work", g.ids.size());
-    seed = Kokkos::View<double *>("rt_wrap_seed", g.ids.size());
-    ghost = Kokkos::View<double *>("rt_halo", halo_ids.size());
-    seamghost = Kokkos::View<double *>("rt_wrap_halo", halo_ids.size());
-    incoming = Kokkos::View<double *>("rt_incoming_work", g.ids.size());
-    auto incoming_host = Kokkos::create_mirror_view(incoming);
-    for (size_t i = 0; i < bc.size(); ++i)
-      incoming_host(i) = bc[i];
-    Kokkos::deep_copy(incoming, incoming_host);
-    for (const auto &wave : plan.waves) {
-      Kokkos::View<int *> ids("rt_wave_blocks", wave.size());
-      auto host = Kokkos::create_mirror_view(ids);
-      for (size_t i = 0; i < wave.size(); ++i)
-        host(i) = block_slot[wave[i]];
-      Kokkos::deep_copy(ids, host);
-      wave_blocks.push_back(ids);
-    }
   }
   double maximum(const std::vector<double> &x) {
     double local = 0, global;
@@ -1054,7 +1126,7 @@ struct DirectionSolver {
     return global;
   }
   std::vector<double> extract() {
-    auto indices = seam_indices;
+    auto indices = plan.device.seam_indices;
     auto v = values;
     auto output = seam_values;
     Kokkos::parallel_for(
@@ -1077,56 +1149,165 @@ struct DirectionSolver {
     timed_reduce(&local, &global, 1, MPI_DOUBLE, MPI_MAX, g, result);
     return global;
   }
-  void uniqueness() {
-    std::vector<double> anchor(g.ids.size());
-    for (size_t i = 0; i < anchor.size(); ++i)
-      anchor[i] = plan.stencil[i].inflow || plan.stencil[i].tau > 0;
+  void uniqueness(const Kokkos::View<Id *> &ids) {
+    auto k = kernels;
+    auto geometry = plan.device.upstream;
+    auto anchor = values;
+    const auto next_count = int(g.ids.size());
+    Kokkos::parallel_for("rt_uniqueness_anchors", next_count,
+        KOKKOS_LAMBDA(int i) { anchor(i) = k(i).anchored ? 1. : 0.; });
     int globalchange = 1;
+    auto next = seed;
     while (globalchange) {
-      plan.exchange->all([&](Id id) { return anchor[g.local_index.at(id)]; },
-                         epoch++);
-      auto next = anchor;
+      plan.exchange->all_view(anchor, epoch++);
+      plan.exchange->receive_into(ghost);
+      auto remote = ghost;
       int changed = 0;
-      for (size_t i = 0; i < anchor.size(); ++i)
-        if (!anchor[i])
-          for (int l = 0; l < plan.stencil[i].count; ++l) {
-            auto a = plan.stencil[i].links[l];
-            if (plan.exchange->value(a.id, anchor) > 0) {
-              next[i] = 1;
-              changed = 1;
-              break;
+      Kokkos::parallel_reduce("rt_propagate_uniqueness", next_count,
+          KOKKOS_LAMBDA(int i, int &count) {
+            next(i) = anchor(i);
+            if (anchor(i) > 0)
+              return;
+            const auto &s = geometry(i);
+            for (int l = 0; l < s.count; ++l) {
+              const int donor = s.links[l].donor;
+              if ((donor >= 0 ? anchor(donor) : remote(-1 - donor)) > 0) {
+                next(i) = 1;
+                ++count;
+                return;
+              }
             }
-          }
-      anchor.swap(next);
+          }, changed);
+      std::swap(anchor, next);
       timed_reduce(&changed, &globalchange, 1, MPI_INT, MPI_MAX, g, result);
     }
-    Id bad = std::numeric_limits<Id>::max(), global;
-    for (size_t i = 0; i < anchor.size(); ++i)
-      if (!anchor[i])
-        bad = std::min(bad, g.ids[i]);
+    Id bad = std::numeric_limits<Id>::max();
+    Kokkos::parallel_reduce("rt_check_uniqueness", next_count,
+        KOKKOS_LAMBDA(int i, Id &index) {
+          if (anchor(i) == 0 && ids(i) < index)
+            index = ids(i);
+        }, Kokkos::Min<Id>(bad));
+    Id global;
     timed_reduce(&bad, &global, 1, MPI_LONG_LONG, MPI_MIN, g, result);
     if (global != std::numeric_limits<Id>::max())
       throw std::runtime_error(
           "periodic_nonunique direction=" + std::to_string(q) +
           " representative_global_node=" + std::to_string(global));
   }
+
 };
 
+// Non-owning descriptors. BatchSolver and CommunicationPlan own each
+// allocation through the last fenced wave.
 struct BatchDevice {
-  Kokkos::View<KernelStencil *> kernels;
-  Kokkos::View<QuadraticKernel *> quadratic_kernels;
-  Kokkos::View<TransverseWeights *> transverse_weights, trial_weights;
-  Kokkos::View<InterpolationCounts *> interpolation_counts;
-  Kokkos::View<int *> order, offsets, blocks;
-  Kokkos::View<double *> values, seed, ghost, seamghost, incoming, seam_values;
-  Kokkos::View<int *> seam_indices;
+  const KernelStencil *kernels = nullptr;
+  const GeometryStencil *geometry = nullptr;
+  const QuadraticKernel *quadratic_kernels = nullptr;
+  TransverseWeights *transverse_weights = nullptr, *trial_weights = nullptr;
+  InterpolationCounts *interpolation_counts = nullptr;
+  const int *order = nullptr, *offsets = nullptr, *blocks = nullptr;
+  int block_count = 0;
+  double *values = nullptr;
+  const double *seed = nullptr, *ghost = nullptr, *seamghost = nullptr, *incoming = nullptr;
 };
 // Geometry and quadrature remain fixed; medium/boundary may change between
 // solves.
 struct FacePlan;
+// Center moment divergence uses the same pair of global centers on both
+// owners. Keep these donor indices with the other immutable RT geometry.
+struct CenterFluxPlan {
+  const Geometry &g;
+  std::unique_ptr<Exchange> exchange;
+  Kokkos::View<int **[3], Kokkos::LayoutRight> neighbors;
+
+  explicit CenterFluxPlan(const Geometry &geometry)
+      : g(geometry), neighbors("rt_center_flux_neighbors", dimensions, g.ids.size()) {
+    auto interior = [&](const std::array<int, 3> &v) {
+      for (int d = 0; d < dimensions; ++d)
+        if (!g.periodic[d] && (v[d] == 0 || v[d] == g.n[d] - 1))
+          return false;
+      return true;
+    };
+    auto adjacent_id = [&](std::array<int, 3> v, int d, int offset) {
+      v[d] = (v[d] + offset + g.n[d]) % g.n[d];
+      return g.index(v);
+    };
+    std::set<Id> need;
+    for (Id id : g.ids) {
+      const auto v = g.coord(id);
+      if (!interior(v))
+        continue;
+      for (int d = 0; d < dimensions; ++d)
+        for (int offset : {-1, 1})
+          need.insert(adjacent_id(v, d, offset));
+    }
+    exchange = std::make_unique<Exchange>(g, need);
+    const auto halo_indices = exchange->received_indices();
+    auto host = Kokkos::create_mirror_view(neighbors);
+    for (size_t i = 0; i < g.ids.size(); ++i) {
+      const auto v = g.coord(g.ids[i]);
+      for (int d = 0; d < dimensions; ++d) {
+        if (!interior(v)) {
+          host(d, i, 2) = -1;
+          continue;
+        }
+        host(d, i, 2) = g.periodic[d] ? 0 :
+            (v[d] == 1 ? 1 : 0) | (v[d] == g.n[d] - 2 ? 2 : 0);
+        for (int side = 0; side < 2; ++side) {
+          const Id id = adjacent_id(v, d, side ? 1 : -1);
+          const auto local = g.local_index.find(id);
+          host(d, i, side) = local == g.local_index.end()
+              ? -1 - halo_indices.at(id) : local->second;
+        }
+      }
+    }
+    Kokkos::deep_copy(neighbors, host);
+  }
+  void divergence(const Addresses &addresses, Results &result) {
+    const auto previous_messages = exchange->messages;
+    const auto previous_wait = exchange->wait_seconds;
+    Kokkos::View<double *> values("rt_flux_owned", g.ids.size()),
+        halo("rt_flux_halo", exchange->host_receive.size());
+    const auto neighbors = this->neighbors;
+    auto Qdiv = result.Qdiv;
+    auto F = result.F;
+    Kokkos::deep_copy(Qdiv, 0);
+    for (int d = 0; d < dimensions; ++d) {
+      Kokkos::parallel_for(
+          "rt_flux_pack", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
+            int p = addresses(i, 0), b = addresses(i, 1), node = addresses(i, 2);
+            values(i) = F(p, b, node, d);
+          });
+      exchange->all_view(values, d);
+      exchange->receive_into(halo);
+      const double dx = g.dx[d];
+      Kokkos::parallel_for(
+          "rt_shared_face_divergence", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
+            const int boundary = neighbors(d, i, 2);
+            if (boundary < 0)
+              return;
+            const int minus = neighbors(d, i, 0), plus = neighbors(d, i, 1);
+            double fm = minus >= 0 ? values(minus) : halo(-1 - minus),
+                   fp = plus >= 0 ? values(plus) : halo(-1 - plus);
+            if (!(boundary & 1))
+              fm = .5 * (fm + values(i));
+            if (!(boundary & 2))
+              fp = .5 * (fp + values(i));
+            int p = addresses(i, 0), b = addresses(i, 1), node = addresses(i, 2);
+            Qdiv(p, b, node) -= (fp - fm) / dx;
+          });
+    }
+    Kokkos::fence();
+    result.messages += exchange->messages - previous_messages;
+    result.wait_seconds += exchange->wait_seconds - previous_wait;
+  }
+};
 struct PlanCache {
   const Geometry *geometry;
+  Addresses addresses;
+  Kokkos::View<Id *> global_ids;
   std::shared_ptr<FacePlan> faces;
+  std::shared_ptr<CenterFluxPlan> center_flux;
   std::map<int, std::shared_ptr<CommunicationPlan>> plans;
   explicit PlanCache(const Geometry &g) : geometry(&g) {}
 };
@@ -1143,8 +1324,8 @@ KOKKOS_INLINE_FUNCTION void gather_transverse_sample(const BatchDevice &d,
       const int slot = 3*row+col;
       const int donor = stencil.donor[slot];
       const bool wrap = stencil.wrap[slot];
-      sample[slot] = donor >= 0 ? (wrap ? d.seed(donor) : d.values(donor))
-                                : (wrap ? d.seamghost(-1-donor) : d.ghost(-1-donor));
+      sample[slot] = donor >= 0 ? (wrap ? d.seed[donor] : d.values[donor])
+                                : (wrap ? d.seamghost[-1-donor] : d.ghost[-1-donor]);
     }
 }
 
@@ -1159,10 +1340,16 @@ struct BatchSolver {
   std::vector<long long> initial_messages;
   std::vector<double> initial_wait;
   Kokkos::View<int *> enabled;
+  Kokkos::View<Id *> global_ids;
   BatchSolver(const Geometry &geom, const Medium &m, const Boundary &b,
               Results &r, const std::vector<int> &qs, const Vectors &directions,
-              PlanCache *cache = nullptr)
-      : g(geom), result(r), angles(qs), enabled("rt_batch_active", qs.size()) {
+              PlanCache *cache = nullptr, const Addresses &cached_addresses = {},
+              const StageMaterial *cached_medium = nullptr, const Kokkos::View<Id *> &ids = {})
+      : g(geom), result(r), angles(qs), enabled("rt_batch_active", qs.size()),
+        global_ids(ids.data() ? ids : owned_ids(geom)) {
+    const auto addresses = cached_medium ? cached_addresses : owned_addresses(g);
+    const StageMaterial temporary = cached_medium ? StageMaterial{} : StageMaterial(m, addresses);
+    const auto &owned = cached_medium ? *cached_medium : temporary;
     auto hn =
         Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), directions);
     size_t nwaves = 0;
@@ -1182,7 +1369,7 @@ struct BatchSolver {
       initial_messages.push_back(plans.back()->exchange->messages);
       initial_wait.push_back(plans.back()->exchange->wait_seconds);
       solvers.push_back(
-          std::make_unique<DirectionSolver>(g, *plans.back(), q, m, b, result));
+          std::make_unique<DirectionSolver>(*plans.back(), q, b, addresses, owned, result));
       nwaves = std::max(nwaves, plans.back()->waves.size());
     }
     for (size_t wave = 0; wave < nwaves; ++wave) {
@@ -1191,17 +1378,26 @@ struct BatchSolver {
       int width = 0;
       for (size_t q = 0; q < qs.size(); ++q) {
         auto &s = *solvers[q];
+        const auto &geom = s.plan.device;
         BatchDevice d;
-        d.kernels = s.kernels;
-        d.quadratic_kernels = s.quadratic_kernels;
-        d.transverse_weights = s.transverse_weights;
-        d.trial_weights = s.trial_weights;
-        d.interpolation_counts = s.interpolation_counts;
-        d.order = s.order; d.offsets = s.offsets; d.values = s.values;
-        d.seed = s.seed; d.ghost = s.ghost; d.seamghost = s.seamghost; d.incoming = s.incoming;
-        if (wave < s.wave_blocks.size())
-          d.blocks = s.wave_blocks[wave];
-        width = std::max(width, int(d.blocks.extent(0)));
+        d.kernels = s.kernels.data();
+        d.geometry = geom.upstream.data();
+        d.quadratic_kernels = geom.quadratic.data();
+        d.transverse_weights = s.transverse_weights.data();
+        d.trial_weights = s.trial_weights.data();
+        d.interpolation_counts = s.interpolation_counts.data();
+        d.order = geom.order.data();
+        d.offsets = geom.offsets.data();
+        d.values = s.values.data();
+        d.seed = s.seed.data();
+        d.ghost = s.ghost.data();
+        d.seamghost = s.seamghost.data();
+        d.incoming = s.incoming.data();
+        if (wave < geom.wave_blocks.size()) {
+          d.blocks = geom.wave_blocks[wave].data();
+          d.block_count = geom.wave_blocks[wave].extent(0);
+        }
+        width = std::max(width, d.block_count);
         hh(q) = d;
       }
       Kokkos::deep_copy(handles, hh);
@@ -1228,17 +1424,14 @@ struct BatchSolver {
         hs(i) = seams[q][i];
       Kokkos::deep_copy(s.seam_values, hs);
       auto input = s.seam_values;
-      auto indices = s.seam_indices;
+      auto indices = s.plan.device.seam_indices;
       auto seed = s.seed;
       Kokkos::parallel_for(
           "rt_scatter_seam_seed", int(indices.extent(0)),
           KOKKOS_LAMBDA(int i) { seed(indices(i)) = input(i); });
       Kokkos::fence();
       plans[q]->exchange->all_view(s.seed, s.epoch++);
-      auto hg = Kokkos::create_mirror_view(s.seamghost);
-      for (size_t i = 0; i < s.halo_ids.size(); ++i)
-        hg(i) = plans[q]->exchange->halo.at(s.halo_ids[i]);
-      Kokkos::deep_copy(s.seamghost, hg);
+      plans[q]->exchange->receive_into(s.seamghost);
     }
     auto enabled = this->enabled;
     auto he = Kokkos::create_mirror_view(enabled);
@@ -1249,10 +1442,7 @@ struct BatchSolver {
       for (size_t q = 0; q < solvers.size(); ++q) {
         auto &s = *solvers[q];
         plans[q]->exchange->all_view(s.values, s.epoch++);
-        auto hg = Kokkos::create_mirror_view(s.ghost);
-        for (size_t i = 0; i < s.halo_ids.size(); ++i)
-          hg(i) = plans[q]->exchange->halo.at(s.halo_ids[i]);
-        Kokkos::deep_copy(s.ghost, hg);
+        plans[q]->exchange->receive_into(s.ghost);
       }
       auto handles = wave_handles[wave];
       int width = wave_width[wave];
@@ -1264,40 +1454,41 @@ struct BatchSolver {
                                                  {int(solvers.size()), width}),
           KOKKOS_LAMBDA(int q, int item) {
             auto d = handles(q);
-            if (!enabled(q) || item >= int(d.blocks.extent(0)))
+            if (!enabled(q) || item >= d.block_count)
               return;
-            int block = d.blocks(item);
-            for (int at = d.offsets(block); at < d.offsets(block + 1); ++at) {
-              int i = d.order(at);
-              auto k = d.kernels(i);
-              if (k.inflow) {
-                d.values(i) = mode == 0 ? d.incoming(i) : (mode == 2 ? 1. : 0.);
+            int block = d.blocks[item];
+            for (int at = d.offsets[block]; at < d.offsets[block + 1]; ++at) {
+              int i = d.order[at];
+              const auto &s = d.geometry[i];
+              if (s.inflow) {
+                d.values[i] = mode == 0 ? d.incoming[i] : (mode == 2 ? 1. : 0.);
                 continue;
               }
               double iu = 0;
-              if (d.quadratic_kernels.extent(0)) {
-                const auto &stencil = d.quadratic_kernels(i);
+              if (d.quadratic_kernels) {
+                const auto &stencil = d.quadratic_kernels[i];
                 double sample[9]{};
                 gather_transverse_sample(d, stencil, update_limiter, sample);
                 auto weights = use_trial ? d.trial_weights : d.transverse_weights;
                 if (update_limiter) {
                   InterpolationCounts counters;
-                  weights(i) = limited_transverse_weights(sample, stencil.shape, counters);
-                  d.interpolation_counts(i) = counters;
+                  weights[i] = limited_transverse_weights(sample, stencil.shape, counters);
+                  d.interpolation_counts[i] = counters;
                 }
-                iu = transverse_value(sample, weights(i));
+                iu = transverse_value(sample, weights[i]);
               } else {
-                for (int l = 0; l < k.count; ++l) {
-                  auto a = k.links[l];
+                for (int l = 0; l < s.count; ++l) {
+                  auto a = s.links[l];
                   double value =
                       a.donor >= 0
-                          ? (a.wrap ? d.seed(a.donor) : d.values(a.donor))
-                          : (a.wrap ? d.seamghost(-1 - a.donor)
-                                    : d.ghost(-1 - a.donor));
+                          ? (a.wrap ? d.seed[a.donor] : d.values[a.donor])
+                          : (a.wrap ? d.seamghost[-1 - a.donor]
+                                    : d.ghost[-1 - a.donor]);
                   iu += a.weight * value;
                 }
               }
-              d.values(i) =
+              const auto &k = d.kernels[i];
+              d.values[i] =
                   mode == 2 ? iu + k.loss * (1 - iu)
                             : k.attenuation * iu +
                                   (mode == 0
@@ -1619,28 +1810,25 @@ struct BatchSolver {
         auto &s = *solvers[q];
         auto &exchange = *plans[q]->exchange;
         exchange.all_view(s.values, s.epoch++);
-        auto ghost = Kokkos::create_mirror_view(s.ghost);
-        for (size_t i = 0; i < s.halo_ids.size(); ++i)
-          ghost(i) = exchange.halo.at(s.halo_ids[i]);
-        Kokkos::deep_copy(s.ghost, ghost);
+        exchange.receive_into(s.ghost);
         auto d = h(q);
         const double fraction = relaxation[q];
         Kokkos::parallel_for("rt_refresh_frozen_upstream_weights", int(g.ids.size()),
             KOKKOS_LAMBDA(int i) {
-              if (d.kernels(i).inflow)
+              if (d.geometry[i].inflow)
                 return;
-              const auto &stencil = d.quadratic_kernels(i);
+              const auto &stencil = d.quadratic_kernels[i];
               double sample[9]{};
               gather_transverse_sample(d, stencil, true, sample);
               InterpolationCounts counts;
               auto next = limited_transverse_weights(sample, stencil.shape, counts);
               if (fraction != 1) {
-                const auto prev = d.transverse_weights(i);
+                const auto prev = d.transverse_weights[i];
                 next.x[0] = prev.x[0] + fraction*(next.x[0]-prev.x[0]);
                 next.x[1] = prev.x[1] + fraction*(next.x[1]-prev.x[1]);
                 next.y = prev.y + fraction*(next.y-prev.y);
               }
-              d.transverse_weights(i) = next;
+              d.transverse_weights[i] = next;
             });
         Kokkos::fence();
       }
@@ -1724,7 +1912,7 @@ struct BatchSolver {
     Kokkos::Timer timer;
     for (int q = 0; q < count; ++q)
       if (periodic[q])
-        solvers[q]->uniqueness();
+        solvers[q]->uniqueness(global_ids);
     SeamState seam{zero, std::vector<double>(count)};
     if (!limited) {
       seam = frozen_closure(totals, periodic, all, zero, std::move(seam), true);
@@ -1790,12 +1978,9 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
     error = e.what();
   }
   coordinated(g.comm, error);
-  Kokkos::View<int *[3]> addresses("rt_owned_addresses", g.ids.size());
-  auto ha = Kokkos::create_mirror_view(addresses);
-  for (size_t i = 0; i < g.ids.size(); ++i)
-    for (int d = 0; d < 3; ++d)
-      ha(i, d) = g.address[i][d];
-  Kokkos::deep_copy(addresses, ha);
+  if (cache && cache->geometry == &g && cache->addresses.extent(0) != g.ids.size())
+    cache->addresses = owned_addresses(g);
+  const auto addresses = cache && cache->geometry == &g ? cache->addresses : owned_addresses(g);
   auto temperature = m.temperature, chi = m.chi, source = m.source;
   auto bc = boundary.incoming;
   int nangle = a.size();
@@ -1846,6 +2031,10 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
   }
   coordinated(g.comm, error);
   consistent(g.comm, cachehash, "RT cache usage");
+  if (cache && cache->global_ids.extent(0) != g.ids.size())
+    cache->global_ids = owned_ids(g);
+  const auto ids = cache ? cache->global_ids : owned_ids(g);
+  const StageMaterial stage_material(m, addresses);
   Results result(g, a.size());
   std::shared_ptr<FacePlan> face_plan;
   if (g.options.shared_face_heating) {
@@ -1883,7 +2072,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
       ++end;
     std::vector<int> qs(qorder.begin() + begin, qorder.begin() + end);
     Kokkos::Timer center_batch_timer;
-    BatchSolver batch(g, m, boundary, result, qs, a.direction, cache);
+    BatchSolver batch(g, m, boundary, result, qs, a.direction, cache, addresses, &stage_material, ids);
     batch.physical();
     auto handles = batch.wave_handles.front();
     int invalid = 0;
@@ -1892,7 +2081,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
         "rt_validate_physical_batch", int(g.ids.size()),
         KOKKOS_LAMBDA(int i, int &bad) {
           for (int q = 0; q < batch_count; ++q) {
-            double value = handles(q).values(i);
+            double value = handles(q).values[i];
             if (!Kokkos::isfinite(value) || value < 0)
               ++bad;
           }
@@ -1918,7 +2107,7 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
           int p = addresses(i, 0), b = addresses(i, 1), node = addresses(i, 2);
           for (int q = 0; q < count; ++q) {
             int angle = angles(q);
-            double value = handles(q).values(i);
+            double value = handles(q).values[i];
             I(full ? angle : q, p, b, node) = value;
             double wi = weights(angle) * value;
             J(p, b, node) += wi / (4 * pi);
@@ -1952,89 +2141,15 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
             4 * pi * chi(p, b, node) * (J(p, b, node) - source(p, b, node));
       });
   Kokkos::fence();
-  // Shared faces use the same two global centers on both owners.
-  std::set<Id> need;
-  for (Id id : g.ids) {
-    auto v = g.coord(id);
-    bool interior = true;
-    for (int d = 0; d < dimensions; ++d)
-      if (!g.periodic[d] && (v[d] == 0 || v[d] == g.n[d] - 1))
-        interior = false;
-    if (!interior)
-      continue;
-    for (int d = 0; d < dimensions; ++d)
-      for (int sign : {-1, 1}) {
-        auto u = v;
-        u[d] = (u[d] + sign + g.n[d]) % g.n[d];
-        need.insert(g.index(u));
-      }
+  auto center_flux = cache ? cache->center_flux : nullptr;
+  if (!center_flux) {
+    center_flux = std::make_shared<CenterFluxPlan>(g);
+    if (cache)
+      cache->center_flux = center_flux;
   }
-  Exchange faces(g, need);
-  std::vector<Id> halo_ids;
-  std::map<Id, int> halo_index;
-  for (const auto &rank : faces.receive)
-    for (Id id : rank) {
-      halo_index[id] = halo_ids.size();
-      halo_ids.push_back(id);
-    }
-  Kokkos::View<double *> values("rt_flux_owned", g.ids.size()),
-      halo("rt_flux_halo", halo_ids.size());
-  Kokkos::View<int *[3]> neighbors("rt_face_neighbors", g.ids.size());
+  center_flux->divergence(addresses, result);
   auto Qdiv = result.Qdiv;
   auto F = result.F;
-  Kokkos::deep_copy(Qdiv, 0);
-  for (int d = 0; d < dimensions; ++d) {
-    Kokkos::parallel_for(
-        "rt_flux_pack", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
-          int p = addresses(i, 0), b = addresses(i, 1), node = addresses(i, 2);
-          values(i) = F(p, b, node, d);
-        });
-    Kokkos::fence();
-    faces.all_view(values, d);
-    auto hh = Kokkos::create_mirror_view(halo);
-    for (size_t i = 0; i < halo_ids.size(); ++i)
-      hh(i) = faces.halo.at(halo_ids[i]);
-    Kokkos::deep_copy(halo, hh);
-    auto hn = Kokkos::create_mirror_view(neighbors);
-    for (size_t i = 0; i < g.ids.size(); ++i) {
-      auto v = g.coord(g.ids[i]);
-      bool interior = true;
-      for (int e = 0; e < dimensions; ++e)
-        if (!g.periodic[e] && (v[e] == 0 || v[e] == g.n[e] - 1))
-          interior = false;
-      hn(i, 2) = interior ? (g.periodic[d] ? 0
-                                           : (v[d] == 1 ? 1 : 0) |
-                                                 (v[d] == g.n[d] - 2 ? 2 : 0))
-                          : -1;
-      if (!interior)
-        continue;
-      for (int side = 0; side < 2; ++side) {
-        auto u = v;
-        u[d] = (u[d] + (side ? 1 : -1) + g.n[d]) % g.n[d];
-        Id id = g.index(u);
-        auto it = g.local_index.find(id);
-        hn(i, side) =
-            it == g.local_index.end() ? -1 - halo_index.at(id) : it->second;
-      }
-    }
-    Kokkos::deep_copy(neighbors, hn);
-    double dx = g.dx[d];
-    Kokkos::parallel_for(
-        "rt_shared_face_divergence", int(g.ids.size()), KOKKOS_LAMBDA(int i) {
-          if (neighbors(i, 2) < 0)
-            return;
-          int minus = neighbors(i, 0), plus = neighbors(i, 1);
-          double fm = minus >= 0 ? values(minus) : halo(-1 - minus),
-                 fp = plus >= 0 ? values(plus) : halo(-1 - plus);
-          if (!(neighbors(i, 2) & 1))
-            fm = .5 * (fm + values(i));
-          if (!(neighbors(i, 2) & 2))
-            fp = .5 * (fp + values(i));
-          int p = addresses(i, 0), b = addresses(i, 1), node = addresses(i, 2);
-          Qdiv(p, b, node) -= (fp - fm) / dx;
-        });
-    Kokkos::fence();
-  }
   if (face_plan)
     face_plan->finish(m, result);
   bool validate_faces = g.options.shared_face_heating;
@@ -2058,8 +2173,6 @@ inline Results solve(const Geometry &g, Medium &m, const Angles &a,
       terminal_invalid);
   Kokkos::fence();
   coordinated(g.comm, terminal_invalid ? "nonfinite_final_moments" : "");
-  result.messages += faces.messages;
-  result.wait_seconds += faces.wait_seconds;
   return result;
 }
 } // namespace map::rt::distributed

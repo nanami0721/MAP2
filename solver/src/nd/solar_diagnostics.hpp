@@ -1,9 +1,10 @@
 #pragma once
 
 #include "nd/io.hpp"
+#include <Kokkos_Array.hpp>
 
 namespace map::nd {
-using SolarBudget = std::array<double, 16>;
+using SolarBudget = Kokkos::Array<double, 16>;
 enum SolarBudgetTerm {
   solar_mass_lower, solar_mass_upper, solar_energy_lower, solar_energy_upper,
   solar_kinetic_lower, solar_kinetic_upper, solar_enthalpy_lower, solar_enthalpy_upper,
@@ -123,7 +124,9 @@ inline std::array<double, 2> solar_state_measure(Mesh &m) {
 inline void write_solar_profile(Mesh &m, const fs::path &directory, long long step) {
   if constexpr (D != 1)
     return;
-  const auto g = m.g;
+  const auto &g = m.g;
+  const auto eos = m.host_eos();
+  const auto units = eos.units();
   constexpr int count = 6;
   std::vector<double> profile(g.global[0] * count, 0.);
   for (size_t k = 0; k < m.packs.size(); ++k) {
@@ -153,12 +156,12 @@ inline void write_solar_profile(Mesh &m, const fs::path &directory, long long st
             field2 += field * field;
           }
         }
-        const auto th = g.eos.from_rho_e(rho, u(b.slot, EN, 0, 0, i + G) / rho -
+        const auto th = eos.from_rho_e(rho, u(b.slot, EN, 0, 0, i + G) / rho -
                                             .5 * (speed2 + field2 / rho));
         auto *row = profile.data() + count * (b.start[0] + i);
-        row[0] = rho * g.eos.units().density;
-        row[1] = th.p * g.eos.units().pressure();
-        row[2] = v * g.eos.units().velocity;
+        row[0] = rho * units.density;
+        row[1] = th.p * units.pressure();
+        row[2] = v * units.velocity;
         row[3] = th.T;
         if (m.c.radiation) {
           row[4] = rt(b.slot, 1, 0, 0, i);
@@ -173,8 +176,8 @@ inline void write_solar_profile(Mesh &m, const fs::path &directory, long long st
     std::vector<Json> rows(g.global[0]);
     for (int i = g.global[0] - 1; i >= 0; --i) {
       const auto *v = profile.data() + count * i;
-      const auto z = (g.lo[0] + (i + .5) * g.dx[0]) * g.eos.units().length;
-      const double dtau = v[4] * g.dx[0] * g.eos.units().length;
+      const auto z = (g.lo[0] + (i + .5) * g.dx[0]) * units.length;
+      const double dtau = v[4] * g.dx[0] * units.length;
       rows[i] = {z, v[0], v[1], v[2], v[3], v[4], tau + .5 * dtau, v[5]};
       tau += dtau;
     }

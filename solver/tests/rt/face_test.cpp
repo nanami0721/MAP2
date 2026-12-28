@@ -111,24 +111,32 @@ static void heating_test() {
   distributed::Boundary boundary(g, angles.size());
   Kokkos::deep_copy(boundary.incoming, 0);
   distributed::PlanCache cache(g);
+  auto host_T = Kokkos::create_mirror_view(medium.temperature);
+  auto host_chi = Kokkos::create_mirror_view(medium.chi);
   const double B0 = 1e10;
   for (double tau : {.01, .1, 1., 100.}) {
     for (size_t i = 0; i < g.ids.size(); ++i) {
       auto v = g.coord(g.ids[i]);
       double B = B0 * (1 + .01 * (v[0] % 2 ? -1 : 1));
-      at(medium.temperature, g, i) = std::pow(pi * B / sigma_sb, .25);
-      at(medium.chi, g, i) = tau / g.dx[0];
+      at(host_T, g, i) = std::pow(pi * B / sigma_sb, .25);
+      at(host_chi, g, i) = tau / g.dx[0];
     }
+    Kokkos::deep_copy(medium.temperature, host_T);
+    Kokkos::deep_copy(medium.chi, host_chi);
     auto r = distributed::solve(g, medium, angles, boundary, &cache);
+    const auto host_Qrad = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), r.Qrad);
+    const auto host_Qface = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), r.Qface);
+    const auto host_Qdiv = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), r.Qdiv);
+    const auto host_Qabs = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), r.Qabs);
     double sums[5]{};
     for (size_t i = 0; i < g.ids.size(); ++i) {
       double sign = g.coord(g.ids[i])[0] % 2 ? -1 : 1;
-      double q = get(r.Qrad, g, i);
+      double q = get(host_Qrad, g, i);
       require(q * sign < 0, "Nyquist temperature perturbation did not damp");
-      sums[0] += get(r.Qface, g, i);
-      sums[1] += std::abs(get(r.Qface, g, i));
-      sums[2] += std::abs(get(r.Qdiv, g, i));
-      sums[3] += std::abs(get(r.Qabs, g, i));
+      sums[0] += get(host_Qface, g, i);
+      sums[1] += std::abs(get(host_Qface, g, i));
+      sums[2] += std::abs(get(host_Qdiv, g, i));
+      sums[3] += std::abs(get(host_Qabs, g, i));
       sums[4] += std::abs(q);
     }
     double all[5]{};
@@ -140,18 +148,21 @@ static void heating_test() {
     if (tau == 100)
       require(all[3] > 10 * all[1], "old Qabs thick non-AP fixture changed");
     auto again = distributed::solve(g, medium, angles, boundary, &cache);
+    const auto again_Qrad = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), again.Qrad);
     for (size_t i = 0; i < g.ids.size(); ++i)
-      require(std::abs(get(r.Qrad, g, i)-get(again.Qrad, g, i)) < B0*1e-12,
+      require(std::abs(get(host_Qrad, g, i)-get(again_Qrad, g, i)) < B0*1e-12,
               "face cache repeat changed heating");
   }
   // Isolated vacuum cells keep Qface diagnostics but no material exchange.
   for (size_t i = 0; i < g.ids.size(); ++i)
     if (g.coord(g.ids[i])[0] == 0)
-      at(medium.chi, g, i) = 0;
+      at(host_chi, g, i) = 0;
+  Kokkos::deep_copy(medium.chi, host_chi);
   auto vacuum = distributed::solve(g, medium, angles, boundary, &cache);
+  const auto vacuum_Qrad = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), vacuum.Qrad);
   for (size_t i = 0; i < g.ids.size(); ++i)
-    if (get(medium.chi, g, i) == 0)
-      require(get(vacuum.Qrad, g, i) == 0, "vacuum cell exchanged material energy");
+    if (get(host_chi, g, i) == 0)
+      require(get(vacuum_Qrad, g, i) == 0, "vacuum cell exchanged material energy");
 }
 // The top half-cell and every overlying cell contribute, including those
 // owned by another rank. The transverse variation distinguishes columns.
@@ -168,19 +179,24 @@ static void column_heating_test() {
   distributed::Medium m(g);
   distributed::Boundary boundary(g,angles.size());
   Kokkos::deep_copy(boundary.incoming,0.);
+  auto host_T = Kokkos::create_mirror_view(m.temperature);
+  auto host_chi = Kokkos::create_mirror_view(m.chi);
   for (size_t i=0;i<g.ids.size();++i) {
     const auto v=g.coord(g.ids[i]);
-    at(m.temperature,g,i)=6000.;
-    at(m.chi,g,i)=.01*(1+v[z])*(z==0 ? 1 : 1+v[0]);
+    at(host_T,g,i)=6000.;
+    at(host_chi,g,i)=.01*(1+v[z])*(z==0 ? 1 : 1+v[0]);
   }
+  Kokkos::deep_copy(m.temperature, host_T);
+  Kokkos::deep_copy(m.chi, host_chi);
   const auto r=distributed::solve(g,m,angles,boundary);
+  const auto host_mix = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), r.mixing_w);
   for (size_t i=0;i<g.ids.size();++i) {
     const auto v=g.coord(g.ids[i]);
     if (!material_center(g,v)) continue;
     double sum=.5*(1+v[z]);
     for (int j=v[z]+1;j<=shape[z];++j) sum+=1+j;
     const double depth=sum*.01*(z==0 ? 1 : 1+v[0])*g.dx[z];
-    require(std::abs(get(r.mixing_w,g,i)-std::exp(-100*depth*depth))<2e-14,
+    require(std::abs(get(host_mix,g,i)-std::exp(-100*depth*depth))<2e-14,
             "column heating depth disagrees with independent sum");
   }
 }

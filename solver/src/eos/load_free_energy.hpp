@@ -7,11 +7,16 @@
 #include <vector>
 namespace map {
 struct LoadedFreeEnergyTable {
-  FreeEnergyTableViews views;
-  Kokkos::View<double *> rho_owner, temperature_owner;
-  Kokkos::View<double ***, Kokkos::LayoutRight> jets_owner, electrons_owner;
-  Kokkos::View<unsigned char **, Kokkos::LayoutRight> valid_owner;
-  Kokkos::View<int **, Kokkos::LayoutRight> ranges_owner;
+  FreeEnergyTableViews<EosDeviceMemory> views;
+  FreeEnergyTableViews<Kokkos::HostSpace> host_views;
+  Kokkos::View<const double *> rho_owner, temperature_owner;
+  Kokkos::View<const double ***, Kokkos::LayoutRight> jets_owner, electrons_owner;
+  Kokkos::View<const unsigned char **, Kokkos::LayoutRight> valid_owner;
+  Kokkos::View<const int **, Kokkos::LayoutRight> ranges_owner;
+  decltype(rho_owner)::HostMirror::const_type host_rho_owner, host_temperature_owner;
+  decltype(jets_owner)::HostMirror::const_type host_jets_owner, host_electrons_owner;
+  decltype(valid_owner)::HostMirror::const_type host_valid_owner;
+  decltype(ranges_owner)::HostMirror::const_type host_ranges_owner;
   std::string atomic, abundance, energy_zero;
 };
 inline LoadedFreeEnergyTable
@@ -139,7 +144,14 @@ load_free_energy_table(const std::string &path, const std::string &expected) {
   out.electrons_owner = electrons;
   out.valid_owner = valid;
   out.ranges_owner = ranges;
+  out.host_rho_owner = rh;
+  out.host_temperature_owner = th;
+  out.host_jets_owner = jh;
+  out.host_electrons_owner = eh;
+  out.host_valid_owner = vh;
+  out.host_ranges_owner = sh;
   out.views = {rho, T, jets, electrons, valid, ranges};
+  out.host_views = {rh, th, jh, eh, vh, sh};
   return out;
 }
 } // namespace map
